@@ -1594,6 +1594,18 @@ common rule of thumb puts forced-only tracks under 100 events against a
 full one's 1,000 and more, and Sublarr tells signs and forced tracks from
 dialogue by cues a minute and coverage, acting only when confident.
 
+**ARM doesn't make them any more.** Its HandBrake arguments end
+`--subtitle-default=none` (Will, 2026-11-16, choosing it over waiting for a
+HandBrake release with #8187), which clears the default flag from every
+track the preset selects, and so the forced flag the muxer derives from it.
+The foreign-audio search's track keeps both, as a forced-only track should.
+A re-rip of Shrek the Third came out so, its extras too, and its plan
+leaves the forced-only track alone (E45). Transcodes made since have no
+default subtitle track, which reelbarrow doesn't add. The rule stays, for
+the transcodes made before, and anything else that forces a full track.
+The deployment repository's `docs/handbrake-preset.md` (*Arguments beside
+the preset*) holds the configuration, and when the argument can go.
+
 ---
 
 ## Future work
@@ -1671,6 +1683,8 @@ All read-only against the cluster and the share. Artefacts in
 | E42 | 11-11 | ffprobe's stream flags over every MKV in ARM's `completed/` in the pod; subtitle event counts for job 34, Pale Rider, Field of Dreams and Shrek the Third; ARM's HandBrake preset | on every DVD transcode the full English subtitle track is default and forced (job 34's 1,790 closed captions; Pale Rider's 876; Field of Dreams' 1,703; Shrek's 1,092, beside a forced track of 1 event); Blu-ray transcodes' are neither; the preset has foreign-audio search on |
 | E43 | 11-16 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.6.0), in dry run | `automatic`, all 16 checks passing, `matroska` among them; 18 operations, the first the tag of the transcode in `import/`: segment title *Monte Carlo or Bust!*, and at 50, `MOVIE`, `TITLE` the same, `DATE_RELEASED` 1969-04-28, `IMDB` tt0064688, `TMDB` movie/38792 |
 | E44 | 11-16 | ffprobe's subtitle flags on job 34's, Pale Rider's, Field of Dreams' and Shrek the Third's transcodes and the MKVs MakeMKV made of them, and each subtitle event's time on the transcodes, in the reelbarrow pod; HandBrake's source at 1.11.2 and its history; HandBrake 1.11.2 with ARM's preset on an MKV made by ffmpeg, its subtitle track default, with and without `--subtitle-default=none` | every MakeMKV MKV's first subtitle track default, none forced; on the transcodes that track default and forced, 876 to 1,790 events, 7.5 to 16.7 a minute, with events in every tenth of the film; Shrek's forced-only track 1 event, forced and not default; the muxer flags each default subtitle forced (`7e6a28f65`, removed by #8187 after 1.11.2); the transcode's track default and forced without the argument, neither with it |
+| E45 | 11-30 | job 105, Shrek the Third ripped again after `--subtitle-default=none` was deployed: ffprobe's subtitle flags and event counts on its feature and four extras; HandBrake's commands and subtitle setup in ARM's log of the job; `reelbarrow plan` on its manifest in the deployed pod (0.7.0) | the feature's full English track (1,092 events), SubRip, French and Spanish neither default nor forced; the foreign-audio search's track (1 event) default and forced; each extra the same, its forced-only track 1 or 3 events; every command carries the argument, and only the search's track is set `Default`; the plan's `subtitles` check passes, the forced-only track left as it is |
+| E46 | 11-30 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.7.0), in dry run, its analysis made there | `automatic`, all 17 checks passing; `subtitles`: s1, English SubRip, 1,790 events, 14.3 a minute, a full track forced; the first operation, `edit`, sets the four `MOVIE` tags and segment title as E43 found, and subtitle s1 not forced |
 
 ---
 

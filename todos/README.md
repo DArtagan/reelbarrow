@@ -21,8 +21,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 5 | [subtitle-flags](subtitle-flags.md) | A full subtitle track not forced, in the plan, and none made forced by ARM | — |
-| 6 | [first-filing](first-filing.md) | *Monte Carlo or Bust!* filed and tagged for real by one deliberate run, its preconditions proven, then dry run back on | subtitle-flags |
+| 6 | [first-filing](first-filing.md) | *Monte Carlo or Bust!* filed and tagged for real by one deliberate run, its preconditions proven, then dry run back on | — |
 | 7 | [extras](extras.md) | Extras named from TheDiscDB, or `<disc label>_title_<n>`, in the kind folders Plex reads, proven in the players | — |
 | 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, simplest case first, in any order: the whole fixtures table | extras |
 | 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
@@ -37,9 +36,8 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
 
 editions needs nothing else and can run whenever there is a free session.
-subtitle-flags comes before first-filing (Will, 2026-11-11: *"Order it so
-we'll implement that spec before the first filing of job 34."*). extras comes before manifest-loop,
-which plans the first films with extras (Will, 2026-11-11).
+extras comes before manifest-loop, which plans the first films with extras
+(Will, 2026-11-11).
 
 ## After these
 
