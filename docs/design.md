@@ -1566,8 +1566,11 @@ right thing in plex"*), from when HandBrake had no way to force a track and
 its default was mainly the foreign-audio search's forced-only track. Its
 #8187, merged 2026-10-20 and in no release yet, stops that; ARM runs 1.11.2.
 Blu-ray transcodes, from the disc rather than MakeMKV's MKV, are neither.
-The foreign-audio search itself works: on Shrek the Third it made a
-forced-only track of one event.
+The foreign-audio search itself runs: on Shrek the Third it made a
+forced-only track of one event. That event is blank, a 0.6 s picture at
+the film's start whose brightest pixel is one step above the black frame
+beneath it (E47), the kind of empty forced picture DVDs carry, so Shrek
+shows the flags but not a forced line on screen.
 
 **The rule**, the planner's `subtitles` check on a feature's transcode:
 
@@ -1605,6 +1608,17 @@ default subtitle track, which reelbarrow doesn't add. The rule stays, for
 the transcodes made before, and anything else that forces a full track.
 The deployment repository's `docs/handbrake-preset.md` (*Arguments beside
 the preset*) holds the configuration, and when the argument can go.
+
+**Not measured:** a forced-only track with lines on it, through ARM. Of the
+library's DVD images, *My Neighbor Totoro* is the disc to measure it on
+(E47): its first audio track is English, and its third subtitle track,
+English, is wholly forced, 21 pictures of which about 14 vary in size as
+text does. Hunchback of Notre Dame's and Crouching Tiger's forced pictures
+are blank, and *Howl's Moving Castle*'s forced track is French. Ripped,
+Totoro should come out with that track's lines as the search's forced-only
+track, default and forced, its plain copy dropped by HandBrake since every
+line in it is forced, and its two full English tracks neither; with
+subtitles off, those lines alone should show.
 
 ---
 
@@ -1685,6 +1699,7 @@ All read-only against the cluster and the share. Artefacts in
 | E44 | 11-16 | ffprobe's subtitle flags on job 34's, Pale Rider's, Field of Dreams' and Shrek the Third's transcodes and the MKVs MakeMKV made of them, and each subtitle event's time on the transcodes, in the reelbarrow pod; HandBrake's source at 1.11.2 and its history; HandBrake 1.11.2 with ARM's preset on an MKV made by ffmpeg, its subtitle track default, with and without `--subtitle-default=none` | every MakeMKV MKV's first subtitle track default, none forced; on the transcodes that track default and forced, 876 to 1,790 events, 7.5 to 16.7 a minute, with events in every tenth of the film; Shrek's forced-only track 1 event, forced and not default; the muxer flags each default subtitle forced (`7e6a28f65`, removed by #8187 after 1.11.2); the transcode's track default and forced without the argument, neither with it |
 | E45 | 11-30 | job 105, Shrek the Third ripped again after `--subtitle-default=none` was deployed: ffprobe's subtitle flags and event counts on its feature and four extras; HandBrake's commands and subtitle setup in ARM's log of the job; `reelbarrow plan` on its manifest in the deployed pod (0.7.0) | the feature's full English track (1,092 events), SubRip, French and Spanish neither default nor forced; the foreign-audio search's track (1 event) default and forced; each extra the same, its forced-only track 1 or 3 events; every command carries the argument, and only the search's track is set `Default`; the plan's `subtitles` check passes, the forced-only track left as it is |
 | E46 | 11-30 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.7.0), in dry run, its analysis made there | `automatic`, all 17 checks passing; `subtitles`: s1, English SubRip, 1,790 events, 14.3 a minute, a full track forced; the first operation, `edit`, sets the four `MOVIE` tags and segment title as E43 found, and subtitle s1 not forced |
+| E47 | 11-30 | job 105's first frame drawn with and without its forced-only track's one event; the forced subpictures in eight of the library's DVD images, each one's data size, read from the VOBs of the title `lsdvd` calls longest; `lsdvd`'s audio and subtitle lists for Totoro and Howl's | Shrek's event 0.6 s long at 0:00, the frame's brightest pixel 17 against 16: blank. Blank forced pictures recur at one size, 988 or 996 bytes; text varies. Shrek, Hunchback (2) and Crouching Tiger (1) only blank ones; Totoro's English track 3 21 forced, about 14 text; Howl's forced track French; Porco Rosso's 9 with 1 text. Times within a disc aren't reliable, its timestamps restarting |
 
 ---
 
