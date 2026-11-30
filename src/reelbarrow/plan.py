@@ -385,7 +385,7 @@ def plan(
     subtitles = _subtitles(feature, check) if feature is not None else []
 
     disc = job.disc
-    check(
+    disc_known = check(
         "disc identity",
         disc is not None and disc.type == "dvd" and disc.crc64 is not None,
         f"a DVD, CRC64 {disc.crc64}"
@@ -393,7 +393,11 @@ def plan(
         else "only a DVD with its CRC64 is planned yet",
     )
 
-    raw_source = _raw(job, analysis, feature, check)
+    # Checked whether or not the disc is known, so a review shows the raw
+    # copy's checks too. Its folder in the library is named by the disc's
+    # identity, though, so without one its moves aren't planned.
+    paired = _raw(job, analysis, feature, check)
+    raw_source = paired if disc_known else []
 
     paths: list[PathState] = []
     if completed is not None:

@@ -483,6 +483,18 @@ def test_a_recorded_raw_copy_is_not_planned_yet(case):
     assert failed(planned(case, manifest=manifest, analysis=analysis)) == ["raw copy"]
 
 
+def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):
+    """Job 58's manifest: the raw copy's folder in the library is named by
+    the disc's CRC64, so without it nothing of the raw copy is planned."""
+    disc = case.manifest.disc.model_copy(update={"crc64": None})
+    made = planned(case, manifest=case.manifest.model_copy(update={"disc": disc}))
+    assert failed(made) == ["disc identity"]
+    assert made.gate is Gate.REVIEW
+    # The raw copy is still checked, for the review to see.
+    assert {"raw copy", "raw folder", "pairing"} <= {c.rule for c in made.checks}
+    assert not any(RAW in op.source for op in made.operations if isinstance(op, Rename))
+
+
 def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
     analysis = case.analysis.model_copy(
         update={"completed": None, "missing": [COMPLETED]}

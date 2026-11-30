@@ -78,7 +78,11 @@ def subtitle_events(path: Path) -> list[int]:
             str(path),
         ]
     )
-    return [int(s["nb_read_packets"]) for s in json.loads(output).get("streams", ())]
+    # A track with no packets at all has no count: ffprobe leaves it out of
+    # JSON, as it does on three of The Polar Express's extras.
+    return [
+        int(s.get("nb_read_packets", 0)) for s in json.loads(output).get("streams", ())
+    ]
 
 
 def parse_probe(raw: dict[str, Any]) -> Probe:
