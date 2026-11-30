@@ -490,6 +490,8 @@ def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):
     made = planned(case, manifest=case.manifest.model_copy(update={"disc": disc}))
     assert failed(made) == ["disc identity"]
     assert made.gate is Gate.REVIEW
+    # The raw copy is still checked, for the review to see.
+    assert {"raw copy", "raw folder", "pairing"} <= {c.rule for c in made.checks}
     assert not any(RAW in op.source for op in made.operations if isinstance(op, Rename))
 
 

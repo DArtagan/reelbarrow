@@ -393,11 +393,11 @@ def plan(
         else "only a DVD with its CRC64 is planned yet",
     )
 
-    # A raw copy's folder in the library is named by its disc's identity, so
-    # without one its moves can't be planned, only checked.
-    raw_source = _raw(job, analysis, feature, check)
-    if not disc_known:
-        raw_source = []
+    # Checked whether or not the disc is known, so a review shows the raw
+    # copy's checks too. Its folder in the library is named by the disc's
+    # identity, though, so without one its moves aren't planned.
+    paired = _raw(job, analysis, feature, check)
+    raw_source = paired if disc_known else []
 
     paths: list[PathState] = []
     if completed is not None:
