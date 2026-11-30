@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.1](https://github.com/DArtagan/reelbarrow/compare/v0.7.0...v0.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **analyse:** count a subtitle track with no packets as no events, rather than stop `reelbarrow plan` ([0705ea4](https://github.com/DArtagan/reelbarrow/commit/0705ea4ad06c0223e7ab874f8344e79cf87b1db1))
+* **plan:** send a DVD without its CRC64 to review, rather than stop `reelbarrow plan` ([0705ea4](https://github.com/DArtagan/reelbarrow/commit/0705ea4ad06c0223e7ab874f8344e79cf87b1db1))
+
+
+### Documentation
+
+* **design:** note Shrek's forced subtitle is blank, and Totoro's isn't ([#33](https://github.com/DArtagan/reelbarrow/issues/33)) ([f6cdb34](https://github.com/DArtagan/reelbarrow/commit/f6cdb347db22a42c78ae0b335be1377676ffcb30))
+* **design:** record that Plex keeps watched state across a folder rename, once both folders are scanned (E48) ([0705ea4](https://github.com/DArtagan/reelbarrow/commit/0705ea4ad06c0223e7ab874f8344e79cf87b1db1))
+* retire subtitle-flags todo spec ([813a68a](https://github.com/DArtagan/reelbarrow/commit/813a68a09007f56357857b835a1a320ca37ecae7))
+* **todos:** list the partial Blu-ray raw copies superseded-sources must catch ([#34](https://github.com/DArtagan/reelbarrow/issues/34)) ([da2b5f4](https://github.com/DArtagan/reelbarrow/commit/da2b5f45565a90f751aff09e4374d1f4969241a6))
+
 ## [0.7.0](https://github.com/DArtagan/reelbarrow/compare/v0.6.0...v0.7.0) (2026-11-16)
 
 
