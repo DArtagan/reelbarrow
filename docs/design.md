@@ -563,10 +563,13 @@ conventions); the ISO becomes `raw/SHREK_THE_THIRD […]/`; ARM's five raw MKVs
 and the old `.m4v` are leftovers; the trailer goes to `trailers/`; the old
 sidecars are replaced by a fresh set; and the folder gains `{tmdb-N}`.
 
-One thing to check before the first fold: **whether Plex keeps watched state
-and ratings** when an item's folder is renamed and its file replaced. Every
-legacy title re-ripped will go through this, so it is worth one deliberate test
-on a throwaway item.
+**Plex keeps watched state and ratings** when an item's folder is renamed and
+its file replaced, provided the old folder is scanned too (E48). Scanned at
+its new folder alone, the item holds both paths, the old one gone from disk;
+scanning the old folder as well drops it, and the item keeps its play count,
+rating and Plex's match. So a fold that renames a folder asks Plex to scan
+the folder's old path as well as its new one. Every legacy title re-ripped
+goes through this.
 
 ---
 
@@ -1700,6 +1703,7 @@ All read-only against the cluster and the share. Artefacts in
 | E45 | 11-30 | job 105, Shrek the Third ripped again after `--subtitle-default=none` was deployed: ffprobe's subtitle flags and event counts on its feature and four extras; HandBrake's commands and subtitle setup in ARM's log of the job; `reelbarrow plan` on its manifest in the deployed pod (0.7.0) | the feature's full English track (1,092 events), SubRip, French and Spanish neither default nor forced; the foreign-audio search's track (1 event) default and forced; each extra the same, its forced-only track 1 or 3 events; every command carries the argument, and only the search's track is set `Default`; the plan's `subtitles` check passes, the forced-only track left as it is |
 | E46 | 11-30 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.7.0), in dry run, its analysis made there | `automatic`, all 17 checks passing; `subtitles`: s1, English SubRip, 1,790 events, 14.3 a minute, a full track forced; the first operation, `edit`, sets the four `MOVIE` tags and segment title as E43 found, and subtitle s1 not forced |
 | E47 | 11-30 | job 105's first frame drawn with and without its forced-only track's one event; the forced subpictures in eight of the library's DVD images, each one's data size, read from the VOBs of the title `lsdvd` calls longest; `lsdvd`'s audio and subtitle lists for Totoro and Howl's | Shrek's event 0.6 s long at 0:00, the frame's brightest pixel 17 against 16: blank. Blank forced pictures recur at one size, 988 or 996 bytes; text varies. Shrek, Hunchback (2) and Crouching Tiger (1) only blank ones; Totoro's English track 3 21 forced, about 14 text; Howl's forced track French; Porco Rosso's 9 with 1 text. Times within a disc aren't reliable, its timestamps restarting |
+| E48 | 11-30 | Plex 1.43.5, its change detection and scheduled scans off: a throwaway *Night of the Living Dead (1968)* folder with a 10 s MKV, scanned by path with reelbarrow's token, marked watched and rated 8; the folder renamed to `… {tmdb-10331}` and its file replaced by a different 12 s MKV, then each folder scanned by path; then deleted and scanned | the first scan matched it, item 21508; after the rename, the new folder's scan added its file to the same item, which also kept the old, missing path; the old folder's scan dropped that, leaving one file, the new one, with play count 1 and rating 8 intact. Deleting the folder and scanning removed the item, with nothing left in the trash |
 
 ---
 
