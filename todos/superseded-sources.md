@@ -29,6 +29,45 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
 - **No identification of new work.** A folder whose content isn't in the
   library is not this spec's: filing it is the backlog's.
 
+## Partial Blu-ray copies
+
+A scan of every raw copy in the deployment repository's `handbrake-preset`
+project (2026-11-30) found thirteen Blu-ray copies under `raw/` whose
+`BDMV/CLIPINF/` lists clips that `BDMV/STREAM/` doesn't hold, so HandBrake
+reads some titles with *error opening file BDMV/STREAM/<clip>.m2ts* and three
+not at all. Clips without a stream, of those listed:
+
+| folder | missing |
+|---|---|
+| `Scott Vs World R_170830686107` | 129 of 157 |
+| `X-Men Days Of Future Past` | 81 of 112 |
+| `Downton Abbey_179416168414` | 21 of 31; no titles at all |
+| `The-Polar-Express` | 21 of 27; no titles at all |
+| `Despicable Me` | 8 of 887 |
+| `Alien3 Ww` | 7 of 116 |
+| `X-Men - Days Of Future Past` | 6 of 537 |
+| `Mummy 3Tode` | 5 of 62 |
+| `Edge Of Tomorrow` | 2 of 49 |
+| `Now You See Me` | 2 of 111 |
+| `Aliens Ww` | 1 of 119 |
+| `Downton Abbey_179416290776` | 1 of 31 |
+| `Dune` | 1 of 16; no titles at all |
+
+Only the two `Downton Abbey` copies have manifests (jobs 101 and 102, both
+`failed`, checks `not_run`), and the planner already sends those to review on
+the job's state. The rest predate the record, so nothing yet says they're
+partial. *Confidence*'s best-copy rule counts missing files as incomplete;
+for a Blu-ray copy without a manifest the measure is this one, a `.clpi`
+with no `.m2ts` of its stem, and a stream shorter than its clip info
+declares, as ARM's `sizes` check does for new copies. One missing clip may be
+an unused extra; what matters is whether a title the library keeps plays it.
+
+This spec deletes a partial copy only when a complete copy of the same disc
+supersedes it. A partial copy with no complete one is the backlog's, and a
+re-rip of that disc is Will's call. `The-Polar-Express` is already a leftover
+in *ARM's current output — the fixtures*, as a 0.4 GB partial beside the
+complete backup.
+
 ## Bindings
 
 - *The Rescuers* "duplicate" was two films (*Correction: the Rescuers
@@ -41,5 +80,7 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
 
 - Every folder under `raw/` and `completed/unidentified/` has a plan: delete,
   or left for the backlog with the file that kept it.
+- Each partial Blu-ray copy above is either deleted as superseded or named in
+  the backlog as partial, so a re-rip can be decided.
 - The automatic deletions are carried out, and for a sample of them, the
   superseding copy in the library was opened and played in Plex.
