@@ -130,6 +130,26 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
     ]
 
 
+def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
+    """ffprobe gives no count for a track without packets, as three of The
+    Polar Express's extras have."""
+    (tmp_path / "empty.srt").write_text("")
+    root = tmp_path / "video"
+    (root / COMPLETED).mkdir(parents=True)
+    ffmpeg(
+        f"video/{COMPLETED}/Film (1969).mkv",
+        *("-f", "lavfi", "-i", "testsrc=d=10:s=64x48:r=10"),
+        *("-f", "srt", "-i", str(tmp_path / "empty.srt")),
+        *("-map", "0", "-map", "1", "-c:v", "ffv1", "-c:s", "srt"),
+    )
+
+    document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
+
+    (film,) = document.completed.files
+    assert film.error is None
+    assert [s.events for s in film.video.subtitles] == [0]
+
+
 def test_the_document_reads_back_as_written(share):
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
     assert Analysis.model_validate(document.to_json()) == document
