@@ -12,3 +12,4 @@ request(s). It is the registry that stops a retired slug from being reused.
 | executor | 2026-11-11 | #22, #24 |
 | embedded-tags | 2026-11-16 | #27, #28 |
 | subtitle-flags | 2026-11-30 | #30, #31 |
+| first-filing | 2026-11-30 | #35, #36 |

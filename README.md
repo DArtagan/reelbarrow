@@ -7,7 +7,8 @@ disc's raw copy beside its transcode, writes sidecars that any player can read,
 and asks a person only when it cannot be excellently sure.
 
 It is built for one home server's Kubernetes cluster, and is in its dry-run
-phase: it plans, records, and changes nothing.
+phase: it plans, records, and changes nothing. One film has been filed for real,
+by a deliberate run with dry run turned off for it, to prove the write path.
 
 - [docs/design.md](docs/design.md): what it does and why, with the evidence
 - [docs/exporter.md](docs/exporter.md): the sidecar that copies ARM's jobs out as

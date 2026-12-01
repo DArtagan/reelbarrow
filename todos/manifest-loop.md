@@ -16,7 +16,7 @@ It is where *Any order* in the design has to be earned. Will: *"the rules
 should ensure that manifests can be processable in any order, with the library
 eventually being filled with the best results."* Each plan is still made from
 one manifest and the library as it stands. *Monte Carlo or Bust!* (job 34)
-will already be filed by [first-filing](first-filing.md), so the loop starts
+is already filed (E49), so the loop starts
 from a library that holds one of the table's films, and the order the rest
 arrive in is the property under test.
 
