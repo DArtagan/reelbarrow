@@ -40,7 +40,7 @@ COMPLETED = (
 )
 RAW = "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies"
 FOLDER = "movies/Monte Carlo or Bust! (1969) {tmdb-38792}"
-DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]"
+DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{dvd-ef68a3c769a42a4f}}"
 
 
 def test_every_case_in_the_docstring_has_a_fixture():

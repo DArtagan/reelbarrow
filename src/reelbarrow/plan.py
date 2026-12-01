@@ -704,7 +704,7 @@ def _operations(
         assert job.disc.crc64 is not None
         label = names.component(job.disc.label or "DVD")
         raw = f"{folder}/raw"
-        disc = f"{raw}/{label} [dvd-{job.disc.crc64}]"
+        disc = f"{raw}/{label} {{dvd-{job.disc.crc64}}}"
         filing_record = f"{disc}/{record_name(job.source, job.id)}"
         folders += [
             MakeFolder(path=raw, reason="raw copies, one folder for each disc"),

@@ -14,7 +14,7 @@ automatic plan goes straight to the executor, and only review and hold plans
 wait in the inbox. The review UI is never a confirmation step for what the
 gate passed (Will, 2026-11-09, agreeing that automatic plans don't wait for
 it). Of the fixtures table's automatic rows, *Monte Carlo or Bust!* (job 34)
-was filed by [first-filing](first-filing.md); this files the other two.
+was filed by first-filing, one deliberate run (E49); this files the other two.
 
 ## Scope
 
@@ -32,7 +32,17 @@ was filed by [first-filing](first-filing.md); this files the other two.
 ## The switch, in the deployment repository
 
 First, confirm in the inbox that only *The Great Race* and *The Polar
-Express* are automatic, and every other plan review or hold. Then set `REELBARROW_DRY_RUN` to `"false"` and drop `readOnly` from the
+Express* are automatic, and every other plan review or hold.
+
+**Not true on 0.7.1** (2026-11-30, `reelbarrow plan` over all 105
+manifests): neither of those is automatic yet, and five films outside the
+fixtures table are. *The Sandlot* (job 47), *Pale Rider* (55), *Memphis
+Belle* (56), *An American Tail: Fievel Goes West* (62) and *When Worlds
+Collide* (68) each plan automatic, every check passing and each looking
+right. Will, 2026-11-30, on first-filing finding them: filing every
+automatic plan when no path is given is to stay, *"this outcome is
+interesting - we'll use it in future phases."* So this step is to list the
+automatic plans and check each one, not to expect two. Then set `REELBARROW_DRY_RUN` to `"false"` and drop `readOnly` from the
 video mount, in one commit.
 
 ## Done when

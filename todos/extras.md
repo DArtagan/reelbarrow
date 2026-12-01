@@ -90,7 +90,7 @@ before anything files an extra.
     as `_title_00011` or otherwise.
   - Two discs with one label, filed into one film, could meet on a name. Find
     whether the share holds such a case, and settle with Will how they're told
-    apart. The raw folder's own name, `<label> [dvd-<crc64>]`, already tells
+    apart. The raw folder's own name, `<label> {dvd-<crc64>}`, already tells
     them apart.
 - **Embedded tags** for an extra, through the `tag` operation (*Sidecars and
   embedded metadata*): its film's `IMDB` and `TMDB`. With a TheDiscDB match, its name as

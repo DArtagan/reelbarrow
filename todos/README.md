@@ -16,16 +16,15 @@ then wider. One manifest planned, then filed, then every manifest, then the
 service and its inbox, then the review UI, each *"building up from very simple
 cases toward progressively harder ones"*. The design's fixtures table (*What is
 waiting*) is the acceptance test, each spec taking the rows it names. Dry run
-stays on, except for first-filing's one deliberate run, until automatic-filing.
+stays on until automatic-filing.
 Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 6 | [first-filing](first-filing.md) | *Monte Carlo or Bust!* filed and tagged for real by one deliberate run, its preconditions proven, then dry run back on | — |
 | 7 | [extras](extras.md) | Extras named from TheDiscDB, or `<disc label>_title_<n>`, in the kind folders Plex reads, proven in the players | — |
 | 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, simplest case first, in any order: the whole fixtures table | extras |
 | 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
-| 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox, first-filing |
+| 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox |
 | 11 | [metrics](metrics.md) | What the service exports, so the cluster can alert on the absence of success | automatic-filing |
 | 12 | [review-ui](review-ui.md) | Review page and Pushover for the inbox's review and hold plans: accept, correct, defer | automatic-filing |
 | 13 | [editions](editions.md) | Prove the editions naming in Plex, Jellyfin and Kodi before using it | — |
