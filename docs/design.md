@@ -1371,10 +1371,10 @@ movies/
       ROBIN_HOOD_title_17.mkv
     raw/
       .ignore · .nomedia                plus the library-wide .plexignore
-      ROBIN_HOOD [dvd-4391d7e10469999f]/   one folder per disc
+      ROBIN_HOOD {dvd-4391d7e10469999f}/   one folder per disc
         C1_t01.mkv  D2_t00.mkv
         disc.json                       the manifest as filed: the disc, the film, raw → library file
-      ROBIN_HOOD [dvd-d3c5ce89aef40f61]/   the bonus disc
+      ROBIN_HOOD {dvd-d3c5ce89aef40f61}/   the bonus disc
 ```
 
 `raw/` gets **one subfolder per disc**, named by label and identity, always —
@@ -1418,7 +1418,7 @@ records each library file against the image's `disc_title`, which a player or
 HandBrake opens directly, rather than against an MKV that no longer exists:
 
 ```
-      PINKY_AND_THE_BRAIN_D2 [dvd-7969bce42a920b30]/
+      PINKY_AND_THE_BRAIN_D2 {dvd-7969bce42a920b30}/
         Pinky-and-the-Brain_179261218992.iso
         disc.json
 ```
@@ -1430,10 +1430,10 @@ plain text file named after the disc folder, so a listing of `raw/` reads the
 same in both places:
 
 ```
-The Rescuers Down Under (1990) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY [bd-b8de7cbf3e8d].txt
+The Rescuers Down Under (1990) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {bd-b8de7cbf3e8d}.txt
 
   The raw disc for this film is stored with The Rescuers (1977):
-  ../../The Rescuers (1977) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY [bd-b8de7cbf3e8d]/
+  ../../The Rescuers (1977) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {bd-b8de7cbf3e8d}/
   This film is playlist title_71 on that disc (77:07). The disc's extras are
   filed with The Rescuers (1977).
 ```
@@ -1460,10 +1460,10 @@ shows/
       …
     Featurettes/ · Other/ …             extras, as for a film
     raw/
-      SYLVESTER_TWEETY_MYSTERY_D1 [dvd-c27d6c87dc7dbea2]/
+      SYLVESTER_TWEETY_MYSTERY_D1 {dvd-c27d6c87dc7dbea2}/
         THE SYLVESTER … DISC 1-B1_t00.mkv …    including the play-all
         disc.json
-      SYLVESTER_TWEETY_MYSTERY_D2 [dvd-7da9a52fcee55723]/
+      SYLVESTER_TWEETY_MYSTERY_D2 {dvd-7da9a52fcee55723}/
 ```
 
 The play-all's transcode, where ARM made one, is a leftover; its raw stays,

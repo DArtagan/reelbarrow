@@ -53,7 +53,7 @@ COMPLETED = (
 )
 RAW = f"{ARM}/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies"
 FOLDER = "movies/Monte Carlo or Bust! (1969) {tmdb-38792}"
-DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]"
+DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{dvd-ef68a3c769a42a4f}}"
 FILM = f"{FOLDER}/Monte Carlo or Bust! (1969).mkv"
 RECORD = f"{DISC}/filing-arm-34-178993082181.json"
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
