@@ -35,10 +35,11 @@ every merge commit, and release-please reads a Conventional Commit anywhere in a
 message.
 
 - **A conventional title** (`fix: …`, `feat: …`) means **squash**. The title
-  becomes the one commit on `main` and the one line in the changelog; the
-  branch's own commits stay in the pull request. It is the usual case, and the
-  only one where a `BEGIN_COMMIT_OVERRIDE` block in the pull request's body can
-  correct a note after merging.
+  becomes the one commit on `main` and the one line in the changelog, and the
+  pull request's description becomes that commit's body; the branch's own
+  commits stay in the pull request. It is the usual case, and the only one
+  where a `BEGIN_COMMIT_OVERRIDE` block in the pull request's body can correct
+  a note after merging.
 - **A plain title**, such as the branch name and a summary, means a **merge
   commit**, for when each commit on the branch belongs in the history. Those
   commits write the notes, and the title writes nothing. The lower of two
@@ -48,6 +49,32 @@ message.
 A merge commit under a conventional title puts every change in the changelog
 twice. Retitle the pull request whenever the branch changes which kind it is;
 only the title at merge time counts.
+
+### The description is the squash's body
+
+The repository squashes with the pull request's title and description
+(*Settings → General → Pull Requests*, or `squash_merge_commit_message:
+PR_BODY` through the API), so the description is what `main` keeps of a
+branch. GitHub's default, the branch's commit messages, put a one-commit
+branch's subject into the body as it stood. Where that differed from the
+title, release-please read both, and listed the change twice: #28 in
+0.7.0, and #31 until its pull request gained a block.
+
+release-please reads a body as it reads a message, so a line of the
+description can become a changelog entry. Measured against its parser, as the
+release action bundles it:
+
+- **A line that opens with a type**, `fix: …` or `docs(design): …`, is an
+  entry, whether it opens a paragraph, follows another line, or follows a
+  heading. One that opens `feat!: …` is also a breaking change, as is
+  `BREAKING CHANGE:` anywhere, and either makes the release a major one.
+- **Not an entry:** a type inside a sentence, in backticks, capitalised
+  (`Fix:`), or after a list marker (`- fix: …`, `* fix: …`).
+
+A description that names a change by its type says so inside a sentence or
+as a list item. A block's lines are the exception: they replace the whole
+message, body included, so nothing outside the block is read when it is
+there.
 
 ### Several notes from one squash
 
@@ -87,8 +114,6 @@ of the workflow's jobs (`gh run rerun <run>`), not only the failed one, so
 that release-please reads them afresh; the check passes on that run. The check
 is not required, so a release pull request can still be merged past it, and a
 release merged so loses the entry for good.
-- The squash commit's body, which lists the branch's commits as bullets, adds
-  nothing to the changelog either way.
 
 Use it where a squash would undersell the pull request. A merge commit is for
 history that belongs on `main`, not for a fuller changelog: a branch's commits
