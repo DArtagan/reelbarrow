@@ -68,13 +68,17 @@ release action bundles it:
   entry, whether it opens a paragraph, follows another line, or follows a
   heading. One that opens `feat!: …` is also a breaking change, as is
   `BREAKING CHANGE:` anywhere, and either makes the release a major one.
-- **Not an entry:** a type inside a sentence, in backticks, capitalised
-  (`Fix:`), or after a list marker (`- fix: …`, `* fix: …`).
+- **Not an entry:** a type in backticks, capitalised (`Fix:`), or without
+  its colon ("a fix for …").
 
-A description that names a change by its type says so inside a sentence or
-as a list item. A block's lines are the exception: they replace the whole
-message, body included, so nothing outside the block is read when it is
-there.
+**GitHub wraps the description** at about 77 characters as it writes it into
+the commit, so where its lines break is GitHub's choice, not the author's.
+A type mid-sentence, or in a list item's text, can land at the start of a
+wrapped line and become an entry: "the change is a fix: …" did, under the
+parser, once broken before `fix:`. So a description that names a change by
+its type writes it in backticks, capitalised, or without its colon, never
+bare. A block's lines are the exception: they replace the whole message,
+body included, so nothing outside the block is read when it is there.
 
 ### Several notes from one squash
 
