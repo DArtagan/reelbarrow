@@ -75,6 +75,11 @@ Will's, recorded verbatim where he gave words.
 - **The raw folder's tag is `{thediscdb-<hash>}`** (2026-12-03: *"`thediscdb`
   as the prefix please"*). A disc with no content hash keeps
   `{dvd-<crc64>}`.
+- **Extras are laid out for Plex and Jellyfin; Kodi isn't designed for**
+  (2026-12-03): *"we do not need to presently design for Kodi - let's
+  focus on Plex & Jellyfin. If Kodi compatibility comes up, we'll launch a
+  new project for it at that time."* What Kodi does with the layout is
+  recorded in *The players*, for that project.
 - **The migration is planned here, and old rips may be migrated too**
   (2026-12-03: *"Include plans in the spec for a migration. If useful, we
   can also consider migrate old rips"*).
@@ -352,24 +357,22 @@ besides its feature to review.
 | `Interview` | `Interviews` |
 | `Scene` | `Scenes` |
 | `Short` | `Shorts` |
+| `Extra` | `Featurettes` |
 | `Other`, unlabelled, or no match | `Other` |
-| `Extra` | **open** |
 | `Music` | **open** |
 | `MainMovie`, `Episode`, on a film's disc | **open** |
 
-The open rows, for Will:
+- **`Extra` files as a featurette** (Will, 2026-12-03: *"Good call, let's
+  do that"*). It is TheDiscDB's generic type, 233 of the 511 labelled
+  titles on our matched discs, and most of what it labels are featurettes.
+  `Other` shows as *other* in Plex and *Unknown* in Jellyfin (*The
+  players*), the least a person can be told, so it is kept for the
+  fallback, where nothing is known.
+- **`Music`**, songs and performances, is open: `Featurettes` or `Other`.
+- **`MainMovie` or `Episode`** on a film's disc, other than the feature,
+  may be a second film (case 6). The proposal: not an extra; review. Open.
 
-- **`Extra`** is TheDiscDB's generic type, more used than all the specific
-  ones together, and 233 of the 511 labelled titles on our matched discs.
-  Every extra on the Polar Express 4K set's Blu-ray is one. `Other`, which
-  says no more than the type does; `Featurettes`, which most of them are;
-  or a guess from the name, else `Other`.
-- **`Music`**: songs and performances. `Other` or `Featurettes`.
-- **`MainMovie` or `Episode`** on a film's disc, other than the feature, may
-  be a second film (case 6). The proposal: not an extra; review.
-
-Plex's `Behind The Scenes` has no TheDiscDB type, so it holds nothing unless
-a guess from the name fills it.
+Plex's `Behind The Scenes` has no TheDiscDB type, so nothing files there.
 
 ### Which match, where TheDiscDB has several
 
@@ -388,71 +391,139 @@ label don't meet:
   it matches, whose extras then take its names.
 - **ARM records none.** MakeMKV's `B1` in `B1_t03` is MakeMKV's.
 
-So two extras whose names meet send the plan to review: between the extras
-of one plan, and between two discs filed into one film.
+So two fallback names that meet send the plan to review: between the
+extras of one plan, and between two discs filed into one film.
+
+### A name a person sees
+
+Plex and Jellyfin show an extra's file name, not its segment title or tags
+(*The players*), so the file name is the name, and the tags are for other
+readers. Agreed by Will, 2026-12-03:
+
+- **TheDiscDB's name is folded** as every library name is
+  (`reelbarrow.names.fold`, 255 bytes at most). The tags hold it unfolded.
+- **A kind word at its end is dropped** (*"stripping the category from the
+  filename is okay because the file has been placed into its category
+  directory"*). Jellyfin cuts ` trailer` and ` sample` (after a space,
+  `.`, `_` or `-`) and `-featurette`, `-scene`, `-clip`, `-interview`,
+  `-short`, `-extra`, `-other`, `-deleted`, `-deletedscene` and
+  `-behindthescenes` off a name (`CleanStrings` in its `NamingOptions`), so
+  *Theatrical Trailer* showed as *Theatrical*. Dropping the word first makes
+  both servers show the same name. 2,030 of TheDiscDB's 33,740 extras'
+  names end so, 1,321 of them in *Trailer*. A name that is nothing but the
+  word (*Trailer*) keeps it.
+- **A name repeated within a disc takes the disc's number** (*"Sounds
+  good"*): 202 of TheDiscDB's 4,296 discs with extras repeat one, over
+  1,442 titles (*Deleted Scene*, *Warning*, *Previews*). Each title sharing
+  it gets ` (playlist_00014)` or ` (disc_title_5)`; one that doesn't keeps
+  its bare name. A fallback name that meets another still sends the plan
+  to review, as decided.
+
+### Ignore markers come first
+
+Jellyfin keeps what it has indexed: a raw MKV it saw without `.ignore` stayed
+a film after `.ignore` came back, through rescans and the library recreated
+(*The players*). Agreed by Will, 2026-12-03:
+
+- **The planner requires `.ignore` in every `raw/` it files into**, an
+  existing film's included, written in the same filing as the files.
+- **[library-conformance](library-conformance.md) writes `.ignore` into the
+  2024 entries' flat `raw/`** before Jellyfin is pointed at the library;
+  that spec is told so.
+- **`.nomedia` stays**, being Kodi's and costing nothing.
 
 ### Examples
 
-**Fallback names.** The label is folded as `reelbarrow.names` folds every
-name; the number takes the field name `disc.json` holds it under:
+**Fallback names**, each from a real disc. The label is folded; the number
+takes the field name `disc.json` holds it under.
 
-| what is known | name |
-|---|---|
-| a DVD's `disc_title` | `PINKY_AND_THE_BRAIN_D2_disc_title_4.mkv` |
-| a Blu-ray's `playlist` | `LOGICAL_VOLUME_ID_playlist_00083.mkv` |
-| only the `extracted` MKV | `<label>_B1_t03.mkv` |
+- **A Blu-ray, by its playlist.** *The Polar Express*, job 25: label
+  `LOGICAL_VOLUME_ID`, its extras `00019.mpls`, `00026.mpls` and
+  `00027.mpls`, unknown to TheDiscDB:
 
-**The Polar Express, job 25**, unknown to TheDiscDB. One of its three
-extras shown:
+  ```
+  movies/The Polar Express (2004) {tmdb-5255}/
+    The Polar Express (2004).mkv
+    Other/
+      LOGICAL_VOLUME_ID_playlist_00019.mkv
+      LOGICAL_VOLUME_ID_playlist_00026.mkv
+      LOGICAL_VOLUME_ID_playlist_00027.mkv
+    raw/
+      .ignore  .nomedia
+      LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/
+        disc.json
+  ```
+
+- **A DVD, by its disc title.** *Robin Hood*'s bonus disc, job 87, an
+  image: label `ROBIN_HOOD`, its featurettes disc titles 5 and 17, filed
+  with *Robin Hood (2010)*:
+
+  ```
+    Other/
+      ROBIN_HOOD_disc_title_5.mkv
+      ROBIN_HOOD_disc_title_17.mkv
+  ```
+
+- **A DVD with no disc number, by MakeMKV's file.** *The Great Race*, job
+  29, MKVs only: label `THE_GREAT_RACE`; its extra, `extras/title_2.mkv`,
+  pairs with one of the raw folder's two MKVs, `THE GREAT RACE-A1_t00.mkv`
+  and `THE GREAT RACE-B2_t01.mkv`. MakeMKV names each file
+  `<its title for the disc>-<segment>_t<NN>`; the part after the last `-`
+  is its numbering, and follows the label:
+
+  ```
+    Other/
+      THE_GREAT_RACE_B2_t01.mkv
+  ```
+
+  Which of the two it pairs with is manifest-loop's to measure; `B2_t01`
+  is for illustration.
+
+**TheDiscDB's names.** *Dredd*'s Blu-ray, in ARM's `raw/` from the backlog,
+content hash `6DB57584AE61EF31C06C76232A619B7D`, TheDiscDB's 2013 Blu-ray.
+Each title agrees with our playlist in number and length (`00452.mpls`
+867.9 s, there 14:27):
+
+| playlist | TheDiscDB | type | filed as |
+|---|---|---|---|
+| `00452.mpls` | *Mega-City Master - 35 Years of Judge Dredd* | `Extra` | `Featurettes/Mega-City Master - 35 Years of Judge Dredd.mkv` |
+| `00453.mpls` | *Day Of Chaos - The Visual Effects Of Dredd* | `Extra` | `Featurettes/Day Of Chaos - The Visual Effects Of Dredd.mkv` |
+| `00454.mpls` | *Dredd Featurette* | `Extra` | `Featurettes/Dredd.mkv`, its kind word dropped |
+| `00455.mpls` | *Dredd's Gear* | `Extra` | `Featurettes/Dredd's Gear.mkv` |
+| `00459.mpls` | *Theatrical Trailer* | `Trailer` | `Trailers/Theatrical.mkv`, its kind word dropped |
+
+**A name repeated on one disc.** *The Shield*'s 2018 Blu-ray set labels four
+playlists of one disc *Deleted Scene 01*:
 
 ```
-movies/The Polar Express (2004) {tmdb-5255}/
-  The Polar Express (2004).mkv
-  Other/
-    LOGICAL_VOLUME_ID_playlist_00083.mkv
-  raw/
-    LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/
-      disc.json
+Deleted Scenes/
+  Deleted Scene 01 (playlist_00014).mkv
+  Deleted Scene 01 (playlist_00015).mkv
+  Deleted Scene 01 (playlist_00016).mkv
+  Deleted Scene 01 (playlist_00017).mkv
 ```
 
-**Dredd, as the backlog would file it**, known to TheDiscDB:
-
-```
-movies/Dredd (2012) {tmdb-49049}/
-  Featurettes/
-    <TheDiscDB's name, folded>.mkv
-  raw/
-    <label> {thediscdb-<its hash>}/
-```
-
-**Tags**, for Polar Express's extra:
+**Tags**, for Dredd's `00454.mpls`:
 
 | level | type | tags |
 |---|---|---|
-| 70 | `COLLECTION` | `TITLE` *The Polar Express*, `IMDB` `tt0338348`, `TMDB` `movie/5255` |
-| 50 | `MOVIE` | `TITLE` `LOGICAL_VOLUME_ID_playlist_00083` |
+| 70 | `COLLECTION` | `TITLE` *Dredd*, `IMDB` `tt1343727`, `TMDB` `movie/49049` |
+| 50 | `MOVIE` | `TITLE` *Dredd Featurette*, `CONTENT_TYPE` `Extra` |
 
-With a match, the level-50 `TITLE` is TheDiscDB's name, unfolded, and
-`CONTENT_TYPE` its type. The segment title is the level-50 `TITLE`. Plex
-and Jellyfin show the file name, not either title (*The players*), so the
-file name is the name a person sees, and the tags are for other readers.
+A fallback's level-50 `TITLE` is its file name's stem, and it has no
+`CONTENT_TYPE`. The segment title is the level-50 `TITLE` in both.
 
 ## Phase 1: still to measure
 
-1. **Kodi's extras, for Will.** Kodi shows none of the kind folders'
-   extras. Leave it so; or, for Kodi, also put each extra where Kodi reads
-   it, an `Extras/` folder, which Plex doesn't read and Jellyfin reads as
-   kindless; Plex has no setting to read `Extras/`. Measured on the scratch
-   folder (*The players*).
-2. **Matching by film and lengths.** For the 26 library DVD images whose
+1. **Matching by film and lengths.** For the 26 library DVD images whose
    film TheDiscDB lists as a DVD, how many one release matches on every
    title's length, and how many two releases tie. Will decides from it.
-3. **Where reelbarrow reads TheDiscDB from.** The proposal: an index of the
+2. **Where reelbarrow reads TheDiscDB from.** The proposal: an index of the
    pinned commit (content hash to titles, 0.9 MB compressed) built into the
    image, with its MIT notice, refreshed by a pull request that moves the
    pin; tests read trimmed fixtures of it. The API, recorded as TMDB's
    replies are, is the alternative. For Will.
-4. **A partial DVD image's content hash** equals its whole copy's, on one
+3. **A partial DVD image's content hash** equals its whole copy's, on one
    made by truncating a copy of an image outside the share.
 
 ## Phase 2: build
@@ -469,11 +540,19 @@ rows, matching by lengths, and the source:
   - a title whose length disagrees, which falls back;
   - a hash TheDiscDB holds twice, agreeing and disagreeing;
   - a disc it doesn't know;
-  - a DVD with no disc number, named by its MKV;
+  - a DVD with no disc number, named by its MKV's numbering;
   - a Blu-ray named by its playlist, leading zeros kept;
-  - two extras whose names meet, which send the plan to review.
+  - TheDiscDB's names folded, a kind word dropped from the end, and a
+    name that is only the kind word kept;
+  - a TheDiscDB name repeated on one disc, each taking its number;
+  - two fallback names that meet, which send the plan to review;
+  - `.ignore` required in every `raw/` filed into.
+- `Extra` filed into `Featurettes`.
 - The design's *Extras* section rewritten to state what was settled, and
-  its *Experiments* table gaining this spec's measurements.
+  its *Experiments* table gaining this spec's measurements. Kodi comes out
+  of the design's *Extras* and *Sidecars* and of
+  [editions](editions.md)' checks (Will, 2026-12-03, *"Yes"*), leaving a
+  pointer to *The players* for a Kodi project.
 
 The 44 files in the 2024 entries' `extras/` are
 [library-conformance](library-conformance.md)'s to move.
@@ -489,9 +568,8 @@ The 44 files in the 2024 entries' `extras/` are
   no hash, and job 34's filed folder and `disc.json` are as step 5 leaves
   them, checked on the share.
 - In Plex, an extra in `Other/` and one in a kind folder each show as their
-  film's extra, of that kind, in a scratch section; Jellyfin likewise;
-  Kodi's handling is in the design. Measured (*The players*); the design
-  takes it in Phase 2.
+  film's extra, of that kind, in a scratch section; Jellyfin likewise.
+  Measured (*The players*); the design takes it in Phase 2.
 - Will has settled the open rows, matching by lengths, and the source, and
   the design states every decision here.
 - Tests show the naming function naming an extra TheDiscDB knows and falling

@@ -23,6 +23,11 @@ be measured from its files.
 - **A source with no manifest.** Intake builds the record from a scan of the
   entry, as *The manifest* allows for a folder with no producer. Each library
   entry is one unit of work.
+- **`.ignore` in every `raw/` before Jellyfin sees the library.** Jellyfin
+  keeps an item once indexed: a raw MKV it scanned without `.ignore` stayed
+  a film after `.ignore` was written, through rescans and the library
+  recreated ([extras](extras.md), *The players*). The 2024 entries' flat
+  `raw/` folders get it first, ahead of anything else here.
 - **Plans of conformance only**: the folder renamed to carry `{tmdb-N}`, the
   flat `raw/` split into `raw/<LABEL> {thediscdb-<content hash>}/` with
   `disc.json` where the disc's identity can be measured (the library's
