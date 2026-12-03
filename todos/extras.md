@@ -171,8 +171,8 @@ them:
 Each id computed in the reelbarrow pod, read-only, for every Blu-ray backup,
 DVD image and `VIDEO_TS` folder under `import/`, `movies/` and `shows/`:
 87 Blu-ray backups, 158 images, 1 folder. 20 images, all outside ARM's
-`raw/`, couldn't be read, being UDF without ISO 9660; libdvdread reads
-them, and the reader has to.
+`raw/`, couldn't be read by the first survey's ISO 9660 reader; what they
+are is below (*reelbarrow's own*).
 
 - **A Blu-ray's content hash can be computed from its `.clpi` files.**
   Each clip's `.clpi` gives its packet count, and 192 bytes a packet is
@@ -186,8 +186,10 @@ them, and the reader has to.
   none split, none merged. So it can replace the nav hash as the Blu-ray's
   identity.
 - **A DVD's content hash** is computed from the sizes in the image's
-  directory, which MakeMKV writes first, so a partial image should still
-  give the whole disc's. No partial image was at hand: unmeasured.
+  directory, which MakeMKV writes first, so a partial image gives the whole
+  disc's: shown on the synthetic image cut short after its directories
+  (`tests/test_content_hash.py`). No partial image of a real disc was at
+  hand.
 - **libdvdread's DVD id isn't stable across our images of one disc**: two
   Robin Hood images of one content hash have different ones, and so do two
   of its bonus disc. Matching by it found nothing. The DVD ids here were
@@ -319,7 +321,10 @@ new id before its step lands.
 1. **reelbarrow computes the content hash** from a Blu-ray backup's `.clpi`s
    and from a DVD image or `VIDEO_TS` folder, reading UDF images as
    libdvdread does. Tests on the synthetic image in `tests/fixtures/dvd/`
-   and on `.clpi` fixtures, with one partial backup.
+   and on `.clpi` fixtures, with one partial backup. **Done**:
+   `analysis.content_hash` and `analysis.udf`, and `reelbarrow analyse`
+   records a raw folder's `disc.content_hash`, or why it has none. On the
+   share, see *reelbarrow's own*.
 2. **The manifest and `disc.json` gain `thediscdb_content_hash`**; the
    schemas are regenerated. The exporter passes it on from the raw copy's
    record when the record has it.
@@ -582,11 +587,35 @@ same reply names the same, and a changed reply replans, as a changed
 manifest does. Tests replay recorded replies, trimmed. TheDiscDB is asked
 only for a disc's content hash: nothing else about the collection leaves.
 
+### reelbarrow's own (2026-12-03)
+
+`analysis.content_hash` run in the pod over the same 246 copies, read-only,
+its result checksummed in the pod and after the copy
+(`captures/extras/rb-hash2.jsonl`):
+
+- **All 87 Blu-ray backups and the `VIDEO_TS` folder** gave the hashes
+  measured above.
+- **133 of 158 images** gave the first survey's hash.
+- **5 images gave another**, because UDF is read first, as libdvdread
+  does: *Skiing in the 70s*, both later *Pirates of the Caribbean*, *The
+  Prestige* and *Iron Man 2*. On each, ISO 9660 lists some IFOs and BUPs a
+  few sectors longer than UDF does, and UDF's equal what each IFO records
+  of its own length. None was matched in TheDiscDB either way, and the API
+  knows neither hash.
+- **18 images are Blu-ray images**, 21 to 44 GB with UDF 2.50 alone (*Ex
+  Machina*, *The Dark Knight*, the Ghost in the Shell discs), whose
+  directory is in a metadata partition, not read here. They say so.
+- **2 have no file system at their start**: *Last Exile 2* begins with an
+  MPEG pack header and *I Love Lucy - Disc 3* with neither, so neither is a
+  disc image as made. They say so.
+
+None of these 25 is in ARM's `raw/`: all are 2024 or older, outside ARM,
+for [library-conformance](library-conformance.md) to meet. Reading a
+Blu-ray image's UDF 2.50 is left until a case needs it.
+
 ## Phase 1: still to measure
 
-1. **A partial DVD image's content hash** equals its whole copy's, on one
-   made by truncating a copy of an image outside the share.
-2. **A GraphQL reply for each matched hash**, recorded, to confirm the
+1. **A GraphQL reply for each matched hash**, recorded, to confirm the
    agreed-titles rule names what *What TheDiscDB knows of it* counted from
    the repository, and to give the tests their replies.
 
