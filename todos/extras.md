@@ -203,17 +203,59 @@ By content hash, counting each disc once:
   (Downton Abbey's `00008.mpls`, 901 s, is 90 s there), and 45 are clips
   played alone by several playlists or by none: those fall back.
 
-### Players, from their documentation (2026-11-11)
+### The players (2026-12-03)
 
-- **Plex** reads `Behind The Scenes`, `Deleted Scenes`, `Featurettes`,
-  `Interviews`, `Scenes`, `Shorts`, `Trailers` and `Other`, or a suffix
-  such as `-featurette` on a file beside the film
-  (<https://support.plex.tv/articles/local-files-for-trailers-and-extras>).
-- **Jellyfin** reads the same names in lowercase, plus `extras` and `clips`.
-- **Kodi** v21 reads one `Extras` folder, and only with *Ignore video extras
-  on scan* off (<https://kodi.wiki/view/Video_extras>).
+Plex 1.43.5.11029, production's version, and Jellyfin 12.4, the latest, each
+in podman on the desktop, and Kodi 21.3 headless under Xvfb, each with its
+own throwaway configuration, read one scratch folder on a local disk
+(`captures/extras/players/`, with `kodi.sh`). Nothing touched the cluster,
+Plex's production library or the share. The folder:
 
-None tried on this library or its CIFS mount.
+```
+movies/.plexignore                              */raw/
+movies/Night of the Living Dead (1968) {tmdb-10331}/
+  Night of the Living Dead (1968).mkv           60 s
+  movie.nfo                                     added for Kodi, below
+  Behind The Scenes/Making Of.mkv
+  Deleted Scenes/PINKY_AND_THE_BRAIN_D2_disc_title_4.mkv
+  Featurettes/Flurry of Effects.mkv             segment title "Flurry of Effects"
+  Other/GREAT_RACE_B1_t03.mkv                   no segment title
+  Other/LOGICAL_VOLUME_ID_playlist_00083.mkv    segment title "Segment Title Of Playlist 83"
+  Trailers/Theatrical Trailer.mkv
+  raw/.ignore  raw/.nomedia
+  raw/NOTLD {thediscdb-0123456789ABCDEF0123456789ABCDEF}/B1_t00.mkv, disc.json
+```
+
+| | Plex 1.43.5 | Jellyfin 12.4 | Kodi 21.3 |
+|---|---|---|---|
+| the film | matched, `plex://movie/5d77…` | matched, TMDB 10331, IMDb tt0063350 | one movie, from `movie.nfo` |
+| the six extras | all six, under the film, none as a film | all six, under the film, none as a film | none; each logged *"No information found … won't be added"*, with *Ignore video extras* on or off |
+| their kinds | `Trailers` trailer, `Deleted Scenes` deletedScene, `Behind The Scenes` behindTheScenes, `Featurettes` featurette, `Other` other | `Trailers` a local trailer; the rest Featurette, DeletedScene, BehindTheScenes, and `Other` Unknown | |
+| an extra's title | its file name without its extension, segment title or none: `GREAT_RACE_B1_t03`, `LOGICAL_VOLUME_ID_playlist_00083` | the same, except a trailer's: `Theatrical Trailer.mkv` shown as *Theatrical* | |
+| `raw/` | not indexed (`.plexignore`) | not indexed with `.ignore`; without it, `B1_t00.mkv` became a second film | skipped for its `.nomedia` (logged) |
+| `{thediscdb-…}` in a raw folder | unseen | unseen | unseen |
+
+- **Kodi sees extras only in an `Extras/` folder, only with *Ignore video
+  extras on scan* off** (its default is on), and then as a version of the
+  film, not by kind: a copy in `Extras/Kodi Extra.mkv` was listed as the
+  film's *Kodi Extra*, `itemType` 1 in its `videoversion` table. With the
+  setting on, it was skipped like the rest. It never scanned a kind folder
+  as a film, so the layout costs Kodi its extras, not its library.
+- **Kodi needs `movie.nfo` or a scraper to add the film at all**: without
+  either, its local scraper added nothing. Every filed film gets one.
+- **Jellyfin keeps an item once indexed**: after `.ignore` was removed and
+  restored, the raw MKV stayed a film through two rescans and a library
+  recreated, and went only with a fresh database. `.ignore` must be in
+  `raw/` before Jellyfin first scans the folder, which the executor's order
+  gives, sidecars being written in the same filing.
+- **The title is the file name, in both servers**: an extra's segment title
+  is ignored. So TheDiscDB's name has to be in the file name, folded, for a
+  player to show it; the unfolded one is in the tags.
+- **Jellyfin cuts a trailer's name at its last space-separated word**:
+  *Theatrical Trailer* became *Theatrical*, reading ` Trailer` as a suffix.
+  Other kinds kept their full names.
+- **Not tried**: the CIFS mount, production Plex, and Jellyfin's lowercase
+  folder names (`featurettes/`), which this layout doesn't use.
 
 ## Disc identity
 
@@ -391,20 +433,17 @@ movies/Dredd (2012) {tmdb-49049}/
 | 50 | `MOVIE` | `TITLE` `LOGICAL_VOLUME_ID_playlist_00083` |
 
 With a match, the level-50 `TITLE` is TheDiscDB's name, unfolded, and
-`CONTENT_TYPE` its type. The segment title is the level-50 `TITLE`.
+`CONTENT_TYPE` its type. The segment title is the level-50 `TITLE`. Plex
+and Jellyfin show the file name, not either title (*The players*), so the
+file name is the name a person sees, and the tags are for other readers.
 
 ## Phase 1: still to measure
 
-1. **The players.** In a scratch library section, not the production one,
-   a throwaway film folder with one short MKV in `Other/` and one in
-   `Featurettes/`, written by hand as E48 was, one named as the fallback
-   names (`GREAT_RACE_B1_t03.mkv`):
-   - Plex shows each as the film's extra, of its kind, and the title it
-     shows for the fallback name is recorded;
-   - Jellyfin the same, on the throwaway Jellyfin [editions](editions.md)
-     needs too;
-   - Kodi v21's handling recorded, with *Ignore video extras on scan* on
-     and off. If it scans the kind folders as films, that goes to Will.
+1. **Kodi's extras, for Will.** Kodi shows none of the kind folders'
+   extras. Leave it so; or, for Kodi, also put each extra where Kodi reads
+   it, an `Extras/` folder, which Plex doesn't read and Jellyfin reads as
+   kindless; Plex has no setting to read `Extras/`. Measured on the scratch
+   folder (*The players*).
 2. **Matching by film and lengths.** For the 26 library DVD images whose
    film TheDiscDB lists as a DVD, how many one release matches on every
    title's length, and how many two releases tie. Will decides from it.
@@ -451,7 +490,8 @@ The 44 files in the 2024 entries' `extras/` are
   them, checked on the share.
 - In Plex, an extra in `Other/` and one in a kind folder each show as their
   film's extra, of that kind, in a scratch section; Jellyfin likewise;
-  Kodi's handling is in the design.
+  Kodi's handling is in the design. Measured (*The players*); the design
+  takes it in Phase 2.
 - Will has settled the open rows, matching by lengths, and the source, and
   the design states every decision here.
 - Tests show the naming function naming an extra TheDiscDB knows and falling
