@@ -1,15 +1,15 @@
-# extras: named from TheDiscDB, filed by kind where Plex sees them
+# extras: TheDiscDB's disc identity, and extras named and filed from it
 
 ## Opening prompt
 
-> Settle how reelbarrow names and files a film's extras, in two phases with
-> Will between them. Phase 1 measures and proves: which of TheDiscDB's disc
-> ids reelbarrow can compute, how many of this collection's discs it knows,
-> and whether Plex and Jellyfin show an extra filed in a kind folder. Phase 2
-> builds the naming the planner calls. Read `todos/extras.md`, then *Decisions
-> already made* (the two on extras), *Disc identity*, and *Extras* and
-> *Sidecars and embedded metadata* under *Target layout* in `docs/design.md`.
-> Everything on the share is read-only.
+> Make TheDiscDB's content hash reelbarrow's disc identity, migrate what
+> already uses the old ones, and name and file a film's extras from
+> TheDiscDB, or by the fallback where it doesn't know the disc, in the kind
+> folders Plex reads. Read `todos/extras.md`, then *Decisions already made*
+> (the two on extras), *Disc identity*, *The raw copy's record*, and
+> *Extras* and *Sidecars and embedded metadata* under *Target layout* in
+> `docs/design.md`. The share is read-only until the migration's step says
+> otherwise.
 
 ## Why
 
@@ -17,65 +17,67 @@
 `extras/`, and Plex's list of extras folders has no `extras`. Of the 44 MKVs
 in 14 film folders' `extras/`, Plex lists none (E40).
 
-**Will chose how extras are named** (2026-11-11, the decision is in the
-design): TheDiscDB's name and kind where it knows the disc, otherwise a
-name made of the disc's label and the title's number in `Other/`, with
-embedded tags made only of what is known. *Decisions* below refines it. Adding the case photo later, and contributing discs back to
-TheDiscDB, are *Future work*.
+**Will chose how extras are named** (2026-11-11, in the design): TheDiscDB's
+name and kind where it knows the disc, otherwise a name made of the disc's
+label and the title's number, in `Other/`, with embedded tags made only of
+what is known. *Decisions* below refines it.
+
+**Naming from TheDiscDB needs its disc id**, and measuring which of its ids
+reelbarrow can compute (*What was measured*) showed that its content hash
+does everything reelbarrow's own disc ids do, and more. So the disc's
+identity moves to it, here, before anything else is filed under the old
+ones.
 
 This spec comes before [manifest-loop](manifest-loop.md), which plans the
 first films with extras: *The Great Race* (job 29, a DVD, one extra) and *The
 Polar Express* (job 25, a Blu-ray, three extras).
 
-## The boundary with manifest-loop
-
-- **This spec** settles the layout and the names, and builds the function
-  that names one extra. It takes the film, the disc, the title's number and
-  measurements, and TheDiscDB's data, and returns the extra's folder, its
-  file name and its edit (segment title and tags).
-- **manifest-loop** decides which titles are extras, pairs each one with its
-  raw title, calls that function, and plans the renames and `disc.json`.
-
-Until manifest-loop does that, the planner's `extras` check still sends any
-film with titles besides its feature to review.
-
 ## Decisions
 
+Will's, recorded verbatim where he gave words.
+
 - **An extra's name uses the disc's own number where there is one, and
-  MakeMKV's file name otherwise** (Will, 2026-12-01): *"If we can get a real
+  MakeMKV's file name otherwise** (2026-12-01): *"If we can get a real
   track;playlist number that's critically best. Otherwise, using MakeMKV's
   raw file name as the fallback convention is fine with me."*
-- **Old jobs' title numbers aren't recovered** (Will, 2026-12-02): *"For
-  now then, we're not going to attempt to recover old job's title
-  numbers."* ARM's job logs might hold them for a DVD ripped before the raw
-  copy's record. Reading them would be a backfill in the deployment
-  repository, like the one that gave Blu-ray jobs 7, 8, 23, 25 and 27 their
-  records. reelbarrow doesn't read ARM's logs: its input is the manifest.
-- **A TheDiscDB match needs the disc's id, by default** (Will, 2026-12-02,
-  choosing *"c, with a as the default"*). A title takes TheDiscDB's name
-  and type only when the disc matches by an id, and the title agrees in its
-  number and in its length within a second (TheDiscDB keeps whole seconds).
-  Matching by the film and its titles' lengths is decided once Phase 1 has
-  counted what each rule would match. Until then it isn't a match. The
-  fallback is always safe, so it never sends a plan to review; a wrong name
-  from a wrong match is a misfile (*Confidence*).
-- **TheDiscDB's types map to Plex's folders** (Will, 2026-12-02: *"we need
-  to have a mapping from TheDiscDB's types to Plex's types, so we know what
-  folders to file them in"*). The mapping is in *Types to folders*; its
-  open rows are for Will.
+- **Old jobs' title numbers aren't recovered** (2026-12-02): *"For now
+  then, we're not going to attempt to recover old job's title numbers."*
+  ARM's job logs might hold them for a DVD ripped before the raw copy's
+  record; reelbarrow doesn't read ARM's logs, its input being the manifest.
+- **A TheDiscDB match needs the disc's id, by default** (2026-12-02, *"c,
+  with a as the default"*). A title takes TheDiscDB's name and type only
+  when the disc matches by its content hash, and the title agrees in its
+  number and in its length within a second (TheDiscDB keeps whole
+  seconds). Matching by the film and its titles' lengths is Will's to
+  decide from Phase 1's counts; until then it isn't a match. The fallback
+  is always safe, so it never sends a plan to review; a wrong name from a
+  wrong match is a misfile (*Confidence*).
+- **TheDiscDB's types map to Plex's folders** (2026-12-02: *"we need to
+  have a mapping from TheDiscDB's types to Plex's types, so we know what
+  folders to file them in"*). See *Types to folders*.
 - **The fallback name is the label and the number, the number named for
-  its numbering** (Will, 2026-12-02, choosing option B, *"Leading zeroes
-  are fine"*): `<label>_disc_title_<n>.mkv`, `<label>_playlist_<nnnnn>.mkv`
-  or `<label>_<MakeMKV's stem>.mkv`. The film's name isn't in it, since the
-  file is filed inside its film's folder. `title_<n>`, the 2026-11-11 form,
-  would read as ARM's `title_N.mkv`, HandBrake's number.
-- **The disc's id isn't in the name; two names that meet send the plan to
-  review** (Will, 2026-12-02, choosing option C, *"Unless there are any
-  other options to identify a 'disc number'"*). None was found (*A disc's
-  number in a set*).
-- **An extra's tags hold its film at 70 and itself at 50** (Will,
-  2026-12-02, choosing option B), as an episode's hold its show at 70.
-  See *Tags*.
+  its numbering** (2026-12-02, option B, *"Leading zeroes are fine"*):
+  `<label>_disc_title_<n>.mkv`, `<label>_playlist_<nnnnn>.mkv`, or
+  `<label>_<MakeMKV's stem>.mkv`. `title_<n>`, the 2026-11-11 form, would
+  read as ARM's `title_N.mkv`, HandBrake's number.
+- **The disc's id isn't in an extra's name; two names that meet send the
+  plan to review** (2026-12-02, option C, *"Unless there are any other
+  options to identify a 'disc number'"*). None was found (*A disc's number
+  in a set*).
+- **An extra's tags hold its film at 70 and itself at 50** (2026-12-02,
+  option B), as an episode's hold its show at 70. See *Examples*.
+- **TheDiscDB's content hash is the disc's identity, computed at rip time
+  from now on; ARM's CRC64 stands in only where no content hash exists**
+  (2026-12-03, choosing *"options 2 & 3 together"*). *"A migration is
+  acceptable. We're still forming the system, now is the time to build the
+  right thing."* It is folded into this spec, not one of its own (*"We can
+  fold all of this into the present spec."*).
+- **The raw folder's tag is `{thediscdb-<hash>}`** (2026-12-03: *"`thediscdb`
+  as the prefix please"*). A disc with no content hash keeps
+  `{dvd-<crc64>}`.
+- **The migration is planned here, and old rips may be migrated too**
+  (2026-12-03: *"Include plans in the spec for a migration. If useful, we
+  can also consider migrate old rips"*).
 
 ## Three numberings
 
@@ -96,244 +98,270 @@ spec.
   between rips of the same disc, and the exporter replaces it with the
   transcode's path, so it never names anything in the library.
 
-## What is known
+## What was measured
 
-### Players, read from their documentation (2026-11-11)
+Scripts and results are in `captures/extras/`, each result checksummed in
+the pod and after the copy.
 
-- **Plex** reads these folders for extras: `Behind The Scenes`,
-  `Deleted Scenes`, `Featurettes`, `Interviews`, `Scenes`, `Shorts`,
-  `Trailers` and `Other`. It also reads a suffix such as `-featurette` on a
-  file beside the film
+### TheDiscDB's data (2026-12-02)
+
+<https://github.com/TheDiscDb/data>, MIT-licensed, read at commit `9586ddb`
+(2026-11-29); its JSON alone is 263 MB, its images make it 1.7 GB.
+
+- **7,071 disc files** under `data/movie`, `data/series` and `data/sets`,
+  as `<Title (Year)>/<release>/discNN.json`: 4,396 Blu-ray, 1,517 DVD,
+  1,158 UHD. 6,514 carry a `ContentHash`. 817 also have a newer
+  `discNN.odm.json` in a published format, the *optical-disc-manifest*
+  v1, which lists its identifiers by kind and every file's size; it is
+  where the data is heading, ImportBuddy, which wrote the older files,
+  having been retired.
+- **A title** has a `SourceFile`, a `Duration` in whole seconds, and an
+  `Item` with its `Title` and `Type`, null where nobody labelled it
+  (266,991 of 322,418). A DVD title's source is its title number (`01`); a
+  Blu-ray title's is a playlist (`00083.mpls`) or a single clip
+  (`00086.m2ts`).
+- **The labelled types:** `Episode` 17,973, `Extra` 17,653,
+  `DeletedScene` 5,758, `Trailer` 4,129, `MainMovie` 3,714, `Featurette`
+  3,072, `Other` 1,752, `Interview` 545, `Short` 367, `Music` 315, `Scene`
+  149.
+- **One content hash can be several disc files**: 97 of its 6,416 hashes
+  are. Pacific Rim's matches a 2014 Blu-ray and a Mexican 3D release, which
+  label one 62-minute playlist `Featurette` and `Extra`.
+- **An index** of content hash to labelled titles is 3.7 MB, 0.9 MB
+  compressed. Its site also serves a rate-limited GraphQL API.
+
+### Its ids (2026-12-02)
+
+The *optical-disc-manifest* specification
+(<https://github.com/TheDiscDb/optical-disc-manifest>, section 4) defines
+them:
+
+| id | from |
+|---|---|
+| `thediscdb-content-hash`, its lookup key | MD5 over each media file's size as an 8-byte little-endian integer, sorted by bare file name: `BDMV/STREAM/*.m2ts` (not `BACKUP/`, not `.ssif`), or a DVD's `VIDEO_TS/*.VOB`, `.IFO`, `.BUP`. Uppercase hex |
+| `matrix256` | SHA-256 over every file's path and size |
+| `aacs-disc-id` | SHA-1 of `AACS/Unit_Key_RO.inf` |
+| `dvd-disc-id` | libdvdread's `DVDDiscID()`, MD5 of the first IFOs |
+
+### Every raw copy on the share (2026-12-02/03)
+
+Each id computed in the reelbarrow pod, read-only, for every Blu-ray backup,
+DVD image and `VIDEO_TS` folder under `import/`, `movies/` and `shows/`:
+87 Blu-ray backups, 158 images, 1 folder. 20 images, all outside ARM's
+`raw/`, couldn't be read, being UDF without ISO 9660; libdvdread reads
+them, and the reader has to.
+
+- **A Blu-ray's content hash can be computed from its `.clpi` files.**
+  Each clip's `.clpi` gives its packet count, and 192 bytes a packet is
+  its `.m2ts`'s size (ARM's patch checks a backup's sizes so). On all 74
+  complete backups every clip agreed, and the hash from the `.clpi`s equals
+  the hash from the `.m2ts`s. On the 13 partial backups it gives the
+  complete copy's hash: the 0.4 GB `raw/The-Polar-Express` joins the
+  misnamed Mary-Kate folder, the partial Scott Pilgrim, X-Men and Downton
+  Abbey copies their whole twins.
+- **It divides the 87 backups into the same 74 discs the nav hash does**,
+  none split, none merged. So it can replace the nav hash as the Blu-ray's
+  identity.
+- **A DVD's content hash** is computed from the sizes in the image's
+  directory, which MakeMKV writes first, so a partial image should still
+  give the whole disc's. No partial image was at hand: unmeasured.
+- **libdvdread's DVD id isn't stable across our images of one disc**: two
+  Robin Hood images of one content hash have different ones, and so do two
+  of its bonus disc. Matching by it found nothing. The DVD ids here were
+  checked against libdvdread itself on four images.
+- **`AACS/Unit_Key_RO.inf` survives in every backup**, in `MAKEMKV/AACS/`,
+  but only 3 backups matched by it, TheDiscDB's older files not recording
+  it.
+- **An MKV-only DVD has no content hash**: its `VIDEO_TS` sizes weren't
+  kept. That is every DVD ripped before 2026-10-21, and in ARM's `raw/` 79
+  of 162 non-empty folders.
+
+### What TheDiscDB knows of it (2026-12-03)
+
+By content hash, counting each disc once:
+
+| raw copies | discs | in TheDiscDB |
+|---|---|---|
+| Blu-ray backups (hash from `.clpi`s) | 74 | **42**: Dredd, both Dark Knight discs, Dark Knight Rises and its bonus disc, Batman Begins, Alien, Skyfall, Quantum of Solace, Casino Royale, Howl's, The Mummy and The Mummy Returns, 20 Downton Abbey discs… |
+| DVD images | 134 | **3**: The Princess Bride, Fellowship of the Ring discs 1 and 2 |
+| MKV-only DVDs | 79 folders | none can be looked up |
+
+- **None of the fixtures table's discs is known**: not the Rescuers or Polar
+  Express Blu-rays, nor the Pinky and the Brain, Shrek the Third or Robin
+  Hood images. Of the table's films, TheDiscDB lists other releases of
+  Polar Express, Field of Dreams, Robin Hood, Shrek the Third and Le Mans,
+  and nothing of The Great Race, Hallelujah Trail, The Rescuers, Around the
+  World in 80 Days, Monte Carlo or Bust! or Tweety.
+- **26 DVD images in the library are of films TheDiscDB lists as DVDs, with
+  no hash matching**: other pressings or regions, presumably. They are what
+  a match by film and lengths would try to name.
+- **Its names against our titles**, on the 41 Blu-ray copies matched before
+  the `.clpi` hash: of 511 labelled titles, 169 agree with our playlist by
+  number and length within a second, and 272 are a clip that exactly one of
+  our playlists plays alone, at its length. 441, 86%, would take
+  TheDiscDB's name. 23 have the playlist's number but not its length
+  (Downton Abbey's `00008.mpls`, 901 s, is 90 s there), and 45 are clips
+  played alone by several playlists or by none: those fall back.
+
+### Players, from their documentation (2026-11-11)
+
+- **Plex** reads `Behind The Scenes`, `Deleted Scenes`, `Featurettes`,
+  `Interviews`, `Scenes`, `Shorts`, `Trailers` and `Other`, or a suffix
+  such as `-featurette` on a file beside the film
   (<https://support.plex.tv/articles/local-files-for-trailers-and-extras>).
 - **Jellyfin** reads the same names in lowercase, plus `extras` and `clips`.
-- **Kodi** v21 reads a single `Extras` folder, and only with *Ignore video
-  extras on scan* turned off (<https://kodi.wiki/view/Video_extras>).
+- **Kodi** v21 reads one `Extras` folder, and only with *Ignore video extras
+  on scan* off (<https://kodi.wiki/view/Video_extras>).
 
-None of these has been tried on this library or its CIFS mount.
+None tried on this library or its CIFS mount.
 
-### TheDiscDB, read from its data repository (2026-12-02)
+## Disc identity
 
-The data is <https://github.com/TheDiscDb/data>, MIT-licensed, at commit
-`9586ddb` (2026-11-29). A copy of its JSON alone, 263 MB, is in
-`captures/extras/thediscdb/`. Its images make the full repository 1.7 GB.
+**A disc is known by TheDiscDB's content hash.** For a Blu-ray it is
+computed from the `.clpi`s, so a partial backup is known as its disc; for a
+DVD, from the `VIDEO_TS` file sizes on the disc or in its image. **ARM's
+CRC64 stands in only for a DVD with neither**, a rip that kept only MKVs.
 
-- **It is under `data/movie`, `data/series` and `data/sets`**, as
-  `<Title (Year)>/<release>/discNN.json`. Each release has a `release.json`
-  holding its UPC, year and locale.
-- **7,071 disc files**: 4,396 Blu-ray (its `Format` is spelled `Blu-ray`,
-  `Blu-Ray` or `blu-ray`), 1,517 DVD and 1,158 UHD.
-  - 5,152 have a `GlobalDiscId` and 6,514 a `ContentHash`.
-  - 268 have a `Fingerprint`, which is the Matrix256 hash of each file's
-    relative path and size.
-  - 549 have none of these, so nothing but their titles can match them.
-- **817 discs also have a newer `discNN.odm.json`**, which follows a
-  published schema (*optical-disc-manifest*, version 1). It holds:
-  - the disc's identifiers by kind: `dvd-disc-id`, `aacs-disc-id`,
-    `matrix256` and `thediscdb-content-hash`;
-  - every file's path and size;
-  - its titles, each with its source path, its length in seconds and its
-    chapters.
+- **At rip time**, the deployment's ARM patch computes it from the disc,
+  beside the CRC64 it computes already, so every rip has one, an MKV-only
+  rip included, and records it in the raw copy's record.
+- **The exporter** carries it into the manifest's `disc` as
+  `thediscdb_content_hash`. The manifest's `crc64` stays, as ARM's own
+  record.
+- **reelbarrow computes it from the raw copy** where the manifest lacks
+  it: every job ripped before the patch. The planner compares the two where
+  both exist, and a mismatch sends the plan to review.
+- **The raw folder** is `<label> {thediscdb-<hash>}`, the full 32 hex
+  digits; a disc with no content hash keeps `<label> {dvd-<crc64>}`.
+  TheDiscDB's hash is uppercase hex; the tag keeps it so, so it can be
+  searched for as it is there.
+- **`disc.json`** holds the content hash, and the CRC64 where ARM gave one.
+- **The nav hash** (`analysis.bluray.hashes`) is retired: the content hash
+  divides the share's backups exactly as it does. The listing hash, which
+  told a partial copy from a whole one, is covered by `raw.check`.
 
-  ImportBuddy, the tool that wrote the older files, has been retired, so the
-  newer format is where the data is heading.
-- **A title** has a `SourceFile`, a `SegmentMap`, a `Duration` in whole
-  seconds (`1:39:54`), a `Size`, and an `Item` holding its `Title` and
-  `Type`. `Item` is null where nobody labelled the title, which is 266,991
-  of 322,418 titles.
-  - A DVD title's source is its title number (`01`).
-  - A Blu-ray title's source is either a playlist (`00083.mpls`) or a single
-    clip (`00086.m2ts`). On the Polar Express Blu-ray below, 2 of its 20
-    extras are playlists and 18 are clips.
-  - ARM's transcodes are numbered by playlist, so an extra listed by its
-    clip can be matched only through a playlist that plays that one clip.
-    `analysis.bluray.playlists` already reads which clips each playlist
-    plays.
-- **The labelled titles' types:**
+A content hash is a hash of sizes alone, so two different discs could share
+one. None of the share's 74 Blu-ray discs do. A collision would show as two
+discs whose titles differ under one hash; the planner treats a disc whose
+structure (its playlists' or titles' lengths) differs from another filed
+under the same hash as a different disc, and sends it to review.
 
-  | type | titles |
-  |---|---|
-  | `Episode` | 17,973 |
-  | `Extra` | 17,653 |
-  | `DeletedScene` | 5,758 |
-  | `Trailer` | 4,129 |
-  | `MainMovie` | 3,714 |
-  | `Featurette` | 3,072 |
-  | `Other` | 1,752 |
-  | `Interview` | 545 |
-  | `Short` | 367 |
-  | `Music` | 315 |
-  | `Scene` | 149 |
+## The migration
 
-  `Extra`, the generic type, is the most common label after `Episode`, so how
-  it maps decides where most extras go.
+Each step is a pull request of its own, in order. Nothing is filed under a
+new id before its step lands.
 
-### The fixtures table's films, by name (2026-12-02)
+1. **reelbarrow computes the content hash** from a Blu-ray backup's `.clpi`s
+   and from a DVD image or `VIDEO_TS` folder, reading UDF images as
+   libdvdread does. Tests on the synthetic image in `tests/fixtures/dvd/`
+   and on `.clpi` fixtures, with one partial backup.
+2. **The manifest and `disc.json` gain `thediscdb_content_hash`**; the
+   schemas are regenerated. The exporter passes it on from the raw copy's
+   record when the record has it.
+3. **The deployment's ARM patch records it at rip time** (the deployment
+   repository's change, asked for here): from the mounted disc, as pydvdid
+   reads it for the CRC64, into the raw copy's record. Verified on one DVD
+   and one Blu-ray rip, against reelbarrow's computation from the raw copy.
+4. **The planner names raw folders by it**, and falls back to
+   `{dvd-<crc64>}`. Every fixture and test that names a raw folder changes.
+5. **Job 34's filed raw folder is renamed** to the form step 4 gives it, its
+   `disc.json` rewritten to hold the hash, by one deliberate run, dry first.
+   Job 34 is an MKV-only DVD, so its folder is expected to keep
+   `{dvd-ef68a3c769a42a4f}`; then only `disc.json` changes, gaining nothing,
+   and this step is a check that nothing else changes.
+6. **The design's *Disc identity*, the flowchart, *Target layout*'s examples
+   and the manifest's documentation** are rewritten to say it.
 
-Matching by name gives an upper bound only: a release listed under the film
-need not be the disc that was ripped.
+**Old rips**, as Will invited:
 
-- **TheDiscDB lists some release of 5 of the table's films:**
-  - *The Polar Express*: two 2006 DVDs, each with 1 extra labelled, and a
-    2022 4K set whose Blu-ray (*Bluray + Bonus*) has 20.
-  - *Field of Dreams*: a 2012 DVD with 3 extras labelled.
-  - *Robin Hood (2010)*: only a 2018 4K set.
-  - *Shrek the Third*: a 2018 DVD with 27 extras labelled.
-  - *Le Mans*.
-- **It lists none of these:** *The Great Race*, *The Hallelujah Trail*,
-  *The Rescuers*, *Around the World in 80 Days*, *Monte Carlo or Bust!* and
-  *The Sylvester & Tweety Mysteries*.
-- *The Great Race*, the first film manifest-loop plans with an extra, will
-  therefore take the fallback.
+- **Blu-ray backups and DVD images in ARM's `raw/`** (74 backups of 61
+  discs, and 9 images) need nothing: reelbarrow computes their hash when it plans them.
+- **MKV-only DVDs** (79 folders in ARM's `raw/`, and every DVD in the
+  fixtures table) can gain a content hash only by being ripped again, now
+  that ARM records it. Not proposed: a re-rip is a person's time at the
+  drive. Where one is re-ripped anyway, the new job's image supersedes the
+  old MKVs as the raw copy.
+- **The library's 2024 entries** keep flat `raw/` folders with no
+  `disc.json`. Their 4 Blu-ray backups, 108 images (12 of them UDF) and 1
+  `VIDEO_TS` folder get content hashes
+  when [library-conformance](library-conformance.md) gives them disc
+  folders; that spec is told so.
 
-### What the share says about the fallback (2026-12-02)
+## Extras
 
-- **A label doesn't always tell a disc apart.** Job 24's Polar Express
-  Blu-ray has the label `LOGICAL_VOLUME_ID`
-  (`tests/fixtures/manifests/backfilled-bluray-misidentified`), and 48 other
-  folders in `raw/` have that name with a suffix. Its extras' fallback names
-  are `LOGICAL_VOLUME_ID_playlist_<nnnnn>.mkv`, which say nothing about the
-  disc but are filed inside the film's folder.
-- **A DVD ripped before the raw copy's record has no disc number for its
-  transcodes.** That covers every DVD in the fixtures table, *The Great
-  Race* included. The manifest has no `titles`, and these discs have no
-  image to read a `disc_title` from. By the decisions above, their extras
-  are named by MakeMKV's file name.
+### The boundary with manifest-loop
 
-## Not known
+- **This spec** builds the function that names one extra: given the film,
+  the disc, the title's number and measurements, and TheDiscDB's data, it
+  gives the extra's folder, file name and edit (segment title and tags).
+- **manifest-loop** decides which titles are extras, pairs each with its raw
+  title, calls the function, and plans the renames and `disc.json`.
 
-- **Which of TheDiscDB's DVD ids reelbarrow can compute.**
-  - `GlobalDiscId` / `dvd-disc-id` is 128 bits, and ARM's pydvdid CRC64 is
-    64 bits, so the two aren't the same value.
-  - The guess is libdvdread's `DVDDiscID`, the MD5 of the disc's first IFO
-    files. That would need an image, which none of the table's DVDs has.
-  - Read TheDiscDB's own source to find out how it computes the id, and how
-    it computes `ContentHash`.
-- **Whether a Blu-ray backup matches.** ARM moves `AACS/` into `MAKEMKV/`, so
-  a Matrix256 hash over every file probably differs from TheDiscDB's. Some
-  ways round that:
-  - Compare the file list (paths and sizes) under `BDMV/` with an
-    `.odm.json`'s directly.
-  - Compute `aacs-disc-id` from what `MAKEMKV/` keeps.
-  - Find out what `ContentHash` is computed from.
-- **Whether a DVD's title numbers there are `lsdvd`'s**, which are the
-  manifest's `disc_title`.
-- **How many of the collection's discs it knows by identity**, as opposed to
-  by name.
-- **Whether Plex and Jellyfin show an extra in a kind folder over the CIFS
-  mount**, and what Kodi does with one.
+Until then the planner's `extras` check still sends any film with titles
+besides its feature to review.
 
-## Phase 1: measure, prove, propose
+### Types to folders
 
-Nothing in this phase changes reelbarrow's behaviour or the share.
-
-1. **Disc ids.** For each kind of id, find out how TheDiscDB computes it
-   (from its source or its site), and whether reelbarrow can compute it from:
-   - a DVD image (job 76's, or the Shrek ISO's);
-   - a DVD kept as MKVs;
-   - a Blu-ray backup (job 25's or job 83's).
-
-   Test each on a disc TheDiscDB holds, where there is one. Run in the pod
-   and copy out only the results (*Testing*, layer 1).
-2. **Where reelbarrow reads the data from.** Choose between:
-   - a pinned commit, built into a small index that ships with the image or
-     is fetched at startup;
-   - TheDiscDB's website or API, recording each reply as TMDB's are.
-
-   Weigh tests that run without the network, the image's size, how fresh the
-   data is, and keeping the MIT notice. A test fixture is the matched disc's
-   record cut down to the fields the naming reads.
-3. **Coverage.** Look up every disc in the fixtures table and every
-   non-empty folder in the raw backlog. Count how many TheDiscDB knows by
-   identity and how many only by name, and how many of each disc's titles
-   are named. Record the counts here.
-4. **The players.** In a scratch library section, not the production one,
-   make a throwaway film folder holding one short MKV in `Other/` and one in
-   `Featurettes/`. Write them by hand, outside reelbarrow, as E48 did. Then:
-   - check that Plex shows each one as the film's extra, of its kind;
-   - check that Jellyfin does the same, using the throwaway Jellyfin that
-     [editions](editions.md) needs too;
-   - record what Kodi v21 shows with its default settings, and with *Ignore
-     video extras on scan* off;
-   - name the files as the fallback would (`GREAT_RACE_B1_t03.mkv`) and
-     record the title each player shows for them.
-
-   If Kodi scans the kind folders as films, that is a portability problem.
-   Take it to Will rather than settling it here.
-5. **Matching by film and lengths.** From the coverage counts, show Will
-   how many more discs a match by the film and its titles' lengths would
-   name than a match by id, and on how many of those two releases tie. He
-   decides whether it counts as a match.
-6. **The mapping's open rows**, below, put to Will with the counts and
-   examples from the coverage.
-
-## Types to folders
-
-Each of TheDiscDB's types and the Plex folder it files into. The settled
-rows are the one-to-one ones.
-
-| TheDiscDB | titles | folder |
-|---|---|---|
-| `Featurette` | 3,072 | `Featurettes` |
-| `DeletedScene` | 5,758 | `Deleted Scenes` |
-| `Trailer` | 4,129 | `Trailers` |
-| `Interview` | 545 | `Interviews` |
-| `Scene` | 149 | `Scenes` |
-| `Short` | 367 | `Shorts` |
-| `Other` | 1,752 | `Other` |
-| unlabelled, or no match | 266,991 | `Other` |
-| `Extra` | 17,653 | **open** |
-| `Music` | 315 | **open** |
-| `MainMovie`, `Episode`, on a film's disc | | **open** |
+| TheDiscDB | folder |
+|---|---|
+| `Featurette` | `Featurettes` |
+| `DeletedScene` | `Deleted Scenes` |
+| `Trailer` | `Trailers` |
+| `Interview` | `Interviews` |
+| `Scene` | `Scenes` |
+| `Short` | `Shorts` |
+| `Other`, unlabelled, or no match | `Other` |
+| `Extra` | **open** |
+| `Music` | **open** |
+| `MainMovie`, `Episode`, on a film's disc | **open** |
 
 The open rows, for Will:
 
-- **`Extra`** is TheDiscDB's generic type, used more than all the specific
-  ones together. Every extra on the Polar Express Blu-ray is one: *Flurry
-  of Effects*, *A Genuine Ticket to Ride*, *Behind The Scenes of
-  "Believe"*. The choices: `Other`, which says no more than the type does;
-  `Featurettes`, which most of them are; or a guess from the name, else
-  `Other`.
-- **`Music`** holds songs and performances: Polar Express's deleted song
-  and a concert. `Other` or `Featurettes`.
+- **`Extra`** is TheDiscDB's generic type, more used than all the specific
+  ones together, and 233 of the 511 labelled titles on our matched discs.
+  Every extra on the Polar Express 4K set's Blu-ray is one. `Other`, which
+  says no more than the type does; `Featurettes`, which most of them are;
+  or a guess from the name, else `Other`.
+- **`Music`**: songs and performances. `Other` or `Featurettes`.
 - **`MainMovie` or `Episode`** on a film's disc, other than the feature, may
-  be a second film (*The Rescuers*, case 6). The proposal: not an extra, so
-  the plan goes to review.
+  be a second film (case 6). The proposal: not an extra; review.
 
-Plex has a `Behind The Scenes` folder that no TheDiscDB type maps to, so it
-holds nothing unless a guess from the name fills it.
+Plex's `Behind The Scenes` has no TheDiscDB type, so it holds nothing unless
+a guess from the name fills it.
 
-## A disc's number in a set
+### Which match, where TheDiscDB has several
 
-Will asked whether anything else identifies a disc within a set, so that two
-discs with one label don't meet. Nothing reliable does:
+A content hash with several disc files in TheDiscDB is a match only for the
+titles on which they agree; where they disagree, as Pacific Rim's
+`Featurette` and `Extra`, the title falls back. Proposed; for Will.
 
-- **The label often holds it already**: `SYLVESTER_TWEETY_MYSTERY_D1`,
-  `DOWNTON_ABBEY_SEASON_2_D2`. Where it does, the names don't meet.
-- **TheDiscDB numbers a release's discs** (`disc01`, `disc02`), but only for
-  a disc it matches, and then each extra takes TheDiscDB's name instead.
-- **ARM records none.** Its title for the disc is the film, and MakeMKV's
-  `B1` in `B1_t03` is MakeMKV's, not a disc number.
-- **The disc's id** tells discs apart, but Will chose not to put it in the
-  name.
+### A disc's number in a set
 
-So two extras whose names meet, the same label and the same number, send
-the plan to review. The library check already refuses a target that
-exists; the naming adds the same check between the extras of one plan, and
-between two discs filed into one film.
+Nothing reliable numbers a disc within a set, so that two discs with one
+label don't meet:
 
-## Examples
+- **The label often holds it**: `SYLVESTER_TWEETY_MYSTERY_D1`,
+  `DOWNTON_ABBEY_SEASON_2_D2`.
+- **TheDiscDB numbers a release's discs** (`disc01`), but only for a disc
+  it matches, whose extras then take its names.
+- **ARM records none.** MakeMKV's `B1` in `B1_t03` is MakeMKV's.
+
+So two extras whose names meet send the plan to review: between the extras
+of one plan, and between two discs filed into one film.
+
+### Examples
 
 **Fallback names.** The label is folded as `reelbarrow.names` folds every
-name. The number takes the field name `disc.json` holds it under:
+name; the number takes the field name `disc.json` holds it under:
 
 | what is known | name |
 |---|---|
 | a DVD's `disc_title` | `PINKY_AND_THE_BRAIN_D2_disc_title_4.mkv` |
 | a Blu-ray's `playlist` | `LOGICAL_VOLUME_ID_playlist_00083.mkv` |
-| only the `extracted` MKV, a DVD ripped before the raw copy's record | `<label>_B1_t03.mkv` |
+| only the `extracted` MKV | `<label>_B1_t03.mkv` |
 
-**The Polar Express, job 25, with no match.** The film has three extras;
-one is shown.
+**The Polar Express, job 25**, unknown to TheDiscDB. One of its three
+extras shown:
 
 ```
 movies/The Polar Express (2004) {tmdb-5255}/
@@ -341,67 +369,90 @@ movies/The Polar Express (2004) {tmdb-5255}/
   Other/
     LOGICAL_VOLUME_ID_playlist_00083.mkv
   raw/
-    LOGICAL_VOLUME_ID {bd-<nav hash>}/
+    LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/
       disc.json
 ```
 
-If TheDiscDB matched it, the extra would be:
+**Dredd, as the backlog would file it**, known to TheDiscDB:
 
 ```
-  <its folder for Extra>/
-    Flurry of Effects.mkv
+movies/Dredd (2012) {tmdb-49049}/
+  Featurettes/
+    <TheDiscDB's name, folded>.mkv
+  raw/
+    <label> {thediscdb-<its hash>}/
 ```
 
-TheDiscDB's names are folded as every name is, and the file takes its
-extension.
-
-**Tags**, for that extra with no match:
+**Tags**, for Polar Express's extra:
 
 | level | type | tags |
 |---|---|---|
 | 70 | `COLLECTION` | `TITLE` *The Polar Express*, `IMDB` `tt0338348`, `TMDB` `movie/5255` |
 | 50 | `MOVIE` | `TITLE` `LOGICAL_VOLUME_ID_playlist_00083` |
 
-With a match, the level-50 `TITLE` is *Flurry of Effects*, unfolded, and
-`CONTENT_TYPE` is TheDiscDB's type, `Extra`. The segment title, which
-players show as the file's name, is the level-50 `TITLE`. The 70's are the
-feature's tags at 50 (*Sidecars and embedded metadata*), without
-`DATE_RELEASED`.
+With a match, the level-50 `TITLE` is TheDiscDB's name, unfolded, and
+`CONTENT_TYPE` its type. The segment title is the level-50 `TITLE`.
+
+## Phase 1: still to measure
+
+1. **The players.** In a scratch library section, not the production one,
+   a throwaway film folder with one short MKV in `Other/` and one in
+   `Featurettes/`, written by hand as E48 was, one named as the fallback
+   names (`GREAT_RACE_B1_t03.mkv`):
+   - Plex shows each as the film's extra, of its kind, and the title it
+     shows for the fallback name is recorded;
+   - Jellyfin the same, on the throwaway Jellyfin [editions](editions.md)
+     needs too;
+   - Kodi v21's handling recorded, with *Ignore video extras on scan* on
+     and off. If it scans the kind folders as films, that goes to Will.
+2. **Matching by film and lengths.** For the 26 library DVD images whose
+   film TheDiscDB lists as a DVD, how many one release matches on every
+   title's length, and how many two releases tie. Will decides from it.
+3. **Where reelbarrow reads TheDiscDB from.** The proposal: an index of the
+   pinned commit (content hash to titles, 0.9 MB compressed) built into the
+   image, with its MIT notice, refreshed by a pull request that moves the
+   pin; tests read trimmed fixtures of it. The API, recorded as TMDB's
+   replies are, is the alternative. For Will.
+4. **A partial DVD image's content hash** equals its whole copy's, on one
+   made by truncating a copy of an image outside the share.
 
 ## Phase 2: build
 
-Once Will has settled the open rows and matching by lengths:
+Once the migration's steps 1 and 2 have landed and Will has settled the open
+rows, matching by lengths, and the source:
 
-- A module that reads the chosen data source, matches a disc by the ids
-  Phase 1 found computable, and gives each title's name and type. Its tests
-  use trimmed fixtures of the matched discs.
-- The naming function from *The boundary with manifest-loop*, covering the
-  agreed rules. Its tests cover:
-  - a title TheDiscDB names, by playlist and by a clip played by one
-    playlist;
-  - a title whose length disagrees with TheDiscDB's, which falls back;
+- A module reading the chosen source: a disc's titles by content hash, a
+  title's name and type.
+- The naming function from *The boundary with manifest-loop*. Its tests
+  cover:
+  - a title TheDiscDB names, by playlist and by a clip one playlist plays
+    alone;
+  - a title whose length disagrees, which falls back;
+  - a hash TheDiscDB holds twice, agreeing and disagreeing;
   - a disc it doesn't know;
   - a DVD with no disc number, named by its MKV;
   - a Blu-ray named by its playlist, leading zeros kept;
-  - two extras whose names meet, on one disc or on two discs filed into one
-    film, which send the plan to review.
-- The design's *Extras* section rewritten to say what was settled and
-  measured. Its *Experiments* table gains the Phase 1 measurements.
-- `disc.json` needs no change: a filed extra's `transcode` is its path in its
-  kind folder, which manifest-loop records.
+  - two extras whose names meet, which send the plan to review.
+- The design's *Extras* section rewritten to state what was settled, and
+  its *Experiments* table gaining this spec's measurements.
 
 The 44 files in the 2024 entries' `extras/` are
 [library-conformance](library-conformance.md)'s to move.
 
 ## Done when
 
-- This spec records, for the fixtures table and the raw backlog, how many
-  discs TheDiscDB knows by identity, how many only by name, and how many of
-  their titles it names.
-- In Plex, one extra filed in `Other/` and one in a kind folder each show as
-  their film's extra, of that kind, in a scratch section. Jellyfin shows the
-  same. Kodi's handling is recorded in the design.
-- Will has settled the open rows of *Types to folders* and matching by
-  lengths, and the design's *Extras* section states every decision here.
+- reelbarrow computes the content hash from a Blu-ray backup, a DVD image
+  and a `VIDEO_TS` folder, and on the share its values equal those in
+  `captures/extras/` for every copy.
+- A DVD and a Blu-ray ripped after the deployment's patch carry the content
+  hash in their manifests, equal to reelbarrow's from the raw copy.
+- Raw folders are planned as `{thediscdb-<hash>}`, or `{dvd-<crc64>}` with
+  no hash, and job 34's filed folder and `disc.json` are as step 5 leaves
+  them, checked on the share.
+- In Plex, an extra in `Other/` and one in a kind folder each show as their
+  film's extra, of that kind, in a scratch section; Jellyfin likewise;
+  Kodi's handling is in the design.
+- Will has settled the open rows, matching by lengths, and the source, and
+  the design states every decision here.
 - Tests show the naming function naming an extra TheDiscDB knows and falling
   back for each case in Phase 2's list.
