@@ -327,7 +327,9 @@ new id before its step lands.
    share, see *reelbarrow's own*.
 2. **The manifest and `disc.json` gain `thediscdb_content_hash`**; the
    schemas are regenerated. The exporter passes it on from the raw copy's
-   record when the record has it.
+   record when the record has it. **Done**: `disc.thediscdb_content_hash`,
+   left out when not recorded, from the record's top-level
+   `thediscdb_content_hash` (*The raw copy's record*, in the design).
 3. **The deployment's ARM patch records it at rip time** (the deployment
    repository's change, asked for here): from the mounted disc, as pydvdid
    reads it for the CRC64, into the raw copy's record. Verified on one DVD

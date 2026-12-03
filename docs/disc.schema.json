@@ -69,6 +69,13 @@
           "default": null,
           "description": "A DVD's pydvdid CRC64; null for any other disc.",
           "title": "Crc64"
+        },
+        "thediscdb_content_hash": {
+          "default": null,
+          "description": "TheDiscDB's content hash, from the disc as it was ripped (optical-disc-manifest v1, section 4.1): the disc's identity. Left out: not recorded, as for every job before the producer computed it.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Thediscdb Content Hash",
+          "type": "string"
         }
       },
       "title": "Disc",

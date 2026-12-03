@@ -311,9 +311,11 @@ by name. The deployment patches ARM to record those facts as the job runs, in
 ARM's own database, in a table of the patch's, `reelbarrow_raw_copy`, one JSON
 document a job. The document is the manifest's `raw` and `titles` already, in
 ARM's container's paths, each title also holding `handbrake_title`, the
-number HandBrake and ARM's moves know it by and the patch's key for it. The
-exporter translates the paths, drops that number, and checks the rest against
-the model; it is the one contract, and the deployment repository's ARM
+number HandBrake and ARM's moves know it by and the patch's key for it. It may
+also hold `thediscdb_content_hash`, TheDiscDB's content hash computed from the
+disc as it was ripped, which the exporter moves into the manifest's `disc`.
+The exporter translates the paths, drops that number, and checks the rest
+against the model; it is the one contract, and the deployment repository's ARM
 documentation describes how the patch keeps it. A site without the patch exports no `raw`, and
 its raw folders are paired by structure and fingerprint. On a real job (104,
 2026-11-09) the record appeared at the start of the rip with both checks
