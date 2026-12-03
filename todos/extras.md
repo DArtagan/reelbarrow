@@ -44,21 +44,41 @@ Will's, recorded verbatim where he gave words.
   then, we're not going to attempt to recover old job's title numbers."*
   ARM's job logs might hold them for a DVD ripped before the raw copy's
   record; reelbarrow doesn't read ARM's logs, its input being the manifest.
-- **A TheDiscDB match needs the disc's id, by default** (2026-12-02, *"c,
-  with a as the default"*). A title takes TheDiscDB's name and type only
-  when the disc matches by its content hash, and the title agrees in its
-  number and in its length within a second (TheDiscDB keeps whole
-  seconds). Matching by the film and its titles' lengths is Will's to
-  decide from Phase 1's counts; until then it isn't a match. The fallback
-  is always safe, so it never sends a plan to review; a wrong name from a
-  wrong match is a misfile (*Confidence*).
+- **A TheDiscDB match is by content hash only** (2026-12-03: *"For now,
+  Option a. Content hash only. Correctness matters. If we add a feature to
+  start submitting to TheDiscDB, then we may want to open that back up."*).
+  A title takes TheDiscDB's name and type only when the disc matches by its
+  content hash and the title agrees in its number and in its length within
+  a second (TheDiscDB keeps whole seconds). Matching by the film and its
+  titles' lengths is not done. The fallback is always safe, so it never
+  sends a plan to review; a wrong name from a wrong match is a misfile
+  (*Confidence*).
+- **Where several TheDiscDB records share a content hash, a title takes
+  only what they agree on** (2026-12-03: *"Take titles that are agreed
+  upon across matching records, fallback for the rest."*). A title is
+  named when every record that labels it gives the same name and the same
+  folder; a title only one record labels takes that one's label; a title
+  they label differently falls back.
+- **A title TheDiscDB calls `MainMovie` or `Episode`, that the planner
+  would file as a film's extra, sends the plan to review** (2026-12-03:
+  *"Yes, that's a conflict and should be reviewed."*). It may be a second
+  film (case 6) or another version of the feature (Dredd's `00800.mpls`
+  *Dredd (3D)* beside `00801.mpls` *Dredd*).
+- **`Music` files as a featurette, as `Extra` does** (2026-12-03: *"Let's
+  go with Featurettes, as for Extra."*).
+- **reelbarrow reads TheDiscDB through its API** (2026-12-03: *"Option C,
+  let's use their API."*), each reply recorded as TMDB's are. See
+  *Reading TheDiscDB*.
+- **An MKV-only DVD's fallback is its label, then MakeMKV's numbering**
+  (2026-12-03, option A): `THE_GREAT_RACE_B2_t01.mkv` from
+  `THE GREAT RACE-B2_t01.mkv`, the part after MakeMKV's last `-`.
 - **TheDiscDB's types map to Plex's folders** (2026-12-02: *"we need to
   have a mapping from TheDiscDB's types to Plex's types, so we know what
   folders to file them in"*). See *Types to folders*.
 - **The fallback name is the label and the number, the number named for
   its numbering** (2026-12-02, option B, *"Leading zeroes are fine"*):
   `<label>_disc_title_<n>.mkv`, `<label>_playlist_<nnnnn>.mkv`, or
-  `<label>_<MakeMKV's stem>.mkv`. `title_<n>`, the 2026-11-11 form, would
+  `<label>_<MakeMKV's numbering>.mkv`. `title_<n>`, the 2026-11-11 form, would
   read as ARM's `title_N.mkv`, HandBrake's number.
 - **The disc's id isn't in an extra's name; two names that meet send the
   plan to review** (2026-12-02, option C, *"Unless there are any other
@@ -132,8 +152,6 @@ the pod and after the copy.
 - **One content hash can be several disc files**: 97 of its 6,416 hashes
   are. Pacific Rim's matches a 2014 Blu-ray and a Mexican 3D release, which
   label one 62-minute playlist `Featurette` and `Extra`.
-- **An index** of content hash to labelled titles is 3.7 MB, 0.9 MB
-  compressed. Its site also serves a rate-limited GraphQL API.
 
 ### Its ids (2026-12-02)
 
@@ -198,8 +216,8 @@ By content hash, counting each disc once:
   and nothing of The Great Race, Hallelujah Trail, The Rescuers, Around the
   World in 80 Days, Monte Carlo or Bust! or Tweety.
 - **26 DVD images in the library are of films TheDiscDB lists as DVDs, with
-  no hash matching**: other pressings or regions, presumably. They are what
-  a match by film and lengths would try to name.
+  no hash matching**: other pressings or regions, presumably. With matching
+  by content hash only, their extras take the fallback.
 - **Its names against our titles**, on the 41 Blu-ray copies matched before
   the `.clpi` hash: of 511 labelled titles, 169 agree with our playlist by
   number and length within a second, and 272 are a clip that exactly one of
@@ -359,8 +377,8 @@ besides its feature to review.
 | `Short` | `Shorts` |
 | `Extra` | `Featurettes` |
 | `Other`, unlabelled, or no match | `Other` |
-| `Music` | **open** |
-| `MainMovie`, `Episode`, on a film's disc | **open** |
+| `Music` | `Featurettes` |
+| `MainMovie`, `Episode`, on a film's disc | not an extra: review |
 
 - **`Extra` files as a featurette** (Will, 2026-12-03: *"Good call, let's
   do that"*). It is TheDiscDB's generic type, 233 of the 511 labelled
@@ -368,17 +386,29 @@ besides its feature to review.
   `Other` shows as *other* in Plex and *Unknown* in Jellyfin (*The
   players*), the least a person can be told, so it is kept for the
   fallback, where nothing is known.
-- **`Music`**, songs and performances, is open: `Featurettes` or `Other`.
-- **`MainMovie` or `Episode`** on a film's disc, other than the feature,
-  may be a second film (case 6). The proposal: not an extra; review. Open.
+- **`Music`**, songs and performances, files as a featurette too: 315
+  titles in all of TheDiscDB, none on our matched discs.
+- **`MainMovie` or `Episode`** on a film's disc, where the planner found
+  an extra, is a conflict between the two, and goes to review.
 
 Plex's `Behind The Scenes` has no TheDiscDB type, so nothing files there.
 
 ### Which match, where TheDiscDB has several
 
-A content hash with several disc files in TheDiscDB is a match only for the
-titles on which they agree; where they disagree, as Pacific Rim's
-`Featurette` and `Extra`, the title falls back. Proposed; for Will.
+A content hash can be several releases' disc, each recorded by its own
+contributor: 97 of the repository's 6,416 hashes are. Of the 45 hashes we
+matched, 2 are:
+
+- **Pacific Rim** (`539095A0…`): its 2014 Blu-ray labels 16 titles, a
+  Mexican 3D release 2. They agree on the film, `00100.mpls`, and differ on
+  `00214.mpls`: *All Featurettes*, `Featurette`, against *Focus Points*,
+  `Extra`. Both file as featurettes, but the names differ, so `00214`
+  falls back; the 14 titles only the 2014 record labels take its names.
+- **Despicable Me** (`AF111CC0…`): a Blu-ray combo pack labels 11, a 2017
+  4K set's Blu-ray 1.
+
+The decision is in *Decisions*. Which records a hash has is read from the
+API (*Reading TheDiscDB*).
 
 ### A disc's number in a set
 
@@ -513,33 +543,71 @@ Deleted Scenes/
 A fallback's level-50 `TITLE` is its file name's stem, and it has no
 `CONTENT_TYPE`. The segment title is the level-50 `TITLE` in both.
 
+### Reading TheDiscDB
+
+Tried 2026-12-03, against `thediscdb.com`, source read at `web` commit
+`5c7f667`.
+
+- **`GET /api/dischash/<content hash>`** is anonymous and read-only, made
+  for external tools (*"MakeMKV/Jellyfin naming, re-extraction"*, its
+  source says). It answers the film with its TMDB and IMDb ids, the
+  release, the disc, and every title with `source_file`, `duration`,
+  `size` and `item` `{title, type}`; 404 for a hash it doesn't know; a hash
+  in either case. Dredd's reply is 24 kB, in 0.4 to 2.2 s.
+- **It answers one record only**: the first by its database id
+  (`DiscLookupQuery.LookupByDiscHashAsync`). For Pacific Rim it gave the 3D
+  release's 2 labels, not the 2014 Blu-ray's 16. So it can't serve the
+  agreed-titles rule alone.
+- **Its GraphQL (`POST /graphql`, anonymous)** filters media items by a
+  disc's content hash and gives every release holding it
+  (`captures/extras/api/by-hash.graphql`). It gave both Pacific Rim
+  records, and both Despicable Me's.
+- **Its data differs from the repository's.** For Pacific Rim's 2014
+  Blu-ray, GraphQL gave 2 labelled titles, `00214.mpls` as *Focus Points*,
+  `Extra`; the repository at `9586ddb` has 16, `00214.mpls` as *All
+  Featurettes*, `Featurette`. For Despicable Me's 2017 set, 11 against 1.
+  The other 43 hashes' labels were identical between the API and the
+  repository. The site's database, not the repository, is what the API
+  serves, and edits land there first.
+- **Limits**: the source sets a rate limit only on submitting identifiers
+  (10 a minute); lookups have none. One of 45 lookups made one a second
+  timed out at 30 s and succeeded on retry. The GraphQL endpoint can be put
+  behind an API key by configuration (`ApiKeyAuthentication:Enabled`); it
+  isn't now.
+
+So reelbarrow asks GraphQL for every record holding a hash, falling back to
+nothing (the fallback names) if TheDiscDB doesn't answer. A plan records
+the reply it was made from, in its basis, so a plan made again from the
+same reply names the same, and a changed reply replans, as a changed
+manifest does. Tests replay recorded replies, trimmed. TheDiscDB is asked
+only for a disc's content hash: nothing else about the collection leaves.
+
 ## Phase 1: still to measure
 
-1. **Matching by film and lengths.** For the 26 library DVD images whose
-   film TheDiscDB lists as a DVD, how many one release matches on every
-   title's length, and how many two releases tie. Will decides from it.
-2. **Where reelbarrow reads TheDiscDB from.** The proposal: an index of the
-   pinned commit (content hash to titles, 0.9 MB compressed) built into the
-   image, with its MIT notice, refreshed by a pull request that moves the
-   pin; tests read trimmed fixtures of it. The API, recorded as TMDB's
-   replies are, is the alternative. For Will.
-3. **A partial DVD image's content hash** equals its whole copy's, on one
+1. **A partial DVD image's content hash** equals its whole copy's, on one
    made by truncating a copy of an image outside the share.
+2. **A GraphQL reply for each matched hash**, recorded, to confirm the
+   agreed-titles rule names what *What TheDiscDB knows of it* counted from
+   the repository, and to give the tests their replies.
 
 ## Phase 2: build
 
-Once the migration's steps 1 and 2 have landed and Will has settled the open
-rows, matching by lengths, and the source:
+Once the migration's steps 1 and 2 have landed:
 
-- A module reading the chosen source: a disc's titles by content hash, a
-  title's name and type.
+- A module asking TheDiscDB's GraphQL for every record holding a content
+  hash, its reply recorded in the plan's basis, giving each title the name
+  and type the records agree on.
 - The naming function from *The boundary with manifest-loop*. Its tests
   cover:
   - a title TheDiscDB names, by playlist and by a clip one playlist plays
     alone;
   - a title whose length disagrees, which falls back;
-  - a hash TheDiscDB holds twice, agreeing and disagreeing;
-  - a disc it doesn't know;
+  - a hash TheDiscDB holds twice, agreeing and disagreeing, from
+    Pacific Rim's reply;
+  - a disc it doesn't know, and TheDiscDB not answering, both falling
+    back;
+  - a title it calls `MainMovie` or `Episode` where the planner found an
+    extra, which sends the plan to review;
   - a DVD with no disc number, named by its MKV's numbering;
   - a Blu-ray named by its playlist, leading zeros kept;
   - TheDiscDB's names folded, a kind word dropped from the end, and a
@@ -547,7 +615,7 @@ rows, matching by lengths, and the source:
   - a TheDiscDB name repeated on one disc, each taking its number;
   - two fallback names that meet, which send the plan to review;
   - `.ignore` required in every `raw/` filed into.
-- `Extra` filed into `Featurettes`.
+- `Extra` and `Music` filed into `Featurettes`.
 - The design's *Extras* section rewritten to state what was settled, and
   its *Experiments* table gaining this spec's measurements. Kodi comes out
   of the design's *Extras* and *Sidecars* and of
@@ -570,7 +638,6 @@ The 44 files in the 2024 entries' `extras/` are
 - In Plex, an extra in `Other/` and one in a kind folder each show as their
   film's extra, of that kind, in a scratch section; Jellyfin likewise.
   Measured (*The players*); the design takes it in Phase 2.
-- Will has settled the open rows, matching by lengths, and the source, and
-  the design states every decision here.
+- The design states every decision here.
 - Tests show the naming function naming an extra TheDiscDB knows and falling
   back for each case in Phase 2's list.
