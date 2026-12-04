@@ -762,43 +762,66 @@ extras but never against its choice of feature. Each piece below is
 introduced by the case that first needs it (*Introduced when a case needs
 it*), as fixtures are captured with the rule that reads them.
 
-**Effects at the edges, decisions in the middle.** Everything that reads
-the world (the share, the analysis tools, TMDB, TheDiscDB, the library) runs
-first and records what it found as evidence. Planning is a chain of pure
-functions over that evidence, so the same evidence always gives the same
-plan (E39), a fixture is recorded evidence, and a plan's basis is the
-evidence it was made from. The executor, behind its one `Writer`, is the
-other edge.
+**Three parts: the gatherer, the planner, the executor.** The *gatherer*
+reads the world (the share, the analysis tools, TMDB, TheDiscDB, the
+library) and records what it found as evidence. The *planner* turns
+evidence into a plan, and is pure: it reads nothing and changes nothing
+but its result, so the same evidence always gives the same plan (E39), a
+fixture is recorded evidence, and a plan's basis is the evidence it was
+made from. The *executor*, behind its one `Writer`, carries a plan out.
+Only the gatherer and the executor have effects, the one reading, the
+other writing.
 
 ```mermaid
 flowchart LR
-  subgraph read["Effects: read"]
+  subgraph gatherer["Gatherer: reads"]
     G["gather"]
     F["fulfil needs:<br/>measure, ask, look up"]
   end
-  subgraph pure["Pure"]
+  subgraph planner["Planner: pure"]
     K["join → identify → classify → corroborate<br/>→ choose → name → lay out → gate"]
   end
-  subgraph write["Effects: write"]
+  subgraph executor["Executor: writes"]
     E["executor (Writer)"]
   end
-  G --> K
+  G -->|evidence| K
   K -->|needs| F
   F -->|evidence + answers| K
-  K -->|needs nothing can meet yet| H["hold"]
+  K -->|"needs nothing can meet yet,<br/>or a service down"| H["hold"]
   K -->|plan| E
 ```
 
-**Needs.** Some evidence costs too much to take for every title: a whole
-film's fingerprint, a transcript, an LLM's answer. And some reads depend on
-what planning decided: the library paths a plan would write. So a stage
-returns, beside its result, what it still needs, and the shell fulfils
-those and runs the stages again. Evidence only grows and an answered need
-is never asked again, so the loop ends; a cap on its passes turns a bug
-into a failure that says so. A need nobody can meet yet, disc 2 of a film
-split across discs, is exactly a **hold**. An answer from a model is cached
-by its inputs (the transcript's hash, the prompt's version, the model), so
-a replan reuses it rather than asking again.
+**Needs: how the planner gets evidence it doesn't have.** The planner
+never asks anything itself. Some evidence costs too much to take for every
+title (a whole film's fingerprint, a transcript, an LLM's answer), and some
+reads depend on what planning decided (the library paths a plan would
+write). So a stage returns, beside its result, a `Need`: a value saying what
+it is missing, such as "TMDB's film for tt0955308", "a fingerprint of this
+file", or "the state of these library paths". The gatherer reads the needs,
+calls the service or tool that meets each, adds the answers to the
+evidence, and runs the planner again from the start:
+
+```mermaid
+sequenceDiagram
+  participant G as gatherer
+  participant P as planner
+  participant S as TMDB, TheDiscDB, the share
+  G->>S: what the manifest names: the disc's content hash, its IMDb id, its files
+  S-->>G: answers
+  G->>P: plan(evidence)
+  P-->>G: needs: a fingerprint of title_3, the state of 4 library paths
+  G->>S: fingerprint title_3, stat the paths
+  S-->>G: answers
+  G->>P: plan(evidence + answers)
+  P-->>G: a plan, needing nothing
+```
+
+Evidence only grows and an answered need is never asked again, so the loop
+ends; a cap on its passes turns a bug into a failure that says so. A need
+nobody can meet yet, disc 2 of a film split across discs, is exactly a
+**hold**. An answer from a model is cached by its inputs (the transcript's
+hash, the prompt's version, the model), so a replan reuses it rather than
+asking again.
 
 **Stages take what they read.** Each declares its inputs, rather than
 taking all the evidence, so its signature says what it depends on and its
@@ -846,32 +869,75 @@ other jobs' and the library's copies of the disc by content hash, the
 library's entry for the work by TMDB id. So whichever of two related
 manifests is planned last plans the whole, as *Any order* asks.
 
-**Dependencies point inward.** The domain's types (`Copy`, `Role`, `Label`,
-`Check`, `Need`, the operations and tags) are in one module that depends on
-nothing of reelbarrow's; the stages import it, the core runs the stages, and
-the shell runs the core and holds the ports. Each outside service is a
-port, a small interface with a live and a recorded implementation, as
-`Tmdb`, `TheDiscDb`, `Library` and fanart.tv are; the analysis tools become
-one too, `Measure`.
+**Imports point inward.** The diagrams above show data flowing; this one
+shows source modules, an arrow meaning *imports*. Every arrow points
+towards `model`, and none away from it:
 
 ```mermaid
-flowchart BT
-  types["model: Copy, Role, Label, Check, Need, operations, tags"]
-  join & identify & classify & corroborate & choose & name & layout["lay out"] & gate --> types
-  core["core: runs the stages"] --> join & identify & classify & corroborate & choose & name & layout & gate
-  shell["shell: gather, fulfil, executor"] --> core
-  shell --> ports["ports: Tmdb, TheDiscDb, Library, Measure, Plex"]
+flowchart TB
+  gatherer["gatherer and executor: cli, the service"] --> planner["planner: runs the stages"]
+  gatherer --> clients["clients: tmdb.Client, thediscdb.Client, the share, Plex"]
+  gatherer --> interfaces
+  planner --> stages["stages: join, identify, classify, ..."]
+  stages --> model["model: Copy, Role, Label, Movie, Check, Need, operations, tags"]
+  clients --> interfaces["service interfaces: Tmdb, TheDiscDb, Library, Measure, Plex"]
+  clients --> model
+  interfaces --> model
 ```
+
+- **`model`** holds the domain's types and imports nothing of reelbarrow's.
+  `Movie` moves here from `tmdb.py`, so a stage that reads a film no longer
+  imports the module holding TMDB's HTTP client.
+- **The planner and its stages import only `model`**, never a service
+  interface or a client: they ask nothing, needs carrying their questions
+  out. So nothing the planner runs can reach the network or `Writer`. A
+  test reads the imports and holds that, as `test_write_guard.py` holds
+  the one writer.
+- **Each outside service has an interface** (a small `Protocol`) **and two
+  implementations**: a client that calls it, and a recording that replays
+  its replies, as `Tmdb`, `TheDiscDb`, `Library` and fanart.tv have
+  already; the analysis tools become one too, `Measure`. Only the gatherer
+  uses them.
+
+Why this shape, from what this codebase has met rather than from a
+textbook:
+
+- **No import cycles.** `extras.py` imports `TargetTags` from `plan.py`; once
+  the planner calls the extras naming, `plan.py` imports `extras.py` and
+  Python refuses the cycle. Types both need live in `model`.
+- **What changes often is kept from what shouldn't.** TheDiscDB's interface
+  changed twice in one session (its repository wasn't its service; its REST
+  lookup gave one record of several). Each change belongs in one client
+  file, never in the rules of what a match is.
+- **The planner's tests can't reach the network**, by construction rather
+  than by care.
+- **The one-writer rule, extended.** The planner can't import what writes,
+  so it can't write.
+
+It isn't for swapping TMDB out, which won't happen. And it is little
+ceremony: the interfaces are a few small `Protocol`s, `model` is one module
+of frozen data classes, and the gatherer is the `cli.py` and service that
+exist. The common alternative, layers with the rules above the data access,
+has the rules importing HTTP clients, which is today's `plan.py` importing
+`tmdb.py`.
 
 **Checks are data**: the rule, the copies it concerns, the evidence it
 read, whether it passed, and a sentence for a person. The review UI and
 the metrics read the fields; the sentence is for reading.
 
-**A service that doesn't answer is not an answer.** TMDB down and TMDB
-having no such film are different results: the first is retried, and the
-plan waits, neither reviewed nor filed; the second is a fact the rules
-judge. TheDiscDB not answering falls back to the fallback names (*Extras*),
-which are always safe, so a plan never waits on it.
+**A service that doesn't answer is not an answer**, and every service is
+treated alike (Will, 2026-12-04: *"As one would be retried, as exceptions
+would be handled, so too should the other. If TheDiscDB is down, we may
+want to consider holding off from filing - as there's not another
+opportunity for us to know the most 'correct' way for the extras to be
+filed."*). A failure (no connection, a timeout, a server error, a reply
+not understood) is retried; one still failing leaves the need unmet, and
+the plan is **held**, neither reviewed nor filed, until a later pass gets
+an answer. An answer, "no such film" or "no such disc", is a fact the rules
+judge: TheDiscDB not knowing a disc gives its extras the fallback names. So
+TMDB down and TheDiscDB down both hold a plan, since filing without the
+answer would file extras under names a later answer would have bettered,
+and a filed name changes only through a person.
 
 **A unit's states**, which the inbox, the executor and the review UI share:
 
@@ -919,7 +985,7 @@ the specs bring them:
 | related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
 | needs, `Measure` | manifest-loop: the first pairing by fingerprint |
 | corroborate | manifest-loop: the first film with extras on a disc TheDiscDB knows |
-| the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service |
+| the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |
 

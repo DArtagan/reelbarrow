@@ -26,12 +26,19 @@ arrive in is the property under test.
 - **First, the planner's structure, with nothing else changing**
   (*The planner's structure*, in the design, agreed with Will 2026-12-04).
   `plan.py` split into the stages, each taking what it reads and returning
-  a `Step`; the domain's types in a module that depends on nothing of
-  reelbarrow's, which ends `extras.py` (from the extras spec, #40)
-  importing from `plan.py`; checks as
-  data; the types named by the design's words. The test: job 34's plan,
-  from its fixture, byte for byte as before, and every existing test
-  passing unchanged but for imports.
+  a `Step`; the domain's types, `Movie` among them, in a `model` module
+  that imports nothing of reelbarrow's, which ends `extras.py` (from the
+  extras spec, #40) importing from `plan.py` and `plan.py` importing
+  `tmdb.py`'s client; checks as data; the types named by the design's
+  words. The tests: job 34's plan, from its fixture, byte for byte as
+  before; every existing test passing unchanged but for imports; and a new
+  one reading the planner's imports, refusing any of a client, a service
+  interface or the executor.
+- **TMDB and TheDiscDB asked alike**: the planner's lookups of either
+  become needs the gatherer meets, a failure retried and then a hold, an
+  answer judged (*A service that doesn't answer is not an answer*). PR #40's
+  `name_extras` takes `None` for "TheDiscDB didn't answer" and falls back;
+  that case becomes a hold before naming is reached, so `None` goes.
 - **Then each piece as its case arrives**, per the design's *Introduced when
   a case needs it*: related copies and choose with *The Polar Express* and
   the Rescuers, needs and `Measure` with the first pairing by fingerprint,
@@ -42,7 +49,6 @@ arrive in is the property under test.
   `label_for` moves into join and its check of a title TheDiscDB calls
   `MainMovie` or `Episode` into corroborate, which [extras](extras.md) left
   for here. TheDiscDB's reply goes in the plan's basis.
-
 - **`reelbarrow plan`**, given no path, plans every manifest in
   `REELBARROW_MANIFEST_DIR` (*The service* in the design).
   It records nothing; the inbox is [plan-inbox](plan-inbox.md).
