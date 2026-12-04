@@ -6,8 +6,9 @@
 > Plex and a throwaway Jellyfin, then adopt it or replace it. Read
 > `todos/editions.md`. No code in reelbarrow depends on the answer yet.
 > Kodi isn't designed for (*Decisions already made*, Plex and Jellyfin, not
-> Kodi); the extras spec ran both servers in podman on the desktop, with
-> Plex at production's version (E52), which this can do again.
+> Kodi). E52 ran both servers in podman on the desktop, with Plex at
+> production's version (`captures/extras/players/`), which this can do
+> again.
 
 ## Why
 

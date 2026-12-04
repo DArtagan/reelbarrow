@@ -28,17 +28,17 @@ arrive in is the property under test.
   `plan.py` split into the stages, each taking what it reads and returning
   a `Step`; reelbarrow's own types in a `model` module that imports
   nothing of reelbarrow's, and `tmdb` and `thediscdb` each a package of its
-  types and its `client`, which ends `extras.py` (from the extras spec, #40)
-  importing from `plan.py` and `plan.py` importing TMDB's HTTP client;
+  types and its `client`, which ends `extras.py` importing `TargetTags` from
+  `plan.py` and `plan.py` importing TMDB's HTTP client;
   checks as data; the types named by the design's words. The tests: job 34's plan, from its fixture, byte for byte as
   before; every existing test passing unchanged but for imports; and a new
   one reading the planner's imports, refusing any of a client, a service
   interface or the executor.
 - **TMDB and TheDiscDB asked alike**: the planner's lookups of either
   become needs the gatherer meets, a failure retried and then a hold, an
-  answer judged (*A service that doesn't answer is not an answer*). PR #40's
-  `name_extras` takes `None` for "TheDiscDB didn't answer" and falls back;
-  that case becomes a hold before naming is reached, so `None` goes.
+  answer judged (*A service that doesn't answer is not an answer*).
+  `extras.name_extras` takes `None` for "TheDiscDB didn't answer" and falls
+  back; that case becomes a hold before naming is reached, so `None` goes.
 - **Then each piece as its case arrives**, per the design's *Introduced when
   a case needs it*: related copies and choose with *The Polar Express* and
   the Rescuers, needs and `Measure` with the first pairing by fingerprint,
@@ -47,8 +47,8 @@ arrive in is the property under test.
   design's classify order says; corroborate holds them, and the feature,
   against their TheDiscDB labels; `reelbarrow.extras` names them. Its
   `label_for` moves into join and its check of an extra whose TheDiscDB label is
-  `MainMovie` or `Episode` into corroborate, which [extras](extras.md) left
-  for here. TheDiscDB's reply goes in the plan's basis.
+  `MainMovie` or `Episode` into corroborate. TheDiscDB's reply goes in the
+  plan's basis.
 - **`reelbarrow plan`**, given no path, plans every manifest in
   `REELBARROW_MANIFEST_DIR` (*The service* in the design).
   It records nothing; the inbox is [plan-inbox](plan-inbox.md).
@@ -59,7 +59,10 @@ arrive in is the property under test.
      (film and one extra), *The Polar Express* job 25 (film, three extras, and its raw paired by
      fingerprint with the misnamed Mary-Kate folder, the 0.4 GB
      `raw/The-Polar-Express` a leftover). Their extras are named and filed as
-     [extras](extras.md) settles.
+     the design's *Extras* says: *The Great Race*'s by the fallback, from
+     MakeMKV's numbering (`THE_GREAT_RACE_B2_t01.mkv`, whichever MKV it pairs
+     with), and *The Polar Express*'s by their playlists
+     (`LOGICAL_VOLUME_ID_playlist_00019.mkv`), TheDiscDB knowing neither disc.
   2. Manifests with nothing to file: failed jobs 15–17 beside job 18, and the
      empty skeletons (jobs 2, 3, 19, 38, 40, 41…), captured as directory
      listings, since the planner has to classify them as leftovers. The

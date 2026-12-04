@@ -21,7 +21,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 7 | [extras](extras.md) | TheDiscDB's content hash as the disc's identity, migrated to; extras named from TheDiscDB or by a fallback, in the kind folders Plex reads, proven in the players | — |
+| 7 | [extras](extras.md) | Built: TheDiscDB's content hash as the disc's identity, and extras named from TheDiscDB or by a fallback. Left: two rips checking ARM's recorded hash | — |
 | 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, simplest case first, in any order: the whole fixtures table | extras |
 | 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
 | 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox |

@@ -1841,7 +1841,10 @@ up."*): a wrong name from a wrong match is a misfile, and the fallback is
 always safe.
 
 - **Read through its GraphQL**, every TheDiscDB release record holding the
-  hash (Will, 2026-12-03), each reply recorded as TMDB's are. One pressing
+  hash (Will, 2026-12-03: *"Option C, let's use their API."*, over a pinned
+  copy of its data repository), each reply recorded as TMDB's are. Its REST
+  lookup, `/api/dischash/<hash>`, answers one release record of several,
+  so it can't serve the rule that follows (E53). One pressing
   can be several releases' records; an entry takes a TheDiscDB label only
   where the release records that label it agree (*"Take titles that are
   agreed upon across matching records, fallback for the rest."*). On the
@@ -1856,14 +1859,19 @@ always safe.
 - **A TheDiscDB label's type to a folder**: `Featurette`, `Extra` and
   `Music` to `Featurettes`; `DeletedScene` to `Deleted Scenes`; `Trailer`,
   `Interview`, `Scene` and `Short` to theirs; anything else to `Other`
-  (Will, 2026-12-03). `Extra` is TheDiscDB's generic type, its commonest
+  (Will, 2026-12-03: *"we need to have a mapping from TheDiscDB's types to
+  Plex's types, so we know what folders to file them in"*; for `Extra`,
+  *"Good call, let's do that"*; for `Music`, *"Let's go with Featurettes,
+  as for Extra."*). `Extra` is TheDiscDB's generic type, its commonest
   after `Episode`, and `Other` shows as *other* in Plex and *Unknown* in
   Jellyfin, so it is kept for what nothing is known of. `Behind The Scenes`
   has no TheDiscDB type.
 - **An extra whose TheDiscDB label is `MainMovie` or `Episode`** sends the
-  plan to review: the planner and TheDiscDB disagree, and it may be a
-  second film (case 6), or another version of the feature, as Dredd's
-  *Dredd (3D)* beside *Dredd*.
+  plan to review (Will, 2026-12-03: *"Yes, that's a conflict and should be
+  reviewed."*): the planner and TheDiscDB disagree, and it may be a second
+  film (case 6), or another version of the feature, as Dredd's *Dredd (3D)*
+  beside *Dredd*. *Corroborate*, in *The planner's structure*, makes this
+  check both ways.
 - **The label's name is folded** as every library name is, and the tags
   keep it unfolded. **A kind word at its end is dropped**, the folder
   saying it (Will: *"stripping the category from the filename is okay

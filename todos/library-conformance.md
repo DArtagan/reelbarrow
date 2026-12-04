@@ -26,13 +26,14 @@ be measured from its files.
 - **`.ignore` in every `raw/` before Jellyfin sees the library.** Jellyfin
   keeps an item once indexed: a raw MKV it scanned without `.ignore` stayed
   a film after `.ignore` was written, through rescans and the library
-  recreated ([extras](extras.md), *The players*). The 2024 entries' flat
+  recreated (E52). The 2024 entries' flat
   `raw/` folders get it first, ahead of anything else here.
 - **Plans of conformance only**: the folder renamed to carry `{tmdb-N}`, the
   flat `raw/` split into `raw/<VOLUME LABEL> {thediscdb-<content hash>}/` with
   `disc.json` where the disc's identity can be measured (the library's
-  4 Blu-ray backups, 108 images and 1 `VIDEO_TS` folder can be; [extras](extras.md) has their
-  hashes measured), sidecars and ignore markers written, names
+  4 Blu-ray backups, 96 images and 1 `VIDEO_TS` folder can be, E54, in
+  `captures/extras/rb-hash2.jsonl`; its 11 Blu-ray images of UDF 2.50
+  alone can't yet, and *I Love Lucy - Disc 3* is no disc image), sidecars and ignore markers written, names
   folded to ASCII. No media is replaced or deleted here.
 - **Embedded tags** on each entry's transcodes, through the `tag` operation
   (*Sidecars and embedded metadata*), since the 2024 entries were
@@ -42,7 +43,7 @@ be measured from its files.
 - **Extras out of `extras/`**, which Plex doesn't read: 44 MKVs in 14 film
   folders, none shown by Plex as an extra (measured 2026-11-11). Each moves to
   its kind folder, named by TheDiscDB where it knows the disc, otherwise to
-  `Other/`, as [extras](extras.md) settles. Proposed, not yet put to Will: a
+  `Other/`, as the design's *Extras* says. Proposed, not yet put to Will: a
   2024 extra's file name may be all that's known of it, so where TheDiscDB
   has nothing the name is kept rather than replaced by the fallback
   name, unless the disc's number can be measured. A better copy
