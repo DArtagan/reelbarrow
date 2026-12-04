@@ -5,8 +5,9 @@
 > Widen reelbarrow's planner from one manifest to every manifest on the share,
 > case by case from the simplest, so that every row of the fixtures table
 > plans and gates as the table says, whatever order the manifests are taken
-> in. Read `todos/manifest-loop.md`, then *The cases*, *The service* (*Any
-> order* especially), *Confidence* and *Target layout* in `docs/design.md`.
+> in. Read `todos/manifest-loop.md`, then *The planner's structure*, *The
+> cases*, *The service* (*Any order* especially), *Confidence* and *Target
+> layout* in `docs/design.md`.
 > Dry run stays on, and everything in this session is read-only on the share.
 
 ## Why
@@ -21,6 +22,26 @@ from a library that holds one of the table's films, and the order the rest
 arrive in is the property under test.
 
 ## Scope
+
+- **First, the planner's structure, with nothing else changing**
+  (*The planner's structure*, in the design, agreed with Will 2026-12-04).
+  `plan.py` split into the stages, each taking what it reads and returning
+  a `Step`; the domain's types in a module that depends on nothing of
+  reelbarrow's, which ends `extras.py` (from the extras spec, #40)
+  importing from `plan.py`; checks as
+  data; the types named by the design's words. The test: job 34's plan,
+  from its fixture, byte for byte as before, and every existing test
+  passing unchanged but for imports.
+- **Then each piece as its case arrives**, per the design's *Introduced when
+  a case needs it*: related copies and choose with *The Polar Express* and
+  the Rescuers, needs and `Measure` with the first pairing by fingerprint,
+  corroborate with the first film whose disc TheDiscDB knows.
+- **Extras through the stages.** Classify finds them, by elimination, as the
+  design's classify order says; corroborate holds them, and the feature,
+  against TheDiscDB's labels; `reelbarrow.extras` names them. Its
+  `label_for` moves into join and its check of a title TheDiscDB calls
+  `MainMovie` or `Episode` into corroborate, which [extras](extras.md) left
+  for here. TheDiscDB's reply goes in the plan's basis.
 
 - **`reelbarrow plan`**, given no path, plans every manifest in
   `REELBARROW_MANIFEST_DIR` (*The service* in the design).

@@ -752,6 +752,200 @@ I-picture times libbluray finds a mark by, so it needs no video read (E36).
    library)     → manifests/manifest-arm-<id>.json
 ```
 
+### The planner's structure
+
+How steps 3–6 of *The service* are built, agreed with Will on 2026-12-04
+after the extras spec showed what the first planner had wrong: deciding
+which titles are extras and naming them had ended up in one function,
+which could check TheDiscDB's labels against the planner's choice of
+extras but never against its choice of feature. Each piece below is
+introduced by the case that first needs it (*Introduced when a case needs
+it*), as fixtures are captured with the rule that reads them.
+
+**Effects at the edges, decisions in the middle.** Everything that reads
+the world (the share, the analysis tools, TMDB, TheDiscDB, the library) runs
+first and records what it found as evidence. Planning is a chain of pure
+functions over that evidence, so the same evidence always gives the same
+plan (E39), a fixture is recorded evidence, and a plan's basis is the
+evidence it was made from. The executor, behind its one `Writer`, is the
+other edge.
+
+```mermaid
+flowchart LR
+  subgraph read["Effects: read"]
+    G["gather"]
+    F["fulfil needs:<br/>measure, ask, look up"]
+  end
+  subgraph pure["Pure"]
+    K["join → identify → classify → corroborate<br/>→ choose → name → lay out → gate"]
+  end
+  subgraph write["Effects: write"]
+    E["executor (Writer)"]
+  end
+  G --> K
+  K -->|needs| F
+  F -->|evidence + answers| K
+  K -->|needs nothing can meet yet| H["hold"]
+  K -->|plan| E
+```
+
+**Needs.** Some evidence costs too much to take for every title: a whole
+film's fingerprint, a transcript, an LLM's answer. And some reads depend on
+what planning decided: the library paths a plan would write. So a stage
+returns, beside its result, what it still needs, and the shell fulfils
+those and runs the stages again. Evidence only grows and an answered need
+is never asked again, so the loop ends; a cap on its passes turns a bug
+into a failure that says so. A need nobody can meet yet, disc 2 of a film
+split across discs, is exactly a **hold**. An answer from a model is cached
+by its inputs (the transcript's hash, the prompt's version, the model), so
+a replan reuses it rather than asking again.
+
+**Stages take what they read.** Each declares its inputs, rather than
+taking all the evidence, so its signature says what it depends on and its
+test builds only that. Each returns a `Step`: its value, its checks and its
+needs.
+
+```python
+join(sources, related, measurements)  -> Step[list[Copy]]
+identify(copies, tmdb, decisions)     -> Step[list[Work]]
+classify(work, decisions)             -> Step[list[Classified]]
+corroborate(classified, labels)       -> list[Check]
+choose(works)                         -> Step[Selection]
+name(selection, labels)               -> Step[list[Placement]]
+lay_out(placements, library)          -> Step[list[Operation]]
+gate(checks, needs)                   -> Gate
+```
+
+| stage | does |
+|---|---|
+| join | one `Copy` for each title on each disc, and each file already filed: the manifest's entry, its transcode, its raw source (*Confidence*, a transcode is raw title X), its measurements, and TheDiscDB's label by number and length. No later stage goes back to the manifest or the analysis |
+| identify | each `Work` a disc holds: a film, a series, a second film (case 6), each through TMDB |
+| classify | one `Role` for each copy, by rules in order, each a pure function claiming copies; two rules claiming one copy is a conflict, and a copy none claims is `Unresolved`, never an extra by default |
+| corroborate | every role against TheDiscDB's label, both ways: the feature it calls an extra, or an extra it calls `MainMovie`, goes to review; agreement is a passing check |
+| choose | for each work, the best of its copies from this job, other jobs and the library (*Confidence*, best copy, which raw survives); the rest are leftovers |
+| name | each kept copy's target and edit, one namer for each role: the film's name, `reelbarrow.extras` for an extra, the editions naming, the second film's folder |
+| lay out | the operations, in the executor's order |
+| gate | automatic, review, or hold, from every check and any need left |
+
+```
+classify, in order:
+  not transcoded ─ the manifest's reason ─────────────────────────► NotTranscoded
+  duplicates ───── video MD5 ────────────────────────────────────► Duplicate
+  wholes, parts ─ the manifest, structure, fingerprints ──────► Whole / Part
+  feature ──────── one title within 3% of TMDB's runtime ──────► Feature
+  other cuts ───── fingerprint coverage ≥ 90%, monotonic ─────► Edition
+  other works ──── feature-length, ~0% overlap ───────────────► OtherWork
+  episodes ─────── the episode matcher ──────────────────────────► Episode
+  what is left ─────────────────────────────────────────────► Extra
+```
+
+A person's decision, a review's correction, an edition's label, a case
+photo's reading, is evidence too, recorded with when and why, and a rule
+consults it first. **Related copies** are found by identity, not name:
+other jobs' and the library's copies of the disc by content hash, the
+library's entry for the work by TMDB id. So whichever of two related
+manifests is planned last plans the whole, as *Any order* asks.
+
+**Dependencies point inward.** The domain's types (`Copy`, `Role`, `Label`,
+`Check`, `Need`, the operations and tags) are in one module that depends on
+nothing of reelbarrow's; the stages import it, the core runs the stages, and
+the shell runs the core and holds the ports. Each outside service is a
+port, a small interface with a live and a recorded implementation, as
+`Tmdb`, `TheDiscDb`, `Library` and fanart.tv are; the analysis tools become
+one too, `Measure`.
+
+```mermaid
+flowchart BT
+  types["model: Copy, Role, Label, Check, Need, operations, tags"]
+  join & identify & classify & corroborate & choose & name & layout["lay out"] & gate --> types
+  core["core: runs the stages"] --> join & identify & classify & corroborate & choose & name & layout & gate
+  shell["shell: gather, fulfil, executor"] --> core
+  shell --> ports["ports: Tmdb, TheDiscDb, Library, Measure, Plex"]
+```
+
+**Checks are data**: the rule, the copies it concerns, the evidence it
+read, whether it passed, and a sentence for a person. The review UI and
+the metrics read the fields; the sentence is for reading.
+
+**A service that doesn't answer is not an answer.** TMDB down and TMDB
+having no such film are different results: the first is retried, and the
+plan waits, neither reviewed nor filed; the second is a fact the rules
+judge. TheDiscDB not answering falls back to the fallback names (*Extras*),
+which are always safe, so a plan never waits on it.
+
+**A unit's states**, which the inbox, the executor and the review UI share:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Planned: manifest exported
+  Planned --> Automatic
+  Planned --> Review
+  Planned --> Held
+  Held --> Planned: evidence arrives
+  Review --> Planned: a person decides
+  Automatic --> Filing: dry run off
+  Filing --> Filed
+  Filing --> Incomplete: stopped part way
+  Incomplete --> Review
+  Automatic --> Planned: basis changed
+  Review --> Planned: basis changed
+  Filed --> [*]
+```
+
+An answer that changes after filing, TheDiscDB renaming a title, replans
+nothing filed by itself: a filed name changes only through a plan a person
+accepts.
+
+**Words, one meaning each.** Two types of one name have already silently
+broken a generated schema (`analyse.Disc` and `manifest.Disc`), so the
+code's types take these names:
+
+| word | means | not |
+|---|---|---|
+| disc title | a title on a disc, by its own number (`disc_title`, `playlist`) | HandBrake's `title_N`, TheDiscDB's title name |
+| transcode | ARM's encode of a disc title, in `completed/` | the raw copy |
+| raw copy | what ARM kept of the disc: a backup, an image, or MKVs | a transcode |
+| copy | a disc title on one disc, or a file filed in the library, as the planner weighs them | a raw copy |
+| label | what TheDiscDB says a disc title is: its name and type | the disc's volume label |
+| volume label | the disc's own name for itself, `ROBIN_HOOD` | a label |
+| release record | one TheDiscDB release's record of a disc | the raw copy's record, the filing record |
+
+**Introduced when a case needs it**, as the case table (*The cases*) and
+the specs bring them:
+
+| piece | introduced by |
+|---|---|
+| the model module, the stages with `Step`, checks as data, these words | [manifest-loop](../todos/manifest-loop.md), first, with job 34's plan unchanged byte for byte |
+| related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
+| needs, `Measure` | manifest-loop: the first pairing by fingerprint |
+| corroborate | manifest-loop: the first film with extras on a disc TheDiscDB knows |
+| the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service |
+| the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
+| decisions | [review-ui](../todos/review-ui.md) |
+
+How the design's cases and later specs fit it:
+
+| case or spec | where | uses |
+|---|---|---|
+| 1, the same disc again | related by content hash; choose | related copies |
+| 2, a bonus disc | identify: no feature-length title; review unless decided | decisions |
+| 3, a season across discs | related by series; episodes per disc | related copies |
+| 4, a film across discs | a need for disc 2, a hold; both discs in one plan once it arrives | needs, related copies |
+| 5, editions | classify: `Edition`, its label decided or from TMDB's release data | decisions |
+| 6, two films on a disc | identify: a second work, TMDB asked as a need; two folders | needs |
+| 7, a misidentified disc | identify: the runtime check | — |
+| 8, a play-all | classify: `Whole` | — |
+| 9, already in the library | the library entry's files as copies; choose | related copies |
+| episode-matching | classify: `Episode`; transcripts and the LLM as needs, cached | needs |
+| case-photo | the vision model's reading, recorded | decisions |
+| library-conformance | a source with no manifest: a folder scan | — |
+| superseded-sources | a unit over one work's copies, with nothing new: choose alone | related copies |
+
+Two things it leaves to others: related manifests planned as one unit, so
+their plans don't overlap, is plan-inbox's grouping; and evidence too large
+to copy into every plan (fingerprints, transcripts) is stored once and
+referred to by its hash.
+
 ### The manifest
 
 How reelbarrow learns of work to file: one JSON file per unit of work, a disc's
