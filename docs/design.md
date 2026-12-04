@@ -934,7 +934,8 @@ filed."*). A failure (no connection, a timeout, a server error, a reply
 not understood) is retried; one still failing leaves the need unmet, and
 the plan is **held**, neither reviewed nor filed, until a later pass gets
 an answer. An answer, "no such film" or "no such disc", is a fact the rules
-judge: TheDiscDB not knowing a disc gives its extras the fallback names. So
+judge: TheDiscDB not knowing a disc is an answer, which gives no labels, and
+reelbarrow's naming gives each extra without one its fallback name. So
 TMDB down and TheDiscDB down both hold a plan, since filing without the
 answer would file extras under names a later answer would have bettered,
 and a filed name changes only through a person.
