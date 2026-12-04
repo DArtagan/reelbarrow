@@ -1,4 +1,4 @@
-# episode-matching: which episode is this title
+# episode-matching: which episode is this disc title
 
 ## Opening prompt
 
@@ -10,7 +10,7 @@
 
 ## Scope
 
-1. **Transcripts.** `whisper.cpp` with `ggml-base.en`, over two windows per title
+1. **Transcripts.** `whisper.cpp` with `ggml-base.en`, over two windows per disc title
    (to get past a cold open or recap). 4-minute clips took 32 s for 8 on 8 desktop
    threads. Measure speed on worker-0's CPU before choosing window lengths; it
    has never been measured. The model goes in the image or on the data PVC, not
@@ -26,7 +26,7 @@
 4. **The second signal and the gate.** Filing is automatic only if the matcher's
    mapping agrees with an independent signal (TF-IDF or embedding assignment,
    reference runtime, or the case photo's list) and is one-to-one. A model's
-   confidence is never the gate: one title was wrong in all four runs at
+   confidence is never the gate: one disc title was wrong in all four runs at
    0.75–0.85.
 5. **Play-alls and duplicates.** Per *Confidence*: drop both play-all
    transcodes, keep their raw, and treat job 33 as job 22's duplicate. A job
@@ -62,4 +62,4 @@ reelbarrow's secret in the deployment repository.
 - The held-out split shows **zero** any-epoch misfiles. The automation rate
   measured there is written into the design as the honest estimate.
 - All 13 episodes play in Plex as S01E01–E13, and a spot-check of each opening
-  matches its title.
+  matches its episode name.
