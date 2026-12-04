@@ -423,16 +423,31 @@ A content hash can be several releases' disc, each recorded by its own
 contributor: 97 of the repository's 6,416 hashes are. Of the 45 hashes we
 matched, 2 are:
 
-- **Pacific Rim** (`539095A0…`): its 2014 Blu-ray labels 16 titles, a
-  Mexican 3D release 2. They agree on the film, `00100.mpls`, and differ on
-  `00214.mpls`: *All Featurettes*, `Featurette`, against *Focus Points*,
-  `Extra`. Both file as featurettes, but the names differ, so `00214`
-  falls back; the 14 titles only the 2014 record labels take its names.
-- **Despicable Me** (`AF111CC0…`): a Blu-ray combo pack labels 11, a 2017
-  4K set's Blu-ray 1.
+- **Pacific Rim** (`539095A0…`): in the repository at `9586ddb` its 2014
+  Blu-ray labels 16 titles and a Mexican 3D release 2, disagreeing on
+  `00214.mpls` (*All Featurettes*, `Featurette`, against *Focus Points*,
+  `Extra`). Through the API on 2026-12-04 both label the same 2, and agree.
+- **Despicable Me** (`AF111CC0…`): in the repository a Blu-ray combo pack
+  labels 11 and a 2017 4K set's Blu-ray 1; through the API both label 11.
 
 The decision is in *Decisions*. Which records a hash has is read from the
-API (*Reading TheDiscDB*).
+API (*Reading TheDiscDB*), and there they agreed (*The API's records*).
+
+### The API's records (2026-12-04)
+
+TheDiscDB's GraphQL, asked for every record holding each of the 45 matched
+hashes (`captures/extras/api/gql/`, the query `by-hash.graphql`):
+
+- **All 45 answered.** 6 hashes are held by two records: two Downton Abbey
+  season 2 discs, each in two UK releases; Alien's Blu-ray in its 2013 and
+  40th-anniversary releases; Pacific Rim; Dune's 4K disc; Despicable Me.
+- **Every title they label, they label alike**: 510 titles, none in
+  disagreement. So the agreed-titles rule names every labelled title of the
+  matched discs, and its fallback for a disagreement is, on these discs,
+  never reached. It stays, the repository showing records can disagree.
+- **The API and the repository differ** for Pacific Rim and Despicable Me
+  (*Which match*), so counts taken from the repository (*What TheDiscDB
+  knows of it*) are approximate; the API's are what reelbarrow reads.
 
 ### A disc's number in a set
 
@@ -481,6 +496,8 @@ a film after `.ignore` came back, through rescans and the library recreated
 
 - **The planner requires `.ignore` in every `raw/` it files into**, an
   existing film's included, written in the same filing as the files.
+  **Done**: written among the folders, before any move, and the `ignore
+  markers` check refuses a plan that moves into a `raw/` first.
 - **[library-conformance](library-conformance.md) writes `.ignore` into the
   2024 entries' flat `raw/`** before Jellyfin is pointed at the library;
   that spec is told so.
@@ -632,15 +649,21 @@ None of these 25 is in ARM's `raw/`: all are 2024 or older, outside ARM,
 for [library-conformance](library-conformance.md) to meet. Reading a
 Blu-ray image's UDF 2.50 is left until a case needs it.
 
-## Phase 1: still to measure
-
-1. **A GraphQL reply for each matched hash**, recorded, to confirm the
-   agreed-titles rule names what *What TheDiscDB knows of it* counted from
-   the repository, and to give the tests their replies.
-
 ## Phase 2: build
 
-Once the migration's steps 1 and 2 have landed:
+**Built** (2026-12-04): `reelbarrow.thediscdb`, the GraphQL client with
+recorded replies and the agreed-titles rule, and `reelbarrow.extras`, the
+naming. Their tests, `tests/test_extras.py`, replay Dredd's, Pacific Rim's
+and The Princess Bride's replies, trimmed, and an unknown hash's. The
+design's *Extras* states every decision, and Kodi is out of it and of
+[editions](editions.md).
+
+Left to manifest-loop, which first plans a film with extras: calling the
+naming for each extra it classifies, putting the TheDiscDB reply in the
+plan's basis so a changed reply replans, a TheDiscDB that doesn't answer
+falling back, and the extras' renames, edits and `disc.json` entries.
+
+Built as listed:
 
 - A module asking TheDiscDB's GraphQL for every record holding a content
   hash, its reply recorded in the plan's basis, giving each title the name
@@ -677,15 +700,16 @@ The 44 files in the 2024 entries' `extras/` are
 
 - reelbarrow computes the content hash from a Blu-ray backup, a DVD image
   and a `VIDEO_TS` folder, and on the share its values equal those in
-  `captures/extras/` for every copy.
+  `captures/extras/` for every copy. **Done** (E54), the 25 it can't read
+  saying why.
 - A DVD and a Blu-ray ripped after the deployment's patch carry the content
   hash in their manifests, equal to reelbarrow's from the raw copy.
 - Raw folders are planned as `{thediscdb-<hash>}`, or `{dvd-<crc64>}` with
   no hash, and job 34's filed folder and `disc.json` are as step 5 leaves
-  them, checked on the share.
+  them, checked on the share. **Done.**
 - In Plex, an extra in `Other/` and one in a kind folder each show as their
   film's extra, of that kind, in a scratch section; Jellyfin likewise.
-  Measured (*The players*); the design takes it in Phase 2.
-- The design states every decision here.
+  **Measured** (E52).
+- The design states every decision here. **Done.**
 - Tests show the naming function naming an extra TheDiscDB knows and falling
-  back for each case in Phase 2's list.
+  back for each case in Phase 2's list. **Done.**
