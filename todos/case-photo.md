@@ -25,7 +25,7 @@ other evidence.
 - A page that is a camera button and nothing else. The photo is stored with the
   job.
 - Vision extraction through the same model interface as
-  [episode-matching](episode-matching.md): title, year, disc number, edition
+  [episode-matching](episode-matching.md): the film's name, year, disc number, edition
   names, and episode lists per disc.
 - Feed the extraction into the gate as one signal among others. It is never
   enough to file on alone.

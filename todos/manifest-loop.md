@@ -26,11 +26,11 @@ arrive in is the property under test.
 - **First, the planner's structure, with nothing else changing**
   (*The planner's structure*, in the design, agreed with Will 2026-12-04).
   `plan.py` split into the stages, each taking what it reads and returning
-  a `Step`; the domain's types, `Movie` among them, in a `model` module
-  that imports nothing of reelbarrow's, which ends `extras.py` (from the
-  extras spec, #40) importing from `plan.py` and `plan.py` importing
-  `tmdb.py`'s client; checks as data; the types named by the design's
-  words. The tests: job 34's plan, from its fixture, byte for byte as
+  a `Step`; reelbarrow's own types in a `model` module that imports
+  nothing of reelbarrow's, and `tmdb` and `thediscdb` each a package of its
+  types and its `client`, which ends `extras.py` (from the extras spec, #40)
+  importing from `plan.py` and `plan.py` importing TMDB's HTTP client;
+  checks as data; the types named by the design's words. The tests: job 34's plan, from its fixture, byte for byte as
   before; every existing test passing unchanged but for imports; and a new
   one reading the planner's imports, refusing any of a client, a service
   interface or the executor.
@@ -45,8 +45,8 @@ arrive in is the property under test.
   corroborate with the first film whose disc TheDiscDB knows.
 - **Extras through the stages.** Classify finds them, by elimination, as the
   design's classify order says; corroborate holds them, and the feature,
-  against TheDiscDB's labels; `reelbarrow.extras` names them. Its
-  `label_for` moves into join and its check of a title TheDiscDB calls
+  against their TheDiscDB labels; `reelbarrow.extras` names them. Its
+  `label_for` moves into join and its check of an extra whose TheDiscDB label is
   `MainMovie` or `Episode` into corroborate, which [extras](extras.md) left
   for here. TheDiscDB's reply goes in the plan's basis.
 - **`reelbarrow plan`**, given no path, plans every manifest in
@@ -78,7 +78,7 @@ arrive in is the property under test.
      79, 80, 83, 87 and 36.
 - **Classify** in full: feature, episode, play-all, extra, exact duplicate,
   other cut, other work. It pairs transcodes with raw by the raw's form, as
-  *Confidence* (a transcode is raw title X) and the flowchart under *Identity*
+  *Confidence* (a transcode is raw disc title X) and the flowchart under *Identity*
   lay out: the manifest's `titles` confirmed by structure, structure alone
   where there is no map, and fingerprints only where structure can't decide.
   Job 79 is the case that has to go to review, or be decided by its map:
@@ -99,25 +99,25 @@ arrive in is the property under test.
   day before without one, so the two give both paths on one disc. Job 76's
   title map was recorded after the job, and matches job 77's, a re-rip of the
   same disc that recorded its own.
-- A title's `reason` (*The raw copy's record*) means it can be absent from
+- A disc title's `reason` (*The raw copy's record*) means it can be absent from
   `completed/` on purpose. Read it before calling a job's output incomplete.
   Downton Abbey gives both paths on one series: job 80 (D1) predates skipped
-  titles being recorded and transcoded its 207-minute play-all, and job 83 (D2)
+  disc titles being recorded and transcoded its 207-minute play-all, and job 83 (D2)
   skipped its 157-minute one and recorded the episodes' starts. Its first
   movie-disc case, a whole kept and its parts skipped, is job 87, the *Robin
   Hood* bonus DVD's re-rip: it transcoded disc title 1's documentary and the
-  two featurettes, and skipped titles 2–4.
+  two featurettes, and skipped disc titles 2–4.
 - **Where the manifest's titles weren't compared (no `raw.titles_compared`),
   the planner decides wholes and parts itself, by the deployment's rule**
   (Will, 2026-10-28; *Confidence*, which of a whole and its parts is kept).
   Port the decision from `_arm_duplicates` in the deployment's ARM patches,
-  its thresholds and its final pass that unskips until every skipped title is
+  its thresholds and its final pass that unskips until every skipped disc title is
   played by those kept, with its tests as the model. The measurements are
   already here: `analysis.segments` over `bluray.playlists` and
   `dvd.structure`'s cells (*Title identity* 4), checked against job 83's
-  recorded result. The cases, one per path: job 80 (Blu-ray, before titles
+  recorded result. The cases, one per path: job 80 (Blu-ray, before disc titles
   were compared, its play-all transcoded) and job 76 (a DVD image whose record
-  predates comparing; disc title 1 plays titles 4–9) by structure; *Robin
+  predates comparing; disc title 1 plays disc titles 4–9) by structure; *Robin
   Hood* job 36 and Tweety by fingerprint, since only MKVs survive. Job 36 has
   to keep `E1`'s transcode and drop those of `E2`–`E4`, which is what job 87
   recorded for the same disc. Placing a part by fingerprint within the 1 s a
