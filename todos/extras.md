@@ -356,7 +356,10 @@ new id before its step lands.
    `disc` is the one the planner gives it now, `type`, `label` and `crc64`
    with no content hash. No run was needed.
 6. **The design's *Disc identity*, the flowchart, *Target layout*'s examples
-   and the manifest's documentation** are rewritten to say it.
+   and the manifest's documentation** are rewritten to say it. **Done**
+   (2026-12-04), with the measurements as E50–E54 in its *Experiments*.
+   The nav hash, `analysis.bluray.hashes`, is removed with its tests.
+   Job 87's manifest in *The manifest* stays as exported, before the hash.
 
 **Old rips**, as Will invited:
 
