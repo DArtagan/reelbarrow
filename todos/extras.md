@@ -74,7 +74,13 @@ has taken them up.
   2*, *I Love Lucy - Disc 3*).
 - **Old rips' content hashes.** Blu-ray backups and images in ARM's `raw/`
   (74 backups of 61 discs, 9 images) need nothing: reelbarrow computes
-  their hash when it plans them. MKV-only DVDs (79 folders in ARM's `raw/`,
+  their hash when it plans them. Backfilling it into the 38 raw copy
+  records from before ARM's patch was considered and declined (Will,
+  2026-12-04: *"no need for us to do a backfill then"*): the planner's hash
+  from the raw copy is the same value and the same TheDiscDB lookup key, a
+  backfilled one would pass for a hash taken as ripped, and the one thing
+  it would add, finding a disc's other copies from manifests alone, isn't
+  needed yet. MKV-only DVDs (79 folders in ARM's `raw/`,
   every DVD in the fixtures table) gain one only by a re-rip, not proposed:
   a re-rip is a person's time at the drive. The library's (4 Blu-ray
   backups, 96 images, 1 `VIDEO_TS` folder, by E54) get theirs when
