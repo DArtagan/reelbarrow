@@ -1,0 +1,63 @@
+{
+  "94EDDB33072489939EC479567207637B": {
+    "data": {
+      "mediaItems": {
+        "nodes": [
+          {
+            "title": "The Princess Bride",
+            "year": 1987,
+            "externalids": {
+              "tmdb": "2493",
+              "imdb": "tt0093779"
+            },
+            "releases": [
+              {
+                "slug": "2001-dvd-special-edition",
+                "discs": [
+                  {
+                    "slug": "dvd",
+                    "contentHash": "94EDDB33072489939EC479567207637B",
+                    "titles": [
+                      {
+                        "sourceFile": "01",
+                        "duration": "1:37:58",
+                        "item": {
+                          "title": "The Princess Bride",
+                          "type": "MainMovie"
+                        }
+                      },
+                      {
+                        "sourceFile": "02",
+                        "duration": "0:03:55",
+                        "item": {
+                          "title": "Cary Elwes Video Diary",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "03",
+                        "duration": "0:02:31",
+                        "item": {
+                          "title": "The Princess Bride Trailer",
+                          "type": "Trailer"
+                        }
+                      },
+                      {
+                        "sourceFile": "04",
+                        "duration": "0:27:15",
+                        "item": {
+                          "title": "\"As You Wish\" Documentary",
+                          "type": "Featurette"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

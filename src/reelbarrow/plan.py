@@ -430,6 +430,14 @@ def plan(
                 subtitles,
                 identity,
             )
+            unmarked = _unmarked_raw(operations)
+            check(
+                "ignore markers",
+                not unmarked,
+                "every raw/ filed into has .ignore before anything moves in"
+                if not unmarked
+                else f"raw/ without .ignore first: {', '.join(unmarked)}",
+            )
             states = [library.stat(path) for path in targets]
             there = [state.path for state in states if state.present]
             check(
@@ -631,6 +639,27 @@ def _raw(
     return files if paired else []
 
 
+def _unmarked_raw(operations: list[Operation]) -> list[str]:
+    """Each `raw/` a rename moves into before its `.ignore` is written.
+
+    Jellyfin keeps what it has indexed: a raw MKV it scanned without `.ignore`
+    stayed a film after the marker came, through rescans and its library
+    recreated (E52). So the marker is written before the first file moves
+    in, and a plan that wouldn't do so isn't carried out."""
+    marked: set[str] = set()
+    unmarked: list[str] = []
+    for op in operations:
+        if isinstance(op, Write) and PurePosixPath(op.path).name == ".ignore":
+            marked.add(str(PurePosixPath(op.path).parent))
+        elif isinstance(op, Rename):
+            parts = PurePosixPath(op.target).parts
+            if "raw" in parts:
+                raw = str(PurePosixPath(*parts[: parts.index("raw") + 1]))
+                if raw not in marked and raw not in unmarked:
+                    unmarked.append(raw)
+    return unmarked
+
+
 @dataclass(frozen=True)
 class DiscIdentity:
     """Which disc a job's raw copy is, as its folder in the library names it.
@@ -724,8 +753,9 @@ def _operations(
     identity: DiscIdentity,
 ) -> tuple[list[Operation], list[str], str | None]:
     """The operations, in the order the executor carries them out: the
-    feature's edit, then folders, then renames, then sidecars, then leftovers;
-    their target paths; and where the filing's record goes.
+    feature's edit, then folders with `raw/`'s ignore markers, then renames,
+    then sidecars, then leftovers; their target paths; and where the filing's
+    record goes.
 
     The feature is edited where ARM left it, before anything moves: an edit
     that fails or is interrupted can leave the file's own metadata damaged,
@@ -790,6 +820,16 @@ def _operations(
         filing_record = f"{disc}/{record_name(job.source, job.id)}"
         folders += [
             MakeFolder(path=raw, reason="raw copies, one folder for each disc"),
+            # Before anything is moved in: Jellyfin keeps what it has indexed,
+            # so a raw MKV it scans without .ignore stays a film (E52).
+            *(
+                Write(
+                    path=f"{raw}/{marker}",
+                    sidecar=Sidecar.IGNORE_MARKER,
+                    reason="keeps the raw copies out of players' scans",
+                )
+                for marker in IGNORE_MARKERS
+            ),
             MakeFolder(path=disc, reason=f"disc {job.disc.label}, {identity.detail}"),
         ]
         # Paired by content, so known by its MKV: a job from before the raw
@@ -819,14 +859,6 @@ def _operations(
                     reason="the feature's source, written while the job ran",
                 )
             )
-        sidecars += [
-            Write(
-                path=f"{raw}/{marker}",
-                sidecar=Sidecar.IGNORE_MARKER,
-                reason="keeps the raw copies out of players' scans",
-            )
-            for marker in IGNORE_MARKERS
-        ]
         sidecars.append(
             Write(
                 path=f"{disc}/{disc_record.FILENAME}",

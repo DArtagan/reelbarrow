@@ -301,13 +301,35 @@ def test_a_feature_that_isnt_matroska_is_reviewed(case):
 def test_operations_run_the_edit_folders_and_renames_then_sidecars_then_leftovers(
     case,
 ):
-    kinds = [type(op) for op in planned(case).operations]
-    first_write = kinds.index(Write)
-    first_delete = kinds.index(DeleteFolder)
-    assert kinds[0] is Edit
-    assert all(k in (MakeFolder, Rename) for k in kinds[1:first_write])
-    assert all(k is Write for k in kinds[first_write:first_delete])
-    assert all(k is DeleteFolder for k in kinds[first_delete:])
+    operations = planned(case).operations
+    kinds = [type(op) for op in operations]
+    # raw/'s ignore markers are written among the folders, before any move.
+    markers = [
+        i
+        for i, op in enumerate(operations)
+        if isinstance(op, Write) and op.sidecar is Sidecar.IGNORE_MARKER
+    ]
+    first_rename = kinds.index(Rename)
+    assert markers and max(markers) < first_rename
+    rest = [k for i, k in enumerate(kinds) if i not in markers]
+    first_write = rest.index(Write)
+    first_delete = rest.index(DeleteFolder)
+    assert rest[0] is Edit
+    assert all(k in (MakeFolder, Rename) for k in rest[1:first_write])
+    assert all(k is Write for k in rest[first_write:first_delete])
+    assert all(k is DeleteFolder for k in rest[first_delete:])
+
+
+def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
+    from reelbarrow.plan import _unmarked_raw
+
+    move = Rename(source=f"{RAW}/B1_t00.mkv", target=f"{DISC}/B1_t00.mkv", reason="")
+    marker = Write(
+        path=f"{FOLDER}/raw/.ignore", sidecar=Sidecar.IGNORE_MARKER, reason=""
+    )
+    assert _unmarked_raw([marker, move]) == []
+    assert _unmarked_raw([move, marker]) == [f"{FOLDER}/raw"]
+    assert _unmarked_raw([move]) == [f"{FOLDER}/raw"]
 
 
 def test_the_basis_holds_every_path_read_and_every_path_written(case):
