@@ -100,6 +100,12 @@ Will's, recorded verbatim where he gave words.
   focus on Plex & Jellyfin. If Kodi compatibility comes up, we'll launch a
   new project for it at that time."* What Kodi does with the layout is
   recorded in *The players*, for that project.
+- **TheDiscDB down holds a plan, as TMDB down does** (2026-12-04): *"As
+  one would be retried, as exceptions would be handled, so too should the
+  other. If TheDiscDB is down, we may want to consider holding off from
+  filing - as there's not another opportunity for us to know the most
+  'correct' way for the extras to be filed."* A disc TheDiscDB doesn't
+  know is still an answer, and its extras take the fallback.
 - **The migration is planned here, and old rips may be migrated too**
   (2026-12-03: *"Include plans in the spec for a migration. If useful, we
   can also consider migrate old rips"*).
@@ -616,8 +622,9 @@ Tried 2026-12-03, against `thediscdb.com`, source read at `web` commit
   behind an API key by configuration (`ApiKeyAuthentication:Enabled`); it
   isn't now.
 
-So reelbarrow asks GraphQL for every record holding a hash, falling back to
-nothing (the fallback names) if TheDiscDB doesn't answer. A plan records
+So reelbarrow asks GraphQL for every record holding a hash. A disc it
+doesn't know takes the fallback names; TheDiscDB not answering holds the
+plan, as TMDB not answering does (Will, 2026-12-04, below). A plan records
 the reply it was made from, in its basis, so a plan made again from the
 same reply names the same, and a changed reply replans, as a changed
 manifest does. Tests replay recorded replies, trimmed. TheDiscDB is asked
@@ -661,7 +668,9 @@ design's *Extras* states every decision, and Kodi is out of it and of
 Left to manifest-loop, which first plans a film with extras: calling the
 naming for each extra it classifies, putting the TheDiscDB reply in the
 plan's basis so a changed reply replans, a TheDiscDB that doesn't answer
-falling back, and the extras' renames, edits and `disc.json` entries.
+holding the plan, and the extras' renames, edits and `disc.json` entries.
+`name_extras` taking `None` for "didn't answer" goes then, that case being
+a hold before naming is reached.
 
 Built as listed:
 
@@ -675,8 +684,7 @@ Built as listed:
   - a title whose length disagrees, which falls back;
   - a hash TheDiscDB holds twice, agreeing and disagreeing, from
     Pacific Rim's reply;
-  - a disc it doesn't know, and TheDiscDB not answering, both falling
-    back;
+  - a disc it doesn't know, falling back;
   - a title it calls `MainMovie` or `Episode` where the planner found an
     extra, which sends the plan to review;
   - a DVD with no disc number, named by its MKV's numbering;

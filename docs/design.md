@@ -1551,7 +1551,12 @@ is always safe.
   label it agree (*"Take titles that are agreed upon across matching
   records, fallback for the rest."*). On the 45 discs of ours it knows, 6
   had two records, and all 510 labelled titles agreed (E53). Only the
-  content hash is sent.
+  content hash is sent. TheDiscDB not knowing a disc is an answer, and its
+  extras take the fallback; TheDiscDB not answering holds the plan, as TMDB
+  not answering does (Will, 2026-12-04: *"If TheDiscDB is down, we may
+  want to consider holding off from filing - as there's not another
+  opportunity for us to know the most 'correct' way for the extras to be
+  filed."*).
 - **Its types to folders**: `Featurette`, `Extra` and `Music` to
   `Featurettes`; `DeletedScene` to `Deleted Scenes`; `Trailer`,
   `Interview`, `Scene` and `Short` to theirs; anything else to `Other`
