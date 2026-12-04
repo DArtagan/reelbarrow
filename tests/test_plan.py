@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 import cases
 import pytest
 
-from reelbarrow.analyse import Analysis, File, Subtitle, Video
+from reelbarrow.analyse import Analysis, File, RawDisc, Subtitle, Video
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.intake import RawFound
 from reelbarrow.manifest import IdentityReason, Manifest, State
@@ -493,6 +493,80 @@ def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):
     # The raw copy is still checked, for the review to see.
     assert {"raw copy", "raw folder", "pairing"} <= {c.rule for c in made.checks}
     assert not any(RAW in op.source for op in made.operations if isinstance(op, Rename))
+
+
+HASH = "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+HASHED = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{thediscdb-{HASH}}}"
+
+
+def with_hash(case, *, recorded=None, computed=None, error=None):
+    """The case with a content hash as ripped, and one from its raw copy."""
+    disc = case.manifest.disc.model_copy(update={"thediscdb_content_hash": recorded})
+    manifest = case.manifest.model_copy(update={"disc": disc})
+    raw_disc = (
+        None
+        if computed is None and error is None
+        else RawDisc(content_hash=computed, error=error)
+    )
+    folders = [f.model_copy(update={"disc": raw_disc}) for f in case.analysis.raw]
+    return manifest, case.analysis.model_copy(update={"raw": folders})
+
+
+def disc_folder(made: Plan) -> str:
+    (path,) = [
+        op.path
+        for op in made.operations
+        if isinstance(op, MakeFolder) and "/raw/" in op.path
+    ]
+    return path
+
+
+def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
+    # Job 34: MKVs alone, ripped before ARM recorded the hash.
+    made = planned(case)
+    assert disc_folder(made) == DISC
+    assert "CRC64 ef68a3c769a42a4f" in next(
+        c.detail for c in made.checks if c.rule == "disc identity"
+    )
+
+
+def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
+    for recorded, computed in ((HASH, None), (None, HASH), (HASH, HASH)):
+        manifest, analysis = with_hash(case, recorded=recorded, computed=computed)
+        made = planned(case, manifest=manifest, analysis=analysis)
+        assert made.gate is Gate.AUTOMATIC, render(made)
+        assert disc_folder(made) == HASHED
+        disc_json = next(
+            op.content
+            for op in made.operations
+            if isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
+        )
+        assert disc_json["disc"]["thediscdb_content_hash"] == HASH
+        # ARM's CRC64 is kept beside it, as its own record.
+        assert disc_json["disc"]["crc64"] == "ef68a3c769a42a4f"
+
+
+def test_content_hashes_that_disagree_send_the_plan_to_review(case):
+    other = "0123456789ABCDEF0123456789ABCDEF"
+    manifest, analysis = with_hash(case, recorded=HASH, computed=other)
+    made = planned(case, manifest=manifest, analysis=analysis)
+    assert failed(made) == ["disc identity"]
+    assert not any("/raw/" in getattr(op, "path", "") for op in made.operations)
+
+
+def test_a_raw_copy_that_couldnt_be_hashed_says_why_where_nothing_else_names_it(
+    case,
+):
+    manifest, analysis = with_hash(case, error="Film.iso has neither UDF nor ISO 9660")
+    disc = manifest.disc.model_copy(update={"crc64": None})
+    made = planned(
+        case,
+        manifest=manifest.model_copy(update={"disc": disc}),
+        analysis=analysis,
+    )
+    assert failed(made) == ["disc identity"]
+    detail = next(c.detail for c in made.checks if c.rule == "disc identity")
+    assert "neither UDF nor ISO 9660" in detail
 
 
 def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):

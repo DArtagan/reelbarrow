@@ -334,13 +334,27 @@ new id before its step lands.
    repository's change, asked for here): from the mounted disc, as pydvdid
    reads it for the CRC64, into the raw copy's record. Verified on one DVD
    and one Blu-ray rip, against reelbarrow's computation from the raw copy.
+   **Written, not deployed** (2026-12-04): the deployment repository's
+   `video-library-ingest` branch, commit `9cfe4661`. ARM's identify step
+   hashes the mounted disc, for every rip method, and the record takes it
+   as the rip starts. The function, run in ARM's pod over three raw copies,
+   gave reelbarrow's hashes. The two rips that verify it wait on Will.
 4. **The planner names raw folders by it**, and falls back to
    `{dvd-<crc64>}`. Every fixture and test that names a raw folder changes.
+   **Done**: `plan.disc_identity`. The hash as ripped and the hash from the
+   raw copy are both used, and their disagreeing sends the plan to review,
+   as do raw folders of two discs. `disc.json` records the hash it was
+   filed under, beside ARM's CRC64. No fixture changed: job 34, the one
+   filing case, is an MKV-only DVD and keeps its CRC64.
 5. **Job 34's filed raw folder is renamed** to the form step 4 gives it, its
    `disc.json` rewritten to hold the hash, by one deliberate run, dry first.
    Job 34 is an MKV-only DVD, so its folder is expected to keep
    `{dvd-ef68a3c769a42a4f}`; then only `disc.json` changes, gaining nothing,
-   and this step is a check that nothing else changes.
+   and this step is a check that nothing else changes. **Checked, nothing
+   to do** (2026-12-04): on the share its folder is
+   `THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}`, and its `disc.json`'s
+   `disc` is the one the planner gives it now, `type`, `label` and `crc64`
+   with no content hash. No run was needed.
 6. **The design's *Disc identity*, the flowchart, *Target layout*'s examples
    and the manifest's documentation** are rewritten to say it.
 
