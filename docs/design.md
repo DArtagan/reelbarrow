@@ -607,7 +607,7 @@ flowchart TD
   disc -->|no raw| dNone["none: the work's identity stands alone"]
   work{"Which work?"}
   dHash & dDvd & dNone --> work
-  work -->|film| film["IMDb ID or the supplied title to TMDB:<br/>one title within 3% of its runtime"]
+  work -->|film| film["IMDb ID or the supplied name to TMDB:<br/>one disc title within 3% of its runtime"]
   work -->|series| series["transcripts to the episode matcher,<br/>and an independent signal"]
   film -.->|no title near the runtime| bonus["a bonus disc? review"]
   film -.->|the feature far short| split["one film across discs: hold"]
@@ -1419,7 +1419,7 @@ movies/
       ROBIN_HOOD {thediscdb-D7EC3CD613B9D5693D751F719FDF9258}/   the bonus disc
 ```
 
-`raw/` gets **one subfolder per disc**, named by label and identity
+`raw/` gets **one subfolder per disc**, named by volume label and identity
 (*Disc identity*): `{thediscdb-<content hash>}`, or `{dvd-<crc64>}` for a DVD
 ripped to MKVs before ARM recorded the hash. Always —
 even for a single-disc film — so a later bonus disc, re-rip or second disc of a
