@@ -190,6 +190,13 @@
           "default": null,
           "description": "A DVD's pydvdid CRC64; null for any other disc.",
           "title": "Crc64"
+        },
+        "thediscdb_content_hash": {
+          "default": null,
+          "description": "TheDiscDB's content hash, from the disc as it was ripped (optical-disc-manifest v1, section 4.1): the disc's identity. Left out: not recorded, as for every job before the producer computed it.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Thediscdb Content Hash",
+          "type": "string"
         }
       },
       "title": "Disc",
@@ -780,6 +787,39 @@
       "title": "Raw",
       "type": "object"
     },
+    "RawDisc": {
+      "description": "The disc a raw folder holds, as its structure identifies it.",
+      "properties": {
+        "content_hash": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9A-F]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits. Null: not computed, and `error` says why.",
+          "title": "Content Hash"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "title": "RawDisc",
+      "type": "object"
+    },
     "RawFolder": {
       "properties": {
         "path": {
@@ -810,6 +850,18 @@
         },
         "found": {
           "$ref": "#/$defs/RawFound"
+        },
+        "disc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawDisc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null: the folder holds no disc structure, as a DVD ripped to MKVs alone doesn't."
         }
       },
       "required": [

@@ -1,0 +1,111 @@
+{
+  "6DB57584AE61EF31C06C76232A619B7D": {
+    "data": {
+      "mediaItems": {
+        "nodes": [
+          {
+            "title": "Dredd",
+            "year": 2012,
+            "externalids": {
+              "tmdb": "49049",
+              "imdb": "tt1343727"
+            },
+            "releases": [
+              {
+                "slug": "2013-blu-ray",
+                "discs": [
+                  {
+                    "slug": "blu-ray",
+                    "contentHash": "6DB57584AE61EF31C06C76232A619B7D",
+                    "titles": [
+                      {
+                        "sourceFile": "00452.mpls",
+                        "duration": "0:14:27",
+                        "item": {
+                          "title": "Mega-City Master - 35 Years of Judge Dredd",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00453.mpls",
+                        "duration": "0:15:21",
+                        "item": {
+                          "title": "Day Of Chaos - The Visual Effects Of Dredd",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00454.mpls",
+                        "duration": "0:01:53",
+                        "item": {
+                          "title": "Dredd Featurette",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00455.mpls",
+                        "duration": "0:02:31",
+                        "item": {
+                          "title": "Dredd's Gear",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00456.mpls",
+                        "duration": "0:02:00",
+                        "item": {
+                          "title": "The 3rd Dimension",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00457.mpls",
+                        "duration": "0:02:33",
+                        "item": {
+                          "title": "Welcome To Peachtrees",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00458.mpls",
+                        "duration": "0:02:57",
+                        "item": {
+                          "title": "Dredd Motion Comic Prequel",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "00459.mpls",
+                        "duration": "0:02:30",
+                        "item": {
+                          "title": "Theatrical Trailer",
+                          "type": "Trailer"
+                        }
+                      },
+                      {
+                        "sourceFile": "00800.mpls",
+                        "duration": "1:35:51",
+                        "item": {
+                          "title": "Dredd (3D)",
+                          "type": "MainMovie"
+                        }
+                      },
+                      {
+                        "sourceFile": "00801.mpls",
+                        "duration": "1:35:51",
+                        "item": {
+                          "title": "Dredd",
+                          "type": "MainMovie"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

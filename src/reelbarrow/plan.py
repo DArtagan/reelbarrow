@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
@@ -33,7 +34,14 @@ from reelbarrow.disc_record import (
     Film,
 )
 from reelbarrow.intake import RawFound
-from reelbarrow.manifest import IdentityReason, Manifest, RawForm, ShareRef, State
+from reelbarrow.manifest import (
+    Disc,
+    IdentityReason,
+    Manifest,
+    RawForm,
+    ShareRef,
+    State,
+)
 from reelbarrow.tmdb import Movie, Tmdb
 
 SCHEMA = 1
@@ -384,14 +392,8 @@ def plan(
         )
     subtitles = _subtitles(feature, check) if feature is not None else []
 
-    disc = job.disc
-    disc_known = check(
-        "disc identity",
-        disc is not None and disc.type == "dvd" and disc.crc64 is not None,
-        f"a DVD, CRC64 {disc.crc64}"
-        if disc is not None and disc.type == "dvd" and disc.crc64
-        else "only a DVD with its CRC64 is planned yet",
-    )
+    identity = disc_identity(job, analysis)
+    disc_known = check("disc identity", identity.tag is not None, identity.detail)
 
     # Checked whether or not the disc is known, so a review shows the raw
     # copy's checks too. Its folder in the library is named by the disc's
@@ -418,7 +420,23 @@ def plan(
         else:
             check("name", True, f"{film!r}, from TMDB's {movie.title!r}")
             operations, targets, filing_record = _operations(
-                job, movie, film, movies, completed, feature, raw_source, subtitles
+                job,
+                movie,
+                film,
+                movies,
+                completed,
+                feature,
+                raw_source,
+                subtitles,
+                identity,
+            )
+            unmarked = _unmarked_raw(operations)
+            check(
+                "ignore markers",
+                not unmarked,
+                "every raw/ filed into has .ignore before anything moves in"
+                if not unmarked
+                else f"raw/ without .ignore first: {', '.join(unmarked)}",
             )
             states = [library.stat(path) for path in targets]
             there = [state.path for state in states if state.present]
@@ -621,6 +639,98 @@ def _raw(
     return files if paired else []
 
 
+def _unmarked_raw(operations: list[Operation]) -> list[str]:
+    """Each `raw/` a rename moves into before its `.ignore` is written.
+
+    Jellyfin keeps what it has indexed: a raw MKV it scanned without `.ignore`
+    stayed a film after the marker came, through rescans and its library
+    recreated (E52). So the marker is written before the first file moves
+    in, and a plan that wouldn't do so isn't carried out."""
+    marked: set[str] = set()
+    unmarked: list[str] = []
+    for op in operations:
+        if isinstance(op, Write) and PurePosixPath(op.path).name == ".ignore":
+            marked.add(str(PurePosixPath(op.path).parent))
+        elif isinstance(op, Rename):
+            parts = PurePosixPath(op.target).parts
+            if "raw" in parts:
+                raw = str(PurePosixPath(*parts[: parts.index("raw") + 1]))
+                if raw not in marked and raw not in unmarked:
+                    unmarked.append(raw)
+    return unmarked
+
+
+@dataclass(frozen=True)
+class DiscIdentity:
+    """Which disc a job's raw copy is, as its folder in the library names it.
+
+    TheDiscDB's content hash where there is one, the producer's from the disc
+    or reelbarrow's from the raw copy; ARM's CRC64 for a DVD with neither, as
+    one ripped to MKVs alone before the producer recorded the hash (*Disc
+    identity*, in the extras spec). `tag` is None when neither is known, or
+    when the two content hashes disagree, which is a person's to look into.
+    """
+
+    tag: str | None
+    detail: str
+    # The manifest's disc, with the content hash it is filed under.
+    disc: Disc
+
+
+def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity:
+    disc = job.disc or Disc()
+    recorded = disc.thediscdb_content_hash
+    measured = {
+        folder.disc.content_hash
+        for folder in analysis.raw
+        if folder.disc is not None and folder.disc.content_hash is not None
+    }
+    if len(measured) > 1:
+        return DiscIdentity(
+            None,
+            f"raw folders of {len(measured)} different discs: "
+            + ", ".join(sorted(measured)),
+            disc,
+        )
+    computed = next(iter(measured), None)
+    if recorded and computed and recorded != computed:
+        return DiscIdentity(
+            None,
+            f"content hash {recorded} as ripped, {computed} from the raw copy",
+            disc,
+        )
+    content_hash = recorded or computed
+    if content_hash:
+        source = (
+            "as ripped and from the raw copy"
+            if recorded and computed
+            else "as ripped"
+            if recorded
+            else "from the raw copy"
+        )
+        return DiscIdentity(
+            f"thediscdb-{content_hash}",
+            f"TheDiscDB content hash {content_hash}, {source}",
+            disc.model_copy(update={"thediscdb_content_hash": content_hash}),
+        )
+    if disc.type == "dvd" and disc.crc64:
+        return DiscIdentity(
+            f"dvd-{disc.crc64}", f"a DVD with no content hash, CRC64 {disc.crc64}", disc
+        )
+    unhashed = [
+        f"{folder.path}: {folder.disc.error}"
+        for folder in analysis.raw
+        if folder.disc is not None and folder.disc.error
+    ]
+    return DiscIdentity(
+        None,
+        "no content hash"
+        + (f" ({'; '.join(unhashed)})" if unhashed else "")
+        + (", and no CRC64" if disc.type == "dvd" else ""),
+        disc,
+    )
+
+
 def _already_filed(library: Library, film: str, tmdb_id: int) -> bool:
     """A folder for this film by its name or its TMDB id: filing into it is
     case 9, folding, which isn't planned yet."""
@@ -640,10 +750,12 @@ def _operations(
     feature: File,
     raw_source: list[File],
     subtitles: list[SubtitleFlags],
+    identity: DiscIdentity,
 ) -> tuple[list[Operation], list[str], str | None]:
     """The operations, in the order the executor carries them out: the
-    feature's edit, then folders, then renames, then sidecars, then leftovers;
-    their target paths; and where the filing's record goes.
+    feature's edit, then folders with `raw/`'s ignore markers, then renames,
+    then sidecars, then leftovers; their target paths; and where the filing's
+    record goes.
 
     The feature is edited where ARM left it, before anything moves: an edit
     that fails or is interrupted can leave the file's own metadata damaged,
@@ -701,16 +813,24 @@ def _operations(
     if completed is not None and [f.path for f in completed.files] == [feature.path]:
         leftovers += _emptied(completed, "the job's completed folder")
     if raw_source:
-        assert job.disc.crc64 is not None
+        assert identity.tag is not None
         label = names.component(job.disc.label or "DVD")
         raw = f"{folder}/raw"
-        disc = f"{raw}/{label} {{dvd-{job.disc.crc64}}}"
+        disc = f"{raw}/{label} {{{identity.tag}}}"
         filing_record = f"{disc}/{record_name(job.source, job.id)}"
         folders += [
             MakeFolder(path=raw, reason="raw copies, one folder for each disc"),
-            MakeFolder(
-                path=disc, reason=f"disc {job.disc.label}, CRC64 {job.disc.crc64}"
+            # Before anything is moved in: Jellyfin keeps what it has indexed,
+            # so a raw MKV it scans without .ignore stays a film (E52).
+            *(
+                Write(
+                    path=f"{raw}/{marker}",
+                    sidecar=Sidecar.IGNORE_MARKER,
+                    reason="keeps the raw copies out of players' scans",
+                )
+                for marker in IGNORE_MARKERS
             ),
+            MakeFolder(path=disc, reason=f"disc {job.disc.label}, {identity.detail}"),
         ]
         # Paired by content, so known by its MKV: a job from before the raw
         # copy's record has no disc number for it.
@@ -727,7 +847,7 @@ def _operations(
                 source=job.source, id=job.id, manifest_sha256=manifest_sha256(job)
             ),
             films=[Film(tmdb_id=movie.id, imdb_id=movie.imdb_id)],
-            disc=job.disc,
+            disc=identity.disc,
             raw=FiledRaw(form=RawForm.MKV_TITLES),
             titles=filed,
         )
@@ -739,14 +859,6 @@ def _operations(
                     reason="the feature's source, written while the job ran",
                 )
             )
-        sidecars += [
-            Write(
-                path=f"{raw}/{marker}",
-                sidecar=Sidecar.IGNORE_MARKER,
-                reason="keeps the raw copies out of players' scans",
-            )
-            for marker in IGNORE_MARKERS
-        ]
         sidecars.append(
             Write(
                 path=f"{disc}/{disc_record.FILENAME}",

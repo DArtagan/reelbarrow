@@ -91,6 +91,45 @@ def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
     assert copy.video.chapters == [0.0, 4.0]
     # A raw copy is never edited, so its subtitles aren't counted.
     assert copy.video.subtitles is None
+    # MKVs alone hold no disc structure, so no disc is identified.
+    assert raw.disc is None
+
+
+def recorded(raw_folder: str) -> Manifest:
+    """The job, with a raw copy recorded at `raw_folder`."""
+    return Manifest.model_validate(
+        {
+            **job().to_json(),
+            "raw": {
+                "form": "dvd-image",
+                "folder": {"path": raw_folder},
+                "check": {"sizes": "passed", "hashes": "passed"},
+                "problems": [],
+            },
+        }
+    )
+
+
+def test_a_raw_images_disc_is_identified_by_its_content_hash(share, fixtures):
+    folder = f"{ARM}/raw/Imaged"
+    (share / folder).mkdir(parents=True)
+    (share / folder / "Imaged.iso").write_bytes(
+        (fixtures / "dvd/synthetic.iso").read_bytes()
+    )
+    document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
+    (raw,) = document.raw
+    assert raw.disc.content_hash == "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+    assert raw.disc.error is None
+
+
+def test_a_disc_that_cant_be_identified_says_why(share):
+    folder = f"{ARM}/raw/Broken"
+    (share / folder).mkdir(parents=True)
+    (share / folder / "Broken.iso").write_bytes(bytes(4096))
+    document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
+    (raw,) = document.raw
+    assert raw.disc.content_hash is None
+    assert "neither UDF nor ISO 9660" in raw.disc.error
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
