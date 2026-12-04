@@ -1,13 +1,13 @@
-"""A film's extras: the folder each files into, its name, and its tags.
+"""A film's extras: the folder each files into, its extra name, and its tags.
 
-Named from TheDiscDB where it knows the disc, otherwise by the fallback
-(*Extras*, in the design, and the extras spec's *Decisions*). Plex and
-Jellyfin show an extra's file name, not its segment title or tags, so the
-file name is the name a person sees; the tags carry the unfolded name and the
-film's ids for other readers.
+An extra name comes from the TheDiscDB label of the entry matching its disc
+title, where there is one, otherwise from the fallback (*Extras*, in the
+design). Plex and Jellyfin show an extra's file name, not its Matroska
+segment title or tags, so the file name is the name a person sees; the
+tags carry the unfolded name and the film's ids for other readers.
 
-Which titles are extras, and pairing each with its raw title, are the
-planner's; this names the titles it is given, all of one disc at once, since
+Which disc titles are extras, and pairing each with its raw copy, are the
+planner's; this names the extras it is given, all of one disc at once, since
 a name repeated on the disc and two names that meet are only seen together.
 """
 
@@ -38,11 +38,11 @@ FOLDERS = {
     "Short": "Shorts",
 }
 OTHER = "Other"
-# A type that says the title is no extra: a second film, or another version of
+# A type that says the disc title is no extra: a second film, or another version of
 # the feature (case 6). The planner found an extra, so the two disagree.
 NOT_AN_EXTRA = frozenset({"MainMovie", "Episode"})
 # TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's 00452.mpls
-# plays 867.909 s and is 0:14:27 there. So a title agrees when its length,
+# plays 867.909 s and is 0:14:27 there. So a disc title agrees when its length,
 # cut the same way, is within a second.
 LENGTH_TOLERANCE = 1
 
@@ -61,12 +61,12 @@ _KIND_WORD = re.compile(
 
 @dataclass(frozen=True)
 class Extra:
-    """One title the planner files as an extra, by what is known of it.
+    """One disc title the planner files as an extra, by what is known of it.
 
     Its number is the disc's own where known, `disc_title` or `playlist`, else
     `extracted`, the MKV MakeMKV made of it. `seconds` is its length as
     TheDiscDB counts it (`dvd_seconds`, or a Blu-ray playlist's), and `clips`
-    a Blu-ray playlist's clips, which find a title TheDiscDB lists by clip.
+    a Blu-ray playlist's clips, which find an entry TheDiscDB lists by clip.
     """
 
     disc_title: int | None = None
@@ -77,13 +77,13 @@ class Extra:
 
     @property
     def number(self) -> str:
-        """The title's number, named for its numbering."""
+        """The disc title's number, named for its numbering."""
         if self.disc_title is not None:
             return f"disc_title_{self.disc_title}"
         if self.playlist is not None:
             return f"playlist_{PurePosixPath(self.playlist).stem}"
         if self.extracted is not None:
-            # MakeMKV's `<its title for the disc>-<segment>_t<NN>`: the part
+            # MakeMKV's `<its name for the disc>-<segment>_t<NN>`: the part
             # after the last `-` is its numbering, and follows the label.
             return PurePosixPath(self.extracted).stem.rsplit("-", 1)[-1]
         raise ValueError("an extra is known by its disc number or its MKV")
@@ -95,8 +95,8 @@ class Named:
     folder: str
     # The file's name without its extension.
     stem: str
-    # The segment title, which equals the level-50 TITLE.
-    title: str
+    # The Matroska segment title, which equals the level-50 TITLE tag.
+    segment_title: str
     tags: list[TargetTags]
     # TheDiscDB's label it was named by; None for the fallback.
     label: Label | None
@@ -110,7 +110,7 @@ class Naming:
 
 
 def dvd_seconds(title: DvdTitle) -> int:
-    """A DVD title's length as MakeMKV, and so TheDiscDB, gives it: each
+    """A DVD disc title's length as MakeMKV, and so TheDiscDB, gives it: each
     cell's whole seconds of the IFO's clock, summed (E33). On The Princess
     Bride's image it gives TheDiscDB's lengths exactly, the feature's 23 s
     short of what plays."""
@@ -119,7 +119,8 @@ def dvd_seconds(title: DvdTitle) -> int:
 
 
 def label_for(extra: Extra, labels: dict[str, Label]) -> Label | None:
-    """TheDiscDB's label for a title, if it agrees in number and length."""
+    """The TheDiscDB label for an extra: the entry matching its disc title in
+    number, or a Blu-ray playlist's one clip, and in length."""
 
     def agrees(label: Label) -> bool:
         return (
@@ -151,15 +152,16 @@ def _without_kind_word(name: str) -> str:
 
 def name_extras(
     movie: Movie,
-    label: str | None,
+    volume_label: str | None,
     extras: list[Extra],
     labels: dict[str, Label] | None,
     taken: frozenset[str] = frozenset(),
 ) -> Naming:
-    """Name one disc's extras. `labels` are TheDiscDB's agreed labels for the
-    disc, None when it isn't known or didn't answer; `taken` the paths, from
-    the film's folder, already filed there, as a second disc's are."""
-    disc_label = names.component(label or "DISC")
+    """Name one disc's extras. `labels` are the disc's TheDiscDB labels, by
+    entry source, as its release records agree; None when it isn't known;
+    `taken` the paths, from the film's folder, already filed there, as a
+    second disc's are."""
+    disc_label = names.component(volume_label or "DISC")
     conflicts: list[str] = []
     chosen: list[tuple[Extra, Label | None]] = []
     for extra in extras:
@@ -172,7 +174,8 @@ def name_extras(
             found = None
         chosen.append((extra, found))
 
-    # A TheDiscDB name repeated on the disc takes each title's number.
+    # A TheDiscDB label's name repeated on the disc takes each disc title's
+    # number.
     stems: dict[str, int] = {}
     for _, found in chosen:
         if found is not None:
@@ -186,19 +189,19 @@ def name_extras(
             stem = _without_kind_word(names.fold(found.name))
             if stems[stem.lower()] > 1:
                 stem = f"{stem} ({extra.number})"
-            title = found.name
+            segment_title = found.name
         else:
             folder = OTHER
             stem = f"{disc_label}_{extra.number}"
-            title = stem
+            segment_title = stem
         stem = names.component(stem)
         named.append(
             Named(
                 extra=extra,
                 folder=folder,
                 stem=stem,
-                title=title,
-                tags=extra_tags(movie, title, found),
+                segment_title=segment_title,
+                tags=extra_tags(movie, segment_title, found),
                 label=found,
             )
         )
@@ -213,16 +216,16 @@ def name_extras(
     return Naming(named=named, conflicts=conflicts)
 
 
-def extra_tags(movie: Movie, title: str, label: Label | None) -> list[TargetTags]:
+def extra_tags(movie: Movie, name: str, label: Label | None) -> list[TargetTags]:
     """An extra's tags (Will, 2026-12-03): its film at 70, COLLECTION, as an
     episode carries its show, so the film's ids are never read as the
-    extra's own; the extra at 50, MOVIE, with TheDiscDB's type where it
-    named it."""
+    extra's own; the extra at 50, MOVIE, its extra name and, where a
+    TheDiscDB label gave it, the label's type."""
     film = {"TITLE": movie.title}
     if movie.imdb_id:
         film["IMDB"] = movie.imdb_id
     film["TMDB"] = f"movie/{movie.id}"
-    own = {"TITLE": title}
+    own = {"TITLE": name}
     if label is not None:
         own["CONTENT_TYPE"] = label.type
     return [

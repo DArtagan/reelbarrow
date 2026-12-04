@@ -1,16 +1,19 @@
-"""TheDiscDB, for what a disc's titles are: each one's name and kind.
+"""TheDiscDB, for what each entry of a disc's listing there is: its name and
+kind.
 
-TheDiscDB (<https://thediscdb.com>) maps a disc, by its content hash, to its
-titles, a community's labelling of each (*Extras*, in the design). It is asked
-through its GraphQL for every record holding a hash: one pressing can be
-sold in several releases, each recorded by its own contributor, and its
-REST lookup answers only the first. A title takes a name only where the
-records that label it agree (Will, 2026-12-03: *"Take titles that are agreed
-upon across matching records, fallback for the rest."*).
+TheDiscDB (<https://thediscdb.com>) lists a disc, by its content hash, entry
+by entry, each a community's TheDiscDB label for it (*Extras*, in the
+design). It is asked through its GraphQL for every release record holding a
+hash: one pressing can be sold in several releases, each recorded by its
+own contributor, and its REST lookup answers only the first. An entry takes
+a label only where the release records that label it agree (Will,
+2026-12-03: *"Take titles that are agreed upon across matching records,
+fallback for the rest."*).
 
 Only the content hash is sent. A reply is trimmed to what naming reads, in
-TheDiscDB's own shape, so a recording replays exactly what the service
-parsed. `python -m reelbarrow.thediscdb <content hash>` prints one.
+TheDiscDB's own shape and field names, so a recording replays exactly what
+the service parsed. `python -m reelbarrow.thediscdb <content hash>` prints
+one.
 """
 
 import json
@@ -61,11 +64,14 @@ class Item(Model):
     type: str | None = None
 
 
-class Title(Model):
-    """One of a disc's titles as one record has it."""
+class Entry(Model):
+    """One item of a release record's listing of a disc, keyed by its source.
 
-    # A DVD's title number (`01`), a Blu-ray playlist (`00083.mpls`), or a
-    # Blu-ray clip (`00086.m2ts`).
+    A source is a DVD title number (`01`), a Blu-ray playlist
+    (`00083.mpls`), or a Blu-ray clip (`00086.m2ts`), which is no disc title:
+    the planner reaches it through the one playlist that plays it alone.
+    """
+
     source: str
     # Whole seconds: TheDiscDB keeps `H:MM:SS`.
     seconds: int
@@ -74,16 +80,17 @@ class Title(Model):
     type: str | None
 
 
-class Record(Model):
+class ReleaseRecord(Model):
     """One release's record of the disc."""
 
     release: str
     disc: str
+    # The film's name and year, and its ids, as TheDiscDB has them.
     film: str
     year: int | None
     tmdb: str | None
     imdb: str | None
-    titles: list[Title]
+    entries: list[Entry]
 
 
 def _seconds(duration: str) -> int:
@@ -92,8 +99,9 @@ def _seconds(duration: str) -> int:
 
 
 def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
-    """The reply as asked, keeping only discs of the hash and labelled titles'
-    fields, so a recording is small and holds nothing naming doesn't read."""
+    """The reply as asked, keeping only discs of the hash and each entry's
+    fields naming reads, so a recording is small. The reply's own field
+    names are kept, a recording being the reply as it came."""
     nodes = []
     for item in reply["data"]["mediaItems"]["nodes"]:
         releases = []
@@ -104,11 +112,11 @@ def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
                     "contentHash": disc["contentHash"],
                     "titles": [
                         {
-                            "sourceFile": title.get("sourceFile"),
-                            "duration": title.get("duration"),
-                            "item": title.get("item"),
+                            "sourceFile": entry.get("sourceFile"),
+                            "duration": entry.get("duration"),
+                            "item": entry.get("item"),
                         }
-                        for title in disc.get("titles") or []
+                        for entry in disc.get("titles") or []
                     ],
                 }
                 for disc in release.get("discs") or []
@@ -127,59 +135,61 @@ def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
     return {"data": {"mediaItems": {"nodes": nodes}}}
 
 
-def records(reply: Mapping[str, Any]) -> list[Record]:
-    """Each release's record of the disc in a trimmed reply."""
+def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
+    """Each release record of the disc in a trimmed reply."""
     out = []
     for item in reply["data"]["mediaItems"]["nodes"]:
         ids = item.get("externalids") or {}
         for release in item["releases"]:
             for disc in release["discs"]:
-                titles = []
-                for title in disc["titles"]:
-                    source = title.get("sourceFile")
-                    if not source or not title.get("duration"):
+                entries = []
+                for entry in disc["titles"]:
+                    source = entry.get("sourceFile")
+                    if not source or not entry.get("duration"):
                         continue
-                    labelled = Item.model_validate(title.get("item") or {})
-                    titles.append(
-                        Title(
+                    labelled = Item.model_validate(entry.get("item") or {})
+                    entries.append(
+                        Entry(
                             source=source.lower(),
-                            seconds=_seconds(title["duration"]),
+                            seconds=_seconds(entry["duration"]),
                             name=labelled.title,
                             type=labelled.type,
                         )
                     )
                 out.append(
-                    Record(
+                    ReleaseRecord(
                         release=release.get("slug") or "",
                         disc=disc.get("slug") or "",
                         film=item.get("title") or "",
                         year=item.get("year"),
                         tmdb=ids.get("tmdb"),
                         imdb=ids.get("imdb"),
-                        titles=titles,
+                        entries=entries,
                     )
                 )
     return out
 
 
 class Label(Model):
-    """What the records agree a title is."""
+    """TheDiscDB's name and type for one entry, as its release records
+    agree."""
 
     name: str
     type: str
     seconds: int
 
 
-def agreed(found: list[Record]) -> dict[str, Label]:
-    """Each title's label, by its source, where every record labelling it
-    gives the same name, type and length; any disagreement leaves it out,
-    and it falls back (*Decisions*, in the extras spec)."""
+def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
+    """Each entry's label, by its source, where every release record
+    labelling it gives the same name, type and length; a disagreement
+    leaves it out, and reelbarrow's naming gives that extra its fallback
+    name."""
     labels: dict[str, set[tuple[str, str, int]]] = {}
     for record in found:
-        for title in record.titles:
-            if title.name and title.type:
-                labels.setdefault(title.source, set()).add(
-                    (title.name, title.type, title.seconds)
+        for entry in record.entries:
+            if entry.name and entry.type:
+                labels.setdefault(entry.source, set()).add(
+                    (entry.name, entry.type, entry.seconds)
                 )
     return {
         source: Label(name=name, type=type_, seconds=seconds)
@@ -192,8 +202,9 @@ def agreed(found: list[Record]) -> dict[str, Label]:
 class TheDiscDb(Protocol):
     recorded: dict[str, dict]
 
-    def disc(self, content_hash: str) -> list[Record]:
-        """Every record of the disc with this content hash; none if unknown."""
+    def disc(self, content_hash: str) -> list[ReleaseRecord]:
+        """Every release record of the disc with this content hash; none if
+        TheDiscDB doesn't know it."""
         ...
 
 
@@ -206,7 +217,7 @@ class Replies:
     def get(self, content_hash: str) -> Mapping[str, Any]:
         raise NotImplementedError
 
-    def disc(self, content_hash: str) -> list[Record]:
+    def disc(self, content_hash: str) -> list[ReleaseRecord]:
         content_hash = content_hash.upper()
         try:
             reply = _trim(self.get(content_hash), content_hash)

@@ -29,7 +29,7 @@ be measured from its files.
   recreated ([extras](extras.md), *The players*). The 2024 entries' flat
   `raw/` folders get it first, ahead of anything else here.
 - **Plans of conformance only**: the folder renamed to carry `{tmdb-N}`, the
-  flat `raw/` split into `raw/<LABEL> {thediscdb-<content hash>}/` with
+  flat `raw/` split into `raw/<VOLUME LABEL> {thediscdb-<content hash>}/` with
   `disc.json` where the disc's identity can be measured (the library's
   4 Blu-ray backups, 108 images and 1 `VIDEO_TS` folder can be; [extras](extras.md) has their
   hashes measured), sidecars and ignore markers written, names
@@ -59,9 +59,9 @@ either. A name may *propose* a candidate; the evidence has to come from
 elsewhere.
 
 The proposed bar is the film row of *Confidence* as it stands: an
-identification from the **disc's own name**, and exactly one title within ±3%
+identification from the **disc's own name**, and exactly one disc title within ±3%
 of TMDB's runtime. A disc's name is set when it is mastered, not by whoever
-filed it, and it is what ARM's identification starts from (the label, through
+filed it, and it is what ARM's identification starts from (the volume label, through
 OMDb). Under this bar the `AGENTS.md` rule stays as written. Will called the
 choice *"very tough"*; settle it with him before building. The alternatives
 were measured only as far as below.
@@ -90,9 +90,9 @@ in `/video/movies`. The scripts and results are in
   - **The Blu-ray embedded name** in `BDMV/META/DL/bdmt_eng.xml`: present in
     all 4 `BDMV` folders (*Pacific Rim*, *Quantum of Solace*, *Skyfall*,
     *"MARVEL'S THOR: RAGNAROK"*), and found in 2 of the 5 UDF ISOs by scanning
-    their first 0.5–1 GB, among them *On Stranger Tides*, whose label is
+    their first 0.5–1 GB, among them *On Stranger Tides*, whose volume label is
     `PR41NNE1`.
-  - **MakeMKV's title tag** in the 12 MKVs under `raw/`: only *Django
+  - **MakeMKV's Matroska `TITLE` tag** in the 12 MKVs under `raw/`: only *Django
     Unchained* and *Dune*. The rest, ARM-style `C1_t00.mkv`, have none.
 - **Both together: 57 of 105** have the runtime within ±3% and a disc name
   that identifies the film, judged by eye rather than by a TMDB search of the
@@ -102,7 +102,7 @@ in `/video/movies`. The scripts and results are in
   bar's ceiling.
 - **What remains.** 21 pass the runtime with no disc name to check: 13 are
   2024 `{tmdb-N}` entries with no raw or untitled raw MKVs (*Dredd*,
-  *Gladiator*, *The Shawshank Redemption*…), 2 have generic labels (*My
+  *Gladiator*, *The Shawshank Redemption*…), 2 have generic volume labels (*My
   Neighbor Totoro*, *Redline*), and 6 have no disc (*Ip Man*, *Summer Wars*…).
   15 have a disc name but no runtime pass, mostly the split films, series,
   concerts and shorts above.
@@ -115,13 +115,13 @@ in `/video/movies`. The scripts and results are in
 
 **Worth a look by hand**, found by these measurements: *The Return of the
 King*'s folder holds an ISO labelled `FELLOWSHIPOFTHEKING1` beside
-`RETURNOFTHEKING2`, either a label quirk or a *Fellowship* disc in the wrong
+`RETURNOFTHEKING2`, either a volume label quirk or a *Fellowship* disc in the wrong
 folder; and *X-Men: First Class*'s 15% surplus.
 
 ## Open questions
 
 - **The bar above**, and what becomes of the entries it can't pass: review,
-  or a content signal first (a title card read by a vision model, or a
+  or a content signal first (a title card, the film's name on screen, read by a vision model, or a
   dialogue window against OpenSubtitles), neither measured.
 - **TV entries**, whose layout is *Target layout*'s TV section and whose
   episodes were matched by hand.
