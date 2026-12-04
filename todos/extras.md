@@ -105,7 +105,8 @@ Will's, recorded verbatim where he gave words.
   other. If TheDiscDB is down, we may want to consider holding off from
   filing - as there's not another opportunity for us to know the most
   'correct' way for the extras to be filed."* A disc TheDiscDB doesn't
-  know is still an answer, and its extras take the fallback.
+  know is still an answer: it gives no labels, and reelbarrow's naming
+  gives each extra without one its fallback name.
 - **The migration is planned here, and old rips may be migrated too**
   (2026-12-03: *"Include plans in the spec for a migration. If useful, we
   can also consider migrate old rips"*).
@@ -623,7 +624,8 @@ Tried 2026-12-03, against `thediscdb.com`, source read at `web` commit
   isn't now.
 
 So reelbarrow asks GraphQL for every record holding a hash. A disc it
-doesn't know takes the fallback names; TheDiscDB not answering holds the
+doesn't know gives no labels, and reelbarrow's naming gives its extras the
+fallback names; TheDiscDB not answering holds the
 plan, as TMDB not answering does (Will, 2026-12-04, below). A plan records
 the reply it was made from, in its basis, so a plan made again from the
 same reply names the same, and a changed reply replans, as a changed
