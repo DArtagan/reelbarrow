@@ -34,15 +34,15 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
 A scan of every raw copy in the deployment repository's `handbrake-preset`
 project (2026-11-30) found thirteen Blu-ray copies under `raw/` whose
 `BDMV/CLIPINF/` lists clips that `BDMV/STREAM/` doesn't hold, so HandBrake
-reads some titles with *error opening file BDMV/STREAM/<clip>.m2ts* and three
+reads some disc titles with *error opening file BDMV/STREAM/<clip>.m2ts* and three
 not at all. Clips without a stream, of those listed:
 
 | folder | missing |
 |---|---|
 | `Scott Vs World R_170830686107` | 129 of 157 |
 | `X-Men Days Of Future Past` | 81 of 112 |
-| `Downton Abbey_179416168414` | 21 of 31; no titles at all |
-| `The-Polar-Express` | 21 of 27; no titles at all |
+| `Downton Abbey_179416168414` | 21 of 31; no disc titles at all |
+| `The-Polar-Express` | 21 of 27; no disc titles at all |
 | `Despicable Me` | 8 of 887 |
 | `Alien3 Ww` | 7 of 116 |
 | `X-Men - Days Of Future Past` | 6 of 537 |
@@ -51,7 +51,7 @@ not at all. Clips without a stream, of those listed:
 | `Now You See Me` | 2 of 111 |
 | `Aliens Ww` | 1 of 119 |
 | `Downton Abbey_179416290776` | 1 of 31 |
-| `Dune` | 1 of 16; no titles at all |
+| `Dune` | 1 of 16; no disc titles at all |
 
 Only the two `Downton Abbey` copies have manifests (jobs 101 and 102, both
 `failed`, checks `not_run`), and the planner already sends those to review on
@@ -60,7 +60,7 @@ partial. *Confidence*'s best-copy rule counts missing files as incomplete;
 for a Blu-ray copy without a manifest the measure is this one, a `.clpi`
 with no `.m2ts` of its stem, and a stream shorter than its clip info
 declares, as ARM's `sizes` check does for new copies. One missing clip may be
-an unused extra; what matters is whether a title the library keeps plays it.
+an unused extra; what matters is whether a disc title the library keeps plays it.
 
 This spec deletes a partial copy only when a complete copy of the same disc
 supersedes it. A partial copy with no complete one is the backlog's, and a
