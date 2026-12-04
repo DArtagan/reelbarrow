@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/DArtagan/reelbarrow/compare/v0.7.1...v0.8.0) (2026-12-04)
+
+
+### Features
+
+* **plan:** name a disc's raw folder `<label> {dvd-<crc64>}`, braces rather than square brackets, which globbing reads as a character class ([8b1de10](https://github.com/DArtagan/reelbarrow/commit/8b1de106518ad1f32b4bbc8514f97aaf0bc5b9db))
+
+
+### Documentation
+
+* **design:** the planner's structure, and a glossary naming each term's source ([#41](https://github.com/DArtagan/reelbarrow/issues/41)) ([9f7ff80](https://github.com/DArtagan/reelbarrow/commit/9f7ff8001a0c53297afc3a2e2e05fa75e015c3a4))
+* **releasing:** say GitHub wraps the description, so a bare type isn't safe ([#39](https://github.com/DArtagan/reelbarrow/issues/39)) ([53455bf](https://github.com/DArtagan/reelbarrow/commit/53455bf6db3c2ccdbf41b22f2485c1703e87e9e6))
+* **releasing:** squash with the pull request's description as the body ([#38](https://github.com/DArtagan/reelbarrow/issues/38)) ([707d119](https://github.com/DArtagan/reelbarrow/commit/707d1198cb97bef733e595c30ccbcc1f41ddaf29))
+* retire first-filing ([8b1de10](https://github.com/DArtagan/reelbarrow/commit/8b1de106518ad1f32b4bbc8514f97aaf0bc5b9db))
+
 ## [0.7.1](https://github.com/DArtagan/reelbarrow/compare/v0.7.0...v0.7.1) (2026-11-30)
 
 
