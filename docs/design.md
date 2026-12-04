@@ -862,7 +862,7 @@ classify, in order:
   what is left ─────────────────────────────────────────────► Extra
 ```
 
-A person's decision, a review's correction, an edition's label, a case
+A person's decision, a review's correction, an edition's name, a case
 photo's reading, is evidence too, recorded with when and why, and a rule
 consults it first. **Related copies** are found by identity, not name:
 other jobs' and the library's copies of the disc by content hash, the
@@ -1030,7 +1030,7 @@ How the design's cases and later specs fit it:
 | 2, a bonus disc | identify: no feature-length title; review unless decided | decisions |
 | 3, a season across discs | related by series; episodes per disc | related copies |
 | 4, a film across discs | a need for disc 2, a hold; both discs in one plan once it arrives | needs, related copies |
-| 5, editions | classify: `Edition`, its label decided or from TMDB's release data | decisions |
+| 5, editions | classify: `Edition`, its name decided or from TMDB's release data | decisions |
 | 6, two films on a disc | identify: a second work, TMDB asked as a need; two folders | needs |
 | 7, a misidentified disc | identify: the runtime check | — |
 | 8, a play-all | classify: `Whole` | — |
