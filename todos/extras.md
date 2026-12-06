@@ -11,7 +11,7 @@
 ## Where it stands
 
 Will chose (2026-11-11) to name extras from TheDiscDB where it knows the disc
-and file them in the kind folders Plex reads. Measuring which of TheDiscDB's
+and file them in the extra type folders Plex reads. Measuring which of TheDiscDB's
 ids reelbarrow could compute showed its content hash does everything
 reelbarrow's own disc ids did, so the disc's identity moved to it too (Will,
 2026-12-03: *"A migration is acceptable. We're still forming the system, now
@@ -86,10 +86,10 @@ has taken them up.
   backups, 96 images, 1 `VIDEO_TS` folder, by E54) get theirs when
   library-conformance gives them disc folders.
 - **Kodi**, for a project of its own if one comes (Will, 2026-12-03): it
-  shows no extra in the kind folders, with *Ignore video extras on scan* on
+  shows no extra in the extra type folders, with *Ignore video extras on scan* on
   or off; it reads one `Extras/` folder, only with that setting off, and
-  lists what is there as versions of the film, not by kind; and it adds no
-  film without `movie.nfo` or a scraper. It never scanned a kind folder as
+  lists what is there as versions of the film, not by extra type; and it adds no
+  film without `movie.nfo` or a scraper. It never scanned an extra type folder as
   a film. Measured on Kodi 21.3 (E52, `captures/extras/players/kodi.sh`).
 
 ## Done when

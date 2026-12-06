@@ -42,7 +42,7 @@ be measured from its files.
   untagged.
 - **Extras out of `extras/`**, which Plex doesn't read: 44 MKVs in 14 film
   folders, none shown by Plex as an extra (measured 2026-11-11). Each moves to
-  its kind folder, named by TheDiscDB where it knows the disc, otherwise to
+  its extra type folder, named by TheDiscDB where it knows the disc, otherwise to
   `Other/`, as the design's *Extras* says. Proposed, not yet put to Will: a
   2024 extra's file name may be all that's known of it, so where TheDiscDB
   has nothing the name is kept rather than replaced by the fallback
