@@ -95,7 +95,7 @@ def record(
     )
 
 
-def test_only_entries_the_records_agree_on_are_labelled():
+def test_only_entries_the_records_do_not_disagree_on_are_labelled():
     one = record(
         "a",
         ("00100.mpls", 100, "Film", "MainMovie"),
@@ -129,7 +129,7 @@ def dredd(playlist: str, seconds: float, clip: str) -> Extra:
     return Extra(playlist=playlist, seconds=seconds, clips=(clip,))
 
 
-def test_extras_theDiscDB_labels_take_their_names_and_kinds():
+def test_extras_theDiscDB_labels_take_their_names_and_extra_types():
     naming = name_extras(
         FILM,
         "DREDD",
@@ -143,7 +143,7 @@ def test_extras_theDiscDB_labels_take_their_names_and_kinds():
     assert naming.conflicts == []
     assert stems(naming) == [
         ("Featurettes", "Mega-City Master - 35 Years of Judge Dredd"),
-        # The kind word dropped: the folder says it.
+        # The extra type's word dropped: the folder says it.
         ("Featurettes", "Dredd"),
         ("Trailers", "Theatrical"),
     ]
@@ -190,6 +190,11 @@ def test_a_disc_theDiscDB_doesnt_know_falls_back():
 
 
 def test_an_extra_theDiscDB_calls_a_film_is_a_conflict():
+    # Dredd's Blu-ray holds the film twice, 00801.mpls in 2D and 00800.mpls
+    # in 3D, and TheDiscDB labels both `MainMovie`. A planner that took the
+    # 2D one as the feature and the 3D one as an extra disagrees with
+    # TheDiscDB: it is another version of the feature (case 5), or a second
+    # film (case 6), never a featurette to file by TheDiscDB's name.
     naming = name_extras(
         FILM,
         "DREDD",
@@ -251,7 +256,7 @@ def test_fallback_names_by_each_numbering():
     ]
 
 
-def test_theDiscDBs_names_are_folded_and_kind_words_dropped():
+def test_theDiscDBs_names_are_folded_and_type_words_dropped():
     found = {
         "00001.mpls": Label(
             name="Sneak Peek: Part 2 — Trailer", type="Trailer", seconds=9
@@ -267,7 +272,7 @@ def test_theDiscDBs_names_are_folded_and_kind_words_dropped():
     )
     assert stems(naming) == [
         ("Trailers", "Sneak Peek - Part 2"),
-        # Nothing but the kind word: kept, so it has a name.
+        # Nothing but the extra type's word: kept, so it has a name.
         ("Trailers", "Trailer"),
         ("Featurettes", "Making-of"),
     ]
@@ -317,13 +322,13 @@ def test_an_extras_tags_hold_its_film_above_itself():
     ]
 
 
-def test_a_fallbacks_tags_have_no_kind():
+def test_a_fallbacks_tags_have_no_content_type():
     tags = extra_tags(FILM, "DREDD_playlist_00452", None)
     assert tags[1].simple == {"TITLE": "DREDD_playlist_00452"}
 
 
-@pytest.mark.parametrize("kind", ["Music", "Extra", "Featurette"])
-def test_extras_music_and_featurettes_file_as_featurettes(kind):
-    found = {"00001.mpls": Label(name="A Song", type=kind, seconds=9)}
+@pytest.mark.parametrize("type_", ["Music", "Extra", "Featurette"])
+def test_extras_music_and_featurettes_file_as_featurettes(type_):
+    found = {"00001.mpls": Label(name="A Song", type=type_, seconds=9)}
     naming = name_extras(FILM, "X", [Extra(playlist="00001.mpls", seconds=9)], found)
     assert naming.named[0].folder == "Featurettes"

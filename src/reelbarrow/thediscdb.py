@@ -1,5 +1,5 @@
 """TheDiscDB, for what each entry of a disc's listing there is: its name and
-kind.
+TheDiscDB type.
 
 TheDiscDB (<https://thediscdb.com>) lists a disc, by its content hash, entry
 by entry, each a community's TheDiscDB label for it (*Extras*, in the

@@ -23,7 +23,8 @@ from reelbarrow.plan import TargetTags
 from reelbarrow.thediscdb import Label
 from reelbarrow.tmdb import Movie
 
-# TheDiscDB's types and the Plex folder each files into (Will, 2026-12-03).
+# TheDiscDB's types and the extra type folder each files into (Will,
+# 2026-12-03).
 # `Extra`, its generic type, and `Music` file as featurettes: `Other` shows as
 # "other" in Plex and "Unknown" in Jellyfin, the least a person can be told,
 # and is kept for what nothing is known of.
@@ -46,12 +47,12 @@ NOT_AN_EXTRA = frozenset({"MainMovie", "Episode"})
 # cut the same way, is within a second.
 LENGTH_TOLERANCE = 1
 
-# A kind word at a name's end, which the folder already says (Will,
+# An extra type's word at a name's end, which the folder already says (Will,
 # 2026-12-03: "stripping the category from the filename is okay because the
 # file has been placed into its category directory"). Jellyfin cuts some of
 # these from a name itself (`CleanStrings` in its NamingOptions), so dropping
 # them first has both servers show the same name.
-_KIND_WORD = re.compile(
+_TYPE_WORD = re.compile(
     r"[\s._-]+(trailers?|samples?|featurettes?|deleted[\s._-]*scenes?|scenes?"
     r"|clips?|interviews?|shorts?|extras?|other|behind[\s._-]*the[\s._-]*scenes"
     r"|deleted)$",
@@ -118,35 +119,37 @@ def dvd_seconds(title: DvdTitle) -> int:
     return sum(math.floor(cell.seconds / scale + 1e-9) for cell in title.cells)
 
 
-def label_for(extra: Extra, labels: dict[str, Label]) -> Label | None:
-    """The TheDiscDB label for an extra: the entry matching its disc title in
-    number, or a Blu-ray playlist's one clip, and in length."""
-
-    def agrees(label: Label) -> bool:
-        return (
-            extra.seconds is not None
-            and abs(label.seconds - math.floor(extra.seconds)) <= LENGTH_TOLERANCE
-        )
-
+def _listed(extra: Extra, labels: dict[str, Label]) -> Label | None:
+    """The label of the entry listing an extra's disc title by number: a DVD
+    title number, else a Blu-ray playlist, else the one clip it plays."""
     if extra.disc_title is not None:
-        for source, label in labels.items():
-            if source.isdigit() and int(source) == extra.disc_title:
-                return label if agrees(label) else None
+        # TheDiscDB numbers a DVD's titles `01`, `02`.
+        by_number = {int(s): label for s, label in labels.items() if s.isdigit()}
+        return by_number.get(extra.disc_title)
+    if extra.playlist is None:
         return None
-    if extra.playlist is not None:
-        label = labels.get(extra.playlist.lower())
-        if label is not None:
-            return label if agrees(label) else None
-        # Listed by the one clip the playlist plays.
-        if len(extra.clips) == 1:
-            label = labels.get(f"{extra.clips[0]}.m2ts".lower())
-            if label is not None and agrees(label):
-                return label
+    # The playlist's own entry first: a clip it plays may also be listed, as
+    # something else. A playlist of several clips is none of them.
+    if extra.playlist.lower() in labels:
+        return labels[extra.playlist.lower()]
+    if len(extra.clips) == 1:
+        return labels.get(f"{extra.clips[0]}.m2ts".lower())
     return None
 
 
-def _without_kind_word(name: str) -> str:
-    shorter = _KIND_WORD.sub("", name).rstrip(" ._-")
+def label_for(extra: Extra, labels: dict[str, Label]) -> Label | None:
+    """The TheDiscDB label for an extra: the entry matching its disc title in
+    number and in length."""
+    label = _listed(extra, labels)
+    if label is None or extra.seconds is None:
+        return None
+    if abs(label.seconds - math.floor(extra.seconds)) > LENGTH_TOLERANCE:
+        return None
+    return label
+
+
+def _without_type_word(name: str) -> str:
+    shorter = _TYPE_WORD.sub("", name).rstrip(" ._-")
     return shorter or name
 
 
@@ -179,14 +182,14 @@ def name_extras(
     stems: dict[str, int] = {}
     for _, found in chosen:
         if found is not None:
-            stem = _without_kind_word(names.fold(found.name))
+            stem = _without_type_word(names.fold(found.name))
             stems[stem.lower()] = stems.get(stem.lower(), 0) + 1
 
     named = []
     for extra, found in chosen:
         if found is not None:
             folder = FOLDERS.get(found.type, OTHER)
-            stem = _without_kind_word(names.fold(found.name))
+            stem = _without_type_word(names.fold(found.name))
             if stems[stem.lower()] > 1:
                 stem = f"{stem} ({extra.number})"
             segment_title = found.name
