@@ -393,7 +393,9 @@ def plan(
     subtitles = _subtitles(feature, check) if feature is not None else []
 
     identity = disc_identity(job, analysis)
-    disc_known = check("disc identity", identity.tag is not None, identity.detail)
+    disc_known = check(
+        "disc identity", isinstance(identity, DiscIdentity), identity.detail
+    )
 
     # Checked whether or not the disc is known, so a review shows the raw
     # copy's checks too. Its folder in the library is named by the disc's
@@ -662,22 +664,39 @@ def _unmarked_raw(operations: list[Operation]) -> list[str]:
 
 @dataclass(frozen=True)
 class DiscIdentity:
-    """Which disc a job's raw copy is, as its folder in the library names it.
+    """Which disc a job's raw copy is (*Disc identity*, in the design).
 
     TheDiscDB's content hash where there is one, the producer's from the disc
     or reelbarrow's from the raw copy; ARM's CRC64 for a DVD with neither, as
-    one ripped to MKVs alone before the producer recorded the hash (*Disc
-    identity*, in the extras spec). `tag` is None when neither is known, or
-    when the two content hashes disagree, which is a person's to look into.
+    one ripped to MKVs alone before the producer recorded the hash.
     """
 
-    tag: str | None
-    detail: str
     # The manifest's disc, with the content hash it is filed under.
     disc: Disc
+    # How it was decided, for a person.
+    detail: str
+
+    def __post_init__(self) -> None:
+        if not self.disc.thediscdb_content_hash and not self.disc.crc64:
+            raise ValueError("a disc is identified by its content hash or CRC64")
+
+    @property
+    def folder_id(self) -> str:
+        """The id in braces that ends its folder's name in `raw/`."""
+        if self.disc.thediscdb_content_hash:
+            return f"thediscdb-{self.disc.thediscdb_content_hash}"
+        return f"dvd-{self.disc.crc64}"
 
 
-def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity:
+@dataclass(frozen=True)
+class Unidentified:
+    """A disc with neither id, or whose content hashes disagree, which is a
+    person's to look into."""
+
+    detail: str
+
+
+def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentified:
     disc = job.disc or Disc()
     recorded = disc.thediscdb_content_hash
     measured = {
@@ -686,18 +705,14 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity:
         if folder.disc is not None and folder.disc.content_hash is not None
     }
     if len(measured) > 1:
-        return DiscIdentity(
-            None,
+        return Unidentified(
             f"raw folders of {len(measured)} different discs: "
-            + ", ".join(sorted(measured)),
-            disc,
+            + ", ".join(sorted(measured))
         )
     computed = next(iter(measured), None)
     if recorded and computed and recorded != computed:
-        return DiscIdentity(
-            None,
-            f"content hash {recorded} as ripped, {computed} from the raw copy",
-            disc,
+        return Unidentified(
+            f"content hash {recorded} as ripped, {computed} from the raw copy"
         )
     content_hash = recorded or computed
     if content_hash:
@@ -709,25 +724,20 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity:
             else "from the raw copy"
         )
         return DiscIdentity(
-            f"thediscdb-{content_hash}",
-            f"TheDiscDB content hash {content_hash}, {source}",
             disc.model_copy(update={"thediscdb_content_hash": content_hash}),
+            f"TheDiscDB content hash {content_hash}, {source}",
         )
     if disc.type == "dvd" and disc.crc64:
-        return DiscIdentity(
-            f"dvd-{disc.crc64}", f"a DVD with no content hash, CRC64 {disc.crc64}", disc
-        )
+        return DiscIdentity(disc, f"a DVD with no content hash, CRC64 {disc.crc64}")
     unhashed = [
         f"{folder.path}: {folder.disc.error}"
         for folder in analysis.raw
         if folder.disc is not None and folder.disc.error
     ]
-    return DiscIdentity(
-        None,
+    return Unidentified(
         "no content hash"
         + (f" ({'; '.join(unhashed)})" if unhashed else "")
-        + (", and no CRC64" if disc.type == "dvd" else ""),
-        disc,
+        + (", and no CRC64" if disc.type == "dvd" else "")
     )
 
 
@@ -750,7 +760,7 @@ def _operations(
     feature: File,
     raw_source: list[File],
     subtitles: list[SubtitleFlags],
-    identity: DiscIdentity,
+    identity: DiscIdentity | Unidentified,
 ) -> tuple[list[Operation], list[str], str | None]:
     """The operations, in the order the executor carries them out: the
     feature's edit, then folders with `raw/`'s ignore markers, then renames,
@@ -813,10 +823,10 @@ def _operations(
     if completed is not None and [f.path for f in completed.files] == [feature.path]:
         leftovers += _emptied(completed, "the job's completed folder")
     if raw_source:
-        assert identity.tag is not None
+        assert isinstance(identity, DiscIdentity)
         label = names.component(job.disc.label or "DVD")
         raw = f"{folder}/raw"
-        disc = f"{raw}/{label} {{{identity.tag}}}"
+        disc = f"{raw}/{label} {{{identity.folder_id}}}"
         filing_record = f"{disc}/{record_name(job.source, job.id)}"
         folders += [
             MakeFolder(path=raw, reason="raw copies, one folder for each disc"),
