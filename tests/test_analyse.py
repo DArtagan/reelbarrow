@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from reelbarrow.analyse import Analysis, analyse
+from reelbarrow.analyse import Analysis, RawDisc, analyse
 from reelbarrow.intake import RawFound, RawIndex
 from reelbarrow.manifest import Manifest
 
@@ -130,6 +130,15 @@ def test_a_disc_that_cant_be_identified_says_why(share):
     (raw,) = document.raw
     assert raw.disc.content_hash is None
     assert "neither UDF nor ISO 9660" in raw.disc.error
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{}, {"content_hash": "5D5FFEDB6C9BD3BFFA71032EA077FE0D", "error": "why"}],
+)
+def test_a_raw_disc_has_its_content_hash_or_why_not(fields):
+    with pytest.raises(ValueError, match="content hash or an error"):
+        RawDisc(**fields)
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):

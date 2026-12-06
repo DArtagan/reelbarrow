@@ -158,10 +158,10 @@ class Disc(Model):
         Annotated[str, Field(pattern=r"^[0-9A-F]{32}$")] | Absent
     ) = Field(
         default=None,
+        # Generated titles capitalise the field name's words: `Thediscdb`.
+        title="TheDiscDB Content Hash",
         description="TheDiscDB's content hash, from the disc as it was "
-        "ripped (optical-disc-manifest v1, section 4.1): the disc's identity. "
-        "Left out: not recorded, as for every job before the producer "
-        "computed it.",
+        "ripped (optical-disc-manifest v1, section 4.1): the disc's identity.",
     )
 
 

@@ -72,9 +72,9 @@
         },
         "thediscdb_content_hash": {
           "default": null,
-          "description": "TheDiscDB's content hash, from the disc as it was ripped (optical-disc-manifest v1, section 4.1): the disc's identity. Left out: not recorded, as for every job before the producer computed it.",
+          "description": "TheDiscDB's content hash, from the disc as it was ripped (optical-disc-manifest v1, section 4.1): the disc's identity.",
           "pattern": "^[0-9A-F]{32}$",
-          "title": "Thediscdb Content Hash",
+          "title": "TheDiscDB Content Hash",
           "type": "string"
         }
       },

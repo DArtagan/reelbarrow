@@ -14,10 +14,11 @@ captures it. It identifies nothing and plans nothing, and writes no files.
 
 import os
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from reelbarrow import intake
 from reelbarrow.analysis import content_hash
@@ -93,7 +94,15 @@ class RawDisc(Model):
         description="TheDiscDB's content hash, 32 uppercase hex digits. "
         "Null: not computed, and `error` says why.",
     )
-    error: str | None = None
+    error: str | None = Field(
+        default=None, description="Why the content hash couldn't be computed."
+    )
+
+    @model_validator(mode="after")
+    def _hash_or_why_not(self) -> Self:
+        if (self.content_hash is None) == (self.error is None):
+            raise ValueError("a raw disc has its content hash or an error, one")
+        return self
 
 
 class RawFolder(Folder):
@@ -196,19 +205,24 @@ def disc(video_root: Path, folder: Folder) -> RawDisc | None:
         if PurePosixPath(f.path).parent == top
         and PurePosixPath(f.path).suffix.lower() == ".iso"
     ]
+    # A Blu-ray backup's BDMV/ first: MakeMKV's backup is the disc's
+    # structure, and an image beside it is no other disc's.
+    if (root / "BDMV").is_dir():
+        compute = partial(content_hash.bluray, root)
+    elif (root / "VIDEO_TS").is_dir():
+        compute = partial(content_hash.video_ts, root)
+    elif len(images) == 1:
+        compute = partial(
+            content_hash.image, ShareRef(path=images[0].path).resolve(video_root)
+        )
+    elif len(images) > 1:
+        return RawDisc(error=f"{len(images)} images in one folder")
+    else:
+        return None
     try:
-        if (root / "BDMV").is_dir():
-            return RawDisc(content_hash=content_hash.bluray(root))
-        if (root / "VIDEO_TS").is_dir():
-            return RawDisc(content_hash=content_hash.video_ts(root))
-        if len(images) == 1:
-            image = ShareRef(path=images[0].path).resolve(video_root)
-            return RawDisc(content_hash=content_hash.image(image))
+        return RawDisc(content_hash=compute())
     except (AnalysisError, OSError) as error:
         return RawDisc(error=str(error))
-    if len(images) > 1:
-        return RawDisc(error=f"{len(images)} images in one folder")
-    return None
 
 
 def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
