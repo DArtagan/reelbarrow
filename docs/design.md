@@ -1068,10 +1068,11 @@ the specs bring them:
 
 | piece | introduced by |
 |---|---|
-| the model module, the stages with `Step`, checks as data, these words | [manifest-loop](../todos/manifest-loop.md), first, with job 34's plan unchanged byte for byte |
+| the model module, the stages with `Step`, these words | [manifest-loop](../todos/manifest-loop.md), first, with job 34's plan unchanged byte for byte |
+| a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
 | related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
 | needs, `Measure` | manifest-loop: the first pairing by fingerprint |
-| corroborate | manifest-loop: the first film with extras on a disc TheDiscDB knows |
+| corroborate | manifest-loop: the first film with extras on a disc TheDiscDB knows, *Downton Abbey* (2019), job 79, outside the fixtures table, none of whose discs TheDiscDB knows |
 | the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |

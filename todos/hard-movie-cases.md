@@ -16,7 +16,55 @@
 | Robin Hood, job 36 | a bonus disc; its documentary and two featurettes go to Robin Hood's extras (*Extras* in the design), and the documentary's three parts are leftovers (*Confidence*, which of a whole and its parts is kept) | review-ui, since nothing but the case can confirm it's a bonus disc |
 | The Rescuers, job 27 | split into two films; raw and extras stay with *The Rescuers (1977)*; `title_71` becomes *The Rescuers Down Under (1990)*, with a pointer `.txt` | identity of the second film by transcript plus runtime, or review |
 | Field of Dreams, jobs 30–31 | review: no successful job vouches for the file; keep one of two identical raws | review-ui |
+| Around the World in 80 Days, jobs 39–42 | **hold**: probably one film split across two discs (case 4); disc 2 not yet ripped | the hold, moved here from manifest-loop (Will, 2026-12-07) |
 | Shrek the Third, job 28 | fold: ARM's transcode replaces the `.m4v`; the ISO becomes the raw; ARM's MKVs and the old files are leftovers | the fold rules; scanning a renamed folder's old path as well, which keeps Plex's watched state (E48) |
+
+## Wholes and parts the manifest doesn't record
+
+Moved here from manifest-loop (Will, 2026-12-07), as Robin Hood job 36 is
+the first job filed that needs it; [episode-matching](episode-matching.md)
+uses it for Tweety and the series jobs named below. A manifest whose
+titles were compared (`raw.titles_compared`) already records the decision,
+and manifest-loop reads it.
+
+- **A disc title's `reason`** (*The raw copy's record*) means it can be absent
+  from `completed/` on purpose. Read it before calling a job's output
+  incomplete. Downton Abbey gives both paths on one series: job 80 (D1)
+  predates skipped disc titles being recorded and transcoded its 207-minute
+  play-all, and job 83 (D2) skipped its 157-minute one and recorded the
+  episodes' starts. Its first movie-disc case, a whole kept and its parts
+  skipped, is job 87, the *Robin Hood* bonus DVD's re-rip: it transcoded disc
+  title 1's documentary and the two featurettes, and skipped disc titles 2–4.
+- **Where the manifest's titles weren't compared, the planner decides wholes
+  and parts itself, by the deployment's rule** (Will, 2026-10-28;
+  *Confidence*, which of a whole and its parts is kept). Port the decision
+  from `_arm_duplicates` in the deployment's ARM patches, its thresholds and
+  its final pass that unskips until every skipped disc title is played by
+  those kept, with its tests as the model. The measurements are already
+  here: `analysis.segments` over `bluray.playlists` and `dvd.structure`'s
+  cells (*Title identity* 4), checked against job 83's recorded result. The
+  cases, one per path: job 80 (Blu-ray, before disc titles were compared,
+  its play-all transcoded) and job 76 (a DVD image whose record predates
+  comparing; disc title 1 plays disc titles 4–9) by structure; *Robin Hood*
+  job 36 and Tweety by fingerprint, since only MKVs survive. Job 36 has to
+  keep `E1`'s transcode and drop those of `E2`–`E4`, which is what job 87
+  recorded for the same disc. Placing a part by fingerprint within the 1 s a
+  chapter join allows is unmeasured; measure it on job 36 first.
+- **A DVD whole's `start` is in playback seconds** (Will, 2026-10-28: the
+  deployment scales, not the reader). lsdvd's unscaled lengths would place
+  parts 0.1% early on NTSC. Job 87, the first record with a DVD whole, ran
+  with the deployment's scaling: its starts equal its whole's MKV chapters to
+  the millisecond and sit within 0.07 s of its transcode's.
+- **The recorded raw copy against the one found by fingerprint.** Every job
+  in the fixtures table predates the raw copy's record, so the table
+  exercises only fingerprint pairing. Job 76, *Pinky and the Brain* D2, is
+  the first DVD whose raw copy is recorded, and job 75 ripped the same disc
+  the day before without one, so the two give both paths on one disc. Job
+  76's title map was recorded after the job, and matches job 77's, a re-rip
+  of the same disc that recorded its own.
+- **Featurette variants that share their clips**, job 79's: without a map
+  they go to review, or are decided by the prediction from their playlists.
+  Job 79 has its map, so manifest-loop didn't meet this.
 
 ## Bindings worth restating, because each was a wrong turn once
 
