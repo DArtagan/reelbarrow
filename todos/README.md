@@ -34,7 +34,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 17 | [library-conformance](library-conformance.md) | The existing library, filed by hand years ago, brought to today's conventions, tagged, and its extras moved where Plex sees them | hard-movie-cases, editions, extras |
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
 
-| — | [mutation-testing](mutation-testing.md) | The planner's tests mutmut shows are missing: gate rules no test trips, records not pinned | — |
+| — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
 
 editions and mutation-testing need nothing else and can run whenever there is
 a free session.
