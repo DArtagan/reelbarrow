@@ -1,0 +1,65 @@
+arm 34-178993082181: automatic
+  ok   state: the job succeeded
+  ok   recorded paths: every path the manifest records is on the share
+  ok   completed folder: 1 videos
+  ok   kind: ARM says movie
+  ok   identified: IMDb tt0064688, by lookup
+  ok   tmdb: tt0064688 is TMDB 38792
+  ok   tmdb record: 'Monte Carlo or Bust!', 1969, 122 min
+  ok   runtime: 1 of Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv 124.8 min (+2.3%) within 3% of TMDB's 122 min
+  ok   extras: the feature alone
+  ok   matroska: Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv is Matroska, so it can carry its identity
+  ok   subtitles: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced
+  ok   disc identity: a DVD with no content hash, CRC64 ef68a3c769a42a4f
+  ok   raw copy: import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies, written while the job ran
+  ok   raw folder: 1 MKVs
+  ok   pairing: B1_t00.mkv is Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv's source: lengths 0.000 s apart, 20 chapters within 0.100 s, and the source's last, 1.03 s from its end, which HandBrake drops
+  ok   name: 'Monte Carlo or Bust! (1969)', from TMDB's 'Monte Carlo or Bust!'
+  ok   ignore markers: every raw/ filed into has .ignore before anything moves in
+  ok   library: Monte Carlo or Bust! (1969) isn't in the library
+  edit         import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv
+               the feature's identity and its subtitles' flags, inside the file
+               segment title  Monte Carlo or Bust!
+               50 MOVIE
+                 TITLE          Monte Carlo or Bust!
+                 DATE_RELEASED  1969-04-28
+                 IMDB           tt0064688
+                 TMDB           movie/38792
+               subtitle s1    not forced
+                 a full track, forced: 1,790 events, 14.3 a minute
+  make folder  movies/Monte Carlo or Bust! (1969) {tmdb-38792}
+               Monte Carlo or Bust!'s folder, TMDB 38792
+  make folder  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw
+               raw copies, one folder for each disc
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}
+               disc THOSE_DARING_YOUNG_MEN, a DVD with no content hash, CRC64 ef68a3c769a42a4f
+  rename       import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv
+           to  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/Monte Carlo or Bust! (1969).mkv
+               the feature: 124.8 min against TMDB's 122 min
+  rename       import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv
+           to  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/B1_t00.mkv
+               the feature's source, written while the job ran
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies
+               the job's raw folder, emptied

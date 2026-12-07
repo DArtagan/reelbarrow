@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from reelbarrow import thediscdb
 from reelbarrow.analysis.dvd import Title
 from reelbarrow.analysis.segments import Segment
 from reelbarrow.extras import Extra, dvd_seconds, extra_tags, name_extras
 from reelbarrow.thediscdb import Entry, Label, ReleaseRecord, agreed
+from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import Movie
 
 FIXTURES = Path(__file__).parent / "fixtures" / "thediscdb"

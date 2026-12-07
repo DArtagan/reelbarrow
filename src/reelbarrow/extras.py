@@ -19,7 +19,7 @@ from pathlib import PurePosixPath
 from reelbarrow import names
 from reelbarrow.analysis.dvd import SCALE
 from reelbarrow.analysis.dvd import Title as DvdTitle
-from reelbarrow.plan import TargetTags
+from reelbarrow.model import TargetTags
 from reelbarrow.thediscdb import Label
 from reelbarrow.tmdb import Movie
 

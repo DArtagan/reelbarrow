@@ -34,18 +34,12 @@ from reelbarrow.executor import (
     filing_schema,
     render_report,
 )
-from reelbarrow.plan import (
-    ARTWORK,
-    Gate,
-    Plan,
-    ShareLibrary,
-    SubtitleFlags,
-    TargetTags,
-    plan,
-)
+from reelbarrow.library import ShareLibrary
+from reelbarrow.model import Gate, Plan, SubtitleFlags, TargetTags
+from reelbarrow.plan import ARTWORK, plan
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
-from reelbarrow.tmdb import Recorded
+from reelbarrow.tmdb.client import Recorded
 
 ARM = "import/automatic-ripping-machine"
 COMPLETED = (

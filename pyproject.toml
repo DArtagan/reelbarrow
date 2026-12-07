@@ -119,7 +119,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # A command line's output, and each module's `__main__` that writes a schema.
-"src/reelbarrow/{cli,disc_record,executor,fanart,manifest,thediscdb,tmdb}.py" = [
+"src/reelbarrow/{cli,disc_record,executor,fanart,manifest,thediscdb/client,tmdb/client}.py" = [
   "T201",
 ]
 # The default host of a server in a container.

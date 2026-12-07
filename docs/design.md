@@ -943,14 +943,18 @@ flowchart TB
   reelbarrow's.
 - **Each source's types are in its own namespace**, apart from its client:
   `tmdb.Movie` and `thediscdb.Label` are importable without importing an
-  HTTP client, which is in `tmdb.client` and `thediscdb.client`. Today each
-  source is one module holding both, so `plan.py` importing `Movie` imports
-  `httpx`; each becomes a package of the two.
+  HTTP client, which is in `tmdb.client` and `thediscdb.client`: each source
+  is a package, its types in the package and its client in the module
+  beside them.
 - **The planner and its stages import only types**, `model`'s and the
   sources', never a service interface or a client: they ask nothing, needs
   carrying their questions out. So nothing the planner runs can reach the network or `Writer`. A
-  test reads the imports and holds that, as `test_write_guard.py` holds
-  the one writer.
+  test, `test_planner_imports.py`, reads the imports and holds that, as
+  `test_write_guard.py` holds the one writer. Its one exception, named
+  there, is `plan.py` taking the `Tmdb` and `Library` interfaces, as it
+  asks TMDB and stats the library's paths itself until those questions
+  become needs; the test fails when one is no longer used, so the
+  exception only shrinks.
 - **Each outside service has an interface** (a small `Protocol`) **and two
   implementations**: a client that calls it, and a recording that replays
   its replies, as `Tmdb`, `TheDiscDb`, `Library` and fanart.tv have
@@ -960,10 +964,10 @@ flowchart TB
 Why this shape, from what this codebase has met rather than from a
 textbook:
 
-- **No import cycles.** `extras.py` imports `TargetTags` from `plan.py`; once
-  the planner calls the extras naming, `plan.py` imports `extras.py` and
-  Python refuses the cycle. Types both need live in `model`, or in their
-  source's types.
+- **No import cycles.** The planner calls the extras naming, and both
+  build `TargetTags`; were it in `plan.py`, `extras.py` importing it would
+  close a cycle Python refuses. Types two modules need live in `model`, or
+  in their source's types.
 - **What changes often is kept from what shouldn't.** TheDiscDB's interface
   changed twice in one session (its repository wasn't its service; its REST
   lookup gave one record of several). Each change belongs in one client
@@ -977,8 +981,8 @@ It isn't for swapping TMDB out, which won't happen. And it is little
 ceremony: the interfaces are a few small `Protocol`s, the types are frozen
 data classes, and the gatherer is the `cli.py` and service that
 exist. The common alternative, layers with the rules above the data access,
-has the rules importing HTTP clients, which is today's `plan.py` importing
-`tmdb.py`.
+has the rules importing HTTP clients, as `plan.py` importing `Movie` once
+imported `httpx`.
 
 **Checks are data**: the rule, the copies it concerns, the evidence it
 read, whether it passed, and a sentence for a person. The review UI and
@@ -1607,7 +1611,7 @@ the tests nothing. Where it came from is in the commit that added it.
 `tests/fixtures/<case>/` holding what the planner reads of one job, and
 `tests/cases.py` loads it as intake would see the job on the share:
 `reelbarrow analyse`'s document of the job, TMDB's replies as `python -m
-reelbarrow.tmdb <imdb_id>` records them, and the job's manifest, unless
+reelbarrow.tmdb.client <imdb_id>` records them, and the job's manifest, unless
 `tests/fixtures/manifests/` holds it already for the exporter's tests, which
 is then the one copy. The planner reads the same document from a fixture as
 from the share, so a fixture is that command's output.
@@ -1958,7 +1962,7 @@ The tags inside a file follow Matroska's tagging specification
   requires, all at target level 50, `MOVIE`. It also gets its segment title,
   which most players show as its name. For a feature the segment title and the `TITLE` tag agree;
   for an extra they can differ.
-- **Each tag's target level is in the plan** (`plan.Edit`, a list of groups,
+- **Each tag's target level is in the plan** (`model.Edit`, a list of groups,
   each with its level, type and tags), so a filing record says where each
   tag went without the code that wrote it, and an episode's file can carry
   its show's tags at 70, `COLLECTION`, its season's at 60, `SEASON`, and its

@@ -17,7 +17,7 @@ import pytest
 from reelbarrow import executor
 from reelbarrow.analysis.probe import probe
 from reelbarrow.executor import Refused, Writer, WriterError, merged_tags
-from reelbarrow.plan import SubtitleFlags, TargetTags
+from reelbarrow.model import SubtitleFlags, TargetTags
 
 TAGS = {
     "TITLE": "Monte Carlo or Bust!",

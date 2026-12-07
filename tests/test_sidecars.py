@@ -8,8 +8,8 @@ import cases
 import httpx
 import pytest
 
-from reelbarrow import fanart, tmdb
-from reelbarrow.plan import Sidecar, Write
+from reelbarrow import fanart
+from reelbarrow.model import Sidecar, Write
 from reelbarrow.sidecars import (
     MAGIC,
     TMDB_IMAGES,
@@ -18,6 +18,7 @@ from reelbarrow.sidecars import (
     Sources,
     render,
 )
+from reelbarrow.tmdb import client as tmdb
 
 FOLDER = "movies/Monte Carlo or Bust! (1969) {tmdb-38792}"
 JPG, PNG = MAGIC[".jpg"], MAGIC[".png"]

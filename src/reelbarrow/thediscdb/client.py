@@ -1,28 +1,24 @@
-"""TheDiscDB, for what each entry of a disc's listing there is: its name and
-TheDiscDB type.
+"""TheDiscDB's client: asking it over HTTP, trimming its replies, and
+replaying a recording of them.
 
-TheDiscDB (<https://thediscdb.com>) lists a disc, by its content hash, entry
-by entry, each a community's TheDiscDB label for it (*Extras*, in the
-design). It is asked through its GraphQL for every release record holding a
-hash: one pressing can be sold in several releases, each recorded by its
-own contributor, and its REST lookup answers only the first. An entry takes
-a label only where the release records that label it agree (Will,
-2026-12-03: *"Take titles that are agreed upon across matching records,
-fallback for the rest."*).
+It is asked through its GraphQL for every release record holding a hash:
+one pressing can be sold in several releases, each recorded by its own
+contributor, and its REST lookup answers only the first.
 
 Only the content hash is sent. A reply is trimmed to what naming reads, in
 TheDiscDB's own shape and field names, so a recording replays exactly what
-the service parsed. `python -m reelbarrow.thediscdb <content hash>` prints
-one.
+the service parsed. `python -m reelbarrow.thediscdb.client <content hash>`
+prints one.
 """
 
 import json
 import sys
 from collections.abc import Mapping
-from typing import Any, Protocol
+from typing import Any
 
 import httpx
-from pydantic import BaseModel, ConfigDict
+
+from reelbarrow.thediscdb import Entry, Item, ReleaseRecord, TheDiscDbError
 
 API = "https://thediscdb.com/graphql"
 
@@ -49,48 +45,6 @@ query ByHash($hash: String!) {
   }
 }
 """
-
-
-class TheDiscDbError(Exception):
-    """TheDiscDB could not be asked, or gave a reply that isn't understood."""
-
-
-class Model(BaseModel):
-    model_config = ConfigDict(extra="ignore", frozen=True)
-
-
-class Item(Model):
-    title: str | None = None
-    type: str | None = None
-
-
-class Entry(Model):
-    """One item of a release record's listing of a disc, keyed by its source.
-
-    A source is a DVD title number (`01`), a Blu-ray playlist
-    (`00083.mpls`), or a Blu-ray clip (`00086.m2ts`), which is no disc title:
-    the planner reaches it through the one playlist that plays it alone.
-    """
-
-    source: str
-    # Whole seconds: TheDiscDB keeps `H:MM:SS`.
-    seconds: int
-    # Null: nobody labelled it.
-    name: str | None
-    type: str | None
-
-
-class ReleaseRecord(Model):
-    """One release's record of the disc."""
-
-    release: str
-    disc: str
-    # The film's name and year, and its ids, as TheDiscDB has them.
-    film: str
-    year: int | None
-    tmdb: str | None
-    imdb: str | None
-    entries: list[Entry]
 
 
 def _seconds(duration: str) -> int:
@@ -168,44 +122,6 @@ def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
                     )
                 )
     return out
-
-
-class Label(Model):
-    """TheDiscDB's name and type for one entry, as its release records
-    agree."""
-
-    name: str
-    type: str
-    seconds: int
-
-
-def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
-    """Each entry's label, by its source, where every release record
-    labelling it gives the same name, type and length; a disagreement
-    leaves it out, and reelbarrow's naming gives that extra its fallback
-    name."""
-    labels: dict[str, set[tuple[str, str, int]]] = {}
-    for record in found:
-        for entry in record.entries:
-            if entry.name and entry.type:
-                labels.setdefault(entry.source, set()).add(
-                    (entry.name, entry.type, entry.seconds)
-                )
-    return {
-        source: Label(name=name, type=type_, seconds=seconds)
-        for source, values in labels.items()
-        if len(values) == 1
-        for name, type_, seconds in values
-    }
-
-
-class TheDiscDb(Protocol):
-    recorded: dict[str, dict]
-
-    def disc(self, content_hash: str) -> list[ReleaseRecord]:
-        """Every release record of the disc with this content hash; none if
-        TheDiscDB doesn't know it."""
-        ...
 
 
 class Replies:
