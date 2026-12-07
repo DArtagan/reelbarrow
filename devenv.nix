@@ -109,6 +109,52 @@
     # release-please derives every version and changelog entry from these.
     convco.enable = true;
 
+    actionlint.enable = true;
+    hadolint.enable = true;
+
+    shellcheck = {
+      enable = true;
+      # By name as well as by shebang: the DVD fixture's runs through
+      # `env -S nix shell`, which identify doesn't read as a shell.
+      files = "\\.sh$|^\\.envrc$";
+      types = lib.mkForce [ "text" ];
+    };
+
+    # Offline: links between the repository's own files and their anchors,
+    # which a retired spec or a renamed design section breaks. A check that
+    # needs the network would fail CI for someone else's outage.
+    lychee = {
+      enable = true;
+      files = "\\.md$";
+      types = lib.mkForce [ "text" ];
+      settings.flags = "--offline --include-fragments --no-progress";
+    };
+
+    # The Python tools below run from the project's environment, so uv.lock
+    # pins them and they see its packages.
+    ty = {
+      enable = true;
+      entry = lib.mkForce "uv run --locked ty check";
+      files = "\\.py$|^pyproject\\.toml$|^uv\\.lock$";
+      types_or = lib.mkForce [ ];
+      pass_filenames = false;
+    };
+
+    deptry = {
+      enable = true;
+      name = "deptry";
+      entry = "uv run --locked deptry .";
+      files = "\\.py$|^pyproject\\.toml$|^uv\\.lock$";
+      pass_filenames = false;
+    };
+
+    codespell = {
+      enable = true;
+      name = "codespell";
+      entry = "uv run --locked codespell";
+      types = [ "text" ];
+    };
+
     pytest = {
       enable = true;
       name = "pytest";

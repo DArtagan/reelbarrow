@@ -19,7 +19,7 @@ for the executor to carry its plan out on.
 
 import json
 import os
-from collections.abc import Iterable
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -107,7 +107,7 @@ class Library:
     def holding(cls, *paths: str, when: datetime) -> "Library":
         return cls(present=dict.fromkeys(paths, when))
 
-    def movie_folders(self) -> Iterable[str]:
+    def movie_folders(self) -> Sequence[str]:
         return list(self.folders)
 
     def stat(self, path: str) -> PathState:

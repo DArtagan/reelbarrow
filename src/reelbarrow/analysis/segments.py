@@ -33,14 +33,14 @@ def units(segments: Iterable[Segment]) -> int:
 
 def covered(segments: Sequence[Segment], others: Iterable[Sequence[Segment]]) -> int:
     """How much of `segments`, in its own units, at least one of `others` plays."""
-    others = [s for other in others for s in other]
+    played = [s for other in others for s in other]
     total = 0
     for segment in segments:
         reached = segment.start
-        for start, end in sorted(_overlaps(segment, others)):
-            start = max(start, reached)
-            if end > start:
-                total += end - start
+        for start, end in sorted(_overlaps(segment, played)):
+            fresh = max(start, reached)
+            if end > fresh:
+                total += end - fresh
                 reached = end
     return total
 
@@ -49,11 +49,11 @@ def own(
     segments: Sequence[Segment], others: Iterable[Sequence[Segment]]
 ) -> tuple[Segment, ...]:
     """`segments` less whatever any of `others` also plays."""
-    others = [s for other in others for s in other]
+    played = [s for other in others for s in other]
     result = []
     for segment in segments:
         reached = segment.start
-        spans = sorted((o.start, o.end) for o in others if o.source == segment.source)
+        spans = sorted((o.start, o.end) for o in played if o.source == segment.source)
         for start, end in [*spans, (segment.end, segment.end)]:
             stop = min(start, segment.end)
             if stop > reached:
@@ -66,17 +66,20 @@ def span(
     part: Sequence[Segment], whole: Sequence[Segment]
 ) -> tuple[float, float] | None:
     """The first and last second of `whole` that plays any of `part`."""
-    first = last = None
+    found: tuple[float, float] | None = None
     elapsed = 0.0
     for segment in whole:
         rate = _rate(segment)
         for start, end in _overlaps(segment, part):
             begins = elapsed + (start - segment.start) * rate
             ends = elapsed + (end - segment.start) * rate
-            first = begins if first is None else min(first, begins)
-            last = ends if last is None else max(last, ends)
+            found = (
+                (begins, ends)
+                if found is None
+                else (min(found[0], begins), max(found[1], ends))
+            )
         elapsed += segment.seconds
-    return None if first is None else (first, last)
+    return found
 
 
 def _overlaps(segment: Segment, others: Iterable[Segment]) -> Iterable[tuple[int, int]]:

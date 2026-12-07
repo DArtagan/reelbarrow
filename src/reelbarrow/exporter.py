@@ -294,7 +294,9 @@ def job_id(job: dict) -> str:
 def build(job: dict, document: str | None, root: ArmPaths, zone: ZoneInfo) -> dict:
     """The manifest of one job, validated against the model. Raises
     SerialiseError for one it can't carry."""
-    out = {
+    # Typed loosely: its values are each of a manifest's fields, which the
+    # model, not this dict, checks.
+    out: dict[str, Any] = {
         "schema": manifest.SCHEMA,
         "source": SOURCE,
         "id": job_id(job),

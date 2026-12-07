@@ -8,6 +8,7 @@ requires-python = ">=3.13"
 dependencies = [
   "fastapi>=0.115",
   "httpx>=0.28",
+  "pydantic>=2.12",
   "pydantic-settings>=2.6",
   "uvicorn>=0.32",
 ]
@@ -16,7 +17,15 @@ dependencies = [
 reelbarrow = "reelbarrow.cli:main"
 
 [dependency-groups]
-dev = ["httpx>=0.28", "pytest>=8.3", "pytest-xdist>=3.8.0"]
+dev = [
+  "codespell>=2.4.3",
+  "deptry>=0.25.1",
+  "httpx>=0.28",
+  "hypothesis>=6.170.32",
+  "pytest>=8.3",
+  "pytest-xdist>=3.8.0",
+  "ty>=1.2.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -27,5 +36,103 @@ testpaths = ["tests"]
 # Across the CPUs; `-n 0` runs in one process, for a debugger.
 addopts = "-n auto"
 
+[tool.codespell]
+# Locks and binary fixtures; the changelog is release-please's.
+skip = "uv.lock,devenv.lock,CHANGELOG.md,*.BUP,*.IFO,*.iso,*.fp"
+
+[tool.deptry]
+# deptry finds a first-party package at the root, not under src/.
+known_first_party = ["reelbarrow"]
+
+[tool.ty.environment]
+# The tests import their helpers (`cases`, `share_guard`) as pytest's rootdir
+# insertion puts them on the path.
+extra-paths = ["tests"]
+
+[[tool.ty.overrides]]
+include = ["tests/**"]
+# A test reaching through an Optional fails on None with an AttributeError
+# that says as much; narrowing each one first adds nothing.
+rules = { missing-union-attribute = "ignore" }
+
 [tool.ruff.lint]
-extend-select = ["B", "I", "UP"]
+# Every rule, less the exceptions below, each with its reason. A ruff upgrade
+# can bring new rules; it arrives only with devenv.lock, so a bump that
+# brings findings is fixed or excepted here in the same change.
+select = ["ALL"]
+ignore = [
+  # Whole groups.
+  # Annotations: ty checks the types, and infers what isn't written.
+  "ANN",
+  # Docstrings: the prose says what a reader needs, not one per definition.
+  "D",
+  # Trailing commas: the formatter's, and this rule conflicts with it.
+  "COM",
+  # No copyright header; the licence is the repository's.
+  "CPY",
+  # An f-string in a raise is the plainest message.
+  "EM",
+  # A boolean argument by position: `check("rule", passed, detail)` is the
+  # planner's idiom.
+  "FBT",
+  # `tests/` is not a package; pytest's rootdir import finds its helpers.
+  "INP",
+  # `os` where the executor acts on one entry and not what it links to, and
+  # Path everywhere else, by choice rather than by rule.
+  "PTH",
+  # Complexity is judged in review, not by a count of branches.
+  "C90",
+  "PLR09",
+
+  # Single rules.
+  # `id` and `credits` are the domain's words: TMDB's and the manifest's.
+  "A001",
+  "A002",
+  # The formatter wraps code; what it leaves long is a string or a comment.
+  "E501",
+  # A `Refused` reads better than a `RefusedError` at the raise.
+  "N818",
+  # Imports deferred so `reelbarrow --help` and the exporter stay light.
+  "PLC0415",
+  # The design's thresholds are named where they are reasons; the rest are
+  # counts in a test.
+  "PLR2004",
+  # An assert states an invariant, and narrows a type, where it holds; one
+  # that fails is a bug either way. The image runs without -O.
+  "S101",
+  # Hashes that identify a disc's files, not secure anything.
+  "S324",
+  # The XML parsed is mkvextract's or reelbarrow's own.
+  "S314",
+  # Tools are found on PATH, as the Dockerfile and devenv put them there.
+  "S603",
+  "S607",
+  # A message names what failed; a subclass a message would only rename.
+  "TRY003",
+  # A raise caught a line below is the plainest way to join one failure to
+  # another's handling.
+  "TRY301",
+  # The error is the expected case and logged as one line, not a traceback.
+  "TRY400",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# A command line's output, and each module's `__main__` that writes a schema.
+"src/reelbarrow/{cli,disc_record,executor,fanart,manifest,thediscdb,tmdb}.py" = [
+  "T201",
+]
+# The default host of a server in a container.
+"src/reelbarrow/cli.py" = ["S104", "T201"]
+# SQL whose every name is one of the module's constants.
+"src/reelbarrow/exporter.py" = ["S608"]
+"tests/**" = [
+  # Test names spell TheDiscDB as its name.
+  "N802",
+  # A test reaches inside what it tests; share_guard, inside the interpreter.
+  "SLF001",
+  # Fixture keys and tokens, and SQL built from a fixture's own columns.
+  "S105",
+  "S608",
+  # Fakes that match a real signature, and fixtures requested for effect.
+  "ARG",
+]

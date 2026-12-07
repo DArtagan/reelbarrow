@@ -74,10 +74,11 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert film.video.chapters == [0.0, 4.0]
     assert film.video.subtitles == []
     assert film.size == (share / COMPLETED / "Film (1969).mkv").stat().st_size
-    assert files["notes.txt"].video is None and files["notes.txt"].error is None
+    assert files["notes.txt"].video is None
+    assert files["notes.txt"].error is None
     # A video that can't be measured says so, rather than stopping the job.
     assert files["extras/title_2.mkv"].video is None
-    assert "ffprobe" in files["extras/title_2.mkv"].error
+    assert "ffprobe" in (files["extras/title_2.mkv"].error or "")
 
 
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
@@ -129,7 +130,7 @@ def test_a_disc_that_cant_be_identified_says_why(share):
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
     assert raw.disc.content_hash is None
-    assert "neither UDF nor ISO 9660" in raw.disc.error
+    assert "neither UDF nor ISO 9660" in (raw.disc.error or "")
 
 
 @pytest.mark.parametrize(
@@ -160,7 +161,7 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
     document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
 
     (film,) = document.completed.files
-    assert [s.model_dump() for s in film.video.subtitles] == [
+    assert [s.model_dump() for s in film.video.subtitles or []] == [
         {
             "codec": "subrip",
             "language": "eng",
@@ -195,7 +196,7 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
 
     (film,) = document.completed.files
     assert film.error is None
-    assert [s.events for s in film.video.subtitles] == [0]
+    assert [s.events for s in film.video.subtitles or []] == [0]
 
 
 def test_the_document_reads_back_as_written(share):

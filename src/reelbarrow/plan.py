@@ -861,14 +861,14 @@ def _operations(
             raw=FiledRaw(form=RawForm.MKV_TITLES),
             titles=filed,
         )
-        for source in raw_source:
-            renames.append(
-                Rename(
-                    source=source.path,
-                    target=f"{disc}/{source.name}",
-                    reason="the feature's source, written while the job ran",
-                )
+        renames += [
+            Rename(
+                source=source.path,
+                target=f"{disc}/{source.name}",
+                reason="the feature's source, written while the job ran",
             )
+            for source in raw_source
+        ]
         sidecars.append(
             Write(
                 path=f"{disc}/{disc_record.FILENAME}",
@@ -937,10 +937,10 @@ def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
 def render(plan: Plan) -> str:
     """A plan as a person reads it."""
     lines = [f"{plan.source} {plan.id}: {plan.gate}"]
-    for check in plan.checks:
-        lines.append(
-            f"  {'ok  ' if check.passed else 'FAIL'} {check.rule}: {check.detail}"
-        )
+    lines += [
+        f"  {'ok  ' if check.passed else 'FAIL'} {check.rule}: {check.detail}"
+        for check in plan.checks
+    ]
     for op in plan.operations:
         match op:
             case Edit():

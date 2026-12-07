@@ -45,7 +45,11 @@ def test_a_longer_cut_shows_as_a_rising_offset(fingerprints):
         fingerprints["robin-hood-theatrical"].frames,
         fingerprints["robin-hood-directors-cut"].frames,
     )
-    minutes = [w.offset * FRAME_SECONDS / 60 for w in result.windows if w.matched]
+    minutes = [
+        w.offset * FRAME_SECONDS / 60
+        for w in result.windows
+        if w.matched and w.offset is not None
+    ]
 
     # In step at the start, 15.5 minutes of inserted material behind by the end.
     assert minutes[0] == pytest.approx(0, abs=0.05)

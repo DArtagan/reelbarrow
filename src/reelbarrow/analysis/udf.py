@@ -15,6 +15,7 @@ which isn't read here.
 """
 
 import struct
+from collections.abc import Callable
 from pathlib import Path
 from typing import BinaryIO
 
@@ -79,11 +80,11 @@ def _udf(image: BinaryIO) -> dict[str, int] | None:
         # UDF 2.50, a Blu-ray's, puts it in a metadata partition.
         raise AnalysisError("no file set descriptor in the partition")
     (root,) = struct.unpack_from("<I", fsd, 404)
-    for name, icb, is_directory in _entries(image, block, root):
+    for name, icb, is_directory in _entries(block, root):
         if is_directory and name.upper() == "VIDEO_TS":
             return {
                 entry.upper(): _size(block(child), child)
-                for entry, child, child_is_directory in _entries(image, block, icb)
+                for entry, child, child_is_directory in _entries(block, icb)
                 if not child_is_directory
             }
     raise AnalysisError("no VIDEO_TS")
@@ -97,7 +98,7 @@ def _size(entry: bytes, lbn: int) -> int:
     return struct.unpack_from("<Q", entry, 56)[0]
 
 
-def _entry(image: BinaryIO, block, lbn: int) -> tuple[int, bytes]:
+def _entry(block: Callable[[int], bytes], lbn: int) -> tuple[int, bytes]:
     """A directory's file entry: its length and the data it describes."""
     entry = block(lbn)
     tag = _tag(entry)
@@ -128,9 +129,9 @@ def _entry(image: BinaryIO, block, lbn: int) -> tuple[int, bytes]:
     return size, data
 
 
-def _entries(image: BinaryIO, block, lbn: int):
+def _entries(block: Callable[[int], bytes], lbn: int):
     """A directory's entries: name, file entry's block, whether a folder."""
-    size, data = _entry(image, block, lbn)
+    size, data = _entry(block, lbn)
     data = data[:size]
     at = 0
     while at + 38 <= len(data):

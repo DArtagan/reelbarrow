@@ -13,6 +13,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+# Hypothesis's example database: the failures it found, replayed first.
+.hypothesis/
 
 # Pulled out of a running system; may hold anything the process held.
 captures/

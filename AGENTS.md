@@ -22,9 +22,13 @@ devenv test                    # every hook over every tracked file, as CI runs 
 reelbarrow serve               # the web UI on :8000
 ```
 
-The hooks are the ones `git commit` runs: treefmt, ruff, pytest, and `convco` on
-the commit message. Files git does not track are invisible to them; `git add -N`
-a new file first.
+The hooks are the ones `git commit` runs, listed in `devenv.nix`: the formatters
+through treefmt, ruff, ty, pytest, deptry, codespell, an offline lychee over the
+Markdown's links, shellcheck, hadolint, actionlint, and `convco` on the commit
+message. Files git does not track are invisible to them; `git add -N` a new file
+first. CI also builds the image and runs the tests in it
+(`.github/scripts/image-tests.sh`), on its tools rather than devenv's, then
+starts it to check that it serves, in dry run (`image-smoke.sh`).
 
 ### Working here as an agent
 

@@ -4,10 +4,21 @@ from pathlib import Path
 
 import pytest
 import share_guard
+from hypothesis import settings
 
 from reelbarrow.analysis.fingerprint import Fingerprint
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+# Twice Hypothesis's default: the properties are pure arithmetic, so a test's
+# 200 examples take a fraction of a second, and more of them reach the edges.
+# No deadline, as a test sharing the CPUs with -n auto's others runs slow for
+# reasons of its own. The blob reproduces a failure CI found, whose example
+# database is gone with its runner: `@reproduce_failure` as printed.
+settings.register_profile(
+    "reelbarrow", max_examples=200, deadline=None, print_blob=True
+)
+settings.load_profile("reelbarrow")
 
 
 @pytest.fixture

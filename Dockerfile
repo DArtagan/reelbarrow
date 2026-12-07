@@ -2,6 +2,9 @@ FROM ghcr.io/astral-sh/uv:0.13 AS uv
 
 FROM docker.io/library/python:3.13-slim
 
+# Unpinned: Debian drops a package's old version from the archive on an update,
+# so a pinned one stops building. The base image's tag fixes the release.
+# hadolint ignore=DL3008
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg libchromaprint-tools lsdvd mkvtoolnix \
   && rm -rf /var/lib/apt/lists/*

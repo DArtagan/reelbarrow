@@ -48,6 +48,13 @@ def sources(
     )
 
 
+def written(write: Write) -> bytes:
+    """What `write` renders to, which must be something."""
+    content = render(write, sources()).content
+    assert content is not None
+    return content
+
+
 def artwork(kind: str, suffix: str = ".jpg") -> Write:
     return Write(
         path=f"{FOLDER}/{kind}{suffix}",
@@ -66,9 +73,9 @@ NFO = Write(
 
 
 def test_the_nfo_holds_the_identification_in_kodis_schema():
-    rendered = render(NFO, sources())
-    movie = ET.fromstring(rendered.content)
-    assert rendered.content.startswith(b"<?xml version='1.0' encoding='UTF-8'?>")
+    content = written(NFO)
+    movie = ET.fromstring(content)
+    assert content.startswith(b"<?xml version='1.0' encoding='UTF-8'?>")
     assert movie.tag == "movie"
     assert movie.findtext("title") == "Monte Carlo or Bust!"
     assert movie.findtext("year") == "1969"
@@ -90,7 +97,7 @@ def test_the_nfo_holds_the_identification_in_kodis_schema():
 
 def test_the_nfo_keeps_tmdbs_own_spelling():
     # Only names on the share are folded to ASCII; the NFO is UTF-8.
-    movie = ET.fromstring(render(NFO, sources()).content)
+    movie = ET.fromstring(written(NFO))
     assert "Gert Fröbe" in [a.findtext("name") for a in movie.findall("actor")]
 
 
@@ -109,7 +116,7 @@ def test_disc_json_is_the_plans_document():
         reason="the disc",
         content=content,
     )
-    assert json.loads(render(write, sources()).content) == content
+    assert json.loads(written(write)) == content
 
 
 def test_an_ignore_marker_is_empty():

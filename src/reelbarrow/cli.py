@@ -230,7 +230,8 @@ def _file(path: Path | None, as_json: bool) -> int:
         ]
     if missing:
         return _missing(*missing)
-    assert settings.tmdb_token is not None and settings.fanart_key is not None
+    assert settings.tmdb_token is not None
+    assert settings.fanart_key is not None
     token = settings.tmdb_token.get_secret_value()
     fanart_key = settings.fanart_key.get_secret_value()
     images = sidecars.HttpImages()

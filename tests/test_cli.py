@@ -118,7 +118,7 @@ def listing(root):
     )
 
 
-def run(monkeypatch, capsys, *args: str) -> tuple[int, str, str]:
+def run(monkeypatch, capsys, *args: str) -> tuple[int | str | None, str, str]:
     monkeypatch.setattr(sys, "argv", ["reelbarrow", *args])
     with pytest.raises(SystemExit) as exited:
         cli.main()

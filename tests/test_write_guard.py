@@ -258,14 +258,13 @@ def modules() -> list[Path]:
 
 
 def test_only_the_executor_and_the_named_writers_change_files():
-    found = []
-    for path in modules():
-        module = path.relative_to(SOURCE).as_posix()
-        if module in WRITERS:
-            continue
-        for call in writes(path.read_text()):
-            if (module, call) not in EXCEPTIONS:
-                found.append(f"{module}: {call}")
+    found = [
+        f"{module}: {call}"
+        for path in modules()
+        if (module := path.relative_to(SOURCE).as_posix()) not in WRITERS
+        for call in writes(path.read_text())
+        if (module, call) not in EXCEPTIONS
+    ]
     assert found == []
 
 
@@ -360,7 +359,8 @@ def test_every_exception_is_still_needed():
         for path in modules()
         for call in writes(path.read_text())
     }
-    assert EXCEPTIONS <= found
+    # Empty, or the exceptions no call needs any more.
+    assert EXCEPTIONS - found == set()
     assert all((SOURCE / module).exists() for module in WRITERS)
 
 
@@ -417,7 +417,8 @@ def test_a_module_writing_under_the_root_is_caught(tmp_path, monkeypatch):
         manifest.write_schema()
     finally:
         violations = share_guard.release(made)
-    assert violations and all(v.startswith("manifest.py: ") for v in violations)
+    assert violations
+    assert all(v.startswith("manifest.py: ") for v in violations)
 
 
 def test_the_same_write_outside_the_root_is_not(tmp_path, monkeypatch):
