@@ -1041,7 +1041,6 @@ Said by one source:
 | TheDiscDB entry | one item of TheDiscDB's listing of a disc, keyed by its source: a DVD title number, a Blu-ray playlist, or a clip, which is no disc title (`thediscdb.Entry`) |
 | TheDiscDB label | TheDiscDB's name and type for one entry (`thediscdb.Label`) |
 | TheDiscDB type | a TheDiscDB label's `Item.Type`: `Extra`, `Featurette`, `MainMovie`, … |
-| extra type | Plex's and Jellyfin's category of extra, the folder it is filed in: `Featurettes/`, `Trailers/`, `Other/`, … |
 | TheDiscDB release record | one release's record of a disc in TheDiscDB (`thediscdb.ReleaseRecord`) |
 | TheDiscDB content hash | the hash as TheDiscDB defines it |
 | TMDB name | TMDB's name for a film, its `title` |
@@ -1056,6 +1055,7 @@ reelbarrow's own, once resolved:
 | raw copy | what ARM kept of the disc: a backup, an image, or MKVs |
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
+| extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
 | filing record | reelbarrow's record of one filing |
 
 Outside formats keep their own words, qualified: the *Matroska segment
