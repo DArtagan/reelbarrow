@@ -29,7 +29,9 @@ from reelbarrow.model import (
     SubtitleFlags,
     Write,
 )
-from reelbarrow.plan import ARTWORK, pairing, plan, render
+from reelbarrow.plan import plan, render
+from reelbarrow.stages.join import pairing
+from reelbarrow.stages.lay_out import ARTWORK
 
 FILM_ONLY = "dvd-film-raw-unrecorded"
 COMPLETED = (
@@ -320,7 +322,7 @@ def test_operations_run_the_edit_folders_and_renames_then_sidecars_then_leftover
 
 
 def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
-    from reelbarrow.plan import _unmarked_raw
+    from reelbarrow.stages.lay_out import unmarked_raw as _unmarked_raw
 
     move = Rename(source=f"{RAW}/B1_t00.mkv", target=f"{DISC}/B1_t00.mkv", reason="")
     marker = Write(

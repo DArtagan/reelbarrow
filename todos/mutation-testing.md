@@ -221,7 +221,9 @@ could make the analysis hang.
 ## The backlog: the first run's survivors
 
 The groups below are `plan.py`'s logic survivors from the scoped run, in the
-order to clear them. They are tier 1, so under the regime each needs a
+order to clear them. Since this run, `plan.py`'s rules have moved, unchanged,
+into `reelbarrow/stages/` (manifest-loop's second pull request), which
+`only_mutate` now covers; the names below are where each was then. They are tier 1, so under the regime each needs a
 resolution; the first two groups are rules with no regression test.
 
 ### Gate rules no test trips

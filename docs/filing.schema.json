@@ -950,6 +950,31 @@
       "title": "Replies",
       "type": "object"
     },
+    "Rule": {
+      "description": "What a check judges: one rule each, a fixed set, so the review UI and\nthe metrics can count them. A plan lists its checks in this order,\nwhichever stage made them, so it reads the same however the stages are\narranged.",
+      "enum": [
+        "state",
+        "recorded paths",
+        "completed folder",
+        "kind",
+        "identified",
+        "tmdb",
+        "tmdb record",
+        "runtime",
+        "extras",
+        "matroska",
+        "subtitles",
+        "disc identity",
+        "raw copy",
+        "raw folder",
+        "pairing",
+        "name",
+        "ignore markers",
+        "library"
+      ],
+      "title": "Rule",
+      "type": "string"
+    },
     "ShareRef": {
       "description": "A file or folder on the video share, by its path from the share's root.\n\nThe root is the share's, not any process's mount of it: reelbarrow, ARM and\nthe exporter each see a different slice at a different place, and a path in\na manifest has to mean the same file to all of them.",
       "properties": {
@@ -1307,8 +1332,7 @@
       "additionalProperties": false,
       "properties": {
         "rule": {
-          "title": "Rule",
-          "type": "string"
+          "$ref": "#/$defs/Rule"
         },
         "passed": {
           "title": "Passed",

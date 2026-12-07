@@ -902,6 +902,16 @@ gate(checks, needs)                   -> Gate
 | lay out | the operations, in the executor's order |
 | gate | automatic, review, or hold, from every check and any need left |
 
+The stages built so far are the ones job 34 exercises, each a module of
+`reelbarrow.stages` that `reelbarrow.plan` runs in order: join (the
+completed folder's videos as copies, the raw copy, the disc's identity, and
+the feature's raw source), identify (one film), classify (the feature
+alone, and its subtitles), lay out (the film's name too, until a second
+namer makes name a stage of its own) and gate. `Step` (in `model`) holds a
+value and its checks; needs join it with the first stage that has one. A
+check's `rule` is one of `model.Rule`, a fixed set, and a plan lists its
+checks in that set's order, whichever stage made each.
+
 ```
 classify, in order:
   not transcoded ─ the manifest's reason ─────────────────────────► NotTranscoded
@@ -951,10 +961,10 @@ flowchart TB
   carrying their questions out. So nothing the planner runs can reach the network or `Writer`. A
   test, `test_planner_imports.py`, reads the imports and holds that, as
   `test_write_guard.py` holds the one writer. Its one exception, named
-  there, is `plan.py` taking the `Tmdb` and `Library` interfaces, as it
-  asks TMDB and stats the library's paths itself until those questions
-  become needs; the test fails when one is no longer used, so the
-  exception only shrinks.
+  there, is the `Tmdb` and `Library` interfaces, taken by identify, which
+  asks TMDB, and lay out, which stats the library's paths, and passed
+  through `plan.py`, until those questions become needs; the test fails
+  when one is no longer used, so the exception only shrinks.
 - **Each outside service has an interface** (a small `Protocol`) **and two
   implementations**: a client that calls it, and a recording that replays
   its replies, as `Tmdb`, `TheDiscDb`, `Library` and fanart.tv have

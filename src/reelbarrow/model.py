@@ -1,11 +1,12 @@
-"""reelbarrow's own types: a plan, its checks and operations, and the tags it
-sets inside a file.
+"""reelbarrow's own types: a plan, its checks and operations, the tags it
+sets inside a file, and the `Step` each of the planner's stages returns.
 
 It imports nothing of reelbarrow's, so every other module can import it
 without a cycle, and the planner can import it without reaching a client
 (*The planner's structure*, in the design).
 """
 
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
@@ -27,10 +28,46 @@ class Gate(StrEnum):
     HOLD = "hold"
 
 
+class Rule(StrEnum):
+    """What a check judges: one rule each, a fixed set, so the review UI and
+    the metrics can count them. A plan lists its checks in this order,
+    whichever stage made them, so it reads the same however the stages are
+    arranged."""
+
+    STATE = "state"
+    RECORDED_PATHS = "recorded paths"
+    COMPLETED_FOLDER = "completed folder"
+    KIND = "kind"
+    IDENTIFIED = "identified"
+    TMDB = "tmdb"
+    TMDB_RECORD = "tmdb record"
+    RUNTIME = "runtime"
+    EXTRAS = "extras"
+    MATROSKA = "matroska"
+    SUBTITLES = "subtitles"
+    DISC_IDENTITY = "disc identity"
+    RAW_COPY = "raw copy"
+    RAW_FOLDER = "raw folder"
+    PAIRING = "pairing"
+    NAME = "name"
+    IGNORE_MARKERS = "ignore markers"
+    LIBRARY = "library"
+
+
 class Check(Model):
-    rule: str
+    rule: Rule
     passed: bool
     detail: str
+
+
+@dataclass(frozen=True)
+class Step[T]:
+    """What one of the planner's stages returns: its value, and the checks
+    it made on the way (*The planner's structure*, in the design). Needs
+    join them with the first stage that has one."""
+
+    value: T
+    checks: list[Check] = field(default_factory=list)
 
 
 class Sidecar(StrEnum):
