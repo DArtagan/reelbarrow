@@ -221,7 +221,11 @@ class DiscKey(Model):
 
     @property
     def key(self) -> int | str:
-        return self.disc_title if self.disc_title is not None else self.playlist
+        if self.disc_title is not None:
+            return self.disc_title
+        # `_one_key` holds that a title without a disc_title has a playlist.
+        assert self.playlist is not None
+        return self.playlist
 
     @model_validator(mode="after")
     def _one_key(self) -> Self:
@@ -371,8 +375,8 @@ class Manifest(Model):
                 if any(p in accounted for p in played[key])
                 or any(whole in accounted for whole in inside.get(key, []))
                 or (
-                    titles[key].parts is not None
-                    and all(p.key in accounted for p in titles[key].parts)
+                    (parts := titles[key].parts) is not None
+                    and all(p.key in accounted for p in parts)
                 )
             }
             if not settled:

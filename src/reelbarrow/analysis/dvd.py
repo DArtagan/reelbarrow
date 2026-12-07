@@ -104,7 +104,7 @@ def _title(track: dict) -> Title:
         Segment(vts, c["first_sector"], c["last_sector"] + 1, c["length"] * scale)
         for c in track.get("cell", ())
     )
-    if len(chapters) and abs(sum(chapters) - track["length"] * scale) > 0.1:
+    if chapters and abs(sum(chapters) - track["length"] * scale) > 0.1:
         raise AnalysisError(
             f"title {track['ix']}'s chapters sum to {sum(chapters):.3f} s,"
             f" not its {track['length'] * scale:.3f} s"

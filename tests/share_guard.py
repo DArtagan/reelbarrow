@@ -169,7 +169,8 @@ def _command(command: object) -> list[str]:
     if isinstance(command, str | bytes | os.PathLike):
         # A shell's command line, or a program with no arguments.
         return os.fsdecode(command).split()
-    return [os.fsdecode(word) for word in command]  # type: ignore[attr-defined]
+    assert isinstance(command, Sequence)
+    return [os.fsdecode(word) for word in command]
 
 
 def _started(args: tuple) -> None:
@@ -203,7 +204,8 @@ def _hook(event: str, args: tuple) -> None:
     _busy.on = True
     try:
         for raw in paths:
-            if isinstance(raw, int) or raw is None:
+            if not isinstance(raw, str | bytes | os.PathLike):
+                # A file descriptor, or no path at all.
                 continue
             text = os.fsdecode(raw)
             if text.startswith("file:"):

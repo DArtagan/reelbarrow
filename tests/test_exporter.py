@@ -325,7 +325,8 @@ def test_the_records_titles_go_out_as_they_are_with_paths_on_the_share():
     assert shuffle["played_by"] == {"playlist": "00001.mpls"}
     # The record's own: HandBrake's numbering, and how shuffles were chosen.
     assert "handbrake_title" not in json.dumps(built)
-    assert "orders" not in built and "orders" not in built["raw"]
+    assert "orders" not in built
+    assert "orders" not in built["raw"]
 
 
 def test_a_record_that_contradicts_itself_is_not_exported():
@@ -378,7 +379,7 @@ def test_arm_path_maps_arms_folder_to_the_share():
         "/root/video=import/../arm",
         "/root/video=",
     ):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r"ARM=SHARE|not a path on the share"):
             ArmPaths.parse([value])
 
 
@@ -398,7 +399,7 @@ def test_the_most_specific_folder_maps_a_path():
 
 def test_arm_paths_are_each_given_once():
     for values in ([], ["/root/video=a", "/root/video/=b"]):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="one ARM path or more"):
             ArmPaths.parse(values)
 
 

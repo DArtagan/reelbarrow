@@ -23,7 +23,8 @@ jobs:
       - run: devenv test
 
   # Builds without pushing, so a broken Dockerfile fails here and not in the
-  # release that would have published it.
+  # release that would have published it, then runs what was built: the tests
+  # pass in devenv's tools, which are not the image's.
   image:
     runs-on: ubuntu-latest
     permissions:
@@ -35,8 +36,11 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: reelbarrow:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - run: .github/scripts/image-smoke.sh reelbarrow:ci
       - name: Validate the example compose.yaml
         run: docker compose config --quiet
         env:

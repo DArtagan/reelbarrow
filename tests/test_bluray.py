@@ -243,5 +243,5 @@ def test_a_mark_before_any_entry_point_cuts_at_its_item():
 
 def test_a_clip_without_its_information_is_refused():
     playlist = bluray.Playlist("x.mpls", (FEATURETTE, SPACER), ((0, START), stub(0.25)))
-    with pytest.raises(AnalysisError, match="no .clpi"):
+    with pytest.raises(AnalysisError, match=r"no \.clpi"):
         playlist.handbrake_duration({"00349": CLIPS["00349"]})

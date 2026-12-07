@@ -310,7 +310,8 @@ def test_operations_run_the_edit_folders_and_renames_then_sidecars_then_leftover
         if isinstance(op, Write) and op.sidecar is Sidecar.IGNORE_MARKER
     ]
     first_rename = kinds.index(Rename)
-    assert markers and max(markers) < first_rename
+    assert markers
+    assert max(markers) < first_rename
     rest = [k for i, k in enumerate(kinds) if i not in markers]
     first_write = rest.index(Write)
     first_delete = rest.index(DeleteFolder)
@@ -342,7 +343,8 @@ def test_the_basis_holds_every_path_read_and_every_path_written(case):
             file.size,
             file.mtime,
         )
-    assert basis[COMPLETED].present and basis[RAW].present
+    assert basis[COMPLETED].present
+    assert basis[RAW].present
     for op in made.operations:
         target = op.target if isinstance(op, Rename) else op.path
         if isinstance(op, Edit):
@@ -563,6 +565,7 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
             for op in made.operations
             if isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
         )
+        assert disc_json is not None
         assert disc_json["disc"]["thediscdb_content_hash"] == HASH
         # ARM's CRC64 is kept beside it, as its own record.
         assert disc_json["disc"]["crc64"] == "ef68a3c769a42a4f"

@@ -217,7 +217,9 @@ def planned(root: Path, case: cases.Case) -> Plan:
 
 def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
     """The executor spec's first done-when, with dry run off."""
-    film_inode = (root / COMPLETED / f"{COMPLETED.split('/')[-1]}.mkv").stat().st_ino
+    film_inode = (
+        (root / COMPLETED / f"{COMPLETED.rsplit('/', 1)[-1]}.mkv").stat().st_ino
+    )
     made = planned(root, case)
 
     report = executor(root, case, dry_run=False, plex_server=plex_server).carry_out(
@@ -396,7 +398,8 @@ def test_dry_run_refuses_every_change_and_the_share_is_unchanged(
         )
         assert set(seen) <= allowed, name
     assert steps["edit"] == [Outcome.REFUSED]
-    assert len(steps["record"]) == 1 and len(steps["plex_scan"]) == 1
+    assert len(steps["record"]) == 1
+    assert len(steps["plex_scan"]) == 1
     assert plex_server.scanned == []
 
 
@@ -475,7 +478,8 @@ def test_an_operation_that_fails_stops_the_rest_and_the_record_says_so(
     assert set(seen[failed + 1 :]) == {Outcome.NOT_RUN}
     assert "Permission denied" in operations[failed].detail
     # The film moved; its raw copy and everything after didn't.
-    assert (root / FILM).exists() and (root / RAW / "B1_t00.mkv").exists()
+    assert (root / FILM).exists()
+    assert (root / RAW / "B1_t00.mkv").exists()
     assert not (root / FOLDER / "movie.nfo").exists()
     assert plex_server.scanned == []
     # The record, in the disc's folder made before anything moved, says the
@@ -605,13 +609,13 @@ def test_a_write_never_replaces_a_file(root_a):
 
 
 def test_a_folder_holding_anything_is_not_deleted(root_a):
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match="not empty"):
         Writer(root_a, dry_run=False).delete_folder("a")
     assert (root_a / "a" / "file.mkv").exists()
 
 
 def test_a_path_out_of_the_share_is_refused(root_a, tmp_path):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"\.\. component"):
         Writer(root_a, dry_run=False).write("../outside", b"x")
     assert not (tmp_path / "outside").exists()
 

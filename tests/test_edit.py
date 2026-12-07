@@ -77,8 +77,10 @@ def flags(file: Path) -> list[tuple[str, bool, bool]]:
 
 def streams(file: Path) -> bytes:
     return subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(file), "-map", "0", "-c", "copy"]
-        + ["-f", "streamhash", "-hash", "sha256", "-"],
+        [
+            *("ffmpeg", "-v", "error", "-i", str(file), "-map", "0", "-c", "copy"),
+            *("-f", "streamhash", "-hash", "sha256", "-"),
+        ],
         capture_output=True,
         check=True,
     ).stdout
@@ -91,7 +93,7 @@ def tags(file: Path) -> ET.Element:
     return ET.fromstring(out.removeprefix(b"\xef\xbb\xbf"))
 
 
-def track_tags(file: Path) -> list[tuple[str, list[tuple[str, str]]]]:
+def track_tags(file: Path) -> list[tuple[str, list[tuple[str | None, str | None]]]]:
     return [
         (
             tag.findtext("Targets/TrackUID") or "",
@@ -120,7 +122,8 @@ def test_a_film_is_tagged_with_its_identity_and_nothing_else_changes(root):
     assert after.duration == before.duration
     assert [c.start for c in after.chapters] == [0.0, 2.0]
     assert detail.startswith("kept ")
-    assert "COMMENT" in detail and "2 chapters as before" in detail
+    assert "COMMENT" in detail
+    assert "2 chapters as before" in detail
     # No track is named, so every track's flags are as they were.
     assert flags(film) == flags_before
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env -S nix shell nixpkgs#bash nixpkgs#ffmpeg nixpkgs#dvdauthor nixpkgs#cdrkit --command bash
+# shellcheck shell=bash
 # Regenerates this directory's synthetic DVD: three titles in two title sets,
 # made from test patterns. Only the IFO and BUP files are kept, which is all
 # lsdvd reads, and the ISO is built from those alone.
