@@ -6,11 +6,14 @@ planner reads of one job (*Testing*, layer 1, in the design):
 - `analysis.json`, `reelbarrow analyse`'s document of the job, captured in the
   pod and checked against a fresh listing there;
 - `tmdb.json`, TMDB's replies to what identify and the sidecars ask, as
-  `python -m reelbarrow.tmdb <imdb_id>` records them;
+  `python -m reelbarrow.tmdb.client <imdb_id>` records them;
 - `fanart.json`, fanart.tv's replies for the artwork, as `python -m
   reelbarrow.fanart <tmdb_id>` records them;
 - `manifest.json`, the job's manifest, unless `fixtures/manifests/` holds it
-  already for the exporter's tests, which is then the one copy.
+  already for the exporter's tests, which is then the one copy;
+- `plan.json` and `plan.txt`, where a case has them, its whole plan against
+  an empty library, as JSON and as `plan.render` gives it, which the planner
+  must make byte for byte.
 
 The library is given by each test, since a case is planned against more than
 one state of it. `Case.build` lays the job's files out on a synthetic share
@@ -26,8 +29,8 @@ from pathlib import Path, PurePosixPath
 
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.manifest import Manifest
-from reelbarrow.plan import PathState
-from reelbarrow.tmdb import Recorded
+from reelbarrow.model import PathState
+from reelbarrow.tmdb.client import Recorded
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -9,8 +9,9 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 
-from reelbarrow import cli, fanart, plex, sidecars, tmdb
+from reelbarrow import cli, fanart, plex, sidecars
 from reelbarrow.analysis.probe import probe
+from reelbarrow.tmdb import client as tmdb
 
 ARM = "import/automatic-ripping-machine"
 START = datetime(2026, 9, 20, 19, 0, 21, tzinfo=UTC)

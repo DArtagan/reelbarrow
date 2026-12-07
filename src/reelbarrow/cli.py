@@ -148,11 +148,12 @@ def _planned(settings, tmdb, path: Path | None, as_json: bool):
 
     from reelbarrow import intake, plan
     from reelbarrow.analyse import analyse
+    from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
     from reelbarrow.tmdb import TmdbError
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
-    library = plan.ShareLibrary(settings.video_root, settings.movies)
+    library = ShareLibrary(settings.video_root, settings.movies)
     for manifest_path in intake.manifest_paths(path or settings.manifest_dir):
         try:
             job = intake.read(manifest_path)
@@ -180,7 +181,7 @@ def _planned(settings, tmdb, path: Path | None, as_json: bool):
 def _plan(path: Path | None, as_json: bool) -> int:
     from reelbarrow import plan
     from reelbarrow.config import Settings
-    from reelbarrow.tmdb import Client
+    from reelbarrow.tmdb.client import Client
 
     settings = Settings()
     if settings.tmdb_token is None:
@@ -205,8 +206,9 @@ def _plan(path: Path | None, as_json: bool) -> int:
 def _file(path: Path | None, as_json: bool) -> int:
     from reelbarrow import executor, fanart, plan, sidecars
     from reelbarrow.config import Settings
+    from reelbarrow.model import Gate
     from reelbarrow.plex import Plex
-    from reelbarrow.tmdb import Client
+    from reelbarrow.tmdb.client import Client
 
     settings = Settings()
     missing = [
@@ -261,7 +263,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             continue
         job, analysis, made, unit_tmdb = planned
         report = None
-        if made.gate is plan.Gate.AUTOMATIC:
+        if made.gate is Gate.AUTOMATIC:
             sources = sidecars.Sources(
                 tmdb=unit_tmdb, fanart=fanart.Client(fanart_key), images=images
             )

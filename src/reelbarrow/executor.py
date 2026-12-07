@@ -48,8 +48,9 @@ from reelbarrow.analyse import Analysis
 from reelbarrow.analysis.probe import Probe, probe
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.fanart import FanartError
+from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest, ShareRef
-from reelbarrow.plan import (
+from reelbarrow.model import (
     Basis,
     DeleteFolder,
     Edit,
@@ -59,12 +60,11 @@ from reelbarrow.plan import (
     PathState,
     Plan,
     Rename,
-    ShareLibrary,
     SubtitleFlags,
     TargetTags,
     Write,
-    manifest_sha256,
 )
+from reelbarrow.plan import manifest_sha256
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError

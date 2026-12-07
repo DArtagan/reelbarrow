@@ -680,7 +680,7 @@
         },
         "checks": {
           "items": {
-            "$ref": "#/$defs/reelbarrow__plan__Check"
+            "$ref": "#/$defs/reelbarrow__model__Check"
           },
           "title": "Checks",
           "type": "array"
@@ -1303,7 +1303,7 @@
       "title": "Check",
       "type": "object"
     },
-    "reelbarrow__plan__Check": {
+    "reelbarrow__model__Check": {
       "additionalProperties": false,
       "properties": {
         "rule": {

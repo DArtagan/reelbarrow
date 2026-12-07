@@ -1,7 +1,8 @@
 import httpx
 import pytest
 
-from reelbarrow.tmdb import CAST, Client, Movie, Recorded, TmdbError, record
+from reelbarrow.tmdb import CAST, Movie, TmdbError
+from reelbarrow.tmdb.client import Client, Recorded, record
 
 TOKEN = "eyJ-not-a-real-token"
 

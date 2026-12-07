@@ -13,15 +13,8 @@ does.
 
 import hashlib
 import json
-import os
-from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from enum import StrEnum
-from pathlib import Path, PurePosixPath
-from typing import Annotated, Literal, Protocol, Self
-
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pathlib import PurePosixPath
 
 from reelbarrow import disc_record, names
 from reelbarrow.analyse import Analysis, File, Folder, Video
@@ -34,17 +27,34 @@ from reelbarrow.disc_record import (
     Film,
 )
 from reelbarrow.intake import RawFound
+
+# Asked while planning, until the gatherer asks them before it: the one
+# interface the planner imports, which `tests/test_planner_imports.py` names.
+from reelbarrow.interfaces import Library, Tmdb
 from reelbarrow.manifest import (
     Disc,
     IdentityReason,
     Manifest,
     RawForm,
-    ShareRef,
     State,
 )
-from reelbarrow.tmdb import Movie, Tmdb
-
-SCHEMA = 1
+from reelbarrow.model import (
+    Basis,
+    Check,
+    DeleteFolder,
+    Edit,
+    Gate,
+    MakeFolder,
+    Operation,
+    PathState,
+    Plan,
+    Rename,
+    Sidecar,
+    SubtitleFlags,
+    TargetTags,
+    Write,
+)
+from reelbarrow.tmdb import Movie
 
 # A film's feature is the one title within this fraction of TMDB's runtime
 # (*Confidence*, this disc is film X). A starting point: the evaluation sets it.
@@ -82,196 +92,6 @@ ARTWORK = (
 # Kept out of Jellyfin's and Kodi's scans; the library's .plexignore covers
 # Plex's.
 IGNORE_MARKERS = (".ignore", ".nomedia")
-
-
-class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class Gate(StrEnum):
-    # Every check passed: it files without a person.
-    AUTOMATIC = "automatic"
-    # A person can decide it now, from what the plan shows.
-    REVIEW = "review"
-    # No one can decide it until something else is ripped.
-    HOLD = "hold"
-
-
-class Check(Model):
-    rule: str
-    passed: bool
-    detail: str
-
-
-class Sidecar(StrEnum):
-    MOVIE_NFO = "movie_nfo"
-    ARTWORK = "artwork"
-    IGNORE_MARKER = "ignore_marker"
-    DISC_JSON = "disc_json"
-
-
-class TargetTags(Model):
-    """One of Matroska's tags: named values, all about one level of what the
-    file holds, which its target names. A film is 50, MOVIE; an episode is 50,
-    EPISODE, in a season at 60, SEASON, of a show at 70, COLLECTION."""
-
-    level: Literal[10, 20, 30, 40, 50, 60, 70]
-    type: str
-    simple: dict[str, str]
-
-
-class SubtitleFlags(Model):
-    """A subtitle track's flags as they are to be. Only `forced` is set:
-    a track's default flag is left as it is (*Subtitle flags*)."""
-
-    track: int = Field(
-        ge=1,
-        description="Its place among the file's subtitle tracks, from 1: "
-        "mkvpropedit's `track:s<n>`.",
-    )
-    forced: bool
-    reason: str
-
-
-class Edit(Model):
-    """Everything reelbarrow sets inside one Matroska file, in place, by one
-    edit of its metadata (*Sidecars and embedded metadata*): its segment
-    title, which most players show as its name; its global tags, by level;
-    and its subtitle tracks' flags.
-
-    A global tag already in the file is kept unless one of these has the same
-    name at the same level, which then replaces it. A track not named in
-    `subtitles` is left as it is."""
-
-    op: Literal["edit"] = "edit"
-    path: str
-    reason: str
-    title: str
-    tags: list[TargetTags]
-    subtitles: list[SubtitleFlags] = Field(default_factory=list)
-
-    @model_validator(mode="after")
-    def _one_target_each(self) -> Self:
-        # ffprobe names a tag by its target's type, so that is how one is
-        # read back after the edit, and two with one type couldn't be told
-        # apart.
-        levels = [t.level for t in self.tags]
-        types = [t.type for t in self.tags]
-        if len(set(levels)) != len(levels) or len(set(types)) != len(types):
-            raise ValueError("each level and type is tagged once")
-        tracks = [s.track for s in self.subtitles]
-        if len(set(tracks)) != len(tracks):
-            raise ValueError("each subtitle track is set once")
-        return self
-
-
-class MakeFolder(Model):
-    op: Literal["make_folder"] = "make_folder"
-    path: str
-    reason: str
-
-
-class Rename(Model):
-    op: Literal["rename"] = "rename"
-    source: str
-    target: str
-    reason: str
-
-
-class Write(Model):
-    op: Literal["write"] = "write"
-    path: str
-    sidecar: Sidecar
-    reason: str
-    content: dict | None = Field(
-        default=None,
-        description="What it holds: a document written as it stands, or for a "
-        "sidecar rendered from a source, which record. Null: an empty file.",
-    )
-
-
-class DeleteFolder(Model):
-    """A folder the operations before it have emptied."""
-
-    op: Literal["delete_folder"] = "delete_folder"
-    path: str
-    reason: str
-
-
-Operation = Annotated[
-    Edit | MakeFolder | Rename | Write | DeleteFolder, Field(discriminator="op")
-]
-
-
-class PathState(Model):
-    path: str
-    present: bool
-    size: int | None = None
-    mtime: AwareDatetime | None = None
-
-
-class Basis(Model):
-    """What the plan was made from: if any of it differs when the plan is
-    carried out, nothing is done and the manifest is planned again."""
-
-    manifest_sha256: str
-    paths: list[PathState] = Field(
-        description="Every path it reads, and every library path it writes, "
-        "renames onto or deletes, absent ones included."
-    )
-
-
-class Plan(Model):
-    schema_: Literal[1] = Field(alias="schema", default=SCHEMA)
-    source: str
-    id: str
-    gate: Gate
-    checks: list[Check]
-    operations: list[Operation]
-    record: str | None = Field(
-        default=None,
-        description="Where the executor writes the filing's record: what it "
-        "was given and what each operation did. Null: the plan has no place "
-        "for one, so it is never carried out.",
-    )
-    basis: Basis
-
-    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
-
-    def to_json(self) -> dict:
-        return self.model_dump(mode="json", by_alias=True)
-
-
-class Library(Protocol):
-    def movie_folders(self) -> Sequence[str]:
-        """The names of the film library's folders."""
-        ...
-
-    def stat(self, path: str) -> PathState: ...
-
-
-class ShareLibrary:
-    """The library as it stands on the share."""
-
-    def __init__(self, video_root: Path, movies: str) -> None:
-        self.video_root = video_root
-        self.movies = movies
-
-    def movie_folders(self) -> list[str]:
-        top = ShareRef(path=self.movies).resolve(self.video_root)
-        return sorted(p.name for p in top.iterdir() if p.is_dir())
-
-    def stat(self, path: str) -> PathState:
-        try:
-            stat = os.stat(self.video_root / PurePosixPath(path), follow_symlinks=False)
-        except FileNotFoundError:
-            return PathState(path=path, present=False)
-        return PathState(
-            path=path,
-            present=True,
-            size=stat.st_size,
-            mtime=datetime.fromtimestamp(stat.st_mtime, UTC),
-        )
 
 
 def manifest_sha256(job: Manifest) -> str:
