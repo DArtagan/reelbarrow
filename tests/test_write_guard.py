@@ -359,7 +359,8 @@ def test_every_exception_is_still_needed():
         for path in modules()
         for call in writes(path.read_text())
     }
-    assert found >= EXCEPTIONS
+    # Empty, or the exceptions no call needs any more.
+    assert EXCEPTIONS - found == set()
     assert all((SOURCE / module).exists() for module in WRITERS)
 
 

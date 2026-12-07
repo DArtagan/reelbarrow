@@ -32,15 +32,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
+      - id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: false
+          # Into the runner's Docker, which buildx otherwise leaves it out of,
+          # so the steps below can run it. By its id: it needs no name.
           load: true
-          tags: reelbarrow:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - run: .github/scripts/image-smoke.sh reelbarrow:ci
+      - run: .github/scripts/image-tests.sh ${{ steps.build.outputs.imageid }}
+      - run: .github/scripts/image-smoke.sh ${{ steps.build.outputs.imageid }}
       - name: Validate the example compose.yaml
         run: docker compose config --quiet
         env:

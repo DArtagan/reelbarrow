@@ -56,50 +56,35 @@ include = ["tests/**"]
 rules = { missing-union-attribute = "ignore" }
 
 [tool.ruff.lint]
-# Every group that finds bugs or simplifies without arguing with the house
-# style. Left out: annotations and docstrings (ty and the prose carry those),
-# bandit (tests/test_write_guard.py guards the share, and its subprocess and
-# assert rules fire on every tool call and test), the flake8-errmsg and
-# boolean-trap groups, and the formatter's own concerns (COM, Q).
-extend-select = [
-  "A",
-  "ASYNC",
-  "B",
-  "BLE",
-  "C4",
-  "DTZ",
-  "E",
-  "ERA",
-  "EXE",
-  "FAST",
-  "FLY",
-  "FURB",
-  "G",
-  "I",
-  "ICN",
-  "ISC",
-  "LOG",
-  "PERF",
-  "PGH",
-  "PIE",
-  "PL",
-  "PT",
-  "PYI",
-  "RET",
-  "RSE",
-  "RUF",
-  "S",
-  "SIM",
-  "SLOT",
-  "T10",
-  "T20",
-  "TID",
-  "TRY",
-  "UP",
-  "W",
-  "YTT",
-]
+# Every rule, less the exceptions below, each with its reason. A ruff upgrade
+# can bring new rules; it arrives only with devenv.lock, so a bump that
+# brings findings is fixed or excepted here in the same change.
+select = ["ALL"]
 ignore = [
+  # Whole groups.
+  # Annotations: ty checks the types, and infers what isn't written.
+  "ANN",
+  # Docstrings: the prose says what a reader needs, not one per definition.
+  "D",
+  # Trailing commas: the formatter's, and this rule conflicts with it.
+  "COM",
+  # No copyright header; the licence is the repository's.
+  "CPY",
+  # An f-string in a raise is the plainest message.
+  "EM",
+  # A boolean argument by position: `check("rule", passed, detail)` is the
+  # planner's idiom.
+  "FBT",
+  # `tests/` is not a package; pytest's rootdir import finds its helpers.
+  "INP",
+  # `os` where the executor acts on one entry and not what it links to, and
+  # Path everywhere else, by choice rather than by rule.
+  "PTH",
+  # Complexity is judged in review, not by a count of branches.
+  "C90",
+  "PLR09",
+
+  # Single rules.
   # `id` and `credits` are the domain's words: TMDB's and the manifest's.
   "A001",
   "A002",
@@ -112,8 +97,6 @@ ignore = [
   # The design's thresholds are named where they are reasons; the rest are
   # counts in a test.
   "PLR2004",
-  # Complexity is judged in review, not by a count of branches.
-  "PLR09",
   # An assert states an invariant, and narrows a type, where it holds; one
   # that fails is a bug either way. The image runs without -O.
   "S101",
@@ -143,6 +126,10 @@ ignore = [
 # SQL whose every name is one of the module's constants.
 "src/reelbarrow/exporter.py" = ["S608"]
 "tests/**" = [
+  # Test names spell TheDiscDB as its name.
+  "N802",
+  # A test reaches inside what it tests; share_guard, inside the interpreter.
+  "SLF001",
   # Fixture keys and tokens, and SQL built from a fixture's own columns.
   "S105",
   "S608",
