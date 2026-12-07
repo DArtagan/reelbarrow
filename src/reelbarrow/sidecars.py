@@ -230,9 +230,9 @@ CANDIDATES: dict[str, Callable[[tmdb.Images, fanart.MovieArt], list[Candidate]]]
         + [c for c in _tmdb(t.logos, "en") if c.url.endswith(".png")]
     ),
     # fanart.tv's alone, though each takes both, as the table's type says.
-    "clearart": lambda _t, f: _fanart(f.hdmovieclearart, EN, NO_TEXT),
-    "landscape": lambda _t, f: _fanart(f.moviethumb, EN, NO_TEXT),
-    "disc": lambda _t, f: _fanart(f.moviedisc, EN, NO_TEXT),
+    "clearart": lambda _, f: _fanart(f.hdmovieclearart, EN, NO_TEXT),
+    "landscape": lambda _, f: _fanart(f.moviethumb, EN, NO_TEXT),
+    "disc": lambda _, f: _fanart(f.moviedisc, EN, NO_TEXT),
 }
 
 
