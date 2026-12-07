@@ -22,6 +22,7 @@ dev = [
   "deptry>=0.25.1",
   "httpx>=0.28",
   "hypothesis>=6.170.32",
+  "mutmut>=3.10.0",
   "pytest>=8.3",
   "pytest-xdist>=3.8.0",
   "ty>=1.2.0",
@@ -136,3 +137,12 @@ ignore = [
   # Fakes that match a real signature, and fixtures requested for effect.
   "ARG",
 ]
+
+[tool.mutmut]
+source_paths = ["src/"]
+# The modules whose rules decide where a film is filed.
+only_mutate = ["src/reelbarrow/plan.py", "src/reelbarrow/manifest.py"]
+# The schemas, which tests compare with what the models write.
+also_copy = ["docs/"]
+# mutmut runs its own workers; xdist's inside each would compete with them.
+pytest_add_cli_args = ["-n", "0", "-q"]
