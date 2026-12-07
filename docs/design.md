@@ -106,16 +106,21 @@ Recorded verbatim where Will gave words, so they are not relitigated.
   doesn't read `extras/`, and of the 44 MKVs in the 2024 entries' `extras/`
   it showed none (measured 2026-11-11, *Use local assets* on). See the next.
 - **Extras are named from TheDiscDB where it knows the disc, and filed by
-  kind** (2026-11-11): *"#3 where possible. When that doesn't work, #2 for
+  extra type** (2026-11-11): *"#3 where possible. When that doesn't work, #2 for
   the filename and #1 for the embedded-tags. In the future, we might do #4
   and maybe even contribute back to TheDiscDB."* Asked to choose among
   TheDiscDB, the film's ids only, an honest generic name, the case photo, a
-  transcript, and the review UI. The layout is Plex's kind folders, `Other/`
-  for an unknown kind, and an unmatched extra's file is
-  `<disc label>_title_<n>.mkv`: *"We'll need to check for the case of two
+  transcript, and the review UI. The layout is Plex's extra type folders,
+  `Other/` for an unknown type, and an unmatched extra's file is named by the disc's
+  volume label and the disc title's number: *"We'll need to check for the case of two
   discs having the same label (e.g. processing something like The Return of
   the King where there's multiple discs being merged together, and they might
-  each have their own extra titles)"*. See *Extras* under *Target layout*.
+  each have their own extra titles)"*. Refined on 2026-12-01 to 12-03, each
+  in *Extras* under *Target layout*.
+- **Plex and Jellyfin, not Kodi** (2026-12-03): *"we do not need to
+  presently design for Kodi - let's focus on Plex & Jellyfin. If Kodi
+  compatibility comes up, we'll launch a new project for it at that time."*
+  What Kodi does with the layout is E52, for that project.
 - **Third-party identification services are fine** (2026-10-03): *"I'm open
   using third party services to do media identification (Claude or others)."*
   Will has a Claude Pro subscription, not an API account.
@@ -311,9 +316,11 @@ by name. The deployment patches ARM to record those facts as the job runs, in
 ARM's own database, in a table of the patch's, `reelbarrow_raw_copy`, one JSON
 document a job. The document is the manifest's `raw` and `titles` already, in
 ARM's container's paths, each title also holding `handbrake_title`, the
-number HandBrake and ARM's moves know it by and the patch's key for it. The
-exporter translates the paths, drops that number, and checks the rest against
-the model; it is the one contract, and the deployment repository's ARM
+number HandBrake and ARM's moves know it by and the patch's key for it. It may
+also hold `thediscdb_content_hash`, TheDiscDB's content hash computed from the
+disc as it was ripped, which the exporter moves into the manifest's `disc`.
+The exporter translates the paths, drops that number, and checks the rest
+against the model; it is the one contract, and the deployment repository's ARM
 documentation describes how the patch keeps it. A site without the patch exports no `raw`, and
 its raw folders are paired by structure and fingerprint. On a real job (104,
 2026-11-09) the record appeared at the start of the rip with both checks
@@ -404,7 +411,11 @@ fixture.
 ### What a raw folder holds
 
 - **A Blu-ray:** the full backup, decrypted, `BDMV/` with the AACS data moved
-  aside into `MAKEMKV/`.
+  aside into `MAKEMKV/`. MakeMKV does that for every decrypted backup,
+  keeping there what decryption removed so it can rebuild the original disc
+  from the backup (its author, <https://forum.makemkv.com/forum/viewtopic.php?t=22790>).
+  It is harmless to reelbarrow and to players, which read `BDMV/`, and the
+  folder is kept with the backup.
 - **A DVD from 2026-10-21:** `<folder>.iso`, the whole disc decrypted, menus
   and short titles included, and `titles/`, the titles of seven minutes or more
   that MakeMKV extracted from the image and HandBrake transcoded. The image is a
@@ -595,12 +606,12 @@ flowchart TD
   pIso & pMkv & pBd & pFp & pNone --> roles
   disc{"Which disc? Disc identity"}
   roles --> disc
-  disc -->|DVD| dDvd["crc64 from the manifest;<br/>an image without one: label and structure"]
-  disc -->|Blu-ray| dBd["nav hash"]
+  disc -->|its structure kept, or recorded| dHash["TheDiscDB's content hash:<br/>as ripped, or from the raw copy"]
+  disc -->|a DVD as MKVs, unrecorded| dDvd["crc64 from the manifest"]
   disc -->|no raw| dNone["none: the work's identity stands alone"]
   work{"Which work?"}
-  dDvd & dBd & dNone --> work
-  work -->|film| film["IMDb ID or the supplied title to TMDB:<br/>one title within 3% of its runtime"]
+  dHash & dDvd & dNone --> work
+  work -->|film| film["IMDb ID or the supplied name to TMDB:<br/>one disc title within 3% of its runtime"]
   work -->|series| series["transcripts to the episode matcher,<br/>and an independent signal"]
   film -.->|no title near the runtime| bonus["a bonus disc? review"]
   film -.->|the feature far short| split["one film across discs: hold"]
@@ -619,20 +630,61 @@ before transcoding.
 
 ### Disc identity
 
-| disc | identity | measured |
-|---|---|---|
-| DVD | ARM's `crc_id` (pydvdid CRC64) | distinguishes Tweety D1 from D2, Robin Hood feature disc from bonus disc, Around the World disc 1 from disc 2; equal across re-rips |
-| Blu-ray | SHA-1 over `BDMV/PLAYLIST/*`, `BDMV/index.bdmv`, `BDMV/MovieObject.bdmv` (path + bytes) | equal across all five Rescuers backups, **and across complete vs incomplete copies** (Scott Pilgrim 49.3 GB vs 1.0 GB; both X-Men DoFP pairs); joins Polar Express to the misnamed Mary-Kate folder |
-| Blu-ray listing | SHA-1 over relative path + size of every file under `BDMV/` | differs between complete and partial copies of the same disc. It says two copies differ, not which is whole: the manifest's `raw.complete` does |
+**A disc is known by [TheDiscDB](https://thediscdb.com)'s content hash**
+(Will, 2026-12-03, choosing it over reelbarrow's own ids: *"A migration is
+acceptable. We're still forming the system, now is the time to build the
+right thing."*). It is TheDiscDB's lookup key, so the identity that names a
+disc is also what finds its entries' TheDiscDB labels there (*Extras*). The
+*optical-disc-manifest* specification, section 4.1
+(<https://github.com/TheDiscDb/optical-disc-manifest>), defines it: MD5 over
+each media file's size as an 8-byte little-endian integer, ordered by bare
+file name, the media files being a Blu-ray's `BDMV/STREAM/*.m2ts` or a DVD's
+`VIDEO_TS/*.VOB`, `.IFO` and `.BUP`; 32 uppercase hex digits.
 
-**Do not use `CERTIFICATE/id.bdmv`.** Three different Dark Knight bonus discs
-share one; several discs lack it.
+It is had two ways, and where both are, they must agree or the plan goes to
+review:
 
-For DVDs, the CRC64 comes from ARM, through the manifest's `disc.crc64`, and
-`disc.json` carries it into the library with the raw copy. Nothing on the share can be trusted to recompute
-it: raw MKVs can't, pydvdid over the 2009 Shrek ISO gave a different CRC64
-because the image had re-stamped every file (E24), and over one of ARM's images
-it is untested.
+- **As ripped**: the deployment's ARM patch computes it while ARM's identify
+  step has the disc mounted, for every rip method, and records it in the raw
+  copy's record; the manifest carries it as `disc.thediscdb_content_hash`.
+- **From the raw copy** (`reelbarrow.analysis.content_hash`, recorded by
+  `reelbarrow analyse` as a raw folder's `disc`): a Blu-ray backup's from
+  each `.clpi`'s packet count, 192 bytes a packet, so a partial backup gives
+  its whole disc's; a DVD image's from its own directory, UDF first as
+  players and libdvdread read it, ISO 9660 for an image without UDF; a
+  `VIDEO_TS` folder's from its files.
+
+**ARM's CRC64 stands in only for a DVD with neither**, one ripped to MKVs
+alone before ARM recorded the hash: its `VIDEO_TS` sizes weren't kept, and
+nothing on the share can recompute either id for it.
+
+| measured on the share, 2026-12-03 | |
+|---|---|
+| the 87 Blu-ray backups | 74 discs, exactly as the nav hash this replaced divided them: the 13 partial copies give their whole twins' hashes, joining the 0.4 GB `raw/The-Polar-Express` to the misnamed Mary-Kate folder, the partial Scott Pilgrim, X-Men and Downton Abbey copies to theirs; on all 74 whole backups every clip's `.clpi` agreed with its `.m2ts` |
+| 158 DVD images | 133 hashed. 5 list some IFOs and BUPs a few sectors longer in ISO 9660 than in UDF, whose sizes equal what each IFO records of itself, so UDF is read. 18 are Blu-ray images, UDF 2.50 alone, not read here; 2 begin with no file system. None of those 25 is in ARM's `raw/` |
+| in TheDiscDB | 42 of the 74 Blu-ray discs and 3 of the images; none of the fixtures table's discs |
+
+Not used, each for a reason measured:
+
+- **libdvdread's disc id** (TheDiscDB's `dvd-disc-id`, MD5 of the first
+  IFOs): two images of each of Robin Hood's discs, one content hash apiece,
+  have different ones.
+- **pydvdid's CRC64 recomputed from an image**: it hashes file timestamps,
+  and the 2009 Shrek ISO, re-stamped when it was made, gives another (E24).
+- **`CERTIFICATE/id.bdmv`**: three different Dark Knight bonus discs share
+  one; several discs lack it.
+- **A hash over every file's path and size** (TheDiscDB's `matrix256`):
+  MakeMKV's decrypted backup moves the disc's `AACS/` into `MAKEMKV/`
+  (*What a raw folder holds*), so no backup matches the disc's.
+
+A hash of sizes alone could in principle be shared by two discs; none of the
+share's 74 Blu-ray discs share one. **The identity doesn't say whether a
+copy is whole**, as computed from the `.clpi` records it is the same for a
+partial copy: that is `raw.check`'s `sizes`, every clip against its
+`.clpi`, for a copy ARM recorded, and for one from before the record, the
+same measure taken from the share (*Partial Blu-ray copies*, in
+[superseded-sources](../todos/superseded-sources.md)). *Confidence*'s
+best-copy rule reads it.
 
 ### Title identity — four tools, each measured
 
@@ -988,6 +1040,7 @@ Said by one source:
 | volume label | the disc's own name for itself, as ARM read it: `ROBIN_HOOD` |
 | TheDiscDB entry | one item of TheDiscDB's listing of a disc, keyed by its source: a DVD title number, a Blu-ray playlist, or a clip, which is no disc title (`thediscdb.Entry`) |
 | TheDiscDB label | TheDiscDB's name and type for one entry (`thediscdb.Label`) |
+| TheDiscDB type | a TheDiscDB label's `Item.Type`: `Extra`, `Featurette`, `MainMovie`, … |
 | TheDiscDB release record | one release's record of a disc in TheDiscDB (`thediscdb.ReleaseRecord`) |
 | TheDiscDB content hash | the hash as TheDiscDB defines it |
 | TMDB name | TMDB's name for a film, its `title` |
@@ -1002,6 +1055,7 @@ reelbarrow's own, once resolved:
 | raw copy | what ARM kept of the disc: a backup, an image, or MKVs |
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
+| extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
 | filing record | reelbarrow's record of one filing |
 
 Outside formats keep their own words, qualified: the *Matroska segment
@@ -1438,7 +1492,7 @@ read as a test case.
 | episode N | the LLM matcher assigns it with high confidence **and** an independent signal agrees (the TF-IDF baseline's assignment, the reference runtime, or the case photo's episode list) **and** the season assignment is one-to-one with no duplicates | review the disc's whole mapping |
 | filing into an existing folder (case 9) | the existing entry is the same work by TMDB ID **and** every role below resolves by its own rule | review the whole fold |
 | … which transcode is the film | same cut (fingerprint coverage ≥ 90%, lengths within 1%) **and** the newer is encoded from a source of equal or higher resolution → keep the newer, current-preset transcode (Will, 2026-10-05) | a different cut is an edition (case 5), not a replacement; a newer transcode from a *lower*-resolution source (a DVD rip beside a Blu-ray one) → review |
-| … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (`crc_id`, or for an image without one its label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Case 9*). A DVD image whose `complete` is `true` and whose every file in `titles/` is an `extracted` of the manifest's `titles` → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
+| … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (its content hash, or `crc_id` against MKVs with no hash, or for an image without either its volume label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Case 9*). A DVD image whose `complete` is `true` and whose every file in `titles/` is an `extracted` of the manifest's `titles` → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
 
 **The episode matcher.** Whisper transcripts from two windows per episode (to
 survive a cold open or recap), plus reference text from several sources, given
@@ -1529,7 +1583,7 @@ Tweety transcripts with Haiku 4.5 (E27, E28):
 model: disc identity, play-all detection, duplicate checks, fingerprint
 alignment, planning, and the gate's rules. They run on **frozen fixtures derived
 from the media**, not the media: ffprobe JSON, Chromaprint fingerprints, Whisper
-transcripts, Blu-ray nav hashes, ARM manifests. These are small enough to commit,
+transcripts, disc content hashes, ARM manifests. These are small enough to commit,
 so CI never needs the share. Model replies are recorded and replayed, so the
 gate's behaviour for a given set of answers is exactly reproducible.
 
@@ -1658,19 +1712,21 @@ movies/
   Robin Hood (2010) {tmdb-N}/
     <feature or edition files — see Editions>
     movie.nfo · poster.jpg · fanart.jpg · clearlogo.png · disc.png · …
-    Featurettes/                        extras by kind, as TheDiscDB names them — see Extras
+    Featurettes/                        extras by extra type, as TheDiscDB names them — see Extras
       <TheDiscDB's name for it>.mkv
     Other/                              an extra TheDiscDB doesn't know
       ROBIN_HOOD_title_17.mkv
     raw/
       .ignore · .nomedia                plus the library-wide .plexignore
-      ROBIN_HOOD {dvd-4391d7e10469999f}/   one folder per disc
-        C1_t01.mkv  D2_t00.mkv
+      ROBIN_HOOD {thediscdb-070ACEFF3387A487A65976ACBA9176D6}/   one folder per disc
+        Robin-Hood_179332820300.iso
         disc.json                       the manifest as filed: the disc, the film, raw → library file
-      ROBIN_HOOD {dvd-d3c5ce89aef40f61}/   the bonus disc
+      ROBIN_HOOD {thediscdb-D7EC3CD613B9D5693D751F719FDF9258}/   the bonus disc
 ```
 
-`raw/` gets **one subfolder per disc**, named by label and identity, always —
+`raw/` gets **one subfolder per disc**, named by volume label and identity
+(*Disc identity*): `{thediscdb-<content hash>}`, or `{dvd-<crc64>}` for a DVD
+ripped to MKVs before ARM recorded the hash. Always —
 even for a single-disc film — so a later bonus disc, re-rip or second disc of a
 split film has an obvious home. `disc.json` records which raw title became which
 library file, so a re-transcode or a menu-driven play of the raw copy (goal 2)
@@ -1711,7 +1767,7 @@ records each library file against the image's `disc_title`, which a player or
 HandBrake opens directly, rather than against an MKV that no longer exists:
 
 ```
-      PINKY_AND_THE_BRAIN_D2 {dvd-7969bce42a920b30}/
+      PINKY_AND_THE_BRAIN_D2 {thediscdb-5AB3841B18A20A8E07063117A4304DF3}/
         Pinky-and-the-Brain_179261218992.iso
         disc.json
 ```
@@ -1723,10 +1779,10 @@ plain text file named after the disc folder, so a listing of `raw/` reads the
 same in both places:
 
 ```
-The Rescuers Down Under (1990) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {bd-b8de7cbf3e8d}.txt
+The Rescuers Down Under (1990) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {thediscdb-61DBE8E9A1F5005212480C2C17E20950}.txt
 
   The raw disc for this film is stored with The Rescuers (1977):
-  ../../The Rescuers (1977) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {bd-b8de7cbf3e8d}/
+  ../../The Rescuers (1977) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {thediscdb-61DBE8E9A1F5005212480C2C17E20950}/
   This film is playlist title_71 on that disc (77:07). The disc's extras are
   filed with The Rescuers (1977).
 ```
@@ -1765,25 +1821,103 @@ because it is part of the disc. A job whose titles were compared
 
 ### Extras
 
-An extra is filed by its kind, in the folder Plex reads for it:
-`Behind The Scenes`, `Deleted Scenes`, `Featurettes`, `Interviews`, `Scenes`,
-`Shorts`, `Trailers`, or `Other` for a kind that isn't known
-(<https://support.plex.tv/articles/local-files-for-trailers-and-extras>).
-Jellyfin reads the same names, and `extras` too; Kodi v21 reads only
-`Extras` (<https://kodi.wiki/view/Video_extras>). No layout serves all three,
-so, like *Editions*, this is proven in the players before it is adopted.
+An extra is filed by its **extra type**, Plex's and Jellyfin's word, in the
+folder Plex reads for it
+(<https://support.plex.tv/articles/local-files-for-trailers-and-extras>),
+which Jellyfin reads too. Both list each extra under its film, of its
+folder's extra type, and both show its **file name** as its name, not its
+Matroska segment title or tags (E52). The file name is its **extra name**,
+and `reelbarrow.extras` gives one disc's extras theirs together.
 
-Where [TheDiscDB](https://thediscdb.com/about) maps the disc, an extra takes
-the name and kind it gives there, by the disc's own number for the title: a
-DVD's `disc_title`, a Blu-ray's playlist. TheDiscDB is a community map of
-disc titles to what they are (6,510 discs when read, 2026-11-11), so many
-discs won't be in it. An extra it doesn't know goes in `Other/` as
-`<disc label>_title_<n>.mkv`, by the disc's own number, which is the same on
-every rip of the disc as ARM's `title_N` isn't. Two discs of one film can
-share a label, a multi-disc set especially, and their names would then meet;
-that case is the [extras](../todos/extras.md) spec's to settle. The file's
-embedded tags carry its film's ids and a title made only of what is known
-(*Sidecars and embedded metadata*).
+```
+movies/Dredd (2012) {tmdb-49049}/
+  Featurettes/
+    Mega-City Master - 35 Years of Judge Dredd.mkv   its TheDiscDB label's name
+    Dredd.mkv                                       from "Dredd Featurette"
+  Trailers/
+    Theatrical.mkv                                  from "Theatrical Trailer"
+  Other/
+    DREDD_playlist_00800.mkv                        a disc title TheDiscDB doesn't label
+```
+
+**From a TheDiscDB label** where [TheDiscDB](https://thediscdb.com) knows
+the disc by its content hash (*Disc identity*) and one of its entries
+matches the extra's disc title in number and in length within a second:
+a DVD's `disc_title`, a Blu-ray's playlist, or a clip that playlist alone
+plays, by which TheDiscDB often lists an entry instead. TheDiscDB keeps
+whole seconds, cut: Dredd's 867.909 s playlist is 0:14:27 there, and a
+DVD disc title's length is counted as MakeMKV counts it, each cell's whole
+seconds. A match by the film and its disc titles' lengths isn't one (Will,
+2026-12-03: *"Content hash only. Correctness matters. If we add a feature
+to start submitting to TheDiscDB, then we may want to open that back
+up."*): a wrong name from a wrong match is a misfile, and the fallback is
+always safe.
+
+- **Read through its GraphQL**, every TheDiscDB release record holding the
+  hash (Will, 2026-12-03: *"Option C, let's use their API."*, over a pinned
+  copy of its data repository), each reply recorded as TMDB's are. Its REST
+  lookup, `/api/dischash/<hash>`, answers one release record of several,
+  so it can't serve the rule that follows (E53). One pressing
+  can be several releases' records; an entry takes a TheDiscDB label only
+  where the release records that label it agree (*"Take titles that are
+  agreed upon across matching records, fallback for the rest."*). On the
+  45 discs of ours it knows, 6 had two release records, and all 510
+  labelled entries agreed (E53). Only the content hash is sent. TheDiscDB
+  not knowing a disc is an answer, which gives no labels, and reelbarrow's
+  naming gives each extra without one its fallback name; TheDiscDB not
+  answering holds the plan, as TMDB not answering does (Will, 2026-12-04:
+  *"If TheDiscDB is down, we may want to consider holding off from filing
+  - as there's not another opportunity for us to know the most 'correct'
+  way for the extras to be filed."*).
+- **A TheDiscDB label's type to a folder**: `Featurette`, `Extra` and
+  `Music` to `Featurettes`; `DeletedScene` to `Deleted Scenes`; `Trailer`,
+  `Interview`, `Scene` and `Short` to theirs; anything else to `Other`
+  (Will, 2026-12-03: *"we need to have a mapping from TheDiscDB's types to
+  Plex's types, so we know what folders to file them in"*; for `Extra`,
+  *"Good call, let's do that"*; for `Music`, *"Let's go with Featurettes,
+  as for Extra."*). `Extra` is TheDiscDB's generic type, its commonest
+  after `Episode`, and `Other` shows as *other* in Plex and *Unknown* in
+  Jellyfin, so it is kept for what nothing is known of. `Behind The Scenes`
+  has no TheDiscDB type.
+- **An extra whose TheDiscDB label is `MainMovie` or `Episode`** sends the
+  plan to review (Will, 2026-12-03: *"Yes, that's a conflict and should be
+  reviewed."*): the planner and TheDiscDB disagree, and it may be a second
+  film (case 6), or another version of the feature, as Dredd's *Dredd (3D)*
+  beside *Dredd*. *Corroborate*, in *The planner's structure*, makes this
+  check both ways.
+- **The label's name is folded** as every library name is, and the tags
+  keep it unfolded. **An extra type's word at its end is dropped**, the folder
+  saying it (Will: *"stripping the category from the filename is okay
+  because the file has been placed into its category directory"*);
+  Jellyfin cuts ` Trailer` itself. A name that is nothing but the word
+  keeps it. **A name repeated on the disc** takes each disc title's number:
+  `Deleted Scene 01 (playlist_00014).mkv`.
+
+**Otherwise, the fallback**, in `Other/`: the disc's volume label and the
+disc title's number, named for its numbering (Will, 2026-12-01 and 12-03):
+*"If we can get a real track;playlist number that's critically best.
+Otherwise, using MakeMKV's raw file name as the fallback convention is fine
+with me."*
+
+| known | extra name |
+|---|---|
+| a DVD's `disc_title` | `PINKY_AND_THE_BRAIN_D2_disc_title_4.mkv` |
+| a Blu-ray's `playlist`, zeros kept | `LOGICAL_VOLUME_ID_playlist_00083.mkv` |
+| only the MakeMKV file name, a DVD ripped before the raw copy's record | `THE_GREAT_RACE_B2_t01.mkv`, from `THE GREAT RACE-B2_t01.mkv` |
+
+`title_<n>` isn't used: in the library it would read as ARM's `title_N.mkv`,
+whose HandBrake title number changes between rips. Old jobs' disc title
+numbers aren't recovered from ARM's logs (Will, 2026-12-02). The disc's
+identity isn't in the name; two extra names that meet, on one disc or two
+discs of one volume label filed into one film, send the plan to review
+(Will, 2026-12-03: nothing else numbers a disc in a set).
+
+**Its tags** hold the film at 70, `COLLECTION` (`TITLE`, `IMDB`, `TMDB`), as
+an episode holds its show, so the film's ids are never read as the extra's
+own; and the extra at 50, `MOVIE`: `TITLE` its TheDiscDB label's name,
+unfolded, or the fallback name, and `CONTENT_TYPE` the label's type where
+there is one (Will, 2026-12-03). The Matroska segment title is the
+level-50 `TITLE`.
 
 ### Editions
 
@@ -1800,8 +1934,7 @@ Robin Hood (2010) {tmdb-N}/
 ```
 
 plus a per-file NFO carrying `<edition>`. **This must be tested against Plex and
-a throwaway Jellyfin before it is adopted** — [`todos/editions.md`](../todos/editions.md),
-which checks Kodi's handling of versions at the same time.
+a throwaway Jellyfin before it is adopted** — [`todos/editions.md`](../todos/editions.md).
 
 ### Sidecars and embedded metadata
 
@@ -1812,8 +1945,8 @@ For goal 4 and Will's portability requirement:
 | NFO per movie, show and episode, Kodi schema, with TMDB and IMDb IDs | the one format Kodi, Jellyfin, Emby and tinyMediaManager all read; the durable record of the identification decision |
 | artwork at Kodi-standard names (`poster`, `fanart`, `clearlogo`, `clearart`, `landscape`, `disc`, `season01-poster`) | read by all four; Plex can use it as a local asset |
 | `{tmdb-N}` in folder names | Plex; it is the existing convention |
-| inside each MKV: title and ID tags, a full subtitle track not forced (*Subtitle flags*), chapter names; for an extra, its film's ids and, where TheDiscDB names it, its kind as `CONTENT_TYPE` | travels with the file through any rename. Raw copies aren't tagged: they are the disc's own bytes (Will, 2026-11-11) |
-| ignore markers in every `raw/`: `.plexignore` (exists), `.ignore`, `.nomedia` | keeps raw BDMV/VIDEO_TS out of every player — `.ignore` for Jellyfin and `.nomedia` for Kodi are believed, not verified |
+| inside each MKV: its segment title, the Matroska `TITLE` and ID tags, a full subtitle track not forced (*Subtitle flags*), chapter names; for an extra, its film's ids and, where TheDiscDB names it, its TheDiscDB type as `CONTENT_TYPE` | travels with the file through any rename. Raw copies aren't tagged: they are the disc's own bytes (Will, 2026-11-11) |
+| ignore markers in every `raw/`: `.plexignore` (exists), `.ignore`, `.nomedia` | keeps raw copies out of every player's scan (E52). `.ignore` is written before anything moves into `raw/`, and a plan that wouldn't is refused: Jellyfin keeps what it has indexed, so a raw MKV it saw first stays a film |
 
 The tags inside a file follow Matroska's tagging specification
 (<https://www.matroska.org/technical/tagging.html>):
@@ -1998,6 +2131,11 @@ All read-only against the cluster and the share. Artefacts in
 | E47 | 11-30 | job 105's first frame drawn with and without its forced-only track's one event; the forced subpictures in eight of the library's DVD images, each one's data size, read from the VOBs of the title `lsdvd` calls longest; `lsdvd`'s audio and subtitle lists for Totoro and Howl's | Shrek's event 0.6 s long at 0:00, the frame's brightest pixel 17 against 16: blank. Blank forced pictures recur at one size, 988 or 996 bytes; text varies. Shrek, Hunchback (2) and Crouching Tiger (1) only blank ones; Totoro's English track 3 21 forced, about 14 text; Howl's forced track French; Porco Rosso's 9 with 1 text. Times within a disc aren't reliable, its timestamps restarting |
 | E48 | 11-30 | Plex 1.43.5, its change detection and scheduled scans off: a throwaway *Night of the Living Dead (1968)* folder with a 10 s MKV, scanned by path with reelbarrow's token, marked watched and rated 8; the folder renamed to `… {tmdb-10331}` and its file replaced by a different 12 s MKV, then each folder scanned by path; then deleted and scanned | the first scan matched it, item 21508; after the rename, the new folder's scan added its file to the same item, which also kept the old, missing path; the old folder's scan dropped that, leaving one file, the new one, with play count 1 and rating 8 intact. Deleting the folder and scanning removed the item, with nothing left in the trash |
 | E49 | 11-30 | `reelbarrow file` on job 34's manifest in the deployed pod (0.7.1), live, its video mount writable as uid 1000 (a PV of its own, the shared one presenting every file as root's); its feature's streams hashed with ffmpeg's `streamhash` and its raw MKV with `sha256sum` before and after; Plex read with reelbarrow's token, no scan asked but the run's own | `filed`, exit 0: the edit, 3 folders, 2 renames, 6 sidecars written and 4 artwork kinds skipped as neither provider has them, both emptied folders deleted, the record, the scan. All four streams hash as before, and the raw MKV; duration 7487.913 s and the 20 chapter starts as before; mkvinfo finds no fault. The file carries its segment title and the four `MOVIE` tags; its caption track is default and no longer forced. Plex matched it to `tmdb://38792`, but shows its own agent's title, *Those Daring Young Men in Their Jaunty Jalopies*, not the folder's. `reelbarrow plan` over every manifest before it, in one run: 105 plans, 6 automatic, 99 review |
+| E50 | 12-02 | TheDiscDB's data repository at `9586ddb`, its *optical-disc-manifest* specification and its site's source; every DVD image, `VIDEO_TS` folder and Blu-ray backup on the share hashed in the reelbarrow pod by each of its ids; libdvdread's `DVDDiscID` on four images | its content hash is MD5 over the media files' sizes; computed for 245 of 246 copies' first survey; 41 Blu-ray copies and 3 images matched; libdvdread's id differs between images of one disc; 7,888 disc files, 83% of titles unlabelled, `Extra` the commonest label after `Episode` |
+| E51 | 12-03 | each Blu-ray backup's `.clpi` packet counts against its `.m2ts` sizes; the content hash from each, and the nav hash, over all 87 | every clip agreed on the 74 whole backups; the `.clpi` hash gives a partial backup its whole twin's, divides the 87 into the same 74 discs as the nav hash, and matches 48 copies in TheDiscDB against 41 |
+| E52 | 12-03 | Plex 1.43.5 and Jellyfin 12.4 in podman, Kodi 21.3 under Xvfb, on a scratch folder with a film, six extras in five extra type folders and `Other/`, and `raw/` with its markers | both servers list every extra under the film by its folder's extra type, titled by file name, not segment title; Jellyfin cuts a trailing ` Trailer`; `raw/` hidden by `.plexignore`, `.ignore` and `.nomedia`; Jellyfin keeps a raw MKV it indexed before `.ignore` was written; Kodi shows none of the extras |
+| E53 | 12-03 | TheDiscDB's `/api/dischash/<hash>` for each of the 45 matched hashes, and its GraphQL by content hash | all 45 answered, one after a retry; the REST lookup gives one record of several, GraphQL all; the API and the repository disagree on 2 discs' labels |
+| E54 | 12-03 | `analysis.content_hash` in the reelbarrow pod over the same 246 copies; ISO 9660 against UDF sizes and each IFO's own length on five images | all 87 backups and the folder as E51; 133 of 158 images as E50; 5 differ by reading UDF, whose sizes are the IFOs' own; 18 Blu-ray images and 2 not images say why |
 
 ---
 

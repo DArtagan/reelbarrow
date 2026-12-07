@@ -1,0 +1,74 @@
+{
+  "539095A0250A5C62C19BFE4FB904606B": {
+    "data": {
+      "mediaItems": {
+        "nodes": [
+          {
+            "title": "Pacific Rim",
+            "year": 2013,
+            "externalids": {
+              "tmdb": "68726",
+              "imdb": "tt1663662"
+            },
+            "releases": [
+              {
+                "slug": "2013-3d-blu-ray-mx",
+                "discs": [
+                  {
+                    "slug": "blu-ray",
+                    "contentHash": "539095A0250A5C62C19BFE4FB904606B",
+                    "titles": [
+                      {
+                        "sourceFile": "00100.mpls",
+                        "duration": "2:11:16",
+                        "item": {
+                          "title": "Pacific Rim",
+                          "type": "MainMovie"
+                        }
+                      },
+                      {
+                        "sourceFile": "00214.mpls",
+                        "duration": "1:02:26",
+                        "item": {
+                          "title": "Focus Points",
+                          "type": "Extra"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "slug": "2014-blu-ray",
+                "discs": [
+                  {
+                    "slug": "blu-ray",
+                    "contentHash": "539095A0250A5C62C19BFE4FB904606B",
+                    "titles": [
+                      {
+                        "sourceFile": "00100.mpls",
+                        "duration": "2:11:16",
+                        "item": {
+                          "title": "Pacific Rim",
+                          "type": "MainMovie"
+                        }
+                      },
+                      {
+                        "sourceFile": "00214.mpls",
+                        "duration": "1:02:26",
+                        "item": {
+                          "title": "Focus Points",
+                          "type": "Extra"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -5,20 +5,23 @@ The document is what the planner reads, from the share or from a fixture
 captured where the media is. It holds only what a rule reads: each file's size
 and modification time, which a plan's basis records; a video's length and
 chapter starts, which identify the feature and pair it with its raw source;
-and, for a completed folder's videos, each subtitle track's flags and events,
-which tell a full track wrongly forced from a forced-only one.
+for a completed folder's videos, each subtitle track's flags and events,
+which tell a full track wrongly forced from a forced-only one; and for a raw
+folder holding a disc's structure, the disc's content hash, its identity.
 Each new rule that reads more adds a field here, and the case that needs it
 captures it. It identifies nothing and plans nothing, and writes no files.
 """
 
 import os
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from reelbarrow import intake
+from reelbarrow.analysis import content_hash
 from reelbarrow.analysis.probe import probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawFound, RawIndex
@@ -83,8 +86,32 @@ class Folder(Entry):
     files: list[File] = Field(description="Every file under it, at any depth.")
 
 
+class RawDisc(Model):
+    """The disc a raw folder holds, as its structure identifies it."""
+
+    content_hash: Annotated[str, Field(pattern=r"^[0-9A-F]{32}$")] | None = Field(
+        default=None,
+        description="TheDiscDB's content hash, 32 uppercase hex digits. "
+        "Null: not computed, and `error` says why.",
+    )
+    error: str | None = Field(
+        default=None, description="Why the content hash couldn't be computed."
+    )
+
+    @model_validator(mode="after")
+    def _hash_or_why_not(self) -> Self:
+        if (self.content_hash is None) == (self.error is None):
+            raise ValueError("a raw disc has its content hash or an error, one")
+        return self
+
+
 class RawFolder(Folder):
     found: RawFound
+    disc: RawDisc | None = Field(
+        default=None,
+        description="Null: the folder holds no disc structure, as a DVD "
+        "ripped to MKVs alone doesn't.",
+    )
 
 
 class Analysis(Model):
@@ -167,6 +194,37 @@ def _file(video_root: Path, path: str, stat: os.stat_result, subtitles: bool) ->
     return file.model_copy(update={"video": video})
 
 
+def disc(video_root: Path, folder: Folder) -> RawDisc | None:
+    """The disc in a raw folder: a Blu-ray backup's `BDMV/`, a `VIDEO_TS/`,
+    or one DVD image at its top."""
+    root = ShareRef(path=folder.path).resolve(video_root)
+    top = PurePosixPath(folder.path)
+    images = [
+        f
+        for f in folder.files
+        if PurePosixPath(f.path).parent == top
+        and PurePosixPath(f.path).suffix.lower() == ".iso"
+    ]
+    # A Blu-ray backup's BDMV/ first: MakeMKV's backup is the disc's
+    # structure, and an image beside it is no other disc's.
+    if (root / "BDMV").is_dir():
+        compute = partial(content_hash.bluray, root)
+    elif (root / "VIDEO_TS").is_dir():
+        compute = partial(content_hash.video_ts, root)
+    elif len(images) == 1:
+        compute = partial(
+            content_hash.image, ShareRef(path=images[0].path).resolve(video_root)
+        )
+    elif len(images) > 1:
+        return RawDisc(error=f"{len(images)} images in one folder")
+    else:
+        return None
+    try:
+        return RawDisc(content_hash=compute())
+    except (AnalysisError, OSError) as error:
+        return RawDisc(error=str(error))
+
+
 def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
     location = intake.locate(job, video_root, raw_index)
     completed = None
@@ -175,7 +233,13 @@ def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
     raw = []
     for folder in location.raw:
         measured = measure(video_root, folder.path)
-        raw.append(RawFolder(**dict(measured), found=folder.found))
+        raw.append(
+            RawFolder(
+                **dict(measured),
+                found=folder.found,
+                disc=disc(video_root, measured),
+            )
+        )
     return Analysis(
         schema=SCHEMA,
         source=job.source,

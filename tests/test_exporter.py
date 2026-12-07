@@ -240,6 +240,30 @@ def test_no_raw_copy_recorded_leaves_raw_out():
     assert {"raw", "titles", "wholes"} & set(built) == set()
 
 
+def test_the_content_hash_the_record_holds_goes_into_the_disc():
+    record = json.loads(arm_db.raw_copy(1)["document"])
+    record["thediscdb_content_hash"] = "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+    built = one({"job_id": 1}, json.dumps(record))
+    assert built["disc"]["thediscdb_content_hash"] == (
+        "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+    )
+    assert "thediscdb_content_hash" not in built
+    assert "thediscdb_content_hash" not in built["raw"]
+
+
+def test_a_record_without_a_content_hash_leaves_it_out():
+    built = one({"job_id": 1}, arm_db.raw_copy(1)["document"])
+    assert "thediscdb_content_hash" not in built["disc"]
+    assert "thediscdb_content_hash" not in one({"job_id": 18})["disc"]
+
+
+def test_a_content_hash_not_of_its_form_fails_the_job():
+    record = json.loads(arm_db.raw_copy(1)["document"])
+    record["thediscdb_content_hash"] = "5d5ffedb6c9bd3bffa71032ea077fe0d"
+    with pytest.raises(SerialiseError, match="not a valid manifest"):
+        one({"job_id": 1}, json.dumps(record))
+
+
 def test_a_job_that_never_got_a_folder_has_none():
     assert one({"job_id": 1, "path": None})["completed"] is None
 

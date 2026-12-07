@@ -274,7 +274,10 @@ def _raw(document: dict, root: ArmPaths) -> dict:
     raw["problems"] = list(document.get("problems", []))
     if document.get("titles_compared"):
         raw["titles_compared"] = True
-    out = {"raw": raw}
+    out: dict[str, Any] = {"raw": raw}
+    if document.get("thediscdb_content_hash"):
+        # Computed from the disc as it was ripped; build() puts it in `disc`.
+        out["thediscdb_content_hash"] = document["thediscdb_content_hash"]
     if document.get("titles") is not None:
         out["titles"] = [_title(entry, root) for entry in document["titles"]]
     return out
@@ -319,6 +322,8 @@ def build(job: dict, document: str | None, root: ArmPaths, zone: ZoneInfo) -> di
         except (KeyError, TypeError, ValueError) as error:
             # A document of the right schema in the wrong shape.
             raise SerialiseError(f"raw copy: {error!r}") from error
+        if "thediscdb_content_hash" in out:
+            out["disc"]["thediscdb_content_hash"] = out.pop("thediscdb_content_hash")
     try:
         return Manifest.model_validate(out).to_json()
     except ValidationError as error:

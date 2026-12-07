@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 import cases
 import pytest
 
-from reelbarrow.analyse import Analysis, File, Subtitle, Video
+from reelbarrow.analyse import Analysis, File, RawDisc, Subtitle, Video
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.intake import RawFound
 from reelbarrow.manifest import IdentityReason, Manifest, State
@@ -301,13 +301,35 @@ def test_a_feature_that_isnt_matroska_is_reviewed(case):
 def test_operations_run_the_edit_folders_and_renames_then_sidecars_then_leftovers(
     case,
 ):
-    kinds = [type(op) for op in planned(case).operations]
-    first_write = kinds.index(Write)
-    first_delete = kinds.index(DeleteFolder)
-    assert kinds[0] is Edit
-    assert all(k in (MakeFolder, Rename) for k in kinds[1:first_write])
-    assert all(k is Write for k in kinds[first_write:first_delete])
-    assert all(k is DeleteFolder for k in kinds[first_delete:])
+    operations = planned(case).operations
+    kinds = [type(op) for op in operations]
+    # raw/'s ignore markers are written among the folders, before any move.
+    markers = [
+        i
+        for i, op in enumerate(operations)
+        if isinstance(op, Write) and op.sidecar is Sidecar.IGNORE_MARKER
+    ]
+    first_rename = kinds.index(Rename)
+    assert markers and max(markers) < first_rename
+    rest = [k for i, k in enumerate(kinds) if i not in markers]
+    first_write = rest.index(Write)
+    first_delete = rest.index(DeleteFolder)
+    assert rest[0] is Edit
+    assert all(k in (MakeFolder, Rename) for k in rest[1:first_write])
+    assert all(k is Write for k in rest[first_write:first_delete])
+    assert all(k is DeleteFolder for k in rest[first_delete:])
+
+
+def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
+    from reelbarrow.plan import _unmarked_raw
+
+    move = Rename(source=f"{RAW}/B1_t00.mkv", target=f"{DISC}/B1_t00.mkv", reason="")
+    marker = Write(
+        path=f"{FOLDER}/raw/.ignore", sidecar=Sidecar.IGNORE_MARKER, reason=""
+    )
+    assert _unmarked_raw([marker, move]) == []
+    assert _unmarked_raw([move, marker]) == [f"{FOLDER}/raw"]
+    assert _unmarked_raw([move]) == [f"{FOLDER}/raw"]
 
 
 def test_the_basis_holds_every_path_read_and_every_path_written(case):
@@ -493,6 +515,80 @@ def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):
     # The raw copy is still checked, for the review to see.
     assert {"raw copy", "raw folder", "pairing"} <= {c.rule for c in made.checks}
     assert not any(RAW in op.source for op in made.operations if isinstance(op, Rename))
+
+
+HASH = "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+HASHED = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{thediscdb-{HASH}}}"
+
+
+def with_hash(case, *, recorded=None, computed=None, error=None):
+    """The case with a content hash as ripped, and one from its raw copy."""
+    disc = case.manifest.disc.model_copy(update={"thediscdb_content_hash": recorded})
+    manifest = case.manifest.model_copy(update={"disc": disc})
+    raw_disc = (
+        None
+        if computed is None and error is None
+        else RawDisc(content_hash=computed, error=error)
+    )
+    folders = [f.model_copy(update={"disc": raw_disc}) for f in case.analysis.raw]
+    return manifest, case.analysis.model_copy(update={"raw": folders})
+
+
+def disc_folder(made: Plan) -> str:
+    (path,) = [
+        op.path
+        for op in made.operations
+        if isinstance(op, MakeFolder) and "/raw/" in op.path
+    ]
+    return path
+
+
+def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
+    # Job 34: MKVs alone, ripped before ARM recorded the hash.
+    made = planned(case)
+    assert disc_folder(made) == DISC
+    assert "CRC64 ef68a3c769a42a4f" in next(
+        c.detail for c in made.checks if c.rule == "disc identity"
+    )
+
+
+def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
+    for recorded, computed in ((HASH, None), (None, HASH), (HASH, HASH)):
+        manifest, analysis = with_hash(case, recorded=recorded, computed=computed)
+        made = planned(case, manifest=manifest, analysis=analysis)
+        assert made.gate is Gate.AUTOMATIC, render(made)
+        assert disc_folder(made) == HASHED
+        disc_json = next(
+            op.content
+            for op in made.operations
+            if isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
+        )
+        assert disc_json["disc"]["thediscdb_content_hash"] == HASH
+        # ARM's CRC64 is kept beside it, as its own record.
+        assert disc_json["disc"]["crc64"] == "ef68a3c769a42a4f"
+
+
+def test_content_hashes_that_disagree_send_the_plan_to_review(case):
+    other = "0123456789ABCDEF0123456789ABCDEF"
+    manifest, analysis = with_hash(case, recorded=HASH, computed=other)
+    made = planned(case, manifest=manifest, analysis=analysis)
+    assert failed(made) == ["disc identity"]
+    assert not any("/raw/" in getattr(op, "path", "") for op in made.operations)
+
+
+def test_a_raw_copy_that_couldnt_be_hashed_says_why_where_nothing_else_names_it(
+    case,
+):
+    manifest, analysis = with_hash(case, error="Film.iso has neither UDF nor ISO 9660")
+    disc = manifest.disc.model_copy(update={"crc64": None})
+    made = planned(
+        case,
+        manifest=manifest.model_copy(update={"disc": disc}),
+        analysis=analysis,
+    )
+    assert failed(made) == ["disc identity"]
+    detail = next(c.detail for c in made.checks if c.rule == "disc identity")
+    assert "neither UDF nor ISO 9660" in detail
 
 
 def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
