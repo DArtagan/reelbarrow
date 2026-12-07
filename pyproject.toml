@@ -22,6 +22,7 @@ dev = [
   "deptry>=0.25.1",
   "httpx>=0.28",
   "hypothesis>=6.170.32",
+  "mutmut>=3.10.0",
   "pytest>=8.3",
   "pytest-xdist>=3.8.0",
   "ty>=1.2.0",
@@ -135,4 +136,29 @@ ignore = [
   "S608",
   # Fakes that match a real signature, and fixtures requested for effect.
   "ARG",
+]
+
+[tool.mutmut]
+source_paths = ["src/"]
+# The modules whose rules decide where a film is filed.
+only_mutate = ["src/reelbarrow/plan.py", "src/reelbarrow/manifest.py"]
+# The schemas, which tests compare with what the models write.
+also_copy = ["docs/"]
+# mutmut runs its own workers; xdist's inside each would compete with them.
+# The write guard's static tests read the source's text, and mutmut's copy
+# holds every mutant's text at once, such as `open(path, None)`, which the
+# guard rightly reads as a write. Their result is the same for every mutant,
+# so they can kill none, and fail every run whose scope holds an `open`. The
+# guard's runtime tests run the code, and stay. The property tests draw their
+# examples from one seed, so a mutant is killed or survives the same way on
+# every run, and a result changes only when the code or the tests do.
+pytest_add_cli_args = [
+  "-n",
+  "0",
+  "-q",
+  "--hypothesis-seed=0",
+  "--deselect=tests/test_write_guard.py::test_only_the_executor_and_the_named_writers_change_files",
+  "--deselect=tests/test_write_guard.py::test_only_the_executor_runs_a_tool_that_writes",
+  "--deselect=tests/test_write_guard.py::test_the_analysis_runs_tools_through_tools_py_and_the_executor_tags",
+  "--deselect=tests/test_write_guard.py::test_every_exception_is_still_needed",
 ]

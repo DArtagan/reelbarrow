@@ -18,3 +18,6 @@ __pycache__/
 
 # Pulled out of a running system; may hold anything the process held.
 captures/
+
+# mutmut’s copy of the project and its results.
+mutants/
