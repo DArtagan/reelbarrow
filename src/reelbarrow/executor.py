@@ -26,7 +26,9 @@ Carrying out a plan is step 7 of *The service*, in the design:
    of the filing, kept with the film and in the share's snapshots. A filing
    that stops before the folder is made has put nothing in the library, and
    its report alone says why. A process that dies part way writes none, and
-   the next plan, finding the share part filed, goes to review.
+   the next plan, finding the share part filed, goes to review. A plan that
+   deletes empty folders and does nothing else, a failed job's, has nothing
+   in the library to keep a record with, and its report is the one account.
 5. Plex scans each film folder touched, since its own change detection can't
    be relied on over CIFS.
 """
@@ -526,7 +528,9 @@ class Executor:
                 raise ValueError(
                     f"{given.id}'s {type(given).__name__}, not {plan.id}'s"
                 )
-        if plan.record is None:
+        if plan.record is None and not all(
+            isinstance(op, DeleteFolder) for op in plan.operations
+        ):
             raise ValueError(f"{plan.id}'s plan has no place for its record")
 
         steps: list[Step] = []
@@ -583,6 +587,12 @@ class Executor:
                 failed = True
                 break
         steps += operations
+
+        # Folders deleted, and nothing filed: no record, and nothing to scan.
+        if plan.record is None:
+            if failed:
+                return report(Result.INCOMPLETE)
+            return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
 
         # Stopped before the record's folder was made: nothing is in the
         # library, so there is no history of a filing to keep there.

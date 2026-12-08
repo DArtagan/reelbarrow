@@ -42,7 +42,10 @@ Collide* (68) each plan automatic, every check passing and each looking
 right. Will, 2026-11-30, on first-filing finding them: filing every
 automatic plan when no path is given is to stay, *"this outcome is
 interesting - we'll use it in future phases."* So this step is to list the
-automatic plans and check each one, not to expect two. Then set `REELBARROW_DRY_RUN` to `"false"` and drop `readOnly` from the
+automatic plans and check each one, not to expect two. Among them are
+failed jobs' plans that only delete their empty folders (E55); the first
+live run of those goes in three steps (Will, 2026-12-08): a dry run, then
+one representative unit, then the whole set. Then set `REELBARROW_DRY_RUN` to `"false"` and drop `readOnly` from the
 video mount, in one commit.
 
 ## Done when

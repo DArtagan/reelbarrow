@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "31-178986306879",
+  "state": "failed",
+  "start_time": "2026-09-20T00:11:08.809594Z",
+  "finish_time": "2026-09-20T03:37:51.045119Z",
+  "errors": "Error while running MakeMKV",
+  "disc": {
+    "type": "dvd",
+    "label": "FIELD",
+    "crc64": "478da2dd54fab4f4"
+  },
+  "identity": {
+    "title": {
+      "value": "Field-of-Dreams",
+      "reason": "lookup"
+    },
+    "year": {
+      "value": "1989",
+      "reason": "lookup"
+    },
+    "imdb_id": {
+      "value": "tt0097351",
+      "reason": "lookup"
+    },
+    "kind": {
+      "value": "movie",
+      "reason": "lookup"
+    }
+  },
+  "completed": {
+    "folder": {
+      "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879"
+    }
+  }
+}

@@ -5,6 +5,9 @@ while the job ran with its MKVs, and the disc's identity; and, once the
 feature is known, which of the raw MKVs is its source (*Confidence*, a
 transcode is raw title X). No later stage goes back to the manifest or the
 analysis for what is here.
+
+A failed job that left no file is joined apart (`nothing_to_file`): there is
+no copy to make of it, and the folders it names are leftovers.
 """
 
 from dataclasses import dataclass
@@ -96,18 +99,20 @@ class Joined:
     paths: list[PathState]
 
 
+@dataclass(frozen=True)
+class Leftovers:
+    # Each folder of a failed job's, every one empty of files.
+    folders: list[Folder]
+    # Every path read, for the plan's basis.
+    paths: list[PathState]
+
+
 def join(job: Manifest, analysis: Analysis) -> Step[Joined]:
     if (analysis.source, analysis.id) != (job.source, job.id):
         raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
-    check(
-        Rule.RECORDED_PATHS,
-        not analysis.missing,
-        "every path the manifest records is on the share"
-        if not analysis.missing
-        else f"not on the share: {', '.join(analysis.missing)}",
-    )
+    _recorded_paths(analysis, check)
 
     copies: list[Copy] = []
     completed = analysis.completed
@@ -144,6 +149,51 @@ def join(job: Manifest, analysis: Analysis) -> Step[Joined]:
             paths=paths,
         ),
         check.checks,
+    )
+
+
+def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None:
+    """A failed job's folders, if none holds a file; None for any other job.
+
+    Only a failed job: one that succeeded and left nothing made its output
+    somewhere no manifest says, which is a person's to look into. Only the
+    folders the manifest names, and the raw folders intake found for it, are
+    looked at: a folder last changed while the job ran but named otherwise,
+    such as its `transcode/` folder, is a leftover nothing here can see.
+
+    Its state is final, so nothing more of the job's will be put in them. A
+    later job can be given the same folder, as jobs 2 and 3 were, and the
+    basis holds each folder's modification time, so one written into since
+    planning isn't deleted."""
+    if (analysis.source, analysis.id) != (job.source, job.id):
+        raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
+    if job.state is not State.FAILED:
+        return None
+    folders: list[Folder] = [analysis.completed] if analysis.completed else []
+    folders += analysis.raw
+    if any(folder.files for folder in folders):
+        return None
+    check = Checks()
+    check(Rule.STATE, True, "the job failed, and left no file")
+    _recorded_paths(analysis, check)
+    check(
+        Rule.LEFTOVERS,
+        True,
+        f"empty: {', '.join(folder.path for folder in folders)}"
+        if folders
+        else "no folder of the job's is on the share",
+    )
+    paths = [state for folder in folders for state in _entries(folder)]
+    return Step(Leftovers(folders=folders, paths=paths), check.checks)
+
+
+def _recorded_paths(analysis: Analysis, check: Checks) -> None:
+    check(
+        Rule.RECORDED_PATHS,
+        not analysis.missing,
+        "every path the manifest records is on the share"
+        if not analysis.missing
+        else f"not on the share: {', '.join(analysis.missing)}",
     )
 
 

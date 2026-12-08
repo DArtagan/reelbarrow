@@ -6,7 +6,9 @@ planner reads of one job (*Testing*, layer 1, in the design):
 - `analysis.json`, `reelbarrow analyse`'s document of the job, captured in the
   pod and checked against a fresh listing there;
 - `tmdb.json`, TMDB's replies to what identify and the sidecars ask, as
-  `python -m reelbarrow.tmdb.client <imdb_id>` records them;
+  `python -m reelbarrow.tmdb.client <imdb_id>` records them, trimmed to the
+  fields read; none where planning asks TMDB nothing, so a question asked
+  fails the case;
 - `fanart.json`, fanart.tv's replies for the artwork, as `python -m
   reelbarrow.fanart <tmdb_id>` records them;
 - `manifest.json`, the job's manifest, unless `fixtures/manifests/` holds it
@@ -91,10 +93,11 @@ def load(name: str, fixtures: Path = FIXTURES) -> Case:
     folder = fixtures / name
     analysis = Analysis.model_validate_json((folder / "analysis.json").read_bytes())
     fanart = folder / "fanart.json"
+    tmdb = folder / "tmdb.json"
     return Case(
         manifest=_manifest(folder, analysis.source, analysis.id),
         analysis=analysis,
-        tmdb_replies=json.loads((folder / "tmdb.json").read_text()),
+        tmdb_replies=json.loads(tmdb.read_text()) if tmdb.exists() else {},
         fanart_replies=json.loads(fanart.read_text()) if fanart.exists() else {},
     )
 

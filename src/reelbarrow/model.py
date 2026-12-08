@@ -52,6 +52,7 @@ class Rule(StrEnum):
     NAME = "name"
     IGNORE_MARKERS = "ignore markers"
     LIBRARY = "library"
+    LEFTOVERS = "leftovers"
 
 
 class Check(Model):
@@ -199,7 +200,8 @@ class Plan(Model):
         default=None,
         description="Where the executor writes the filing's record: what it "
         "was given and what each operation did. Null: the plan has no place "
-        "for one, so it is never carried out.",
+        "for one, so it is carried out only if it deletes empty folders and "
+        "nothing else, and its report is the one account of it.",
     )
     basis: Basis
 

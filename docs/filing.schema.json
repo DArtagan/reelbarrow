@@ -728,7 +728,7 @@
             }
           ],
           "default": null,
-          "description": "Where the executor writes the filing's record: what it was given and what each operation did. Null: the plan has no place for one, so it is never carried out.",
+          "description": "Where the executor writes the filing's record: what it was given and what each operation did. Null: the plan has no place for one, so it is carried out only if it deletes empty folders and nothing else, and its report is the one account of it.",
           "title": "Record"
         },
         "basis": {
@@ -970,7 +970,8 @@
         "pairing",
         "name",
         "ignore markers",
-        "library"
+        "library",
+        "leftovers"
       ],
       "title": "Rule",
       "type": "string"

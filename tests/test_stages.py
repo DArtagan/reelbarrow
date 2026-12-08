@@ -84,5 +84,5 @@ def test_a_plan_lists_its_checks_in_the_rules_order(case):
     )
     order = list(Rule)
     assert rules(made.checks) == sorted(rules(made.checks), key=order.index)
-    # Job 34 passes every rule there is.
-    assert rules(made.checks) == order
+    # Job 34 passes every rule there is but leftovers, a failed job's.
+    assert rules(made.checks) == [rule for rule in order if rule is not Rule.LEFTOVERS]

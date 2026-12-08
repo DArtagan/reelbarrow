@@ -40,7 +40,7 @@ from reelbarrow.model import (
 )
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.classify import Feature
-from reelbarrow.stages.join import DiscIdentity
+from reelbarrow.stages.join import DiscIdentity, Leftovers
 from reelbarrow.tmdb import Movie
 
 # Kodi's names, which every player that reads artwork reads (*Sidecars and
@@ -131,6 +131,18 @@ def lay_out(
     return Step(
         Layout(operations=operations, record=record, paths=states), check.checks
     )
+
+
+def lay_out_leftovers(leftovers: Leftovers) -> Layout:
+    """A failed job's empty folders, each deleted, deepest first. There is
+    nothing filed, so no library path and no place for a record: the report
+    is the account."""
+    operations: list[Operation] = [
+        op
+        for folder in leftovers.folders
+        for op in _emptied(folder, "the failed job's folder", "empty")
+    ]
+    return Layout(operations=operations, record=None, paths=[])
 
 
 def unmarked_raw(operations: list[Operation]) -> list[str]:
@@ -335,12 +347,13 @@ def record_name(source: str, id: str) -> str:
     return f"filing-{source}-{id}.json"
 
 
-def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
-    """A folder and those under it, deepest first."""
+def _emptied(folder: Folder, what: str, state: str = "emptied") -> list[DeleteFolder]:
+    """A folder and those under it, deepest first: `state` says whether the
+    plan empties them or they are empty already."""
     under = sorted(
         (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
     )
     return [
-        *(DeleteFolder(path=path, reason=f"inside {what}, emptied") for path in under),
-        DeleteFolder(path=folder.path, reason=f"{what}, emptied"),
+        *(DeleteFolder(path=path, reason=f"inside {what}, {state}") for path in under),
+        DeleteFolder(path=folder.path, reason=f"{what}, {state}"),
     ]

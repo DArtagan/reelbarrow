@@ -46,10 +46,10 @@ worktree, in this order. The first two change nothing a plan says.
    reads and returning a `Step`; the types named by the design's words.
    Checks' rule names become a fixed set; `Check` keeps its three fields
    (below). Job 34's plan unchanged.
-3. **Nothing to file.** Failed jobs 15–17 beside job 18, and the empty
-   skeletons (jobs 2, 3, 19, 38, 40, 41…), captured as directory listings,
-   classified as leftovers. The matching `raw/` entry decides whether
-   anything survives (`raw/Le Mans_177654944116/B1_t00.mkv` does).
+3. **Nothing to file.** Done: a failed job whose named folders hold no
+   file plans their deletion, automatic, with no record (*Confidence*, a
+   failed job's folders, and E55).
+   Job 3 moved to pull request 5 (below).
 4. **Extras.** The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from
@@ -80,6 +80,22 @@ worktree, in this order. The first two change nothing a plan says.
    beside job 27; Tweety job 33, byte-identical to job 22. Then the test
    that carries the table's manifests out on a synthetic tree in shuffled
    orders and finds the same library each time.
+
+   Job 3, *Le Mans*, comes here from pull request 3 (Will, 2026-12-08). It
+   succeeded, but all that is left of it is
+   `raw/Le Mans_177654944116/B1_t00.mkv`, 7,431,779,485 bytes, the size of
+   job 61's raw copy of the same disc (CRC64 `d9a43894ee1dbac3`). Whether
+   it is that copy's equal, and so a leftover, is a related-copies
+   question; until then it plans for review.
+
+   Reconsider, here, a rule that reads other manifests (Will, 2026-12-08:
+   *"Looking at other manifests may be useful in a later phase, doing
+   related copies work."*): a failed job's empty folder isn't deleted while
+   a manifest still `running` names it. Pull request 3 doesn't have it,
+   since each manifest is planned alone. The gap it would close: a new job
+   given the folder a failed job named, as jobs 2 and 3 were both given
+   `completed/movies/Le Mans (1971)`, between ARM choosing it and writing
+   into it. A deletion landing there fails that job, and loses nothing.
 6. **The pod run.** `reelbarrow plan` over every manifest on the share, and
    a row-by-row comparison with the fixtures table. Where it differs, the code
    or the table is corrected, with the evidence written into the design. A
@@ -87,6 +103,25 @@ worktree, in this order. The first two change nothing a plan says.
    retired.
 
 ## Decisions
+
+- **Nothing to file** (Will, 2026-12-08), pull request 3:
+  - A plan that deletes a failed job's empty folders and does nothing
+    else is automatic, and writes no filing record, having no library
+    folder to keep one in: its report is the account.
+  - Only folders a manifest names, and the raw folders intake finds for
+    it. Their `transcode/` twins and empty `raw/` folders that no
+    manifest names, found by when they changed, go to
+    [superseded-sources](superseded-sources.md), whose source is a scan
+    of folders with no manifest, so the tool reads no more than it did.
+  - Only a `failed` job: its state is final. ARM makes a job's folders
+    before filling them, and job 113's completed folder was there and
+    empty while it ran, so a `running` job's never are. Will:
+    *"It seems to me that rule 1 is effectively sufficient: the job must
+    have either succeeded or failed."* A job that succeeded and left
+    nothing put its output where no manifest says, so it plans for
+    review.
+  - Liveness of the exporter (`exporter.json`'s `passed_at`) was
+    considered and isn't read: the manifest's own state is enough.
 
 - **Checks keep `rule`, `passed` and `detail`** (Will, 2026-12-07). The
   design's richer check, adding the copies it concerns and the evidence it
