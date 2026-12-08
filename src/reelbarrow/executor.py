@@ -54,6 +54,7 @@ from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.model import (
     Basis,
+    DeleteFile,
     DeleteFolder,
     Edit,
     Gate,
@@ -86,9 +87,9 @@ DEFAULT_LEVEL = 50
 
 class Writer:
     """Every change under the video root: make a folder, rename, write a new
-    file, edit a Matroska file, remove an emptied folder. Nothing is ever
-    overwritten, copied or removed with what it holds, and an edit changes a
-    file's metadata, never its streams."""
+    file, edit a Matroska file, remove a superseded record or an emptied
+    folder. Nothing is ever overwritten, copied or removed with what it
+    holds, and an edit changes a file's metadata, never its streams."""
 
     def __init__(self, video_root: Path, *, dry_run: bool = True) -> None:
         self.video_root = video_root
@@ -149,6 +150,16 @@ class Writer:
             os.unlink(target)
             raise
         os.close(fd)
+
+    def delete_file(self, path: str) -> None:
+        """A file, never a folder or a link. Only a plan's leftover records
+        come here, small JSON a filing supersedes, and the plan's basis held
+        each one's size and time, compared just before."""
+        self._refuse_in_dry_run()
+        target = self._path(path)
+        if not stat.S_ISREG(os.lstat(target).st_mode):
+            raise WriterError(f"{path} isn't a file")
+        os.unlink(target)
 
     def delete_folder(self, path: str) -> None:
         """An empty folder; one holding anything is refused by the
@@ -417,6 +428,12 @@ class Report(Model):
 class Replies(Model):
     tmdb: dict[str, dict]
     fanart: dict[str, dict]
+    thediscdb: dict[str, dict] = Field(
+        default_factory=dict,
+        description="TheDiscDB's, trimmed, by content hash, as a case's "
+        "`thediscdb.json` holds it and the plan's basis does. Empty: not "
+        "asked, the disc having no content hash.",
+    )
 
 
 class FilingRecord(Model):
@@ -428,7 +445,8 @@ class FilingRecord(Model):
     It holds everything the plan was made from, as it was then, so a misfile
     can be replayed exactly, as a case in `tests/fixtures/`: the manifest, the
     analysis of the job's files before they moved, and the providers' replies,
-    which change over time and can't be asked again as they were."""
+    which change over time and can't be asked again as they were. TheDiscDB's
+    is the plan's basis's, as planning was given it."""
 
     model_config = ConfigDict(
         extra="forbid",
@@ -447,8 +465,8 @@ class FilingRecord(Model):
     manifest: Manifest = Field(description="As it was when it was filed.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
     replies: Replies = Field(
-        description="TMDB's and fanart.tv's, trimmed, by request, as a case's "
-        "`tmdb.json` and `fanart.json` hold them."
+        description="TMDB's, fanart.tv's and TheDiscDB's, trimmed, as a case's "
+        "`tmdb.json`, `fanart.json` and `thediscdb.json` hold them."
     )
     plan: Plan
     steps: list[Step] = Field(description="Each operation, in the plan's order.")
@@ -626,6 +644,7 @@ class Executor:
             replies=Replies(
                 tmdb=dict(sorted(sources.tmdb.recorded.items())),
                 fanart=dict(sorted(sources.fanart.recorded.items())),
+                thediscdb=plan.basis.thediscdb,
             ),
             plan=plan,
             steps=operations,
@@ -666,6 +685,8 @@ class Executor:
                     if rendered.content is None:
                         return Outcome.SKIPPED, detail
                     self.writer.write(op.path, rendered.content)
+                case DeleteFile():
+                    self.writer.delete_file(op.path)
                 case DeleteFolder():
                     self.writer.delete_folder(op.path)
         except Refused:
@@ -679,7 +700,7 @@ class Executor:
         folders: dict[str, None] = {}
         for op in plan.operations:
             path = op.target if isinstance(op, Rename) else op.path
-            if isinstance(op, DeleteFolder):
+            if isinstance(op, DeleteFile | DeleteFolder):
                 continue
             for library in self.libraries:
                 if path.startswith(f"{library}/"):

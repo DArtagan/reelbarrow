@@ -11,6 +11,9 @@ a label only where the release records that label it agree (Will,
 fallback for the rest."*).
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -63,6 +66,48 @@ class Label(Model):
     name: str
     type: str
     seconds: int
+
+
+def _seconds(duration: str) -> int:
+    hours, minutes, seconds = (int(part) for part in duration.split(":"))
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
+    """Each release record of the disc in a reply as its client records it,
+    trimmed: here, beside the types, so the planner reads a recorded reply
+    without importing the client."""
+    out = []
+    for item in reply["data"]["mediaItems"]["nodes"]:
+        ids = item.get("externalids") or {}
+        for release in item["releases"]:
+            for disc in release["discs"]:
+                entries = []
+                for entry in disc["titles"]:
+                    source = entry.get("sourceFile")
+                    if not source or not entry.get("duration"):
+                        continue
+                    labelled = Item.model_validate(entry.get("item") or {})
+                    entries.append(
+                        Entry(
+                            source=source.lower(),
+                            seconds=_seconds(entry["duration"]),
+                            name=labelled.title,
+                            type=labelled.type,
+                        )
+                    )
+                out.append(
+                    ReleaseRecord(
+                        release=release.get("slug") or "",
+                        disc=disc.get("slug") or "",
+                        film=item.get("title") or "",
+                        year=item.get("year"),
+                        tmdb=ids.get("tmdb"),
+                        imdb=ids.get("imdb"),
+                        entries=entries,
+                    )
+                )
+    return out
 
 
 def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:

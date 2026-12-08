@@ -1,0 +1,149 @@
+"""Name: each kept copy's place in the film's folder and what is set inside
+it, one namer for each role (*The planner's structure*, in the design).
+
+The feature takes the film's name, folded from TMDB's; an extra takes the
+name `reelbarrow.extras` gives it, by its TheDiscDB label or by the
+fallback, in its extra type's folder (*Extras*). Every extra of the disc is
+named at once, since a name repeated on the disc, and two names that meet,
+are only seen together.
+"""
+
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+
+from reelbarrow import extras, names
+from reelbarrow.model import Role, Rule, Step, SubtitleFlags, TargetTags
+from reelbarrow.stages import Checks
+from reelbarrow.stages.classify import Classified
+from reelbarrow.stages.join import Copy
+from reelbarrow.tmdb import Movie
+
+
+@dataclass(frozen=True)
+class Placement:
+    """One copy, where it is filed and what it is given inside."""
+
+    copy: Copy
+    role: Role
+    # From the film's folder.
+    path: str
+    # The Matroska segment title, and the tags, set by the copy's edit.
+    title: str
+    tags: list[TargetTags]
+    subtitles: list[SubtitleFlags]
+    # TheDiscDB's label it was named by, for a person: None for the fallback.
+    label: str | None = None
+
+
+@dataclass(frozen=True)
+class Placed:
+    # The film's folded name, `Title (Year)`, which its folder and its
+    # feature are named by.
+    film: str
+    placements: list[Placement]
+
+
+def name(
+    classified: list[Classified], movie: Movie, volume_label: str | None
+) -> Step[Placed | None]:
+    check = Checks()
+    if movie.year is None:
+        return Step(None)
+    title = names.fold(movie.title)
+    try:
+        if not title.strip(". "):
+            raise names.UnwritableName(
+                f"nothing of {movie.title!r} can be written to the share"
+            )
+        film = names.component(f"{title} ({movie.year})")
+    except names.UnwritableName as error:
+        check(Rule.NAME, False, str(error))
+        return Step(None, check.checks)
+    check(Rule.NAME, True, f"{film!r}, from TMDB's {movie.title!r}")
+
+    placements = [
+        Placement(
+            copy=one.copy,
+            role=one.role,
+            path=f"{film}{_suffix(one.copy)}",
+            title=movie.title,
+            tags=feature_tags(movie),
+            subtitles=one.subtitles,
+        )
+        for one in classified
+        if one.role is Role.FEATURE
+    ]
+    found = [one for one in classified if one.role is Role.EXTRA]
+    if found:
+        placements += _extras(found, movie, volume_label, check)
+    return Step(Placed(film=film, placements=placements), check.checks)
+
+
+def _extras(
+    found: list[Classified], movie: Movie, volume_label: str | None, check: Checks
+) -> list[Placement]:
+    given = [
+        extras.Extra(one.copy.title, one.copy.label)
+        for one in found
+        if one.copy.title is not None
+    ]
+    if len(given) != len(found):
+        unnumbered = [one.copy.name for one in found if one.copy.title is None]
+        check(
+            Rule.NAME,
+            False,
+            f"no disc title to name {', '.join(unnumbered)} by, as it isn't paired",
+        )
+        return []
+    try:
+        naming = extras.name_extras(movie, volume_label, given)
+    except names.UnwritableName as error:
+        check(Rule.NAME, False, f"an extra: {error}")
+        return []
+    placements = [
+        Placement(
+            copy=one.copy,
+            role=one.role,
+            path=f"{named.folder}/{named.stem}{_suffix(one.copy)}",
+            title=named.segment_title,
+            tags=named.tags,
+            subtitles=one.subtitles,
+            label=None
+            if named.label is None
+            else f"TheDiscDB's {named.label.type} {named.label.name!r}",
+        )
+        for one, named in zip(found, naming.named, strict=True)
+    ]
+    check(
+        Rule.NAME,
+        not naming.conflicts,
+        "; ".join(naming.conflicts)
+        if naming.conflicts
+        else "extras: "
+        + "; ".join(
+            f"{p.copy.name} as {p.path}, "
+            + (f"by {p.label}" if p.label else "by its disc title's number")
+            for p in placements
+        ),
+    )
+    return placements
+
+
+def _suffix(copy: Copy) -> str:
+    return PurePosixPath(copy.transcode.path).suffix
+
+
+def feature_tags(movie: Movie) -> list[TargetTags]:
+    """A feature's tags, by Matroska's tagging specification, all about the
+    film: its title, its release date, and both ids, TMDB's prefixed by its
+    kind as the specification requires.
+
+    The title is TMDB's, not the folder's name for the film: a tag holds any
+    Unicode, where a name on the share is folded to ASCII."""
+    simple = {"TITLE": movie.title}
+    if movie.release_date:
+        simple["DATE_RELEASED"] = movie.release_date
+    if movie.imdb_id:
+        simple["IMDB"] = movie.imdb_id
+    simple["TMDB"] = f"movie/{movie.id}"
+    return [TargetTags(level=50, type="MOVIE", simple=simple)]

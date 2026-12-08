@@ -1,23 +1,33 @@
 """Join: what a job's unit holds, as copies, its raw copy and its disc.
 
-One `Copy` for each video the completed folder holds, the raw folder written
-while the job ran with its MKVs, and the disc's identity; and, once the
-feature is known, which of the raw MKVs is its source (*Confidence*, a
-transcode is raw title X). No later stage goes back to the manifest or the
+One `Copy` for each video the completed folder holds: the disc title it is a
+transcode of, its raw source where the raw copy is MKVs, and the TheDiscDB
+label of the entry matching its disc title in number and length. Beside
+them, the raw folder that is the job's, the disc's identity, and
+TheDiscDB's reply for it. No later stage goes back to the manifest or the
 analysis for what is here.
+
+A transcode is raw title X by the raw's form (*Confidence*): a DVD's MKV
+that equals it in length and chapters, one to one; a Blu-ray playlist the
+manifest's `titles` pair it with, whose transcode HandBrake predicts at its
+length.
 
 A failed job that left no file is joined apart (`nothing_to_file`): there is
 no copy to make of it, and the folders it names are leftovers.
 """
 
-from dataclasses import dataclass
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
 
-from reelbarrow.analyse import Analysis, File, Folder, RawFolder, Video
+from reelbarrow import thediscdb
+from reelbarrow.analyse import Analysis, File, Folder, Playlist, RawFolder, Video
 from reelbarrow.intake import RawFound
-from reelbarrow.manifest import Disc, Manifest, State
-from reelbarrow.model import PathState, Rule, Step
+from reelbarrow.manifest import Disc, Manifest, RawForm, State, Title
+from reelbarrow.model import DiscTitle, PathState, Rule, Step
 from reelbarrow.stages import Checks
+from reelbarrow.thediscdb import Label, ReleaseRecord
 
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
@@ -27,6 +37,18 @@ PAIRING_TOLERANCE = 0.25
 # MKV as from a Blu-ray playlist (E35): job 34's MKV has one at 1.03 s before
 # its end, and its transcode, of equal length, doesn't.
 HANDBRAKE_LAST_CHAPTER = 1.5
+# A Blu-ray transcode against the length HandBrake's is predicted at from its
+# playlist (*Confidence*): within two frames on 22 transcodes (E35).
+BLURAY_PAIRING_TOLERANCE = 0.15
+# TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's 00452.mpls
+# plays 867.909 s and is 0:14:27 there. So a disc title agrees when its length,
+# cut the same way, is within a second.
+LABEL_LENGTH_TOLERANCE = 1
+# What a Blu-ray backup's folder holds at its top (*What a raw folder holds*):
+# the disc's structure, the AACS data MakeMKV moved aside, and the raw copy's
+# record from before the manifest held it, which `disc.json` supersedes.
+BACKUP_FOLDERS = frozenset({"BDMV", "CERTIFICATE", "MAKEMKV"})
+STAMP = "arm-job.json"
 
 
 @dataclass(frozen=True)
@@ -35,6 +57,13 @@ class Copy:
     completed folder."""
 
     transcode: File
+    # The disc title it is a transcode of; None until paired.
+    title: DiscTitle | None = None
+    # Its raw MKV, where the raw copy is MKVs.
+    source: File | None = None
+    # TheDiscDB's label for its disc title, and the entry that gave it.
+    label: Label | None = None
+    label_entry: str | None = None
 
     @property
     def name(self) -> str:
@@ -43,13 +72,24 @@ class Copy:
 
 @dataclass(frozen=True)
 class RawCopy:
-    """The job's raw folder, written while it ran, holding MKVs alone."""
+    """The job's raw folder: MKVs written while it ran, or a Blu-ray backup
+    its manifest records."""
 
     folder: RawFolder
+    form: RawForm
 
     @property
     def files(self) -> list[File]:
         return self.folder.files
+
+    @property
+    def top(self) -> list[str]:
+        """The paths at the folder's top: a backup's, moved whole."""
+        top = PurePosixPath(self.folder.path)
+        entries = [f.path for f in self.folder.folders] + [
+            f.path for f in self.folder.files
+        ]
+        return sorted(p for p in entries if PurePosixPath(p).parent == top)
 
 
 @dataclass(frozen=True)
@@ -94,9 +134,15 @@ class Joined:
     completed: Folder | None
     # None: no raw copy that can be planned yet; the checks say why.
     raw: RawCopy | None
+    # Every copy paired with its disc title, and every raw MKV with a copy.
+    paired: bool
     identity: DiscIdentity | Unidentified
     # Every path read, for the plan's basis.
     paths: list[PathState]
+    # TheDiscDB's release records of the disc, and its reply as recorded, by
+    # content hash: empty where it wasn't asked.
+    records: list[ReleaseRecord] = field(default_factory=list)
+    thediscdb: dict[str, dict] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -107,7 +153,11 @@ class Leftovers:
     paths: list[PathState]
 
 
-def join(job: Manifest, analysis: Analysis) -> Step[Joined]:
+def join(
+    job: Manifest, analysis: Analysis, thediscdb_replies: Mapping[str, dict]
+) -> Step[Joined]:
+    """`thediscdb_replies` is TheDiscDB's reply for the disc's content hash,
+    by hash, as the gatherer asked it before planning."""
     if (analysis.source, analysis.id) != (job.source, job.id):
         raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     check = Checks()
@@ -134,6 +184,18 @@ def join(job: Manifest, analysis: Analysis) -> Step[Joined]:
     identity = disc_identity(job, analysis)
     check(Rule.DISC_IDENTITY, isinstance(identity, DiscIdentity), identity.detail)
     raw = _raw(job, analysis, check)
+    copies, paired = _pair(job, raw, copies, check)
+
+    records: list[ReleaseRecord] = []
+    asked: dict[str, dict] = {}
+    content_hash = (
+        identity.disc.thediscdb_content_hash
+        if isinstance(identity, DiscIdentity)
+        else None
+    )
+    if content_hash:
+        records, asked = _thediscdb(content_hash, thediscdb_replies, check)
+        copies = _labelled(copies, raw, thediscdb.agreed(records))
 
     paths: list[PathState] = []
     if completed is not None:
@@ -145,8 +207,11 @@ def join(job: Manifest, analysis: Analysis) -> Step[Joined]:
             copies=copies,
             completed=completed,
             raw=raw,
+            paired=paired,
             identity=identity,
             paths=paths,
+            records=records,
+            thediscdb=asked,
         ),
         check.checks,
     )
@@ -198,9 +263,12 @@ def _recorded_paths(analysis: Analysis, check: Checks) -> None:
 
 
 def _raw(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
-    """The raw folder written while the job ran, if it holds MKVs and
-    nothing else."""
+    """The job's raw copy, if it is one that can be planned: MKVs alone,
+    written while the job ran, or a whole Blu-ray backup its manifest
+    records."""
     if job.raw is not None:
+        if job.raw.form is RawForm.BLURAY_BACKUP:
+            return _backup(job, analysis, check)
         check(Rule.RAW_COPY, False, f"a recorded {job.raw.form} isn't planned yet")
         return None
     found = [f for f in analysis.raw if f.found is RawFound.WRITTEN_DURING_RUN]
@@ -236,25 +304,340 @@ def _raw(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
         ),
     ):
         return None
-    return RawCopy(folder)
+    return RawCopy(folder, RawForm.MKV_TITLES)
 
 
-def source(raw: RawCopy, feature: Copy) -> Step[list[File]]:
-    """The raw copy's MKVs, if they are the feature's source and nothing
-    else."""
-    check = Checks()
-    transcode = feature.transcode
-    if transcode.video is None:
-        return Step([])
+def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
+    """A Blu-ray backup the manifest records: whole by both its checks, the
+    disc's structure at its top and nothing else, its playlists read, and its
+    titles recorded."""
+    assert job.raw is not None
+    found = [f for f in analysis.raw if f.found is RawFound.RECORDED]
+    if not found:
+        # Its folder isn't on the share, which `recorded paths` says.
+        check(Rule.RAW_COPY, False, f"{job.raw.folder.path} isn't on the share")
+        return None
+    (folder,) = found
+    sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
+    if not check(
+        Rule.RAW_COPY,
+        job.raw.check.whole,
+        f"{folder.path}, a Blu-ray backup, recorded: sizes {sizes}, hashes {hashes}",
+    ):
+        return None
+    raw = RawCopy(folder, RawForm.BLURAY_BACKUP)
+    names = [PurePosixPath(p).name for p in raw.top]
+    folders = {PurePosixPath(f.path).name for f in folder.folders} & set(names)
+    unknown = [
+        n for n in names if n not in (BACKUP_FOLDERS if n in folders else {STAMP})
+    ]
+    playlists = folder.disc.playlists if folder.disc is not None else None
+    why = (f"; besides them {', '.join(unknown)}" if unknown else "") + (
+        ""
+        if playlists is not None
+        else f"; playlists not read: {folder.disc.playlists_error}"
+        if folder.disc is not None and folder.disc.playlists_error
+        else "; playlists not read"
+    )
+    if not check(
+        Rule.RAW_FOLDER,
+        "BDMV" in folders and not unknown and playlists is not None,
+        f"{', '.join(names)}"
+        + (f": {len(playlists)} playlists" if playlists is not None else "")
+        + why,
+    ):
+        return None
+    if not check(
+        Rule.RAW_COPY,
+        job.titles is not None,
+        "its titles are recorded"
+        if job.titles is not None
+        else "its titles aren't recorded, so no transcode is paired with one",
+    ):
+        return None
+    return raw
+
+
+def _pair(
+    job: Manifest, raw: RawCopy | None, copies: list[Copy], check: Checks
+) -> tuple[list[Copy], bool]:
+    """Each copy with the disc title it is a transcode of, by the raw's
+    form; and whether every copy, and every raw MKV, was paired."""
+    if raw is None:
+        return copies, False
+    if raw.form is RawForm.BLURAY_BACKUP:
+        return _pair_playlists(job, raw, copies, check)
+    return _pair_mkvs(raw, copies, check)
+
+
+def _pair_mkvs(
+    raw: RawCopy, copies: list[Copy], check: Checks
+) -> tuple[list[Copy], bool]:
+    """Each transcode with the one MKV that equals it in length and
+    chapters, one to one."""
     files = raw.files
-    if len(files) != 1:
-        check(Rule.PAIRING, False, f"{len(files)} MKVs for one transcode")
-        return Step([], check.checks)
-    (mkv,) = files
-    assert mkv.video is not None
-    paired, detail = pairing(mkv.video, transcode.video)
-    check(Rule.PAIRING, paired, f"{mkv.name} is {transcode.name}'s source: {detail}")
-    return Step(files if paired else [], check.checks)
+    candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
+    for copy in copies:
+        video = copy.transcode.video
+        if video is not None:
+            candidates[copy.name] = [
+                (mkv, pairing(mkv.video, video))
+                for mkv in files
+                if mkv.video is not None
+            ]
+    # Each MKV, and the transcodes it equals.
+    sources = {
+        mkv.path: [
+            name
+            for name, found in candidates.items()
+            for other, (paired, _) in found
+            if paired and other.path == mkv.path
+        ]
+        for mkv in files
+    }
+    paired_all = True
+    out: list[Copy] = []
+    for copy in copies:
+        found = candidates.get(copy.name)
+        if found is None:
+            out.append(copy)
+            paired_all = False
+            continue
+        matches = [(mkv, detail) for mkv, (paired, detail) in found if paired]
+        if len(matches) == 1 and sources[matches[0][0].path] == [copy.name]:
+            ((mkv, detail),) = matches
+            check(Rule.PAIRING, True, f"{mkv.name} is {copy.name}'s source: {detail}")
+            out.append(replace(copy, source=mkv, title=DiscTitle(extracted=mkv.name)))
+            continue
+        paired_all = False
+        if len(found) == 1 and not matches:
+            # One MKV, and it isn't the source: what differs is the reason.
+            ((mkv, (_, detail)),) = found
+            check(Rule.PAIRING, False, f"{mkv.name} is {copy.name}'s source: {detail}")
+        elif not matches:
+            check(
+                Rule.PAIRING,
+                False,
+                f"{copy.name}: none of the {len(found)} MKVs is its source",
+            )
+        else:
+            check(
+                Rule.PAIRING,
+                False,
+                f"{copy.name}: "
+                + ", ".join(mkv.name for mkv, _ in matches)
+                + " each equal it, or one is another's too",
+            )
+        out.append(copy)
+    # An MKV no transcode equals, beside copies all paired: a copy that
+    # failed has said why already.
+    unused = [mkv.name for mkv in files if not sources[mkv.path]]
+    if unused and paired_all:
+        check(Rule.PAIRING, False, f"no transcode of {', '.join(unused)}")
+    return out, paired_all and not unused
+
+
+def _pair_playlists(
+    job: Manifest, raw: RawCopy, copies: list[Copy], check: Checks
+) -> tuple[list[Copy], bool]:
+    """Each transcode with the playlist the manifest's titles give it, its
+    length within two frames of HandBrake's predicted from the playlist."""
+    assert job.titles is not None
+    assert raw.folder.disc is not None
+    assert raw.folder.disc.playlists is not None
+    playlists = {p.playlist.lower(): p for p in raw.folder.disc.playlists}
+    by_transcode: dict[str, list[Title]] = {}
+    for title in job.titles:
+        if title.transcode is not None:
+            by_transcode.setdefault(title.transcode.path, []).append(title)
+    unrecorded = [
+        str(t.key) for t in job.titles if "transcode" not in t.model_fields_set
+    ]
+    paired_all = not unrecorded
+    if unrecorded:
+        check(
+            Rule.PAIRING,
+            False,
+            f"no transcode recorded, nor why not, for {', '.join(unrecorded)}",
+        )
+    out: list[Copy] = []
+    for copy in copies:
+        titles = by_transcode.pop(copy.transcode.path, [])
+        number = titles[0].playlist if len(titles) == 1 else None
+        if number is None:
+            paired_all = False
+            check(
+                Rule.PAIRING,
+                False,
+                f"{copy.name} is the transcode of {len(titles)} of the manifest's "
+                "titles"
+                if titles
+                else f"{copy.name} is no title's transcode in the manifest",
+            )
+            out.append(copy)
+            continue
+        (title,) = titles
+        playlist = playlists.get(number.lower())
+        video = copy.transcode.video
+        if playlist is None or playlist.handbrake_seconds is None or video is None:
+            paired_all = False
+            check(
+                Rule.PAIRING,
+                False,
+                f"{copy.name}, {title.playlist}: "
+                + (
+                    "no such playlist in the backup"
+                    if playlist is None
+                    else "its transcode's length can't be predicted"
+                    if playlist.handbrake_seconds is None
+                    else "not measured"
+                ),
+            )
+            out.append(copy)
+            continue
+        apart = abs(video.duration - playlist.handbrake_seconds)
+        paired = apart <= BLURAY_PAIRING_TOLERANCE
+        paired_all = paired_all and paired
+        check(
+            Rule.PAIRING,
+            paired,
+            f"{copy.name} is {title.playlist}'s transcode: {video.duration:.3f} s "
+            f"against {playlist.handbrake_seconds:.3f} s predicted, "
+            f"{apart:.3f} s apart",
+        )
+        out.append(
+            replace(
+                copy,
+                title=DiscTitle(
+                    playlist=title.playlist,
+                    seconds=playlist.seconds,
+                    clips=tuple(clip.clip for clip in playlist.clips),
+                ),
+            )
+            if paired
+            else copy
+        )
+    for path in by_transcode:
+        paired_all = False
+        check(Rule.PAIRING, False, f"{path}, a recorded transcode, isn't a copy")
+    return out, paired_all
+
+
+def _thediscdb(
+    content_hash: str, replies: Mapping[str, dict], check: Checks
+) -> tuple[list[ReleaseRecord], dict[str, dict]]:
+    """TheDiscDB's release records of the disc, from the reply the gatherer
+    recorded. Not asked is a question unanswered, never "unknown"."""
+    if content_hash not in replies:
+        check(Rule.THEDISCDB, False, f"TheDiscDB wasn't asked about {content_hash}")
+        return [], {}
+    reply = replies[content_hash]
+    try:
+        records = thediscdb.records(reply)
+    except (ValueError, KeyError, TypeError) as error:
+        check(Rule.THEDISCDB, False, f"TheDiscDB's reply not understood: {error}")
+        return [], {content_hash: reply}
+    if not records:
+        check(Rule.THEDISCDB, True, f"TheDiscDB doesn't know {content_hash}")
+        return [], {content_hash: reply}
+    labelled = len(thediscdb.agreed(records))
+    films = sorted({f"{r.film!r} ({r.year})" for r in records})
+    check(
+        Rule.THEDISCDB,
+        True,
+        f"TheDiscDB knows {content_hash} as {', '.join(films)}: "
+        f"{len(records)} release record{'' if len(records) == 1 else 's'}, "
+        f"{labelled} entries labelled where they agree",
+    )
+    return records, {content_hash: reply}
+
+
+def _labelled(
+    copies: list[Copy], raw: RawCopy | None, labels: dict[str, Label]
+) -> list[Copy]:
+    if not labels:
+        return copies
+    playlists = (
+        raw.folder.disc.playlists
+        if raw is not None and raw.folder.disc is not None
+        else None
+    ) or []
+    out = []
+    for copy in copies:
+        if copy.title is None:
+            out.append(copy)
+            continue
+        found = label_for(copy.title, labels, twins(copy.title, playlists))
+        out.append(
+            copy
+            if found is None
+            else replace(copy, label=found[1], label_entry=found[0])
+        )
+    return out
+
+
+def twins(title: DiscTitle, playlists: list[Playlist]) -> tuple[str, ...]:
+    """The other playlists that play exactly what a Blu-ray disc title does,
+    the same clips between the same times. They are one disc title where a
+    TheDiscDB label is matched (Will, 2026-12-07): job 79's `00800.mpls`
+    and `00612.mpls` are byte-identical, and TheDiscDB listed the one,
+    ARM's HandBrake transcoded the other, each the first of two by its own
+    order."""
+    if title.playlist is None:
+        return ()
+    by_name = {p.playlist.lower(): p for p in playlists}
+    own = by_name.get(title.playlist.lower())
+    if own is None:
+        return ()
+    plays = [(c.clip, c.start, c.end) for c in own.clips]
+    return tuple(
+        p.playlist.lower()
+        for p in playlists
+        if p is not own and [(c.clip, c.start, c.end) for c in p.clips] == plays
+    )
+
+
+def _listed(
+    title: DiscTitle, labels: dict[str, Label], twins: tuple[str, ...]
+) -> tuple[str, Label] | None:
+    """The entry listing a disc title by number, and its label: a DVD title
+    number; else a Blu-ray playlist, its own entry or, where it has none, a
+    playlist that plays the same, if they agree; else the one clip it plays."""
+    if title.disc_title is not None:
+        # TheDiscDB numbers a DVD's titles `01`, `02`.
+        by_number = {int(s): (s, label) for s, label in labels.items() if s.isdigit()}
+        return by_number.get(title.disc_title)
+    if title.playlist is None:
+        return None
+    # The playlist's own entry first: a clip it plays may also be listed, as
+    # something else. A playlist of several clips is none of them.
+    own = title.playlist.lower()
+    if own in labels:
+        return own, labels[own]
+    listed = {twin: labels[twin] for twin in twins if twin in labels}
+    if len(set(listed.values())) == 1:
+        twin = min(listed)
+        return twin, listed[twin]
+    if listed:
+        return None
+    if len(title.clips) == 1:
+        clip = f"{title.clips[0]}.m2ts".lower()
+        if clip in labels:
+            return clip, labels[clip]
+    return None
+
+
+def label_for(
+    title: DiscTitle, labels: dict[str, Label], twins: tuple[str, ...] = ()
+) -> tuple[str, Label] | None:
+    """The TheDiscDB entry, and its label, matching a disc title in number
+    and in length (*Extras*, in the design)."""
+    found = _listed(title, labels, twins)
+    if found is None or title.seconds is None:
+        return None
+    if abs(found[1].seconds - math.floor(title.seconds)) > LABEL_LENGTH_TOLERANCE:
+        return None
+    return found
 
 
 def chapter_starts(video: Video) -> list[float]:
@@ -328,6 +711,15 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
         + (f" ({'; '.join(unhashed)})" if unhashed else "")
         + (", and no CRC64" if disc.type == "dvd" else "")
     )
+
+
+def content_hash(job: Manifest, analysis: Analysis) -> str | None:
+    """The content hash the disc is identified by, if any: what the gatherer
+    asks TheDiscDB about before planning."""
+    identity = disc_identity(job, analysis)
+    if isinstance(identity, DiscIdentity):
+        return identity.disc.thediscdb_content_hash
+    return None
 
 
 def _entries(folder: Folder) -> list[PathState]:

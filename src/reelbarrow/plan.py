@@ -1,22 +1,24 @@
 """The planner: one manifest's unit of work, through its stages, to a plan.
 
 Steps 3-6 of *The service* in the design, built as far as a film whose
-completed folder holds its feature alone, and whose raw copy is that title's
-MKV, and a failed job that left no file, whose empty folders are
-leftovers. Everything else plans for review, with the checks that say why,
-so no case the rules don't yet cover can file itself.
+copies are its feature and its extras, whose raw copy is their MKVs or the
+disc's Blu-ray backup, and a failed job that left no file, whose empty
+folders are leftovers. Everything else plans for review, with the checks
+that say why, so no case the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*): join,
-identify, classify, lay out and gate. This runs them in order, each given
-what it reads, and gathers their checks into the plan. The planner reads
-the manifest, its analysis (`reelbarrow.analyse`) and the library, and
-measures nothing itself, so a fixture plans exactly as the share does.
+identify, classify, corroborate, name, lay out and gate. This runs them in
+order, each given what it reads, and gathers their checks into the plan. The
+planner reads the manifest, its analysis (`reelbarrow.analyse`), TheDiscDB's
+reply for the disc, and the library, and measures nothing itself, so a
+fixture plans exactly as the share does.
 """
 
 import hashlib
 import json
+from collections.abc import Mapping
 
-from reelbarrow.analyse import Analysis, File
+from reelbarrow.analyse import Analysis
 
 # Asked while planning, until the gatherer asks them before it: the
 # interfaces the planner imports, which `tests/test_planner_imports.py` names.
@@ -25,6 +27,7 @@ from reelbarrow.manifest import Manifest
 from reelbarrow.model import (
     Basis,
     Check,
+    DeleteFile,
     DeleteFolder,
     Edit,
     MakeFolder,
@@ -35,10 +38,12 @@ from reelbarrow.model import (
     Write,
 )
 from reelbarrow.stages.classify import classify
+from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import DiscIdentity, join, nothing_to_file, source
+from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
+from reelbarrow.stages.name import name
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -56,7 +61,12 @@ def plan(
     tmdb: Tmdb,
     library: Library,
     movies: str = "movies",
+    thediscdb: Mapping[str, dict] | None = None,
 ) -> Plan:
+    """`thediscdb` is TheDiscDB's reply for the disc, by content hash, as
+    the gatherer asked it before planning (`stages.join.content_hash` says
+    which); a disc with a content hash TheDiscDB wasn't asked about goes to
+    review."""
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
@@ -72,56 +82,43 @@ def plan(
         )
 
     checks: list[Check] = []
-    joined = join(job, analysis)
+    joined = join(job, analysis, thediscdb or {})
     checks += joined.checks
     found = joined.value
+    basis = Basis(manifest_sha256=sha256, paths=list(found.paths))
+    if found.thediscdb:
+        basis = basis.model_copy(update={"thediscdb": found.thediscdb})
 
     identified = identify(job.identity, tmdb)
     checks += identified.checks
     work = identified.value
+    if work is None:
+        return assemble(job, checks, operations=[], record=None, basis=basis)
 
-    feature = None
-    if work is not None:
-        classified = classify(found.copies, work.movie)
-        checks += classified.checks
-        feature = classified.value
+    titles_compared = job.raw is not None and bool(job.raw.titles_compared)
+    classified = classify(found.copies, work.movie, titles_compared)
+    checks += classified.checks
+    if not classified.value:
+        return assemble(job, checks, operations=[], record=None, basis=basis)
 
-    # Checked whether or not the disc is known, so a review shows the raw
-    # copy's checks too. Its folder in the library is named by the disc's
-    # identity, though, so without one its moves aren't planned.
-    raw_source: list[File] = []
-    if found.raw is not None and feature is not None:
-        paired = source(found.raw, feature.copy)
-        checks += paired.checks
-        raw_source = paired.value
+    corroborated = corroborate(classified.value, work.movie, found.records)
+    checks += corroborated.checks
 
-    operations: list[Operation] = []
-    record: str | None = None
-    paths = list(found.paths)
-    if work is not None and feature is not None:
-        identity = found.identity
-        laid = lay_out(
-            job,
-            work.movie,
-            feature,
-            found.completed,
-            raw_source,
-            identity if isinstance(identity, DiscIdentity) else None,
-            sha256,
-            library,
-            movies,
-        )
-        checks += laid.checks
-        operations = laid.value.operations
-        record = laid.value.record
-        paths += laid.value.paths
+    volume_label = job.disc.label if job.disc is not None else None
+    named = name(corroborated.value, work.movie, volume_label)
+    checks += named.checks
+    if named.value is None:
+        return assemble(job, checks, operations=[], record=None, basis=basis)
 
+    laid = lay_out(job, work.movie, named.value, found, sha256, library, movies)
+    checks += laid.checks
+    basis = basis.model_copy(update={"paths": basis.paths + laid.value.paths})
     return assemble(
         job,
         checks,
-        operations=operations,
-        record=record,
-        basis=Basis(manifest_sha256=sha256, paths=paths),
+        operations=laid.value.operations,
+        record=laid.value.record,
+        basis=basis,
     )
 
 
@@ -180,7 +177,7 @@ def render(plan: Plan) -> str:
                 lines.append(f"           to  {op.target}")
             case Write():
                 lines.append(f"  write        {op.path}")
-            case DeleteFolder():
+            case DeleteFile() | DeleteFolder():
                 lines.append(f"  delete       {op.path}")
         lines.append(f"               {op.reason}")
     return "\n".join(lines)

@@ -444,7 +444,7 @@ evidence is in *The cases*. "Leftovers" means deleted once filing succeeds.
 |---|---|---|
 | `movies/The-Hallelujah-Trail (1965)_178824223068` | 18 ok; 15–17 failed | **review**: the feature runs 155.5 min against TMDB's 165 (`23194`), −5.7%, outside the runtime bar (E38). Otherwise film → `The Hallelujah Trail (1965) {tmdb-23194}`; raw `raw/The-Hallelujah-Trail/B1_t00.mkv`, its pairing within 0.13 s; leftovers: jobs 15–17's three empty completed folders, each planned **automatic** by its own manifest (*Confidence*, a failed job's folders), and their `transcode/` twins, which no manifest names, left for [superseded-sources](../todos/superseded-sources.md) |
 | `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49) |
-| `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra |
+| `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra, → `The Great Race (1965) {tmdb-11575}`; `extras/title_2.mkv` → `Other/THE_GREAT_RACE_B2_t01.mkv` by the fallback, no content hash to ask TheDiscDB by; both raw MKVs, each paired with its transcode, in `raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/` (E56) |
 | `movies/The-Polar-Express (2004)` | 25 ok; 24 the same disc misidentified | **auto**: film + 3 extras. Raw pairs by fingerprint: the complete backup is `raw/The-Adventures-of-Mary-Kate-and-Ashley--…` (14.3 GB); `raw/The-Polar-Express` is a 0.4 GB partial and is a leftover |
 | `movies/Field-of-Dreams (1989)` | 30, 31 — **both failed**; file recovered by hand | **review**: no successful job vouches for the file. Two raw copies whose video hashes match (disc-ripping, 2026-09-20): keep one |
 | `movies/Shrek-the-Third (2007)` | 28 | **fold** (case 9): ARM's AV1 transcode replaces the 2013 `.m4v`; the 2009 `.iso` is kept as raw and ARM's five per-title MKVs are leftovers, because the ISO is a decrypted superset of them (measured); the folder gains `{tmdb-N}` and fresh sidecars. Automatic only if every fold rule in *Confidence* holds |
@@ -898,17 +898,31 @@ gate(checks, needs)                   -> Gate
 | join | one `Copy` for each disc title on each disc, and each file already filed: the manifest's entry, its transcode, its raw source (*Confidence*, a transcode is raw title X), its measurements, and the TheDiscDB label of the entry matching it by number and length. No later stage goes back to the manifest or the analysis |
 | identify | each `Work` a disc holds: a film, a series, a second film (case 6), each through TMDB |
 | classify | one `Role` for each copy, by rules in order, each a pure function claiming copies; two rules claiming one copy is a conflict, and a copy none claims is `Unresolved`, never an extra by default |
-| corroborate | every role against its TheDiscDB label, both ways: the feature it calls an extra, or an extra it calls `MainMovie`, goes to review; agreement is a passing check |
+| corroborate | every role against its TheDiscDB label, both ways: the feature it labels other than `MainMovie`, or an extra it labels `MainMovie` or `Episode`, goes to review, and the label is dropped; agreement is a passing check. Its release records' film is held against TMDB's |
 | choose | for each work, the best of its copies from this job, other jobs and the library (*Confidence*, best copy, which raw survives); the rest are leftovers |
 | name | each kept copy's target and edit, one namer for each role: the film's name, `reelbarrow.extras` for an extra, the editions naming, the second film's folder |
 | lay out | the operations, in the executor's order |
 | gate | automatic, review, or hold, from every check and any need left |
 
 Each stage is a module of `reelbarrow.stages`, and `reelbarrow.plan` runs
-them in order. Lay out names the film as well, until a second namer makes
-name a stage of its own. A check's `rule` is one of `model.Rule`, a fixed
-set, and a plan lists its checks in that set's order, whichever stage made
-each, so moving a check between stages doesn't change a plan.
+them in order; choose is still to come, with related copies. A check's
+`rule` is one of `model.Rule`, a fixed set, and a plan lists its checks in
+that set's order, whichever stage made each, so moving a check between
+stages doesn't change a plan.
+
+**Classify by elimination, before the rules that eliminate are built.**
+Until video MD5 and fingerprints are measured, classify decides from what
+is: a title beside the feature is an extra only where no earlier rule
+could claim it, and goes to review where one could but can't yet decide.
+No two titles within a second of one length (a duplicate plays exactly as
+long as what it repeats); the manifest's titles compared for wholes and
+parts (`raw.titles_compared`), or fewer than three titles, since a whole
+has two parts or more; and none 40 minutes or longer, the Academy's, the
+AFI's and the BFI's least for a feature film, since one that long could be
+another cut or another work. A copy is paired with its disc title before
+it is named: an extra with none has no disc title to be named by, and goes
+to review. Each copy filed is edited, its tags and its forced full
+subtitle tracks, as the feature is: ARM's DVD extras forced theirs too.
 
 ```
 classify, in order:
@@ -1011,6 +1025,16 @@ TMDB down and TheDiscDB down both hold a plan, since filing without the
 answer would file extras under names a later answer would have bettered,
 and a filed name changes only through a person.
 
+**TheDiscDB is asked before planning**, by the gatherer, about the content
+hash the disc is identified by (`stages.join.content_hash`), so the planner
+reads its reply and asks nothing. The reply, trimmed, is in the plan's
+basis (`thediscdb`, by content hash, left out where nothing was asked) and
+the filing record's `replies`, so a filed plan replays with the labels it
+was named by. A disc with a content hash and no reply given goes to review
+(`thediscdb`): not asked is not an answer. Until plan-inbox holds,
+`reelbarrow plan` reports TheDiscDB failing, as it does TMDB, and plans
+nothing for that unit.
+
 **A unit's states**, which the inbox, the executor and the review UI share:
 
 ```mermaid
@@ -1085,7 +1109,7 @@ the specs bring them:
 | a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
 | related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
 | needs, `Measure` | manifest-loop: the first pairing by fingerprint |
-| corroborate | manifest-loop: the first film with extras on a disc TheDiscDB knows, *Downton Abbey* (2019), job 79, outside the fixtures table, none of whose discs TheDiscDB knows |
+| corroborate, name | manifest-loop: the first film with extras on a disc TheDiscDB knows, *Downton Abbey* (2019), job 79, outside the fixtures table, none of whose discs TheDiscDB knows; name, beside it, as `reelbarrow.extras` became a second namer, and *The Great Race*, job 29, the fallback's first |
 | the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |
@@ -1775,6 +1799,15 @@ would be wrong in the library four ways:
 As in the manifest, absent means not recorded: a raw copy never checked has no
 `check`, rather than one that reads as passed.
 
+A Blu-ray backup files whole: its `BDMV/`, `CERTIFICATE/` and `MAKEMKV/`
+are each renamed into the disc's folder, beside `disc.json`, and its
+`arm-job.json` is deleted, `disc.json` superseding it; the basis holds the
+stamp's size and time, so one changed since planning is left. A backup
+holding anything else at its top, or not whole by both its checks, or
+whose playlists `reelbarrow analyse` couldn't read, goes to review.
+`disc.json`'s `titles` are the manifest's, every playlist with its reason,
+each transcode at the path it is filed at.
+
 A DVD ripped to an image files as the image and `disc.json`. Its `titles/` is a
 leftover, by *Confidence*, and so is an `arm-job.json` left from before the raw
 copy's record, which `disc.json` supersedes. `disc.json` then
@@ -1859,7 +1892,14 @@ movies/Dredd (2012) {tmdb-49049}/
 the disc by its content hash (*Disc identity*) and one of its entries
 matches the extra's disc title in number and in length within a second:
 a DVD's `disc_title`, a Blu-ray's playlist, or a clip that playlist alone
-plays, by which TheDiscDB often lists an entry instead. TheDiscDB keeps
+plays, by which TheDiscDB often lists an entry instead. A Blu-ray playlist
+TheDiscDB doesn't list takes the label of one it lists that plays the same
+clips between the same times, where every such one agrees: two such
+playlists are one disc title (Will, 2026-12-07). Job 79's `00800.mpls` and
+`00612.mpls` are byte-identical; MakeMKV, for TheDiscDB, listed the one and
+ARM's HandBrake transcoded the other, each the first of the two by its own
+order. Join finds the label, so every role is corroborated by it, the
+feature's too. TheDiscDB keeps
 whole seconds, cut: Dredd's 867.909 s playlist is 0:14:27 there, and a
 DVD disc title's length is counted as MakeMKV counts it, each cell's whole
 seconds. A match by the film and its disc titles' lengths isn't one (Will,
@@ -2151,6 +2191,7 @@ All read-only against the cluster and the share. Artefacts in
 | E52 | 12-03 | Plex 1.43.5 and Jellyfin 12.4 in podman, Kodi 21.3 under Xvfb, on a scratch folder with a film, six extras in five extra type folders and `Other/`, and `raw/` with its markers | both servers list every extra under the film by its folder's extra type, titled by file name, not segment title; Jellyfin cuts a trailing ` Trailer`; `raw/` hidden by `.plexignore`, `.ignore` and `.nomedia`; Jellyfin keeps a raw MKV it indexed before `.ignore` was written; Kodi shows none of the extras |
 | E53 | 12-03 | TheDiscDB's `/api/dischash/<hash>` for each of the 45 matched hashes, and its GraphQL by content hash | all 45 answered, one after a retry; the REST lookup gives one record of several, GraphQL all; the API and the repository disagree on 2 discs' labels |
 | E55 | 12-08 | `reelbarrow analyse` of jobs 4, 15, 31, 38 and 41 in the pod (0.8.0), checked against a fresh listing of `completed/`, `transcode/` and `raw/` there (35,154 entries) and ffprobe's durations; every manifest's state and named folders against the listing; then the branch's `reelbarrow plan --json` over every manifest, as a zipapp in the pod's `/tmp`, checksummed there and after the copy | 113 manifests: 77 succeeded, 35 failed, 1 running (113). Of the failed, 12 name a completed folder that is there and empty, and plan automatic, each deleting it; 10 name no folder and plan automatic with nothing to do; 26's folder is gone, so review; 31, 38 and 99 name one holding files, 38's job 50's, and with the recorded raw backups of 7, 8, 23, 82 and 100–102 plan for review. 112 plans: 27 automatic, the five films of first-filing's run among them, 85 review. Every top-level folder of ARM's last changed during exactly one job's run, and no two runs overlapped. Job 113's completed folder was there and empty while it ran |
+| E56 | 12-08 | the branch's `reelbarrow analyse` of jobs 29 and 79 in the pod (0.8.0, as a zipapp checksummed there and after the copy), checked against a fresh listing of their folders (724 entries) and ffprobe's durations; TMDB's, fanart.tv's and TheDiscDB's replies recorded there; then the branch's `reelbarrow plan --json` over every manifest | both analyses match the listing in every entry, size and time, and every duration; job 79's 92 playlists equal the local capture's. TheDiscDB's reply for job 79's disc is as on 12-07. 112 plans: 31 automatic, 81 review, against E55's 27 and 85; job 34's plan identical. New automatic: 29 and 79, as the agreed example; 43, *Meat Loaf: Three Bats Live*, a DVD's concert and one 7.2-minute extra by the fallback; 78, *Downton Abbey: A New Era*, a Blu-ray TheDiscDB doesn't know, its two extras by the fallback. Of the review plans, 25 and 28 now fail on classify's elimination, their titles not compared, and 35 on its 155.9-minute second cut; series' plans, reviewed on their kind, also fail pairing, each copy now paired. Job 110's (*Cowboy Bebop*) fail it unexpectedly: none of its 9 transcodes is within 0.15 s of the playlist the manifest records for it, and two are 19 s and 126 s from any playlist, which the Blu-ray pairing rule's E35 measurement, on 22 film and featurette transcodes, didn't meet; not looked into |
 | E54 | 12-03 | `analysis.content_hash` in the reelbarrow pod over the same 246 copies; ISO 9660 against UDF sizes and each IFO's own length on five images | all 87 backups and the folder as E51; 133 of 158 images as E50; 5 differ by reading UDF, whose sizes are the IFOs' own; 18 Blu-ray images and 2 not images say why |
 
 ---

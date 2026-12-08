@@ -1,0 +1,596 @@
+"""The planner's first films with extras, one by each naming (*Extras*, in
+the design), and the rules that find, corroborate and file them.
+
+Cases are loaded by `cases.load`; each is named for what it holds:
+
+- `dvd-film-extra-raw-unrecorded`: a DVD film from before the raw copy's
+  record, its feature and one extra, each paired with the MKV written while
+  the job ran; no content hash, so TheDiscDB isn't asked, and the extra takes
+  the fallback name from its MKV (*The Great Race*, job 29)
+- `bluray-film-extras-labelled`: a Blu-ray film whose titles were compared,
+  its feature and two extras, one a whole, named by TheDiscDB's labels, its
+  backup recorded and moved whole (*Downton Abbey* (2019), job 79)
+"""
+
+import json
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+
+import cases
+import pytest
+
+from reelbarrow import fanart
+from reelbarrow.analyse import Analysis, File
+from reelbarrow.disc_record import DiscRecord
+from reelbarrow.executor import Executor, FilingRecord, Result, Writer
+from reelbarrow.library import ShareLibrary
+from reelbarrow.manifest import CheckState, Manifest
+from reelbarrow.model import (
+    DeleteFile,
+    DeleteFolder,
+    Edit,
+    Gate,
+    Plan,
+    Rename,
+    Sidecar,
+    Write,
+)
+from reelbarrow.plan import plan, render
+from reelbarrow.sidecars import MAGIC, Sources
+from reelbarrow.tmdb.client import Recorded
+
+GREAT_RACE = "dvd-film-extra-raw-unrecorded"
+DOWNTON = "bluray-film-extras-labelled"
+ARM = "import/automatic-ripping-machine"
+HASH = "6586016A6669180E10B1667F1F636F18"
+
+RACE = "movies/The Great Race (1965) {tmdb-11575}"
+RACE_DISC = f"{RACE}/raw/THE_GREAT_RACE {{dvd-a494aa5091babe0b}}"
+RACE_COMPLETED = f"{ARM}/completed/movies/The-Great-Race (1965)"
+RACE_RAW = f"{ARM}/raw/The-Great-Race"
+
+ABBEY = "movies/Downton Abbey (2019) {tmdb-535544}"
+ABBEY_DISC = f"{ABBEY}/raw/DOWNTON_ABBEY {{thediscdb-{HASH}}}"
+ABBEY_COMPLETED = f"{ARM}/completed/movies/Downton-Abbey (2019)_179641076940"
+ABBEY_RAW = f"{ARM}/raw/Downton-Abbey"
+
+
+def test_every_case_in_the_docstring_has_a_fixture():
+    named = re.findall(r"^- `([a-z0-9-]+)`:", __doc__, re.MULTILINE)
+    for case in named:
+        assert cases.load(case)
+
+
+def planned(
+    case: cases.Case,
+    *,
+    manifest: Manifest | None = None,
+    analysis: Analysis | None = None,
+    thediscdb: dict | None = None,
+    library=None,
+) -> Plan:
+    return plan(
+        manifest or case.manifest,
+        analysis or case.analysis,
+        case.tmdb,
+        library or cases.Library(),
+        thediscdb=case.thediscdb_replies if thediscdb is None else thediscdb,
+    )
+
+
+def failed(made: Plan) -> list[str]:
+    return [check.rule for check in made.checks if not check.passed]
+
+
+def renames(made: Plan) -> list[tuple[str, str]]:
+    return [(op.source, op.target) for op in made.operations if isinstance(op, Rename)]
+
+
+def disc_json(made: Plan) -> dict:
+    (content,) = [
+        op.content
+        for op in made.operations
+        if isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
+    ]
+    assert content is not None
+    DiscRecord.model_validate(content)
+    return content
+
+
+@pytest.mark.parametrize("name", [GREAT_RACE, DOWNTON])
+def test_each_plan_is_byte_for_byte_the_one_recorded(name):
+    """The whole plan, as JSON and as a person reads it. A change to either
+    is a change to what is filed, made by re-recording the fixture in the
+    change that means it."""
+    made = planned(cases.load(name))
+    folder = cases.FIXTURES / name
+    as_json = json.dumps(made.to_json(), indent=2, ensure_ascii=False) + "\n"
+    assert as_json == (folder / "plan.json").read_text()
+    assert render(made) + "\n" == (folder / "plan.txt").read_text()
+
+
+# The Great Race: the fallback, from MakeMKV's numbering.
+
+
+def test_the_great_race_files_with_its_extra_by_the_fallback():
+    made = planned(cases.load(GREAT_RACE))
+
+    assert made.gate is Gate.AUTOMATIC, render(made)
+    assert renames(made) == [
+        (
+            f"{RACE_COMPLETED}/The-Great-Race (1965).mkv",
+            f"{RACE}/The Great Race (1965).mkv",
+        ),
+        (
+            f"{RACE_COMPLETED}/extras/title_2.mkv",
+            f"{RACE}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        ),
+        (
+            f"{RACE_RAW}/THE GREAT RACE-A1_t00.mkv",
+            f"{RACE_DISC}/THE GREAT RACE-A1_t00.mkv",
+        ),
+        (
+            f"{RACE_RAW}/THE GREAT RACE-B2_t01.mkv",
+            f"{RACE_DISC}/THE GREAT RACE-B2_t01.mkv",
+        ),
+    ]
+    assert disc_json(made)["titles"] == [
+        {
+            "extracted": {"path": "THE GREAT RACE-A1_t00.mkv"},
+            "transcode": {"path": "../../The Great Race (1965).mkv"},
+        },
+        {
+            "extracted": {"path": "THE GREAT RACE-B2_t01.mkv"},
+            "transcode": {"path": "../../Other/THE_GREAT_RACE_B2_t01.mkv"},
+        },
+    ]
+    # No content hash, so TheDiscDB isn't asked.
+    assert "thediscdb" not in made.to_json()["basis"]
+    deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
+    assert deleted == [f"{RACE_COMPLETED}/extras", RACE_COMPLETED, RACE_RAW]
+
+
+def test_an_extras_tags_hold_its_film_and_its_fallback_name():
+    made = planned(cases.load(GREAT_RACE))
+    edit = next(
+        op
+        for op in made.operations
+        if isinstance(op, Edit) and op.path.endswith("title_2.mkv")
+    )
+    assert edit.title == "THE_GREAT_RACE_B2_t01"
+    assert [(t.level, t.type, t.simple) for t in edit.tags] == [
+        (
+            70,
+            "COLLECTION",
+            {"TITLE": "The Great Race", "IMDB": "tt0059243", "TMDB": "movie/11575"},
+        ),
+        (50, "MOVIE", {"TITLE": "THE_GREAT_RACE_B2_t01"}),
+    ]
+
+
+def with_completed(case: cases.Case, *files: File) -> Analysis:
+    completed = case.analysis.completed
+    assert completed is not None
+    return case.analysis.model_copy(
+        update={"completed": completed.model_copy(update={"files": list(files)})}
+    )
+
+
+def test_an_extra_whose_mkv_isnt_its_source_is_reviewed_and_nothing_filed():
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    longer = extra.model_copy(
+        update={"video": extra.video.model_copy(update={"duration": 930.0})}
+    )
+    made = planned(case, analysis=with_completed(case, feature, longer))
+    assert made.gate is Gate.REVIEW
+    assert "pairing" in failed(made)
+    # The raw copy stays where it is, and so does the extra's folder.
+    assert not any(
+        RACE_RAW in op.source for op in made.operations if isinstance(op, Rename)
+    )
+    assert record_less(made)
+
+
+def record_less(made: Plan) -> bool:
+    return made.record is None and not any(
+        isinstance(op, DeleteFolder) and op.path.startswith(RACE_RAW)
+        for op in made.operations
+    )
+
+
+def test_a_title_as_long_as_a_film_is_reviewed():
+    """Another cut or another work, which only fingerprints tell from an
+    extra."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    other = extra.model_copy(
+        update={"video": extra.video.model_copy(update={"duration": 45 * 60.0})}
+    )
+    made = planned(case, analysis=with_completed(case, feature, other))
+    assert made.gate is Gate.REVIEW
+    extras = next(c for c in made.checks if c.rule == "extras")
+    assert not extras.passed
+    assert "as long as a film" in extras.detail
+    # Nothing of an unclassified title is planned.
+    assert not any(
+        isinstance(op, Rename) and op.source == other.path for op in made.operations
+    )
+
+
+def test_two_titles_of_one_length_are_reviewed():
+    """Perhaps one title twice, which video MD5 would say."""
+    case = cases.load(DOWNTON)
+    feature, whole, recap = case.analysis.completed.files
+    twin = recap.model_copy(
+        update={"video": recap.video.model_copy(update={"duration": 1014.5})}
+    )
+    made = planned(case, analysis=with_completed(case, feature, whole, twin))
+    extras = next(c for c in made.checks if c.rule == "extras")
+    assert not extras.passed
+    assert "of one length" in extras.detail
+
+
+def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
+    """A whole and two parts, transcoded each, would otherwise file as three
+    extras; the manifest's titles not compared, nothing says which."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    second = extra.model_copy(
+        update={
+            "path": f"{RACE_COMPLETED}/extras/title_3.mkv",
+            "video": extra.video.model_copy(update={"duration": 500.0}),
+        }
+    )
+    made = planned(case, analysis=with_completed(case, feature, extra, second))
+    extras = next(c for c in made.checks if c.rule == "extras")
+    assert not extras.passed
+    assert "weren't compared" in extras.detail
+
+
+def test_an_extras_forced_full_track_is_forced_no_longer():
+    """ARM's DVD extras forced their full tracks as its features did."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    assert extra.video is not None
+    assert extra.video.subtitles is not None
+    tracks = list(extra.video.subtitles)
+    tracks[0] = tracks[0].model_copy(update={"forced": True})
+    forced = extra.model_copy(
+        update={"video": extra.video.model_copy(update={"subtitles": tracks})}
+    )
+    made = planned(case, analysis=with_completed(case, feature, forced))
+    assert made.gate is Gate.AUTOMATIC, render(made)
+    edit = next(
+        op
+        for op in made.operations
+        if isinstance(op, Edit) and op.path.endswith("title_2.mkv")
+    )
+    assert [(s.track, s.forced) for s in edit.subtitles] == [(1, False)]
+
+
+def test_an_extra_that_isnt_matroska_is_reviewed():
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    mp4 = extra.model_copy(update={"path": extra.path.removesuffix(".mkv") + ".mp4"})
+    made = planned(case, analysis=with_completed(case, feature, mp4))
+    assert failed(made) == ["matroska"]
+
+
+# Downton Abbey: TheDiscDB's labels, and a Blu-ray backup.
+
+
+def test_downton_abbey_files_its_extras_by_theDiscDBs_labels():
+    made = planned(cases.load(DOWNTON))
+
+    assert made.gate is Gate.AUTOMATIC, render(made)
+    assert renames(made) == [
+        (f"{ABBEY_COMPLETED}/title_57.mkv", f"{ABBEY}/Downton Abbey (2019).mkv"),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_75.mkv",
+            f"{ABBEY}/Featurettes/Play All.mkv",
+        ),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_83.mkv",
+            f"{ABBEY}/Featurettes/'Downton Abbey' Series Recap.mkv",
+        ),
+        # The backup, moved whole: each folder at its top.
+        (f"{ABBEY_RAW}/BDMV", f"{ABBEY_DISC}/BDMV"),
+        (f"{ABBEY_RAW}/CERTIFICATE", f"{ABBEY_DISC}/CERTIFICATE"),
+        (f"{ABBEY_RAW}/MAKEMKV", f"{ABBEY_DISC}/MAKEMKV"),
+    ]
+    # The record from before the manifest held it: disc.json supersedes it.
+    (stamp,) = [op for op in made.operations if isinstance(op, DeleteFile)]
+    assert stamp.path == f"{ABBEY_RAW}/arm-job.json"
+    deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
+    assert deleted == [f"{ABBEY_COMPLETED}/extras", ABBEY_COMPLETED, ABBEY_RAW]
+    # TheDiscDB's reply is in the basis, as it was asked.
+    assert list(made.basis.thediscdb) == [HASH]
+
+
+def test_the_labels_tags_carry_its_name_unfolded_and_its_type():
+    made = planned(cases.load(DOWNTON))
+    edit = next(
+        op
+        for op in made.operations
+        if isinstance(op, Edit) and op.path.endswith("title_83.mkv")
+    )
+    assert edit.title == '"Downton Abbey" Series Recap'
+    assert edit.tags[1].simple == {
+        "TITLE": '"Downton Abbey" Series Recap',
+        "CONTENT_TYPE": "Featurette",
+    }
+
+
+def test_disc_json_is_the_manifests_raw_and_titles_as_filed():
+    case = cases.load(DOWNTON)
+    record = disc_json(planned(case))
+    assert record["raw"] == {
+        "form": "bluray-backup",
+        "check": {"sizes": "passed", "hashes": "passed"},
+        "problems": [],
+        "titles_compared": True,
+    }
+    assert record["disc"]["thediscdb_content_hash"] == HASH
+    transcodes = {
+        t["playlist"]: t["transcode"]["path"]
+        for t in record["titles"]
+        if t["transcode"]
+    }
+    assert transcodes == {
+        "00800.mpls": "../../Downton Abbey (2019).mkv",
+        "01226.mpls": "../../Featurettes/Play All.mkv",
+        "01234.mpls": "../../Featurettes/'Downton Abbey' Series Recap.mkv",
+    }
+    # Every title, the skipped ones with their reasons, as the manifest has.
+    assert len(record["titles"]) == len(case.manifest.titles or [])
+    whole = next(t for t in record["titles"] if t["playlist"] == "01226.mpls")
+    assert [p["playlist"] for p in whole["parts"]] == ["01227.mpls", "01236.mpls"]
+
+
+def test_the_feature_takes_the_label_of_the_playlist_that_plays_the_same():
+    """TheDiscDB listed 00612.mpls, ARM transcoded 00800.mpls, and the two
+    play the one clip between the same times (Will, 2026-12-07)."""
+    labels = next(
+        c.detail
+        for c in planned(cases.load(DOWNTON)).checks
+        if c.rule == "labels" and "MainMovie" in c.detail
+    )
+    assert "for 00612.mpls, which plays as 00800.mpls does" in labels
+
+
+def with_label(case: cases.Case, source: str, item: dict | None) -> dict:
+    reply = json.loads(json.dumps(case.thediscdb_replies))
+    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+    for title in node["releases"][0]["discs"][0]["titles"]:
+        if title["sourceFile"] == source:
+            title["item"] = item
+    return reply
+
+
+@pytest.mark.parametrize(
+    ("source", "item", "found"),
+    [
+        # An extra TheDiscDB calls a film: another version, or a second film.
+        ("00357.m2ts", {"title": "Downton Abbey", "type": "MainMovie"}, "extra"),
+        # The feature TheDiscDB calls a featurette.
+        ("00612.mpls", {"title": "Making Of", "type": "Featurette"}, "feature"),
+    ],
+)
+def test_a_role_its_label_contradicts_is_reviewed(source, item, found):
+    case = cases.load(DOWNTON)
+    made = planned(case, thediscdb=with_label(case, source, item))
+    assert failed(made) == ["labels"]
+    detail = next(c.detail for c in made.checks if c.rule == "labels" and not c.passed)
+    assert f"was found to be the {found}, and is {item['type']}" in detail
+
+
+def test_twins_labelled_differently_give_no_label():
+    case = cases.load(DOWNTON)
+    reply = with_label(
+        case, "00612.mpls", {"title": "Downton Abbey (2019)", "type": "MainMovie"}
+    )
+    # 00800.mpls itself listed, as something else: its own entry wins.
+    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+    titles = node["releases"][0]["discs"][0]["titles"]
+    titles.append(
+        {
+            "sourceFile": "00800.mpls",
+            "duration": "2:01:43",
+            "item": {"title": "X", "type": "Extra"},
+        }
+    )
+    made = planned(case, thediscdb=reply)
+    assert failed(made) == ["labels"]
+
+
+def test_release_records_of_another_film_are_reviewed():
+    case = cases.load(DOWNTON)
+    reply = json.loads(json.dumps(case.thediscdb_replies))
+    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+    node["externalids"]["tmdb"] = "1"
+    made = planned(case, thediscdb=reply)
+    assert failed(made) == ["labels"]
+
+
+def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
+    case = cases.load(DOWNTON)
+    unknown = {HASH: {"data": {"mediaItems": {"nodes": []}}}}
+    made = planned(case, thediscdb=unknown)
+    assert made.gate is Gate.AUTOMATIC, render(made)
+    extras = [t for _, t in renames(made) if "/Other/" in t]
+    assert extras == [
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01226.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01234.mkv",
+    ]
+
+
+def test_theDiscDB_not_asked_is_reviewed():
+    made = planned(cases.load(DOWNTON), thediscdb={})
+    assert failed(made) == ["thediscdb"]
+
+
+def with_raw(case: cases.Case, **update) -> Manifest:
+    raw = case.manifest.raw.model_copy(update=update)
+    return case.manifest.model_copy(update={"raw": raw})
+
+
+def test_a_backup_not_whole_is_reviewed_and_left():
+    case = cases.load(DOWNTON)
+    check = case.manifest.raw.check.model_copy(update={"hashes": CheckState.NOT_RUN})
+    made = planned(case, manifest=with_raw(case, check=check))
+    # Unpaired, the extras have no disc title to be named by.
+    assert failed(made) == ["raw copy", "name"]
+    assert not any(
+        ABBEY_RAW in op.source for op in made.operations if isinstance(op, Rename)
+    )
+
+
+def test_a_backup_holding_anything_unknown_is_reviewed():
+    case = cases.load(DOWNTON)
+    (raw,) = case.analysis.raw
+    stray = raw.files[0].model_copy(update={"path": f"{ABBEY_RAW}/notes.txt"})
+    analysis = case.analysis.model_copy(
+        update={"raw": [raw.model_copy(update={"files": [*raw.files, stray]})]}
+    )
+    made = planned(case, analysis=analysis)
+    assert failed(made) == ["raw folder", "name"]
+
+
+def test_a_transcode_not_its_playlists_length_is_reviewed():
+    case = cases.load(DOWNTON)
+    files = list(case.analysis.completed.files)
+    files[2] = files[2].model_copy(
+        update={"video": files[2].video.model_copy(update={"duration": 609.0})}
+    )
+    made = planned(case, analysis=with_completed(case, *files))
+    assert failed(made) == ["pairing", "name"]
+    detail = next(c.detail for c in made.checks if c.rule == "pairing" and not c.passed)
+    assert "title_83.mkv is 01234.mpls's transcode" in detail
+
+
+# Carried out, on a tree laid out as the share is.
+
+NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+
+
+class Images:
+    def fetch(self, url: str) -> bytes:
+        return MAGIC[Path(url).suffix] + url.encode()
+
+
+@pytest.fixture(autouse=True)
+def edited(monkeypatch) -> list[str]:
+    """The writer's edit, as `test_executor` stands it in: the case's files
+    are sparse, with nothing for mkvpropedit to edit."""
+    calls: list[str] = []
+
+    def edit(self, path, title, tags, subtitles=()):
+        self._refuse_in_dry_run()
+        calls.append(path)
+        return "read back"
+
+    monkeypatch.setattr(Writer, "edit", edit)
+    return calls
+
+
+def tree(root: Path) -> set[str]:
+    return {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("name", [GREAT_RACE, DOWNTON])
+def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited):
+    case = cases.load(name)
+    root = tmp_path / "video"
+    case.build(root)
+    (root / "movies").mkdir()
+    guarded(root)
+    tmdb = Recorded(case.tmdb_replies)
+    made = plan(
+        case.manifest,
+        case.analysis,
+        tmdb,
+        ShareLibrary(root, "movies"),
+        thediscdb=case.thediscdb_replies,
+    )
+    assert made.gate is Gate.AUTOMATIC
+    before = tree(root)
+    report = Executor(
+        writer=Writer(root, dry_run=False),
+        libraries=["movies"],
+        plex=None,
+        clock=lambda: NOW,
+    ).carry_out(
+        made,
+        case.manifest,
+        case.analysis,
+        Sources(
+            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
+        ),
+    )
+    # Plex isn't configured here, so its scan alone fails.
+    assert report.result is Result.FILED
+    assert [s.step for s in report.steps if s.outcome == "failed"] == ["plex_scan"]
+
+    after = tree(root)
+    # Nothing of the job's is left in import/.
+    assert not [p for p in after if p.startswith("import/")]
+    assert len(edited) == len(case.analysis.completed.files)
+    assert made.record is not None
+    disc = Path(made.record).parent
+    record = DiscRecord.model_validate_json((root / disc / "disc.json").read_bytes())
+    for title in record.titles:
+        if title.transcode is not None:
+            assert (root / disc / title.transcode.path).is_file()
+        if title.extracted is not None:
+            assert (root / disc / title.extracted.path).is_file()
+    filed = FilingRecord.model_validate_json((root / made.record).read_bytes())
+    assert filed.replies.thediscdb == case.thediscdb_replies
+    if name == DOWNTON:
+        # The backup, whole: every file of it, but the superseded record.
+        moved = {
+            p.removeprefix(f"{ABBEY_RAW}/")
+            for p in before
+            if p.startswith(f"{ABBEY_RAW}/") and not p.endswith("/arm-job.json")
+        }
+        assert {
+            p.removeprefix(f"{ABBEY_DISC}/")
+            for p in after
+            if p.startswith(f"{ABBEY_DISC}/")
+            and "/" in p.removeprefix(f"{ABBEY_DISC}/")
+        } == moved
+        assert (root / ABBEY / "Featurettes" / "Play All.mkv").is_file()
+    else:
+        assert (root / RACE / "Other" / "THE_GREAT_RACE_B2_t01.mkv").is_file()
+
+
+def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
+    case = cases.load(DOWNTON)
+    root = tmp_path / "video"
+    case.build(root)
+    (root / "movies").mkdir()
+    guarded(root)
+    tmdb = Recorded(case.tmdb_replies)
+    made = plan(
+        case.manifest,
+        case.analysis,
+        tmdb,
+        ShareLibrary(root, "movies"),
+        thediscdb=case.thediscdb_replies,
+    )
+    (root / ABBEY_RAW / "arm-job.json").write_text("{}")
+    report = Executor(
+        writer=Writer(root, dry_run=False),
+        libraries=["movies"],
+        plex=None,
+        clock=lambda: NOW,
+    ).carry_out(
+        made,
+        case.manifest,
+        case.analysis,
+        Sources(
+            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
+        ),
+    )
+    assert report.result is Result.BASIS_CHANGED

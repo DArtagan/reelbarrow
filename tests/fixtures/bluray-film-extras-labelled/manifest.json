@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "79-179276153586",
+  "state": "succeeded",
+  "start_time": "2026-10-23T13:18:55.879352Z",
+  "finish_time": "2026-10-24T01:14:13.120874Z",
+  "errors": null,
+  "disc": {
+    "type": "bluray",
+    "label": "DOWNTON_ABBEY",
+    "crc64": null
+  },
+  "identity": {
+    "title": {
+      "value": "Downton-Abbey",
+      "reason": "lookup"
+    },
+    "year": {
+      "value": "2019",
+      "reason": "lookup"
+    },
+    "imdb_id": {
+      "value": "tt6398184",
+      "reason": "lookup"
+    },
+    "kind": {
+      "value": "movie",
+      "reason": "lookup"
+    }
+  },
+  "completed": {
+    "folder": {
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940"
+    }
+  },
+  "raw": {
+    "form": "bluray-backup",
+    "folder": {
+      "path": "import/automatic-ripping-machine/raw/Downton-Abbey"
+    },
+    "check": {
+      "sizes": "passed",
+      "hashes": "passed"
+    },
+    "problems": [],
+    "titles_compared": true
+  },
+  "titles": [
+    {
+      "playlist": "00800.mpls",
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv"
+      },
+      "reason": null
+    },
+    {
+      "playlist": "01223.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles",
+      "played_by": {
+        "playlist": "01226.mpls"
+      }
+    },
+    {
+      "playlist": "01224.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles",
+      "played_by": {
+        "playlist": "01226.mpls"
+      }
+    },
+    {
+      "playlist": "01226.mpls",
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv"
+      },
+      "reason": null,
+      "interleaved": false,
+      "parts": [
+        {
+          "playlist": "01227.mpls",
+          "start": 3.17
+        },
+        {
+          "playlist": "01236.mpls",
+          "start": 445.445
+        }
+      ]
+    },
+    {
+      "playlist": "01227.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles"
+    },
+    {
+      "playlist": "01228.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles",
+      "played_by": {
+        "playlist": "01224.mpls"
+      }
+    },
+    {
+      "playlist": "01234.mpls",
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv"
+      },
+      "reason": null
+    },
+    {
+      "playlist": "01235.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles",
+      "played_by": {
+        "playlist": "01223.mpls"
+      }
+    },
+    {
+      "playlist": "01236.mpls",
+      "transcode": null,
+      "reason": "played_by_kept_titles"
+    }
+  ]
+}

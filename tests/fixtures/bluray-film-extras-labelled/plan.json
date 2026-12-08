@@ -1,0 +1,5162 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "79-179276153586",
+  "gate": "automatic",
+  "checks": [
+    {
+      "rule": "state",
+      "passed": true,
+      "detail": "the job succeeded"
+    },
+    {
+      "rule": "recorded paths",
+      "passed": true,
+      "detail": "every path the manifest records is on the share"
+    },
+    {
+      "rule": "completed folder",
+      "passed": true,
+      "detail": "3 videos"
+    },
+    {
+      "rule": "kind",
+      "passed": true,
+      "detail": "ARM says movie"
+    },
+    {
+      "rule": "identified",
+      "passed": true,
+      "detail": "IMDb tt6398184, by lookup"
+    },
+    {
+      "rule": "tmdb",
+      "passed": true,
+      "detail": "tt6398184 is TMDB 535544"
+    },
+    {
+      "rule": "tmdb record",
+      "passed": true,
+      "detail": "'Downton Abbey', 2019, 122 min"
+    },
+    {
+      "rule": "runtime",
+      "passed": true,
+      "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_75.mkv 16.9 min (-86.1%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
+    },
+    {
+      "rule": "extras",
+      "passed": true,
+      "detail": "title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles are of one length, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
+    },
+    {
+      "rule": "labels",
+      "passed": true,
+      "detail": "TheDiscDB's release records are of TMDB 535544"
+    },
+    {
+      "rule": "labels",
+      "passed": true,
+      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_75.mkv, the extra: Extra 'Play All' for 01226.mpls; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
+    },
+    {
+      "rule": "matroska",
+      "passed": true,
+      "detail": "title_57.mkv is Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "passed": true,
+      "detail": "every extra is Matroska"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "4 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_75.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_83.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "disc identity",
+      "passed": true,
+      "detail": "TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy"
+    },
+    {
+      "rule": "thediscdb",
+      "passed": true,
+      "detail": "TheDiscDB knows 6586016A6669180E10B1667F1F636F18 as 'Downton Abbey' (2019): 1 release record, 10 entries labelled where they agree"
+    },
+    {
+      "rule": "raw copy",
+      "passed": true,
+      "detail": "import/automatic-ripping-machine/raw/Downton-Abbey, a Blu-ray backup, recorded: sizes passed, hashes passed"
+    },
+    {
+      "rule": "raw copy",
+      "passed": true,
+      "detail": "its titles are recorded"
+    },
+    {
+      "rule": "raw folder",
+      "passed": true,
+      "detail": "BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_57.mkv is 00800.mpls's transcode: 7302.128 s against 7302.207 s predicted, 0.079 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_75.mkv is 01226.mpls's transcode: 1014.026 s against 1014.010 s predicted, 0.016 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_83.mkv is 01234.mpls's transcode: 608.483 s against 608.478 s predicted, 0.005 s apart"
+    },
+    {
+      "rule": "name",
+      "passed": true,
+      "detail": "'Downton Abbey (2019)', from TMDB's 'Downton Abbey'"
+    },
+    {
+      "rule": "name",
+      "passed": true,
+      "detail": "extras: title_75.mkv as Featurettes/Play All.mkv, by TheDiscDB's Extra 'Play All'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
+    },
+    {
+      "rule": "ignore markers",
+      "passed": true,
+      "detail": "every raw/ filed into has .ignore before anything moves in"
+    },
+    {
+      "rule": "library",
+      "passed": true,
+      "detail": "Downton Abbey (2019) isn't in the library"
+    }
+  ],
+  "operations": [
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+      "reason": "the feature's identity, inside the file",
+      "title": "Downton Abbey",
+      "tags": [
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "DATE_RELEASED": "2019-09-12",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "Play All",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "Play All",
+            "CONTENT_TYPE": "Extra"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "\"Downton Abbey\" Series Recap",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "\"Downton Abbey\" Series Recap",
+            "CONTENT_TYPE": "Featurette"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "make_folder",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}",
+      "reason": "Downton Abbey's folder, TMDB 535544"
+    },
+    {
+      "op": "make_folder",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes",
+      "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+    },
+    {
+      "op": "make_folder",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
+      "reason": "raw copies, one folder for each disc"
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.ignore",
+      "sidecar": "ignore_marker",
+      "reason": "keeps the raw copies out of players' scans",
+      "content": null
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.nomedia",
+      "sidecar": "ignore_marker",
+      "reason": "keeps the raw copies out of players' scans",
+      "content": null
+    },
+    {
+      "op": "make_folder",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}",
+      "reason": "disc DOWNTON_ABBEY, TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Downton Abbey (2019).mkv",
+      "reason": "the feature: 121.7 min against TMDB's 122 min"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Play All.mkv",
+      "reason": "an extra, 16.9 min, named by TheDiscDB's Extra 'Play All'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/'Downton Abbey' Series Recap.mkv",
+      "reason": "an extra, 10.1 min, named by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/BDMV",
+      "reason": "the disc's backup"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/CERTIFICATE",
+      "reason": "the disc's backup: its certificates"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/MAKEMKV",
+      "reason": "the disc's backup: what MakeMKV moved aside to decrypt it"
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/movie.nfo",
+      "sidecar": "movie_nfo",
+      "reason": "the identification, for players other than Plex",
+      "content": {
+        "tmdb_id": 535544,
+        "imdb_id": "tt6398184"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/poster.jpg",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "poster"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/fanart.jpg",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "fanart"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearlogo.png",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "clearlogo"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearart.png",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "clearart"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/landscape.jpg",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "landscape"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/disc.png",
+      "sidecar": "artwork",
+      "reason": "artwork, where TMDB or fanart.tv has it",
+      "content": {
+        "tmdb_id": 535544,
+        "kind": "disc"
+      }
+    },
+    {
+      "op": "write",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/disc.json",
+      "sidecar": "disc_json",
+      "reason": "the disc, the film, the job, and which raw title became which file",
+      "content": {
+        "schema": 1,
+        "from": {
+          "source": "arm",
+          "id": "79-179276153586",
+          "manifest_sha256": "38f42e31141a765327ad0fc2215ff241bd0f7da554addf1b8e00fa088097c5a3"
+        },
+        "films": [
+          {
+            "tmdb_id": 535544,
+            "imdb_id": "tt6398184"
+          }
+        ],
+        "disc": {
+          "type": "bluray",
+          "label": "DOWNTON_ABBEY",
+          "crc64": null,
+          "thediscdb_content_hash": "6586016A6669180E10B1667F1F636F18"
+        },
+        "raw": {
+          "form": "bluray-backup",
+          "check": {
+            "sizes": "passed",
+            "hashes": "passed"
+          },
+          "problems": [],
+          "titles_compared": true
+        },
+        "titles": [
+          {
+            "playlist": "00800.mpls",
+            "transcode": {
+              "path": "../../Downton Abbey (2019).mkv"
+            },
+            "reason": null
+          },
+          {
+            "playlist": "01223.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles",
+            "played_by": {
+              "playlist": "01226.mpls"
+            }
+          },
+          {
+            "playlist": "01224.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles",
+            "played_by": {
+              "playlist": "01226.mpls"
+            }
+          },
+          {
+            "playlist": "01226.mpls",
+            "transcode": {
+              "path": "../../Featurettes/Play All.mkv"
+            },
+            "reason": null,
+            "interleaved": false,
+            "parts": [
+              {
+                "playlist": "01227.mpls",
+                "start": 3.17
+              },
+              {
+                "playlist": "01236.mpls",
+                "start": 445.445
+              }
+            ]
+          },
+          {
+            "playlist": "01227.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles"
+          },
+          {
+            "playlist": "01228.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles",
+            "played_by": {
+              "playlist": "01224.mpls"
+            }
+          },
+          {
+            "playlist": "01234.mpls",
+            "transcode": {
+              "path": "../../Featurettes/'Downton Abbey' Series Recap.mkv"
+            },
+            "reason": null
+          },
+          {
+            "playlist": "01235.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles",
+            "played_by": {
+              "playlist": "01223.mpls"
+            }
+          },
+          {
+            "playlist": "01236.mpls",
+            "transcode": null,
+            "reason": "played_by_kept_titles"
+          }
+        ]
+      }
+    },
+    {
+      "op": "delete_folder",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras",
+      "reason": "inside the job's completed folder, emptied"
+    },
+    {
+      "op": "delete_folder",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940",
+      "reason": "the job's completed folder, emptied"
+    },
+    {
+      "op": "delete_file",
+      "path": "import/automatic-ripping-machine/raw/Downton-Abbey/arm-job.json",
+      "reason": "the raw copy's record from before the manifest held it, which disc.json supersedes"
+    },
+    {
+      "op": "delete_folder",
+      "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
+      "reason": "the job's raw folder, emptied"
+    }
+  ],
+  "record": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/filing-arm-79-179276153586.json",
+  "basis": {
+    "manifest_sha256": "38f42e31141a765327ad0fc2215ff241bd0f7da554addf1b8e00fa088097c5a3",
+    "paths": [
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940",
+        "present": true,
+        "size": null,
+        "mtime": "2026-12-05T00:13:39.190386Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras",
+        "present": true,
+        "size": null,
+        "mtime": "2026-12-05T00:13:39.306386Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+        "present": true,
+        "size": 2274002790,
+        "mtime": "2026-12-04T23:03:14.185087Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
+        "present": true,
+        "size": 237309545,
+        "mtime": "2026-12-04T23:45:33.128711Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+        "present": true,
+        "size": 248478258,
+        "mtime": "2026-12-05T00:13:39.307118Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-28T23:23:15.887763Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:19.867613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.446614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:30:24.389635Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/AUXDATA",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:19.739613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:25.706614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:23.875614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:23.254614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:23.990614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:19.749613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:21.331613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T14:16:38.409591Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:25.674615Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:28.882616Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:29.301616Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:27.671615Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.788614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00020",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.805614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/10000",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.817614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.946614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.996614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:25.116614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/DL",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:23.289614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/ES",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:19.746613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/TN",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:19.749613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:24.457614Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:34.631618Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T17:39:59.451885Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE",
+        "present": true,
+        "size": null,
+        "mtime": "2026-10-23T13:29:31.868617Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/arm-job.json",
+        "present": true,
+        "size": 899,
+        "mtime": "2026-10-28T23:23:15.887941Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/MovieObject.bdmv",
+        "present": true,
+        "size": 65214,
+        "mtime": "2026-10-23T13:29:19.880498Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/index.bdmv",
+        "present": true,
+        "size": 1188,
+        "mtime": "2026-10-23T13:29:19.865750Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/MovieObject.bdmv",
+        "present": true,
+        "size": 65214,
+        "mtime": "2026-10-23T13:29:25.718948Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/index.bdmv",
+        "present": true,
+        "size": 1188,
+        "mtime": "2026-10-23T13:29:25.702414Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/00000.bdjo",
+        "present": true,
+        "size": 334,
+        "mtime": "2026-10-23T13:29:25.146331Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/00001.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:25.162746Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/00002.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:25.179698Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/00011.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:25.210726Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/12345.bdjo",
+        "present": true,
+        "size": 88,
+        "mtime": "2026-10-23T13:29:25.194766Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88888.bdjo",
+        "present": true,
+        "size": 174,
+        "mtime": "2026-10-23T13:29:25.226326Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88890.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.277189Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88891.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.290551Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88892.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.302290Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88893.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.315333Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88894.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.332759Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88895.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.345467Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88896.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.366442Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88897.bdjo",
+        "present": true,
+        "size": 200,
+        "mtime": "2026-10-23T13:29:25.251220Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88898.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.383709Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88899.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.402243Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88900.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.415739Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88901.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.430853Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88902.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.445895Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88903.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.450447Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88904.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.464026Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88905.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.480083Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88906.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.497570Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88907.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.505745Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88908.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.517656Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88909.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.556545Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88910.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.571675Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88911.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.586680Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88912.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.597948Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88914.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.606337Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88915.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.618045Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88916.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.625015Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88917.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.638139Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88918.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.645868Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88919.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.656727Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88920.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.670307Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/88921.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:25.686862Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/BDJO/89000.bdjo",
+        "present": true,
+        "size": 204,
+        "mtime": "2026-10-23T13:29:25.270327Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00028.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.900930Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00029.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.918262Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00030.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.933566Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00031.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:27.946816Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00032.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:27.960553Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00033.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:27.976922Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00034.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:27.993100Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00035.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.008636Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00036.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.025437Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00037.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.042308Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00038.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.050815Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00165.clpi",
+        "present": true,
+        "size": 504,
+        "mtime": "2026-10-23T13:29:27.858164Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00173.clpi",
+        "present": true,
+        "size": 704,
+        "mtime": "2026-10-23T13:29:27.873478Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00174.clpi",
+        "present": true,
+        "size": 644,
+        "mtime": "2026-10-23T13:29:27.695819Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00175.clpi",
+        "present": true,
+        "size": 628,
+        "mtime": "2026-10-23T13:29:27.709299Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00178.clpi",
+        "present": true,
+        "size": 704,
+        "mtime": "2026-10-23T13:29:27.888191Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00179.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.735998Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00180.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.741216Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00181.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.757637Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00182.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.771272Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00183.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.787786Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00184.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:27.804209Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00185.clpi",
+        "present": true,
+        "size": 540,
+        "mtime": "2026-10-23T13:29:27.831636Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00186.clpi",
+        "present": true,
+        "size": 1044,
+        "mtime": "2026-10-23T13:29:28.062420Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00200.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.079226Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00203.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.094729Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00204.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.111443Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00205.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.124868Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00206.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.138613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00207.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.152757Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00208.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.166301Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00209.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.182880Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00210.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.195091Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00211.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.209403Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00212.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.228228Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00213.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.243153Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00214.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.258249Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00215.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.273232Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00216.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.285605Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00217.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.298220Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00218.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.312543Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00219.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.329882Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00220.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.344978Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00221.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.360022Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00222.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.371642Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00223.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.388570Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00224.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.404343Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00225.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.418676Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00227.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.431514Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00228.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.448825Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00229.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.463603Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00230.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.480492Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00231.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.495856Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00232.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.510591Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00234.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.515959Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00235.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.529175Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00236.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.545364Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00237.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.560790Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00238.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.572988Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00239.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.586672Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00240.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.600068Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00241.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.614594Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00242.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.627333Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00244.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.644737Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00245.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:27.846566Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00246.clpi",
+        "present": true,
+        "size": 53040,
+        "mtime": "2026-10-23T13:29:28.660745Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00247.clpi",
+        "present": true,
+        "size": 528,
+        "mtime": "2026-10-23T13:29:28.677038Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00342.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.692131Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00344.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.707131Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00345.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.712754Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00346.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:28.725041Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00347.clpi",
+        "present": true,
+        "size": 440,
+        "mtime": "2026-10-23T13:29:28.742047Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00348.clpi",
+        "present": true,
+        "size": 436,
+        "mtime": "2026-10-23T13:29:28.757326Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00349.clpi",
+        "present": true,
+        "size": 3304,
+        "mtime": "2026-10-23T13:29:28.769025Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00350.clpi",
+        "present": true,
+        "size": 4104,
+        "mtime": "2026-10-23T13:29:28.785571Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00351.clpi",
+        "present": true,
+        "size": 444,
+        "mtime": "2026-10-23T13:29:28.804681Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00352.clpi",
+        "present": true,
+        "size": 1824,
+        "mtime": "2026-10-23T13:29:28.818251Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00353.clpi",
+        "present": true,
+        "size": 1412,
+        "mtime": "2026-10-23T13:29:28.834825Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00354.clpi",
+        "present": true,
+        "size": 2588,
+        "mtime": "2026-10-23T13:29:28.851107Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00355.clpi",
+        "present": true,
+        "size": 1584,
+        "mtime": "2026-10-23T13:29:28.864925Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00356.clpi",
+        "present": true,
+        "size": 1348,
+        "mtime": "2026-10-23T13:29:28.879556Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/CLIPINF/00357.clpi",
+        "present": true,
+        "size": 4652,
+        "mtime": "2026-10-23T13:29:28.895136Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR/00000.jar",
+        "present": true,
+        "size": 2884267,
+        "mtime": "2026-10-23T13:29:29.245773Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR/88888.jar",
+        "present": true,
+        "size": 126458,
+        "mtime": "2026-10-23T13:29:29.271343Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR/88897.jar",
+        "present": true,
+        "size": 125296,
+        "mtime": "2026-10-23T13:29:29.299160Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR/89000.jar",
+        "present": true,
+        "size": 306391,
+        "mtime": "2026-10-23T13:29:29.510008Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/JAR/89999.jar",
+        "present": true,
+        "size": 169230,
+        "mtime": "2026-10-23T13:29:29.262104Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00003.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:27.550574Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00010.mpls",
+        "present": true,
+        "size": 5434,
+        "mtime": "2026-10-23T13:29:26.111143Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00036.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:25.947907Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00037.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:25.974497Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00038.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:25.990090Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00039.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:25.997320Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00040.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.010159Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00041.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.014503Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00042.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.028313Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00043.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.044598Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00044.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.060365Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00045.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.077154Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00046.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.093861Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00047.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.125859Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00048.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.387668Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00049.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.176907Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00050.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.224273Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00051.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.144043Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00052.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.158308Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00053.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.209086Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00054.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.304587Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00055.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.310490Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00056.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.341460Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00057.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.347142Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00058.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.359556Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00059.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.371865Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00060.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.403832Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00061.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.417771Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00062.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.430980Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00063.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.191077Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00064.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.445174Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00065.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.458664Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00066.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.475286Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00067.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.491126Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00068.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.508234Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00069.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.523021Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00070.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.538270Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00071.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.577430Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00072.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.550202Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00073.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.565636Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00074.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.590466Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00075.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.604272Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00076.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.630644Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00077.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.638386Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00078.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.713052Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00079.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.721834Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00080.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.733283Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00081.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.739266Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00082.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.753366Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00083.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.769418Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00084.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.786707Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00085.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.801425Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00086.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.816917Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00100.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:25.862866Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00149.mpls",
+        "present": true,
+        "size": 57770,
+        "mtime": "2026-10-23T13:29:27.517173Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00152.mpls",
+        "present": true,
+        "size": 72074,
+        "mtime": "2026-10-23T13:29:25.932075Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00156.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.732304Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00157.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.747109Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00600.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:25.882676Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00601.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:27.566716Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00612.mpls",
+        "present": true,
+        "size": 578,
+        "mtime": "2026-10-23T13:29:26.834307Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/00800.mpls",
+        "present": true,
+        "size": 578,
+        "mtime": "2026-10-23T13:29:27.506433Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01056.mpls",
+        "present": true,
+        "size": 72074,
+        "mtime": "2026-10-23T13:29:25.903889Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01103.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:27.536608Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01104.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.762828Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01105.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.777289Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01106.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.783536Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01107.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.797282Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01108.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.811836Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01109.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:25.828962Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01111.mpls",
+        "present": true,
+        "size": 298,
+        "mtime": "2026-10-23T13:29:25.844729Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01112.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:26.849716Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01115.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.867389Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01218.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.883931Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01219.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:26.923020Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01220.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:27.056081Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01221.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:27.095360Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01222.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:27.158090Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01223.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:27.169251Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01224.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:27.325955Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01225.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:27.365955Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01226.mpls",
+        "present": true,
+        "size": 766,
+        "mtime": "2026-10-23T13:29:27.595175Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01227.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:27.615411Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01228.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:27.633252Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01229.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:27.385811Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01230.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:27.411609Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01231.mpls",
+        "present": true,
+        "size": 330,
+        "mtime": "2026-10-23T13:29:27.425975Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01232.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:27.461136Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01233.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:27.476280Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01234.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:27.494692Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01235.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:27.668684Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BACKUP/PLAYLIST/01236.mpls",
+        "present": true,
+        "size": 492,
+        "mtime": "2026-10-23T13:29:27.680801Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/00000.bdjo",
+        "present": true,
+        "size": 334,
+        "mtime": "2026-10-23T13:29:23.337309Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/00001.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:23.350652Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/00002.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:23.360231Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/00011.bdjo",
+        "present": true,
+        "size": 328,
+        "mtime": "2026-10-23T13:29:23.395700Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/12345.bdjo",
+        "present": true,
+        "size": 88,
+        "mtime": "2026-10-23T13:29:23.380765Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88888.bdjo",
+        "present": true,
+        "size": 174,
+        "mtime": "2026-10-23T13:29:23.413135Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88890.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.451529Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88891.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.467939Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88892.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.483958Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88893.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.499563Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88894.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.512055Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88895.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.529704Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88896.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.544274Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88897.bdjo",
+        "present": true,
+        "size": 200,
+        "mtime": "2026-10-23T13:29:23.423482Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88898.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.558301Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88899.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.572465Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88900.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.589921Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88901.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.604808Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88902.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.620032Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88903.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.637100Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88904.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.654123Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88905.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.669528Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88906.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.684207Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88907.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.696388Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88908.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.710375Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88909.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.724402Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88910.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.740496Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88911.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.755687Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88912.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.770663Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88914.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.782742Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88915.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.799246Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88916.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.815939Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88917.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.830862Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88918.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.843031Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88919.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.857771Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88920.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.871187Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/88921.bdjo",
+        "present": true,
+        "size": 90,
+        "mtime": "2026-10-23T13:29:23.884992Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/BDJO/89000.bdjo",
+        "present": true,
+        "size": 204,
+        "mtime": "2026-10-23T13:29:23.437825Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00028.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:22.039570Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00029.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:22.104105Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00030.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:22.128243Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00031.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.184418Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00032.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.208850Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00033.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.224639Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00034.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.242986Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00035.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.263294Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00036.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.286817Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00037.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.303435Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00038.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.319818Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00165.clpi",
+        "present": true,
+        "size": 504,
+        "mtime": "2026-10-23T13:29:21.917419Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00173.clpi",
+        "present": true,
+        "size": 704,
+        "mtime": "2026-10-23T13:29:21.951155Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00174.clpi",
+        "present": true,
+        "size": 644,
+        "mtime": "2026-10-23T13:29:21.520128Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00175.clpi",
+        "present": true,
+        "size": 628,
+        "mtime": "2026-10-23T13:29:21.534379Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00178.clpi",
+        "present": true,
+        "size": 704,
+        "mtime": "2026-10-23T13:29:22.019745Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00179.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.620022Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00180.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.624283Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00181.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.642053Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00182.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.654660Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00183.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.720924Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00184.clpi",
+        "present": true,
+        "size": 348,
+        "mtime": "2026-10-23T13:29:21.757792Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00185.clpi",
+        "present": true,
+        "size": 540,
+        "mtime": "2026-10-23T13:29:21.807112Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00186.clpi",
+        "present": true,
+        "size": 1044,
+        "mtime": "2026-10-23T13:29:22.335035Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00200.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.357160Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00203.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.375230Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00204.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.393353Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00205.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.405323Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00206.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.426455Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00207.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.439445Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00208.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.455847Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00209.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.465568Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00210.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.482184Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00211.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.499666Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00212.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.508118Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00213.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.519752Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00214.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.536728Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00215.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.552738Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00216.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.569137Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00217.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.586051Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00218.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.601606Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00219.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.616160Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00220.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.628416Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00221.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.644768Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00222.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.661030Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00223.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.674905Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00224.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.702360Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00225.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.716637Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00227.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.749916Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00228.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.766938Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00229.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.786361Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00230.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.800845Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00231.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.816150Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00232.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.833854Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00234.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.849055Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00235.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.867264Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00236.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.883632Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00237.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.897263Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00238.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.909461Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00239.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.925916Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00240.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.942179Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00241.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.956013Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00242.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.969322Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00244.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:22.987643Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00245.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:21.835803Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00246.clpi",
+        "present": true,
+        "size": 53040,
+        "mtime": "2026-10-23T13:29:23.004834Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00247.clpi",
+        "present": true,
+        "size": 528,
+        "mtime": "2026-10-23T13:29:23.032769Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00342.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:23.050884Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00344.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:23.066443Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00345.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:23.076699Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00346.clpi",
+        "present": true,
+        "size": 336,
+        "mtime": "2026-10-23T13:29:23.094877Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00347.clpi",
+        "present": true,
+        "size": 440,
+        "mtime": "2026-10-23T13:29:23.109328Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00348.clpi",
+        "present": true,
+        "size": 436,
+        "mtime": "2026-10-23T13:29:23.128238Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00349.clpi",
+        "present": true,
+        "size": 3304,
+        "mtime": "2026-10-23T13:29:23.142240Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00350.clpi",
+        "present": true,
+        "size": 4104,
+        "mtime": "2026-10-23T13:29:23.158340Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00351.clpi",
+        "present": true,
+        "size": 444,
+        "mtime": "2026-10-23T13:29:23.174690Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00352.clpi",
+        "present": true,
+        "size": 1824,
+        "mtime": "2026-10-23T13:29:23.190225Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00353.clpi",
+        "present": true,
+        "size": 1412,
+        "mtime": "2026-10-23T13:29:23.204790Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00354.clpi",
+        "present": true,
+        "size": 2588,
+        "mtime": "2026-10-23T13:29:23.218386Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00355.clpi",
+        "present": true,
+        "size": 1584,
+        "mtime": "2026-10-23T13:29:23.234947Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00356.clpi",
+        "present": true,
+        "size": 1348,
+        "mtime": "2026-10-23T13:29:23.250983Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/CLIPINF/00357.clpi",
+        "present": true,
+        "size": 4652,
+        "mtime": "2026-10-23T13:29:23.265097Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00000.jar",
+        "present": true,
+        "size": 2884267,
+        "mtime": "2026-10-23T13:29:23.912823Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888.jar",
+        "present": true,
+        "size": 126458,
+        "mtime": "2026-10-23T13:29:23.965873Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88897.jar",
+        "present": true,
+        "size": 125296,
+        "mtime": "2026-10-23T13:29:23.991057Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000.jar",
+        "present": true,
+        "size": 306391,
+        "mtime": "2026-10-23T13:29:24.019500Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89999.jar",
+        "present": true,
+        "size": 169230,
+        "mtime": "2026-10-23T13:29:23.938446Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/activate.bdmv",
+        "present": true,
+        "size": 7196,
+        "mtime": "2026-10-23T13:29:24.487326Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/background.jpg",
+        "present": true,
+        "size": 117507,
+        "mtime": "2026-10-23T13:29:24.512094Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/bluray_project.bin",
+        "present": true,
+        "size": 314893,
+        "mtime": "2026-10-23T13:29:24.530359Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/common_composite_1.png",
+        "present": true,
+        "size": 3198810,
+        "mtime": "2026-10-23T13:29:24.625321Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/common_composite_2.png",
+        "present": true,
+        "size": 1868287,
+        "mtime": "2026-10-23T13:29:24.680180Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/config.xml",
+        "present": true,
+        "size": 163,
+        "mtime": "2026-10-23T13:29:24.688666Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/loader.png",
+        "present": true,
+        "size": 214748,
+        "mtime": "2026-10-23T13:29:24.704267Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/projectsettings.xml",
+        "present": true,
+        "size": 4212,
+        "mtime": "2026-10-23T13:29:24.719938Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/resources.xml",
+        "present": true,
+        "size": 18604,
+        "mtime": "2026-10-23T13:29:24.739696Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/select.bdmv",
+        "present": true,
+        "size": 7196,
+        "mtime": "2026-10-23T13:29:24.750328Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/timecode_fontstrip_altresource.txt",
+        "present": true,
+        "size": 507,
+        "mtime": "2026-10-23T13:29:24.769473Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/timecode_fontstrip_altshift.txt",
+        "present": true,
+        "size": 59,
+        "mtime": "2026-10-23T13:29:24.785831Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00001/title.properties",
+        "present": true,
+        "size": 145,
+        "mtime": "2026-10-23T13:29:24.803327Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/00020/analytics.properties",
+        "present": true,
+        "size": 19,
+        "mtime": "2026-10-23T13:29:24.815828Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/10000/bdlive.properties",
+        "present": true,
+        "size": 165,
+        "mtime": "2026-10-23T13:29:24.843060Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/LoadingComposite1.png",
+        "present": true,
+        "size": 124726,
+        "mtime": "2026-10-23T13:29:24.917839Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/boot.properties",
+        "present": true,
+        "size": 45,
+        "mtime": "2026-10-23T13:29:24.856044Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/disc.properties",
+        "present": true,
+        "size": 1134,
+        "mtime": "2026-10-23T13:29:24.883291Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/loading.xml",
+        "present": true,
+        "size": 5262,
+        "mtime": "2026-10-23T13:29:24.898766Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/logger.properties",
+        "present": true,
+        "size": 163,
+        "mtime": "2026-10-23T13:29:24.943011Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/88888/update.properties",
+        "present": true,
+        "size": 15,
+        "mtime": "2026-10-23T13:29:24.955153Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000/ResumeDiscComposite1.png",
+        "present": true,
+        "size": 89339,
+        "mtime": "2026-10-23T13:29:24.996823Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000/loadingAnimation.xml",
+        "present": true,
+        "size": 5262,
+        "mtime": "2026-10-23T13:29:24.971237Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000/preroll.properties",
+        "present": true,
+        "size": 9616,
+        "mtime": "2026-10-23T13:29:24.989197Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89000/update.properties",
+        "present": true,
+        "size": 34,
+        "mtime": "2026-10-23T13:29:25.009268Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/TickerImageComposite1.png",
+        "present": true,
+        "size": 575220,
+        "mtime": "2026-10-23T13:29:25.069628Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/TickerPopInComposite1.png",
+        "present": true,
+        "size": 584348,
+        "mtime": "2026-10-23T13:29:25.090390Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/UniTicker_FuturaHvy_27pt.png",
+        "present": true,
+        "size": 18359,
+        "mtime": "2026-10-23T13:29:25.113448Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/onDiscProfile1.xml",
+        "present": true,
+        "size": 2921,
+        "mtime": "2026-10-23T13:29:25.034054Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/onDiscProfile1_1.xml",
+        "present": true,
+        "size": 2917,
+        "mtime": "2026-10-23T13:29:25.045586Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/onDiscProfile2.xml",
+        "present": true,
+        "size": 2887,
+        "mtime": "2026-10-23T13:29:25.054861Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/JAR/89011/widget.properties",
+        "present": true,
+        "size": 345,
+        "mtime": "2026-10-23T13:29:25.129844Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/DL/DA_jacket_LRG_v2.jpg",
+        "present": true,
+        "size": 48132,
+        "mtime": "2026-10-23T13:29:23.285170Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/DL/DA_jacket_SML_v2.jpg",
+        "present": true,
+        "size": 23854,
+        "mtime": "2026-10-23T13:29:23.307202Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/META/DL/bdmt_eng.xml",
+        "present": true,
+        "size": 488,
+        "mtime": "2026-10-23T13:29:23.271613Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00003.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:21.266069Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00010.mpls",
+        "present": true,
+        "size": 5434,
+        "mtime": "2026-10-23T13:29:20.349978Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00036.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:20.184612Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00037.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:20.198572Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00038.mpls",
+        "present": true,
+        "size": 314,
+        "mtime": "2026-10-23T13:29:20.214777Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00039.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.225586Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00040.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.243050Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00041.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.257943Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00042.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.274995Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00043.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.290011Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00044.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.305090Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00045.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.317189Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00046.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.333350Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00047.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.365936Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00048.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.566125Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00049.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.415519Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00050.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.457765Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00051.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.383590Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00052.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.398405Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00053.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.445630Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00054.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.473910Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00055.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.490191Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00056.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.507570Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00057.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.522725Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00058.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.537539Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00059.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.549526Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00060.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.582352Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00061.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.597732Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00062.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.614260Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00063.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.431090Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00064.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.631970Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00065.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.647026Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00066.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.662112Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00067.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.674061Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00068.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.686588Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00069.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.701070Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00070.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.718211Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00071.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.750874Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00072.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.725070Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00073.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.738401Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00074.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.767026Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00075.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.775206Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00076.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.788697Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00077.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.806127Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00078.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.822922Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00079.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.839176Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00080.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.856013Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00081.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.871817Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00082.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.887584Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00083.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.903760Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00084.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.919232Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00085.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.936445Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00086.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.949344Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00100.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:20.125861Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00149.mpls",
+        "present": true,
+        "size": 57770,
+        "mtime": "2026-10-23T13:29:21.234247Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00152.mpls",
+        "present": true,
+        "size": 72074,
+        "mtime": "2026-10-23T13:29:20.171689Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00156.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:19.987617Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00157.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.003153Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00600.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:20.138721Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00601.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:21.280677Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00612.mpls",
+        "present": true,
+        "size": 578,
+        "mtime": "2026-10-23T13:29:20.984097Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/00800.mpls",
+        "present": true,
+        "size": 578,
+        "mtime": "2026-10-23T13:29:21.218948Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01056.mpls",
+        "present": true,
+        "size": 72074,
+        "mtime": "2026-10-23T13:29:20.155998Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01103.mpls",
+        "present": true,
+        "size": 184,
+        "mtime": "2026-10-23T13:29:21.250558Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01104.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.011764Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01105.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.033686Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01106.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.046916Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01107.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.064119Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01108.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.079020Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01109.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.095724Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01111.mpls",
+        "present": true,
+        "size": 298,
+        "mtime": "2026-10-23T13:29:20.111283Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01112.mpls",
+        "present": true,
+        "size": 170,
+        "mtime": "2026-10-23T13:29:20.998040Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01115.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:21.005471Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01218.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:21.019592Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01219.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:21.025994Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01220.mpls",
+        "present": true,
+        "size": 234,
+        "mtime": "2026-10-23T13:29:21.039695Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01221.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:21.062492Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01222.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:21.078360Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01223.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:21.084359Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01224.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:21.098434Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01225.mpls",
+        "present": true,
+        "size": 218,
+        "mtime": "2026-10-23T13:29:21.107279Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01226.mpls",
+        "present": true,
+        "size": 766,
+        "mtime": "2026-10-23T13:29:21.286535Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01227.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:21.300764Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01228.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:21.315846Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01229.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:21.130125Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01230.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:21.146570Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01231.mpls",
+        "present": true,
+        "size": 330,
+        "mtime": "2026-10-23T13:29:21.160192Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01232.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:21.173559Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01233.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:21.190315Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01234.mpls",
+        "present": true,
+        "size": 232,
+        "mtime": "2026-10-23T13:29:21.206345Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01235.mpls",
+        "present": true,
+        "size": 362,
+        "mtime": "2026-10-23T13:29:21.329381Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/PLAYLIST/01236.mpls",
+        "present": true,
+        "size": 492,
+        "mtime": "2026-10-23T13:29:21.343816Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00028.m2ts",
+        "present": true,
+        "size": 577536,
+        "mtime": "2026-10-23T13:32:54.408147Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00029.m2ts",
+        "present": true,
+        "size": 608256,
+        "mtime": "2026-10-23T13:32:54.509916Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00030.m2ts",
+        "present": true,
+        "size": 608256,
+        "mtime": "2026-10-23T13:32:53.988023Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00031.m2ts",
+        "present": true,
+        "size": 276480,
+        "mtime": "2026-10-23T13:32:54.123442Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00032.m2ts",
+        "present": true,
+        "size": 276480,
+        "mtime": "2026-10-23T13:32:54.622448Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00033.m2ts",
+        "present": true,
+        "size": 288768,
+        "mtime": "2026-10-23T13:32:55.087679Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00034.m2ts",
+        "present": true,
+        "size": 135168,
+        "mtime": "2026-10-23T13:32:55.175817Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00035.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:54.749482Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00036.m2ts",
+        "present": true,
+        "size": 190464,
+        "mtime": "2026-10-23T13:32:54.993916Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00037.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:18.498649Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00038.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:19.682742Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00165.m2ts",
+        "present": true,
+        "size": 63571968,
+        "mtime": "2026-10-23T13:33:19.220027Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00173.m2ts",
+        "present": true,
+        "size": 188233728,
+        "mtime": "2026-10-23T13:32:25.971720Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00174.m2ts",
+        "present": true,
+        "size": 131997696,
+        "mtime": "2026-10-23T13:30:25.399888Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00175.m2ts",
+        "present": true,
+        "size": 127598592,
+        "mtime": "2026-10-23T13:31:11.924010Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00178.m2ts",
+        "present": true,
+        "size": 188233728,
+        "mtime": "2026-10-23T13:34:31.988253Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00179.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:55.485925Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00180.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:55.564556Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00181.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:55.255371Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00182.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:55.342084Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00183.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:32:55.815573Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00184.m2ts",
+        "present": true,
+        "size": 165888,
+        "mtime": "2026-10-23T13:33:18.286709Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00185.m2ts",
+        "present": true,
+        "size": 264192,
+        "mtime": "2026-10-23T13:33:18.408069Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00186.m2ts",
+        "present": true,
+        "size": 10948608,
+        "mtime": "2026-10-23T13:33:23.904098Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00200.m2ts",
+        "present": true,
+        "size": 122880,
+        "mtime": "2026-10-23T13:33:19.515650Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00203.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:19.614535Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00204.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:33:23.996039Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00205.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:24.305634Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00206.m2ts",
+        "present": true,
+        "size": 129024,
+        "mtime": "2026-10-23T13:33:24.383529Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00207.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:33:24.110476Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00208.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:33:24.194886Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00209.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:33:18.650856Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00210.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:33:18.729142Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00211.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:33:19.030617Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00212.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:19.323606Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00213.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:33:19.438277Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00214.m2ts",
+        "present": true,
+        "size": 92160,
+        "mtime": "2026-10-23T13:33:19.106915Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00215.m2ts",
+        "present": true,
+        "size": 190464,
+        "mtime": "2026-10-23T13:33:19.242542Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00216.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:33:18.878358Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00217.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:33:18.805849Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00218.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:32:53.879930Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00219.m2ts",
+        "present": true,
+        "size": 92160,
+        "mtime": "2026-10-23T13:31:12.391248Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00220.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:31:12.549611Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00221.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:31:12.313643Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00222.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:31:11.993427Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00223.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:31:12.074175Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00224.m2ts",
+        "present": true,
+        "size": 92160,
+        "mtime": "2026-10-23T13:31:12.975970Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00225.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:31:13.053919Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00227.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:31:12.821280Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00228.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:31:12.628243Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00229.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:31:12.729722Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00230.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:31:11.322325Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00231.m2ts",
+        "present": true,
+        "size": 141312,
+        "mtime": "2026-10-23T13:31:11.411966Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00232.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:31:11.233474Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00234.m2ts",
+        "present": true,
+        "size": 92160,
+        "mtime": "2026-10-23T13:31:11.017622Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00235.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:31:11.120737Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00236.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:31:11.784301Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00237.m2ts",
+        "present": true,
+        "size": 110592,
+        "mtime": "2026-10-23T13:31:11.894218Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00238.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:31:11.694156Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00239.m2ts",
+        "present": true,
+        "size": 122880,
+        "mtime": "2026-10-23T13:31:11.493987Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00240.m2ts",
+        "present": true,
+        "size": 98304,
+        "mtime": "2026-10-23T13:31:11.580412Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00241.m2ts",
+        "present": true,
+        "size": 116736,
+        "mtime": "2026-10-23T13:32:49.962757Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00242.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:32:50.107402Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00244.m2ts",
+        "present": true,
+        "size": 104448,
+        "mtime": "2026-10-23T13:32:49.886499Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00245.m2ts",
+        "present": true,
+        "size": 1554432,
+        "mtime": "2026-10-23T13:32:55.969042Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00246.m2ts",
+        "present": true,
+        "size": 38952824832,
+        "mtime": "2026-10-23T17:40:00.439530Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00247.m2ts",
+        "present": true,
+        "size": 69341184,
+        "mtime": "2026-10-23T13:32:50.740108Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00342.m2ts",
+        "present": true,
+        "size": 356352,
+        "mtime": "2026-10-23T13:32:52.866100Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00344.m2ts",
+        "present": true,
+        "size": 1941504,
+        "mtime": "2026-10-23T13:32:53.729562Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00345.m2ts",
+        "present": true,
+        "size": 1941504,
+        "mtime": "2026-10-23T13:32:52.723191Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00346.m2ts",
+        "present": true,
+        "size": 1941504,
+        "mtime": "2026-10-23T13:32:50.953478Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00347.m2ts",
+        "present": true,
+        "size": 2224128,
+        "mtime": "2026-10-23T13:32:51.827580Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00348.m2ts",
+        "present": true,
+        "size": 1880064,
+        "mtime": "2026-10-23T13:31:15.471384Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00349.m2ts",
+        "present": true,
+        "size": 1185036288,
+        "mtime": "2026-10-23T13:57:31.060048Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00350.m2ts",
+        "present": true,
+        "size": 1505734656,
+        "mtime": "2026-10-23T14:06:35.316178Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00351.m2ts",
+        "present": true,
+        "size": 3139584,
+        "mtime": "2026-10-23T13:31:14.403164Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00352.m2ts",
+        "present": true,
+        "size": 525533184,
+        "mtime": "2026-10-23T13:44:58.483608Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00353.m2ts",
+        "present": true,
+        "size": 363730944,
+        "mtime": "2026-10-23T13:39:00.276046Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00354.m2ts",
+        "present": true,
+        "size": 891617280,
+        "mtime": "2026-10-23T13:50:26.163678Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00355.m2ts",
+        "present": true,
+        "size": 448628736,
+        "mtime": "2026-10-23T13:41:46.579896Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00356.m2ts",
+        "present": true,
+        "size": 359276544,
+        "mtime": "2026-10-23T13:36:42.803655Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/BDMV/STREAM/00357.m2ts",
+        "present": true,
+        "size": 1634813952,
+        "mtime": "2026-10-23T14:16:38.643726Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/app.discroot.crt",
+        "present": true,
+        "size": 952,
+        "mtime": "2026-10-23T13:29:24.336720Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/bu.discroot.crt",
+        "present": true,
+        "size": 952,
+        "mtime": "2026-10-23T13:29:24.366875Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/id.bdmv",
+        "present": true,
+        "size": 104,
+        "mtime": "2026-10-23T13:29:24.306669Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/online.crl",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.427076Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/online.crt",
+        "present": true,
+        "size": 848,
+        "mtime": "2026-10-23T13:29:24.393158Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/online.sig",
+        "present": true,
+        "size": 296,
+        "mtime": "2026-10-23T13:29:24.457207Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/app.discroot.crt",
+        "present": true,
+        "size": 952,
+        "mtime": "2026-10-23T13:29:24.350157Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/bu.discroot.crt",
+        "present": true,
+        "size": 952,
+        "mtime": "2026-10-23T13:29:24.382222Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/id.bdmv",
+        "present": true,
+        "size": 104,
+        "mtime": "2026-10-23T13:29:24.323087Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/online.crl",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.442083Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/online.crt",
+        "present": true,
+        "size": 848,
+        "mtime": "2026-10-23T13:29:24.409481Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE/BACKUP/online.sig",
+        "present": true,
+        "size": 296,
+        "mtime": "2026-10-23T13:29:24.469101Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/discattd.dat",
+        "present": true,
+        "size": 270,
+        "mtime": "2026-10-23T13:29:20.823641Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00001.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.185823Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00002.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.199006Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00003.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.215170Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00004.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.230944Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00005.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.242735Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00006.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.256477Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/CPSUnit00007.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:24.273370Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/Content000.cer",
+        "present": true,
+        "size": 256,
+        "mtime": "2026-10-23T13:29:24.139286Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/Content001.cer",
+        "present": true,
+        "size": 496,
+        "mtime": "2026-10-23T13:29:34.629894Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/ContentHash000.tbl",
+        "present": true,
+        "size": 964492,
+        "mtime": "2026-10-23T13:29:24.162889Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/ContentHash001.tbl",
+        "present": true,
+        "size": 934580,
+        "mtime": "2026-10-23T13:29:34.762832Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/ContentRevocation.lst",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:24.093496Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/MKB_RO.inf",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:24.056848Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/MKB_RW.inf",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:24.075721Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/Unit_Key_RO.inf",
+        "present": true,
+        "size": 65536,
+        "mtime": "2026-10-23T13:29:24.118883Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/mcmf.xml",
+        "present": true,
+        "size": 14735,
+        "mtime": "2026-10-23T13:29:24.292794Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00001.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.067968Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00002.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.081229Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00003.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.096519Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00004.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.141499Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00005.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.154825Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00006.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.173104Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/CPSUnit00007.cci",
+        "present": true,
+        "size": 2048,
+        "mtime": "2026-10-23T13:29:29.186488Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/Content000.cer",
+        "present": true,
+        "size": 256,
+        "mtime": "2026-10-23T13:29:29.021140Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/Content001.cer",
+        "present": true,
+        "size": 496,
+        "mtime": "2026-10-23T13:29:31.865095Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/ContentHash000.tbl",
+        "present": true,
+        "size": 964492,
+        "mtime": "2026-10-23T13:29:29.046032Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/ContentHash001.tbl",
+        "present": true,
+        "size": 934580,
+        "mtime": "2026-10-23T13:29:31.916556Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/ContentRevocation.lst",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:28.956051Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/MKB_RO.inf",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:28.908318Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/MKB_RW.inf",
+        "present": true,
+        "size": 1048576,
+        "mtime": "2026-10-23T13:29:28.934689Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/Unit_Key_RO.inf",
+        "present": true,
+        "size": 65536,
+        "mtime": "2026-10-23T13:29:28.993245Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/AACS/DUPLICATE/mcmf.xml",
+        "present": true,
+        "size": 14735,
+        "mtime": "2026-10-23T13:29:29.203226Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00028.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:55.447606Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00029.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:55.539625Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00030.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:54.995644Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00031.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:55.155564Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00032.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:55.635575Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00033.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.115619Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00034.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.179652Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00035.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:55.763606Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00036.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.019788Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00037.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.507588Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00038.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.691587Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00165.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.219653Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00173.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:25.972040Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00174.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:30:25.395683Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00175.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:11.923657Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00178.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:34:31.987787Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00179.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.499635Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00180.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.595781Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00181.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.275670Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00182.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.371690Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00183.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.851662Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00184.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.315568Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00185.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.443577Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00186.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:24.916045Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00200.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.531586Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00203.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.627624Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00204.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:25.012001Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00205.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:25.331658Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00206.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:25.395641Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00207.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:25.139672Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00208.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:25.203665Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00209.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.667990Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00210.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.764143Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00211.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.051700Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00212.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.339700Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00213.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.468360Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00214.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.115658Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00215.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:20.275644Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00216.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.891644Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00217.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:33:19.827684Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00218.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:54.899645Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00219.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.427645Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00220.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.556010Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00221.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.331722Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00222.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.011869Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00223.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.107906Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00224.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:14.003683Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00225.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:14.067683Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00227.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.844038Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00228.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.651636Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00229.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:13.751711Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00230.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.339634Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00231.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.435647Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00232.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.243635Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00234.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.051619Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00235.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.147629Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00236.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.819673Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00237.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.919667Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00238.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.723638Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00239.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.499934Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00240.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:12.599602Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00241.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:50.999647Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00242.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:51.123652Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00244.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:50.903682Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00245.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:56.979655Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00246.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T17:40:00.467499Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00247.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:50.739693Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00342.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:53.875879Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00344.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:54.743625Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00345.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:53.747834Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00346.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:51.987672Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00347.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:32:52.851850Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00348.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:16.499652Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00349.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:57:31.059659Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00350.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T14:06:35.315732Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00351.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:31:15.411949Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00352.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:44:58.483929Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00353.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:39:00.275657Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00354.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:50:26.227608Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00355.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:41:46.579528Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00356.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T13:36:42.835596Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV/CMAP/00357.cmap",
+        "present": true,
+        "size": 16,
+        "mtime": "2026-10-23T14:16:38.739756Z"
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.ignore",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.nomedia",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Downton Abbey (2019).mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Play All.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/'Downton Abbey' Series Recap.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/BDMV",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/CERTIFICATE",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/MAKEMKV",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/movie.nfo",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/poster.jpg",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/fanart.jpg",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearlogo.png",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearart.png",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/landscape.jpg",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/disc.png",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/disc.json",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/filing-arm-79-179276153586.json",
+        "present": false,
+        "size": null,
+        "mtime": null
+      }
+    ],
+    "thediscdb": {
+      "6586016A6669180E10B1667F1F636F18": {
+        "data": {
+          "mediaItems": {
+            "nodes": [
+              {
+                "title": "Downton Abbey",
+                "year": 2019,
+                "externalids": {
+                  "tmdb": "535544",
+                  "imdb": "tt6398184"
+                },
+                "releases": [
+                  {
+                    "slug": "2019-blu-ray-dvd-digital-code",
+                    "discs": [
+                      {
+                        "slug": "disc01",
+                        "contentHash": "6586016A6669180E10B1667F1F636F18",
+                        "titles": [
+                          {
+                            "sourceFile": "00036.mpls",
+                            "duration": "0:00:14",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00037.mpls",
+                            "duration": "0:00:14",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00038.mpls",
+                            "duration": "0:00:14",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00010.mpls",
+                            "duration": "0:05:30",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00612.mpls",
+                            "duration": "2:01:43",
+                            "item": {
+                              "title": "Downton Abbey (2019)",
+                              "type": "MainMovie"
+                            }
+                          },
+                          {
+                            "sourceFile": "01231.mpls",
+                            "duration": "0:05:33",
+                            "item": {
+                              "title": "Deleted Scenes",
+                              "type": "DeletedScene"
+                            }
+                          },
+                          {
+                            "sourceFile": "00149.mpls",
+                            "duration": "0:01:31",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "01226.mpls",
+                            "duration": "0:16:54",
+                            "item": {
+                              "title": "Play All",
+                              "type": "Extra"
+                            }
+                          },
+                          {
+                            "sourceFile": "01227.mpls",
+                            "duration": "0:07:26",
+                            "item": {
+                              "title": "Upstairs Cast",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "01228.mpls",
+                            "duration": "0:09:26",
+                            "item": {
+                              "title": "Downstairs Cast",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "01235.mpls",
+                            "duration": "0:07:25",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "01236.mpls",
+                            "duration": "0:09:29",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00174.m2ts",
+                            "duration": "0:00:46",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00175.m2ts",
+                            "duration": "0:00:45",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00179.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00180.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00181.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00182.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00183.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00184.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00185.m2ts",
+                            "duration": "0:00:01",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00165.m2ts",
+                            "duration": "0:00:25",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00173.m2ts",
+                            "duration": "0:01:00",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00178.m2ts",
+                            "duration": "0:01:00",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00247.m2ts",
+                            "duration": "0:00:29",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00347.m2ts",
+                            "duration": "0:00:03",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00348.m2ts",
+                            "duration": "0:00:02",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00349.m2ts",
+                            "duration": "0:07:22",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00350.m2ts",
+                            "duration": "0:09:22",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00351.m2ts",
+                            "duration": "0:00:04",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "00352.m2ts",
+                            "duration": "0:03:15",
+                            "item": {
+                              "title": "The Royal Visit",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "00353.m2ts",
+                            "duration": "0:02:15",
+                            "item": {
+                              "title": "True to the Twenties",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "00355.m2ts",
+                            "duration": "0:02:47",
+                            "item": {
+                              "title": "Welcome to Downton Abbey",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "00356.m2ts",
+                            "duration": "0:02:14",
+                            "item": {
+                              "title": "The Brilliance of Julian Fellowes",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "00357.m2ts",
+                            "duration": "0:10:09",
+                            "item": {
+                              "title": "\"Downton Abbey\" Series Recap",
+                              "type": "Featurette"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -71,6 +71,15 @@
           },
           "title": "Paths",
           "type": "array"
+        },
+        "thediscdb": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "description": "TheDiscDB's reply for the disc, trimmed, by content hash, as its client records it. Left out: not asked, the disc having no content hash.",
+          "title": "Thediscdb",
+          "type": "object"
         }
       },
       "required": [
@@ -113,6 +122,33 @@
       "title": "Claim",
       "type": "object"
     },
+    "Clip": {
+      "description": "One play item of a Blu-ray playlist: a clip between two times.",
+      "properties": {
+        "clip": {
+          "description": "Its number, which names its `.m2ts`.",
+          "title": "Clip",
+          "type": "string"
+        },
+        "start": {
+          "description": "Its in time, in the clip's 45 kHz ticks.",
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "description": "Its out time, in the clip's 45 kHz ticks.",
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clip",
+        "start",
+        "end"
+      ],
+      "title": "Clip",
+      "type": "object"
+    },
     "Completed": {
       "properties": {
         "folder": {
@@ -123,6 +159,32 @@
         "folder"
       ],
       "title": "Completed",
+      "type": "object"
+    },
+    "DeleteFile": {
+      "additionalProperties": false,
+      "description": "A file a leftover: superseded by what the filing writes, as a raw\nfolder's `arm-job.json` is by `disc.json`. Its size and modification time\nare in the basis, so one changed since planning isn't deleted.",
+      "properties": {
+        "op": {
+          "const": "delete_file",
+          "default": "delete_file",
+          "title": "Op",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "reason"
+      ],
+      "title": "DeleteFile",
       "type": "object"
     },
     "DeleteFolder": {
@@ -689,6 +751,7 @@
           "items": {
             "discriminator": {
               "mapping": {
+                "delete_file": "#/$defs/DeleteFile",
                 "delete_folder": "#/$defs/DeleteFolder",
                 "edit": "#/$defs/Edit",
                 "make_folder": "#/$defs/MakeFolder",
@@ -709,6 +772,9 @@
               },
               {
                 "$ref": "#/$defs/Write"
+              },
+              {
+                "$ref": "#/$defs/DeleteFile"
               },
               {
                 "$ref": "#/$defs/DeleteFolder"
@@ -744,6 +810,49 @@
         "basis"
       ],
       "title": "Plan",
+      "type": "object"
+    },
+    "Playlist": {
+      "description": "A Blu-ray backup's playlist, a disc title, as `analysis.bluray` reads\nit: what it plays, and how long its transcode comes out.",
+      "properties": {
+        "playlist": {
+          "description": "Its file name in `BDMV/PLAYLIST/`.",
+          "title": "Playlist",
+          "type": "string"
+        },
+        "seconds": {
+          "description": "Its length, its play items' summed.",
+          "title": "Seconds",
+          "type": "number"
+        },
+        "handbrake_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The length HandBrake's transcode of it comes out at (`Playlist.handbrake_duration`). Null: a clip it plays has no `.clpi`, so it can't be predicted.",
+          "title": "Handbrake Seconds"
+        },
+        "clips": {
+          "description": "Its play items, in play order.",
+          "items": {
+            "$ref": "#/$defs/Clip"
+          },
+          "title": "Clips",
+          "type": "array"
+        }
+      },
+      "required": [
+        "playlist",
+        "seconds",
+        "handbrake_seconds",
+        "clips"
+      ],
+      "title": "Playlist",
       "type": "object"
     },
     "Raw": {
@@ -816,6 +925,35 @@
           "default": null,
           "description": "Why the content hash couldn't be computed.",
           "title": "Error"
+        },
+        "playlists": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Playlist"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A Blu-ray backup's playlists, in name order. Null: not a Blu-ray backup, or not read, and `playlists_error` says why.",
+          "title": "Playlists"
+        },
+        "playlists_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why a Blu-ray backup's playlists weren't read.",
+          "title": "Playlists Error"
         }
       },
       "title": "RawDisc",
@@ -941,6 +1079,15 @@
           },
           "title": "Fanart",
           "type": "object"
+        },
+        "thediscdb": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "description": "TheDiscDB's, trimmed, by content hash, as a case's `thediscdb.json` holds it and the plan's basis does. Empty: not asked, the disc having no content hash.",
+          "title": "Thediscdb",
+          "type": "object"
         }
       },
       "required": [
@@ -962,9 +1109,11 @@
         "tmdb record",
         "runtime",
         "extras",
+        "labels",
         "matroska",
         "subtitles",
         "disc identity",
+        "thediscdb",
         "raw copy",
         "raw folder",
         "pairing",
@@ -1354,7 +1503,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "One filing, in its disc's folder beside `disc.json`: what the executor\nwas given and what each operation did. Written once, when the filing has\nfinished or stopped, and never rewritten. With `disc.json` it is what\nundoing a misfile, or making it a regression fixture, reads.\n\nIt holds everything the plan was made from, as it was then, so a misfile\ncan be replayed exactly, as a case in `tests/fixtures/`: the manifest, the\nanalysis of the job's files before they moved, and the providers' replies,\nwhich change over time and can't be asked again as they were.",
+  "description": "One filing, in its disc's folder beside `disc.json`: what the executor\nwas given and what each operation did. Written once, when the filing has\nfinished or stopped, and never rewritten. With `disc.json` it is what\nundoing a misfile, or making it a regression fixture, reads.\n\nIt holds everything the plan was made from, as it was then, so a misfile\ncan be replayed exactly, as a case in `tests/fixtures/`: the manifest, the\nanalysis of the job's files before they moved, and the providers' replies,\nwhich change over time and can't be asked again as they were. TheDiscDB's\nis the plan's basis's, as planning was given it.",
   "properties": {
     "schema": {
       "const": 1,
@@ -1402,7 +1551,7 @@
     },
     "replies": {
       "$ref": "#/$defs/Replies",
-      "description": "TMDB's and fanart.tv's, trimmed, by request, as a case's `tmdb.json` and `fanart.json` hold them."
+      "description": "TMDB's, fanart.tv's and TheDiscDB's, trimmed, as a case's `tmdb.json`, `fanart.json` and `thediscdb.json` hold them."
     },
     "plan": {
       "$ref": "#/$defs/Plan"

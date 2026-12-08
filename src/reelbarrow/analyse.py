@@ -7,7 +7,10 @@ and modification time, which a plan's basis records; a video's length and
 chapter starts, which identify the feature and pair it with its raw source;
 for a completed folder's videos, each subtitle track's flags and events,
 which tell a full track wrongly forced from a forced-only one; and for a raw
-folder holding a disc's structure, the disc's content hash, its identity.
+folder holding a disc's structure, the disc's content hash, its identity,
+and for a Blu-ray backup each playlist's clips and predicted transcode
+length, which pair a transcode with its playlist and find its TheDiscDB
+label.
 Each new rule that reads more adds a field here, and the case that needs it
 captures it. It identifies nothing and plans nothing, and writes no files.
 """
@@ -21,7 +24,7 @@ from typing import Annotated, Literal, Self
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from reelbarrow import intake
-from reelbarrow.analysis import content_hash
+from reelbarrow.analysis import bluray, content_hash
 from reelbarrow.analysis.probe import probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawFound, RawIndex
@@ -86,6 +89,28 @@ class Folder(Entry):
     files: list[File] = Field(description="Every file under it, at any depth.")
 
 
+class Clip(Model):
+    """One play item of a Blu-ray playlist: a clip between two times."""
+
+    clip: str = Field(description="Its number, which names its `.m2ts`.")
+    start: int = Field(description="Its in time, in the clip's 45 kHz ticks.")
+    end: int = Field(description="Its out time, in the clip's 45 kHz ticks.")
+
+
+class Playlist(Model):
+    """A Blu-ray backup's playlist, a disc title, as `analysis.bluray` reads
+    it: what it plays, and how long its transcode comes out."""
+
+    playlist: str = Field(description="Its file name in `BDMV/PLAYLIST/`.")
+    seconds: float = Field(description="Its length, its play items' summed.")
+    handbrake_seconds: float | None = Field(
+        description="The length HandBrake's transcode of it comes out at "
+        "(`Playlist.handbrake_duration`). Null: a clip it plays has no "
+        "`.clpi`, so it can't be predicted."
+    )
+    clips: list[Clip] = Field(description="Its play items, in play order.")
+
+
 class RawDisc(Model):
     """The disc a raw folder holds, as its structure identifies it."""
 
@@ -97,11 +122,21 @@ class RawDisc(Model):
     error: str | None = Field(
         default=None, description="Why the content hash couldn't be computed."
     )
+    playlists: list[Playlist] | None = Field(
+        default=None,
+        description="A Blu-ray backup's playlists, in name order. Null: not a "
+        "Blu-ray backup, or not read, and `playlists_error` says why.",
+    )
+    playlists_error: str | None = Field(
+        default=None, description="Why a Blu-ray backup's playlists weren't read."
+    )
 
     @model_validator(mode="after")
     def _hash_or_why_not(self) -> Self:
         if (self.content_hash is None) == (self.error is None):
             raise ValueError("a raw disc has its content hash or an error, one")
+        if self.playlists is not None and self.playlists_error is not None:
+            raise ValueError("a raw disc's playlists or why not, not both")
         return self
 
 
@@ -209,6 +244,14 @@ def disc(video_root: Path, folder: Folder) -> RawDisc | None:
     # structure, and an image beside it is no other disc's.
     if (root / "BDMV").is_dir():
         compute = partial(content_hash.bluray, root)
+        try:
+            found = RawDisc(content_hash=compute())
+        except (AnalysisError, OSError) as error:
+            found = RawDisc(error=str(error))
+        try:
+            return found.model_copy(update={"playlists": playlists(root)})
+        except (AnalysisError, OSError) as error:
+            return found.model_copy(update={"playlists_error": str(error)})
     elif (root / "VIDEO_TS").is_dir():
         compute = partial(content_hash.video_ts, root)
     elif len(images) == 1:
@@ -223,6 +266,29 @@ def disc(video_root: Path, folder: Folder) -> RawDisc | None:
         return RawDisc(content_hash=compute())
     except (AnalysisError, OSError) as error:
         return RawDisc(error=str(error))
+
+
+def playlists(root: Path) -> list[Playlist]:
+    """A Blu-ray backup's playlists, given the folder holding its `BDMV/`."""
+    clips = bluray.clips(root)
+    found = []
+    for playlist in bluray.playlists(root):
+        try:
+            predicted: float | None = playlist.handbrake_duration(clips)
+        except AnalysisError:
+            predicted = None
+        found.append(
+            Playlist(
+                playlist=playlist.playlist,
+                seconds=round(playlist.duration, 6),
+                handbrake_seconds=None if predicted is None else round(predicted, 6),
+                clips=[
+                    Clip(clip=str(item.source), start=item.start, end=item.end)
+                    for item in playlist.items
+                ],
+            )
+        )
+    return found
 
 
 def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:

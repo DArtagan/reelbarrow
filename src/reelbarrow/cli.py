@@ -140,16 +140,19 @@ def _missing(*names: str) -> int:
     return 2
 
 
-def _planned(settings, tmdb, path: Path | None, as_json: bool):
+def _planned(settings, tmdb, thediscdb, path: Path | None, as_json: bool):
     """Each manifest's plan, as (manifest, analysis, plan, the TMDB client it
     was planned with); None for one that couldn't be planned, which is
-    reported here. `tmdb` makes a client."""
+    reported here. `tmdb` makes a client; `thediscdb` is the one client
+    TheDiscDB is asked through, its replies kept in each plan's basis."""
     from pydantic import ValidationError
 
     from reelbarrow import intake, plan
     from reelbarrow.analyse import analyse
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
+    from reelbarrow.stages.join import content_hash
+    from reelbarrow.thediscdb import TheDiscDbError
     from reelbarrow.tmdb import TmdbError
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
@@ -170,8 +173,22 @@ def _planned(settings, tmdb, path: Path | None, as_json: bool):
         unit_tmdb = tmdb()
         try:
             analysis = analyse(job, settings.video_root, index)
-            made = plan.plan(job, analysis, unit_tmdb, library, movies=settings.movies)
-        except TmdbError as error:
+            # Asked before planning, as a gatherer asks: the planner reads the
+            # answer and asks nothing itself.
+            replies = {}
+            disc = content_hash(job, analysis)
+            if disc is not None:
+                thediscdb.disc(disc)
+                replies = {disc: thediscdb.recorded[disc]}
+            made = plan.plan(
+                job,
+                analysis,
+                unit_tmdb,
+                library,
+                movies=settings.movies,
+                thediscdb=replies,
+            )
+        except (TmdbError, TheDiscDbError) as error:
             print(f"{job.source} {job.id}: {error}", file=sys.stderr)
             yield None
             continue
@@ -181,6 +198,7 @@ def _planned(settings, tmdb, path: Path | None, as_json: bool):
 def _plan(path: Path | None, as_json: bool) -> int:
     from reelbarrow import plan
     from reelbarrow.config import Settings
+    from reelbarrow.thediscdb import client as thediscdb
     from reelbarrow.tmdb.client import Client
 
     settings = Settings()
@@ -189,7 +207,8 @@ def _plan(path: Path | None, as_json: bool) -> int:
     token = settings.tmdb_token.get_secret_value()
     failed = False
     plans = []
-    for planned in _planned(settings, lambda: Client(token), path, as_json):
+    discs = thediscdb.Client()
+    for planned in _planned(settings, lambda: Client(token), discs, path, as_json):
         if planned is None:
             failed = True
             continue
@@ -208,6 +227,7 @@ def _file(path: Path | None, as_json: bool) -> int:
     from reelbarrow.config import Settings
     from reelbarrow.model import Gate
     from reelbarrow.plex import Plex
+    from reelbarrow.thediscdb import client as thediscdb
     from reelbarrow.tmdb.client import Client
 
     settings = Settings()
@@ -257,7 +277,8 @@ def _file(path: Path | None, as_json: bool) -> int:
         )
     failed = False
     documents = []
-    for planned in _planned(settings, lambda: Client(token), path, as_json):
+    discs = thediscdb.Client()
+    for planned in _planned(settings, lambda: Client(token), discs, path, as_json):
         if planned is None:
             failed = True
             continue

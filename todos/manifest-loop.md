@@ -50,7 +50,17 @@ worktree, in this order. The first two change nothing a plan says.
    file plans their deletion, automatic, with no record (*Confidence*, a
    failed job's folders, and E55).
    Job 3 moved to pull request 5 (below).
-4. **Extras.** The table's first films with extras, one by each naming:
+4. **Extras.** Done, on the branch (E56): both films below plan
+   automatic, as the example shows. Built beyond the list: name became
+   its own stage, `reelbarrow.extras` being a second namer; classify
+   eliminates as *Classify by elimination* in the design says; a Blu-ray
+   backup files whole (*Target layout*), its `arm-job.json` deleted by a
+   new `delete_file` operation; `reelbarrow analyse` records a Blu-ray
+   backup's playlists, which pair a transcode and find its label.
+   Open, for Will: the whole `01226.mpls` files as
+   `Featurettes/Play All.mkv`, as TheDiscDB labels it; and jobs 43 and
+   78 plan automatic too (E56), each a film with extras by the fallback.
+   The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from
      MakeMKV's numbering, `THE_GREAT_RACE_B2_t01.mkv`.

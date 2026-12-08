@@ -8,6 +8,7 @@ without a cycle, and the planner can import it without reaching a client
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -43,9 +44,11 @@ class Rule(StrEnum):
     TMDB_RECORD = "tmdb record"
     RUNTIME = "runtime"
     EXTRAS = "extras"
+    LABELS = "labels"
     MATROSKA = "matroska"
     SUBTITLES = "subtitles"
     DISC_IDENTITY = "disc identity"
+    THEDISCDB = "thediscdb"
     RAW_COPY = "raw copy"
     RAW_FOLDER = "raw folder"
     PAIRING = "pairing"
@@ -59,6 +62,44 @@ class Check(Model):
     rule: Rule
     passed: bool
     detail: str
+
+
+class Role(StrEnum):
+    """What a copy is to the work it is of, as classify decides."""
+
+    FEATURE = "feature"
+    EXTRA = "extra"
+
+
+@dataclass(frozen=True)
+class DiscTitle:
+    """A disc title, by what is known of it.
+
+    Its number is the disc's own where known, `disc_title` or `playlist`, else
+    `extracted`, the MKV MakeMKV made of it. `seconds` is its length as
+    TheDiscDB counts it (a DVD's whole IFO seconds, or a Blu-ray playlist's),
+    and `clips` a Blu-ray playlist's clips, which find an entry TheDiscDB
+    lists by clip.
+    """
+
+    disc_title: int | None = None
+    playlist: str | None = None
+    extracted: str | None = None
+    seconds: float | None = None
+    clips: tuple[str, ...] = ()
+
+    @property
+    def number(self) -> str:
+        """The disc title's number, named for its numbering."""
+        if self.disc_title is not None:
+            return f"disc_title_{self.disc_title}"
+        if self.playlist is not None:
+            return f"playlist_{PurePosixPath(self.playlist).stem}"
+        if self.extracted is not None:
+            # MakeMKV's `<its name for the disc>-<segment>_t<NN>`: the part
+            # after the last `-` is its numbering, and follows the label.
+            return PurePosixPath(self.extracted).stem.rsplit("-", 1)[-1]
+        raise ValueError("a disc title is known by its disc number or its MKV")
 
 
 @dataclass(frozen=True)
@@ -158,6 +199,16 @@ class Write(Model):
     )
 
 
+class DeleteFile(Model):
+    """A file a leftover: superseded by what the filing writes, as a raw
+    folder's `arm-job.json` is by `disc.json`. Its size and modification time
+    are in the basis, so one changed since planning isn't deleted."""
+
+    op: Literal["delete_file"] = "delete_file"
+    path: str
+    reason: str
+
+
 class DeleteFolder(Model):
     """A folder the operations before it have emptied."""
 
@@ -167,7 +218,8 @@ class DeleteFolder(Model):
 
 
 Operation = Annotated[
-    Edit | MakeFolder | Rename | Write | DeleteFolder, Field(discriminator="op")
+    Edit | MakeFolder | Rename | Write | DeleteFile | DeleteFolder,
+    Field(discriminator="op"),
 ]
 
 
@@ -186,6 +238,15 @@ class Basis(Model):
     paths: list[PathState] = Field(
         description="Every path it reads, and every library path it writes, "
         "renames onto or deletes, absent ones included."
+    )
+    thediscdb: dict[str, dict] = Field(
+        default_factory=dict,
+        # Left out where nothing was asked, so a plan of a disc without a
+        # content hash reads as it did before TheDiscDB was asked at all.
+        exclude_if=lambda replies: not replies,
+        description="TheDiscDB's reply for the disc, trimmed, by content "
+        "hash, as its client records it. Left out: not asked, the disc having "
+        "no content hash.",
     )
 
 

@@ -1,16 +1,30 @@
 """Classify: what each copy is to the work.
 
-So far the feature alone: the one copy within 3% of TMDB's runtime, which
-must be Matroska to carry its identity, and whose forced subtitle tracks are
-judged full or forced-only. Any other copy is a title not yet classified,
-which sends the plan to review: a copy no rule claims is never an extra by
-default (*The planner's structure*, in the design).
+By the design's classify order (*The planner's structure*): the feature, the
+one copy within 3% of TMDB's runtime; then every other copy an extra, by
+elimination, once nothing earlier in the order can claim it. A copy no rule
+claims is never an extra by default: where a rule that could claim it can't
+be decided from what is measured, the plan goes to review.
+
+Which a copy can't be, and what decides it here:
+
+- **a duplicate**, video MD5 identical to a kept copy's: no two copies of
+  one length, since identical video plays for exactly as long;
+- **a whole or a part**: the manifest's titles compared, so ARM skipped one
+  side of each (*The raw copy's record*), or fewer than three copies, since a
+  whole is of two parts or more;
+- **another cut, or another work**: shorter than a feature film's 40
+  minutes. Fingerprints tell a longer one apart, and aren't measured yet;
+- **an episode**: the work is a film.
+
+Each copy filed must be Matroska to carry its identity, and its forced
+subtitle tracks are judged full or forced-only (*Subtitle flags*).
 """
 
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from reelbarrow.model import Rule, Step, SubtitleFlags
+from reelbarrow.model import Role, Rule, Step, SubtitleFlags
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import Copy
 from reelbarrow.tmdb import Movie
@@ -24,21 +38,33 @@ RUNTIME_TOLERANCE = 0.03
 # (E44). A forced track between the two goes to review.
 FULL_SUBTITLES = 5.0
 FORCED_ONLY_SUBTITLES = 1.0
+# A feature film runs more than 40 minutes, by the Academy's, the AFI's and
+# the BFI's definitions. A copy that long beside the feature could be another
+# cut of it (case 5) or another film (case 6), which only fingerprints tell
+# from an extra; one shorter is neither.
+FEATURE_LENGTH = 40 * 60
+# Two copies whose lengths are this close could be one title twice. Video
+# MD5 would say; until it is measured, they go to review.
+SAME_LENGTH = 1.0
 
 
 @dataclass(frozen=True)
-class Feature:
-    """The copy that is the film, and its subtitle tracks' flags as they are
-    to be."""
+class Classified:
+    """A copy, its role, and its subtitle tracks' flags as they are to be."""
 
     copy: Copy
+    role: Role
     subtitles: list[SubtitleFlags]
 
 
-def classify(copies: list[Copy], movie: Movie) -> Step[Feature | None]:
+def classify(
+    copies: list[Copy], movie: Movie, titles_compared: bool
+) -> Step[list[Classified]]:
+    """Every copy's role, or none where the feature isn't found.
+    `titles_compared` is the manifest's `raw.titles_compared`."""
     check = Checks()
     if not movie.runtime:
-        return Step(None)
+        return Step([])
     runtime = movie.runtime * 60
     measured = [c for c in copies if c.transcode.video is not None]
 
@@ -58,36 +84,116 @@ def classify(copies: list[Copy], movie: Movie) -> Step[Feature | None]:
         f"{len(near)} of {lengths or 'no titles'} within"
         f" {RUNTIME_TOLERANCE:.0%} of TMDB's {movie.runtime} min",
     ):
-        return Step(None, check.checks)
+        return Step([], check.checks)
     (feature,) = near
-    rest = [c.name for c in copies if c is not feature]
-    check(
-        Rule.EXTRAS,
-        not rest,
-        "the feature alone"
-        if not rest
-        else f"other titles, not yet classified: {', '.join(rest)}",
+    rest = [c for c in copies if c is not feature]
+    if not rest:
+        check(Rule.EXTRAS, True, "the feature alone")
+    elif not _extras(feature, rest, titles_compared, check):
+        # Unclassified, so not filed: nothing of theirs is planned.
+        rest = []
+
+    _matroska(feature, rest, check)
+    classified = [Classified(feature, Role.FEATURE, _subtitles(feature, check))]
+    classified += [
+        Classified(copy, Role.EXTRA, _subtitles(copy, check, extra=True))
+        for copy in rest
+    ]
+    return Step(classified, check.checks)
+
+
+def _extras(
+    feature: Copy, rest: list[Copy], titles_compared: bool, check: Checks
+) -> bool:
+    """Whether every copy beside the feature is an extra, by elimination."""
+    copies = [feature, *rest]
+    unmeasured = [c.name for c in rest if c.transcode.video is None]
+    lengths = {
+        c.name: c.transcode.video.duration
+        for c in copies
+        if c.transcode.video is not None
+    }
+    alike = sorted(
+        f"{a} and {b}"
+        for i, a in enumerate(lengths)
+        for b in list(lengths)[i + 1 :]
+        if abs(lengths[a] - lengths[b]) <= SAME_LENGTH
     )
-    suffix = PurePosixPath(feature.transcode.path).suffix
+    long = [
+        f"{c.name} {minutes(lengths[c.name])}"
+        for c in rest
+        if c.name in lengths and lengths[c.name] >= FEATURE_LENGTH
+    ]
+    wholes_known = titles_compared or len(copies) < 3
+    why = []
+    if unmeasured:
+        why.append(f"not measured: {', '.join(unmeasured)}")
+    if alike:
+        why.append(f"of one length, and so perhaps one title twice: {'; '.join(alike)}")
+    if not wholes_known:
+        why.append(
+            f"{len(copies)} titles whose wholes and parts aren't known, as "
+            "the manifest's titles weren't compared"
+        )
+    if long:
+        why.append(
+            f"as long as a film, so perhaps another cut or another work: "
+            f"{', '.join(long)}"
+        )
+    if why:
+        return check(Rule.EXTRAS, False, "; ".join(why))
+    found = ", ".join(f"{c.name} {minutes(lengths[c.name])}" for c in rest)
+    return check(
+        Rule.EXTRAS,
+        True,
+        f"{found}: extras, as no two titles are of one length, "
+        + (
+            "the manifest's titles were compared for wholes and parts"
+            if titles_compared
+            else "too few for a whole and its parts"
+        )
+        + f", and none is as long as a film's {FEATURE_LENGTH // 60} min",
+    )
+
+
+def _matroska(feature: Copy, rest: list[Copy], check: Checks) -> None:
+    def suffix(copy: Copy) -> str:
+        return PurePosixPath(copy.transcode.path).suffix
+
     check(
         Rule.MATROSKA,
-        suffix.lower() == ".mkv",
+        suffix(feature).lower() == ".mkv",
         f"{feature.name} is Matroska, so it can carry its identity"
-        if suffix.lower() == ".mkv"
-        else f"{feature.name} is {suffix or 'of no type'}, which isn't tagged",
+        if suffix(feature).lower() == ".mkv"
+        else f"{feature.name} is {suffix(feature) or 'of no type'}, which isn't tagged",
     )
-    return Step(Feature(feature, _subtitles(feature, check)), check.checks)
+    if not rest:
+        return
+    others = [c for c in rest if suffix(c).lower() != ".mkv"]
+    check(
+        Rule.MATROSKA,
+        not others,
+        "every extra is Matroska"
+        if not others
+        else ", ".join(
+            f"{c.name} is {suffix(c) or 'of no type'}, which isn't tagged"
+            for c in others
+        ),
+    )
 
 
-def _subtitles(feature: Copy, check: Checks) -> list[SubtitleFlags]:
-    """The feature's forced subtitle tracks that are full ones, to be forced
-    no longer (*Subtitle flags*). A full track's events run through the film,
+def _subtitles(copy: Copy, check: Checks, extra: bool = False) -> list[SubtitleFlags]:
+    """A copy's forced subtitle tracks that are full ones, to be forced no
+    longer (*Subtitle flags*). A full track's events run through the film,
     where a forced-only track holds the few lines a viewer needs whatever
     they chose. Only a forced track is judged, and one whose events fall
-    between the two rates sends the plan to review."""
-    video = feature.transcode.video
+    between the two rates sends the plan to review. ARM forced a DVD's
+    extras' full tracks as it did its feature's, so an extra is judged too,
+    its check naming it."""
+    named = f"{copy.name}: " if extra else ""
+    video = copy.transcode.video
     if video is None or video.subtitles is None:
-        check(Rule.SUBTITLES, False, f"{feature.name}'s subtitles weren't counted")
+        check(Rule.SUBTITLES, False, f"{copy.name}'s subtitles weren't counted")
         return []
     length = video.duration / 60
     flags: list[SubtitleFlags] = []
@@ -120,8 +226,11 @@ def _subtitles(feature: Copy, check: Checks) -> list[SubtitleFlags]:
     check(
         Rule.SUBTITLES,
         not unsure,
-        "; ".join(judged)
-        if judged
-        else f"{count} subtitle track{'' if count == 1 else 's'}, none forced",
+        named
+        + (
+            "; ".join(judged)
+            if judged
+            else f"{count} subtitle track{'' if count == 1 else 's'}, none forced"
+        ),
     )
     return flags

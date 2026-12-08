@@ -11,6 +11,9 @@ planner reads of one job (*Testing*, layer 1, in the design):
   question put to TMDB fails it;
 - `fanart.json`, fanart.tv's replies for the artwork, as `python -m
   reelbarrow.fanart <tmdb_id>` records them;
+- `thediscdb.json`, TheDiscDB's reply for the disc's content hash, as
+  `python -m reelbarrow.thediscdb.client <content hash>` records it, where
+  the disc has one;
 - `manifest.json`, the job's manifest, unless `fixtures/manifests/` holds it
   already for the exporter's tests, which is then the one copy;
 - `plan.json` and `plan.txt`, where a case has them, its whole plan against
@@ -43,6 +46,7 @@ class Case:
     analysis: Analysis
     tmdb_replies: dict[str, dict]
     fanart_replies: dict[str, dict]
+    thediscdb_replies: dict[str, dict] = field(default_factory=dict)
 
     @property
     def tmdb(self) -> Recorded:
@@ -92,13 +96,17 @@ def _ns(when: datetime) -> int:
 def load(name: str, fixtures: Path = FIXTURES) -> Case:
     folder = fixtures / name
     analysis = Analysis.model_validate_json((folder / "analysis.json").read_bytes())
-    fanart = folder / "fanart.json"
-    tmdb = folder / "tmdb.json"
+    replies = {
+        name: json.loads(path.read_text()) if path.exists() else {}
+        for name in ("tmdb", "fanart", "thediscdb")
+        for path in [folder / f"{name}.json"]
+    }
     return Case(
         manifest=_manifest(folder, analysis.source, analysis.id),
         analysis=analysis,
-        tmdb_replies=json.loads(tmdb.read_text()) if tmdb.exists() else {},
-        fanart_replies=json.loads(fanart.read_text()) if fanart.exists() else {},
+        tmdb_replies=replies["tmdb"],
+        fanart_replies=replies["fanart"],
+        thediscdb_replies=replies["thediscdb"],
     )
 
 

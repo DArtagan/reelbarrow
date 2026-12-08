@@ -60,6 +60,7 @@ def planned(
     analysis: Analysis | None = None,
     tmdb: dict | None = None,
     library: cases.Library | None = None,
+    thediscdb: dict | None = None,
 ) -> Plan:
     from reelbarrow.tmdb.client import Recorded
 
@@ -68,6 +69,7 @@ def planned(
         analysis or case.analysis,
         Recorded(tmdb or case.tmdb_replies),
         library or cases.Library(),
+        thediscdb=case.thediscdb_replies if thediscdb is None else thediscdb,
     )
 
 
@@ -457,18 +459,20 @@ def test_a_failed_job_is_reviewed(case):
     assert "state" in failed(planned(case, manifest=manifest))
 
 
-def test_another_title_beside_the_feature_is_reviewed_and_nothing_deleted(case):
+def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     feature = case.analysis.completed.files[0]
     extra = feature.model_copy(
         update={
             "path": f"{COMPLETED}/extras/title_2.mkv",
-            "video": Video(duration=600.0, chapters=[]),
+            "video": Video(duration=600.0, chapters=[], subtitles=[]),
         }
     )
     made = planned(
         case, analysis=with_files(case.analysis, "completed", [feature, extra])
     )
-    assert failed(made) == ["extras"]
+    # An extra by elimination, but no MKV is its source, so it has no disc
+    # title to be named by.
+    assert failed(made) == ["pairing", "name"]
     deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
     assert COMPLETED not in deleted
 
@@ -566,11 +570,17 @@ def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
     )
 
 
+# TheDiscDB's reply for a disc it doesn't know.
+UNKNOWN = {HASH: {"data": {"mediaItems": {"nodes": []}}}}
+
+
 def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
     for recorded, computed in ((HASH, None), (None, HASH), (HASH, HASH)):
         manifest, analysis = with_hash(case, recorded=recorded, computed=computed)
-        made = planned(case, manifest=manifest, analysis=analysis)
+        made = planned(case, manifest=manifest, analysis=analysis, thediscdb=UNKNOWN)
         assert made.gate is Gate.AUTOMATIC, render(made)
+        # TheDiscDB's answer is in the basis, as asked.
+        assert made.basis.thediscdb == UNKNOWN
         assert disc_folder(made) == HASHED
         disc_json = next(
             op.content
@@ -583,9 +593,26 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
         assert disc_json["disc"]["crc64"] == "ef68a3c769a42a4f"
 
 
+def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
+    """Not asked is no answer: filing without it could name extras a later
+    answer would have bettered."""
+    manifest, analysis = with_hash(case, recorded=HASH)
+    made = planned(case, manifest=manifest, analysis=analysis, thediscdb={})
+    assert failed(made) == ["thediscdb"]
+    assert "thediscdb" not in made.to_json()["basis"]
+
+
+def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):
+    made = planned(case)
+    assert made.basis.thediscdb == {}
+    # Left out of the JSON, so job 34's plan reads as before TheDiscDB.
+    assert "thediscdb" not in made.to_json()["basis"]
+
+
 def test_content_hashes_that_disagree_send_the_plan_to_review(case):
     other = "0123456789ABCDEF0123456789ABCDEF"
     manifest, analysis = with_hash(case, recorded=HASH, computed=other)
+    # Unidentified, so TheDiscDB isn't asked.
     made = planned(case, manifest=manifest, analysis=analysis)
     assert failed(made) == ["disc identity"]
     assert not any("/raw/" in getattr(op, "path", "") for op in made.operations)

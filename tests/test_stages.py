@@ -6,12 +6,12 @@ returns, and how the planner puts their checks together."""
 import cases
 import pytest
 
-from reelbarrow.model import Basis, Check, Gate, Rule
+from reelbarrow.model import Basis, Check, Gate, Role, Rule
 from reelbarrow.plan import assemble, plan
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import DiscIdentity, join, source
+from reelbarrow.stages.join import DiscIdentity, join
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def rules(checks: list[Check]) -> list[Rule]:
 
 
 def test_join_reads_the_manifest_and_its_analysis_alone(case):
-    joined = join(case.manifest, case.analysis)
+    joined = join(case.manifest, case.analysis, {})
     found = joined.value
     assert [copy.name for copy in found.copies] == [
         "Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv"
@@ -39,7 +39,13 @@ def test_join_reads_the_manifest_and_its_analysis_alone(case):
         Rule.DISC_IDENTITY,
         Rule.RAW_COPY,
         Rule.RAW_FOLDER,
+        Rule.PAIRING,
     ]
+    # Each copy paired with its source as it is joined.
+    (copy,) = found.copies
+    assert copy.source is not None
+    assert copy.source.name == "B1_t00.mkv"
+    assert found.paired
 
 
 def test_identify_reads_arms_identity_and_tmdb(case):
@@ -55,16 +61,13 @@ def test_identify_without_an_identity_finds_no_work(case):
     assert rules(identified.checks) == [Rule.KIND]
 
 
-def test_classify_finds_the_feature_and_its_raw_source(case):
-    found = join(case.manifest, case.analysis).value
+def test_classify_finds_the_feature(case):
+    found = join(case.manifest, case.analysis, {}).value
     movie = case.tmdb.movie(38792)
-    classified = classify(found.copies, movie)
-    assert classified.value is not None
-    assert classified.value.copy is found.copies[0]
-    assert found.raw is not None
-    paired = source(found.raw, classified.value.copy)
-    assert [f.name for f in paired.value] == ["B1_t00.mkv"]
-    assert rules(paired.checks) == [Rule.PAIRING]
+    classified = classify(found.copies, movie, titles_compared=False)
+    ((feature, role),) = [(c.copy, c.role) for c in classified.value]
+    assert feature is found.copies[0]
+    assert role is Role.FEATURE
 
 
 def test_one_failed_check_gates_the_whole_plan_for_review():

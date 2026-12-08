@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 
-from reelbarrow.thediscdb import Entry, Item, ReleaseRecord, TheDiscDbError
+from reelbarrow.thediscdb import ReleaseRecord, TheDiscDbError, records
 
 API = "https://thediscdb.com/graphql"
 
@@ -45,11 +45,6 @@ query ByHash($hash: String!) {
   }
 }
 """
-
-
-def _seconds(duration: str) -> int:
-    hours, minutes, seconds = (int(part) for part in duration.split(":"))
-    return hours * 3600 + minutes * 60 + seconds
 
 
 def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
@@ -87,41 +82,6 @@ def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
             }
         )
     return {"data": {"mediaItems": {"nodes": nodes}}}
-
-
-def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
-    """Each release record of the disc in a trimmed reply."""
-    out = []
-    for item in reply["data"]["mediaItems"]["nodes"]:
-        ids = item.get("externalids") or {}
-        for release in item["releases"]:
-            for disc in release["discs"]:
-                entries = []
-                for entry in disc["titles"]:
-                    source = entry.get("sourceFile")
-                    if not source or not entry.get("duration"):
-                        continue
-                    labelled = Item.model_validate(entry.get("item") or {})
-                    entries.append(
-                        Entry(
-                            source=source.lower(),
-                            seconds=_seconds(entry["duration"]),
-                            name=labelled.title,
-                            type=labelled.type,
-                        )
-                    )
-                out.append(
-                    ReleaseRecord(
-                        release=release.get("slug") or "",
-                        disc=disc.get("slug") or "",
-                        film=item.get("title") or "",
-                        year=item.get("year"),
-                        tmdb=ids.get("tmdb"),
-                        imdb=ids.get("imdb"),
-                        entries=entries,
-                    )
-                )
-    return out
 
 
 class Replies:

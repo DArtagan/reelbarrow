@@ -1,0 +1,86 @@
+"""Corroborate: every role against its TheDiscDB label, both ways.
+
+TheDiscDB's labels are a second, independent account of what each disc title
+is (*Confidence*). Where they agree with classify, that is a passing check;
+where they don't, the plan goes to review: the feature it calls something
+other than `MainMovie`, or an extra it calls `MainMovie` or `Episode`, which
+may be a second film (case 6) or another version of the feature, as Dredd's
+*Dredd (3D)* beside *Dredd* (Will, 2026-12-03: *"Yes, that's a conflict and
+should be reviewed."*). Its release records' film is held against TMDB's, as
+the disc identified as another film is case 7.
+
+A copy without a label has nothing to corroborate it, and isn't checked: a
+disc TheDiscDB doesn't know is an answer, which gives no labels.
+"""
+
+from dataclasses import replace
+
+from reelbarrow.model import Role, Rule, Step
+from reelbarrow.stages import Checks
+from reelbarrow.stages.classify import Classified
+from reelbarrow.thediscdb import ReleaseRecord
+from reelbarrow.tmdb import Movie
+
+# TheDiscDB's types for what no extra is: a film, or a series' episode.
+NOT_AN_EXTRA = frozenset({"MainMovie", "Episode"})
+FEATURE = "MainMovie"
+
+
+def corroborate(
+    classified: list[Classified], movie: Movie, records: list[ReleaseRecord]
+) -> Step[list[Classified]]:
+    """Each role against its label. A label that disagrees is taken from its
+    copy, so a review shows the name it would have without it."""
+    check = Checks()
+    films = {r.tmdb for r in records if r.tmdb}
+    if films:
+        check(
+            Rule.LABELS,
+            films == {str(movie.id)},
+            f"TheDiscDB's release records are of TMDB {', '.join(sorted(films))}"
+            + ("" if films == {str(movie.id)} else f", not {movie.id}"),
+        )
+    labelled = [c for c in classified if c.copy.label is not None]
+    if not labelled:
+        return Step(classified, check.checks)
+
+    said: list[str] = []
+    disagree = False
+    out: list[Classified] = []
+    for one in classified:
+        copy = one.copy
+        label = copy.label
+        if label is None:
+            said.append(f"{copy.name}, the {one.role}: no label")
+            out.append(one)
+            continue
+        if copy.title is not None and copy.label_entry not in (
+            (copy.title.playlist or "").lower(),
+            str(copy.title.disc_title).zfill(2),
+        ):
+            entry = f"{copy.label_entry}, which plays as {copy.title.playlist} does"
+            if len(copy.title.clips) == 1 and copy.label_entry == (
+                f"{copy.title.clips[0]}.m2ts".lower()
+            ):
+                entry = f"{copy.label_entry}, the one clip {copy.title.playlist} plays"
+        else:
+            entry = copy.label_entry or "?"
+        what = f"{label.type} {label.name!r} for {entry}"
+        agrees = (
+            label.type == FEATURE
+            if one.role is Role.FEATURE
+            else label.type not in NOT_AN_EXTRA
+        )
+        if agrees:
+            said.append(f"{copy.name}, the {one.role}: {what}")
+            out.append(one)
+        else:
+            disagree = True
+            said.append(f"{copy.name} was found to be the {one.role}, and is {what}")
+            out.append(replace(one, copy=replace(copy, label=None, label_entry=None)))
+    check(
+        Rule.LABELS,
+        not disagree,
+        "TheDiscDB's labels: " + "; ".join(said),
+    )
+    return Step(out, check.checks)

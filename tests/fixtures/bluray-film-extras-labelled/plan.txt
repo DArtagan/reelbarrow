@@ -1,0 +1,111 @@
+arm 79-179276153586: automatic
+  ok   state: the job succeeded
+  ok   recorded paths: every path the manifest records is on the share
+  ok   completed folder: 3 videos
+  ok   kind: ARM says movie
+  ok   identified: IMDb tt6398184, by lookup
+  ok   tmdb: tt6398184 is TMDB 535544
+  ok   tmdb record: 'Downton Abbey', 2019, 122 min
+  ok   runtime: 1 of title_57.mkv 121.7 min (-0.2%), title_75.mkv 16.9 min (-86.1%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min
+  ok   extras: title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles are of one length, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min
+  ok   labels: TheDiscDB's release records are of TMDB 535544
+  ok   labels: TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_75.mkv, the extra: Extra 'Play All' for 01226.mpls; title_83.mkv, the extra: Featurette '"Downton Abbey" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays
+  ok   matroska: title_57.mkv is Matroska, so it can carry its identity
+  ok   matroska: every extra is Matroska
+  ok   subtitles: 4 subtitle tracks, none forced
+  ok   subtitles: title_75.mkv: 3 subtitle tracks, none forced
+  ok   subtitles: title_83.mkv: 3 subtitle tracks, none forced
+  ok   disc identity: TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy
+  ok   thediscdb: TheDiscDB knows 6586016A6669180E10B1667F1F636F18 as 'Downton Abbey' (2019): 1 release record, 10 entries labelled where they agree
+  ok   raw copy: import/automatic-ripping-machine/raw/Downton-Abbey, a Blu-ray backup, recorded: sizes passed, hashes passed
+  ok   raw copy: its titles are recorded
+  ok   raw folder: BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists
+  ok   pairing: title_57.mkv is 00800.mpls's transcode: 7302.128 s against 7302.207 s predicted, 0.079 s apart
+  ok   pairing: title_75.mkv is 01226.mpls's transcode: 1014.026 s against 1014.010 s predicted, 0.016 s apart
+  ok   pairing: title_83.mkv is 01234.mpls's transcode: 608.483 s against 608.478 s predicted, 0.005 s apart
+  ok   name: 'Downton Abbey (2019)', from TMDB's 'Downton Abbey'
+  ok   name: extras: title_75.mkv as Featurettes/Play All.mkv, by TheDiscDB's Extra 'Play All'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '"Downton Abbey" Series Recap'
+  ok   ignore markers: every raw/ filed into has .ignore before anything moves in
+  ok   library: Downton Abbey (2019) isn't in the library
+  edit         import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv
+               the feature's identity, inside the file
+               segment title  Downton Abbey
+               50 MOVIE
+                 TITLE          Downton Abbey
+                 DATE_RELEASED  2019-09-12
+                 IMDB           tt6398184
+                 TMDB           movie/535544
+  edit         import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv
+               the extra's identity, inside the file
+               segment title  Play All
+               70 COLLECTION
+                 TITLE          Downton Abbey
+                 IMDB           tt6398184
+                 TMDB           movie/535544
+               50 MOVIE
+                 TITLE          Play All
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv
+               the extra's identity, inside the file
+               segment title  "Downton Abbey" Series Recap
+               70 COLLECTION
+                 TITLE          Downton Abbey
+                 IMDB           tt6398184
+                 TMDB           movie/535544
+               50 MOVIE
+                 TITLE          "Downton Abbey" Series Recap
+                 CONTENT_TYPE   Featurette
+  make folder  movies/Downton Abbey (2019) {tmdb-535544}
+               Downton Abbey's folder, TMDB 535544
+  make folder  movies/Downton Abbey (2019) {tmdb-535544}/Featurettes
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Downton Abbey (2019) {tmdb-535544}/raw
+               raw copies, one folder for each disc
+  write        movies/Downton Abbey (2019) {tmdb-535544}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/Downton Abbey (2019) {tmdb-535544}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}
+               disc DOWNTON_ABBEY, TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv
+           to  movies/Downton Abbey (2019) {tmdb-535544}/Downton Abbey (2019).mkv
+               the feature: 121.7 min against TMDB's 122 min
+  rename       import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv
+           to  movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Play All.mkv
+               an extra, 16.9 min, named by TheDiscDB's Extra 'Play All'
+  rename       import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv
+           to  movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/'Downton Abbey' Series Recap.mkv
+               an extra, 10.1 min, named by TheDiscDB's Featurette '"Downton Abbey" Series Recap'
+  rename       import/automatic-ripping-machine/raw/Downton-Abbey/BDMV
+           to  movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/BDMV
+               the disc's backup
+  rename       import/automatic-ripping-machine/raw/Downton-Abbey/CERTIFICATE
+           to  movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/CERTIFICATE
+               the disc's backup: its certificates
+  rename       import/automatic-ripping-machine/raw/Downton-Abbey/MAKEMKV
+           to  movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/MAKEMKV
+               the disc's backup: what MakeMKV moved aside to decrypt it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Downton Abbey (2019) {tmdb-535544}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/Downton-Abbey/arm-job.json
+               the raw copy's record from before the manifest held it, which disc.json supersedes
+  delete       import/automatic-ripping-machine/raw/Downton-Abbey
+               the job's raw folder, emptied

@@ -1,0 +1,81 @@
+{
+  "movies/11575": {
+    "movieposter": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cedd415c.jpg",
+        "lang": "es",
+        "likes": "1"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-531e9eee9bd0b.jpg",
+        "lang": "en",
+        "likes": "0"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-5552a64c33821.jpg",
+        "lang": "en",
+        "likes": "0"
+      }
+    ],
+    "moviebackground": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d1964045.jpg",
+        "lang": "en",
+        "likes": "2"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-56699b48d8ad0.jpg",
+        "lang": "",
+        "likes": "0"
+      }
+    ],
+    "hdmovielogo": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-5423265167b2a.png",
+        "lang": "en",
+        "likes": "4"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cdfcf2e5.png",
+        "lang": "es",
+        "likes": "2"
+      }
+    ],
+    "hdmovieclearart": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cfbc0d14.png",
+        "lang": "es",
+        "likes": "1"
+      }
+    ],
+    "moviethumb": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d3233bfd.jpg",
+        "lang": "es",
+        "likes": "2"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-5664949d18f77.jpg",
+        "lang": "en",
+        "likes": "0"
+      }
+    ],
+    "moviedisc": [
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-60654ae82dc1b.png",
+        "lang": "en",
+        "likes": "3"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d0ba78c6.png",
+        "lang": "es",
+        "likes": "2"
+      },
+      {
+        "url": "https://assets.fanart.tv/fanart/the-great-race-566a362eb27a0.png",
+        "lang": "en",
+        "likes": "1"
+      }
+    ]
+  }
+}
