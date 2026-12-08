@@ -138,9 +138,14 @@ def lay_out_leftovers(leftovers: Leftovers) -> Layout:
     nothing filed, so no library path and no place for a record: the report
     is the account."""
     operations: list[Operation] = [
-        op
+        DeleteFolder(
+            path=path,
+            reason="the failed job's folder, empty"
+            if path == folder.path
+            else "inside the failed job's folder, empty",
+        )
         for folder in leftovers.folders
-        for op in _emptied(folder, "the failed job's folder", "empty")
+        for path in _deepest_first(folder)
     ]
     return Layout(operations=operations, record=None, paths=[])
 
@@ -347,13 +352,23 @@ def record_name(source: str, id: str) -> str:
     return f"filing-{source}-{id}.json"
 
 
-def _emptied(folder: Folder, what: str, state: str = "emptied") -> list[DeleteFolder]:
-    """A folder and those under it, deepest first: `state` says whether the
-    plan empties them or they are empty already."""
+def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
+    """A folder the plan empties, and those under it, deepest first."""
+    return [
+        DeleteFolder(
+            path=path,
+            reason=f"{what}, emptied"
+            if path == folder.path
+            else f"inside {what}, emptied",
+        )
+        for path in _deepest_first(folder)
+    ]
+
+
+def _deepest_first(folder: Folder) -> list[str]:
+    """A folder's path and those of the folders under it, deepest first, the
+    order they can be removed in."""
     under = sorted(
         (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
     )
-    return [
-        *(DeleteFolder(path=path, reason=f"inside {what}, {state}") for path in under),
-        DeleteFolder(path=folder.path, reason=f"{what}, {state}"),
-    ]
+    return [*under, folder.path]

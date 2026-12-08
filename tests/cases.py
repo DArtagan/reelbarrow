@@ -6,9 +6,9 @@ planner reads of one job (*Testing*, layer 1, in the design):
 - `analysis.json`, `reelbarrow analyse`'s document of the job, captured in the
   pod and checked against a fresh listing there;
 - `tmdb.json`, TMDB's replies to what identify and the sidecars ask, as
-  `python -m reelbarrow.tmdb.client <imdb_id>` records them, trimmed to the
-  fields read; none where planning asks TMDB nothing, so a question asked
-  fails the case;
+  `python -m reelbarrow.tmdb.client <imdb_id>` records them. A case whose
+  plan needs no identity, a failed job's empty folders, has none, so any
+  question put to TMDB fails it;
 - `fanart.json`, fanart.tv's replies for the artwork, as `python -m
   reelbarrow.fanart <tmdb_id>` records them;
 - `manifest.json`, the job's manifest, unless `fixtures/manifests/` holds it

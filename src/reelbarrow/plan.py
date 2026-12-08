@@ -29,7 +29,6 @@ from reelbarrow.model import (
     Edit,
     MakeFolder,
     Operation,
-    PathState,
     Plan,
     Rename,
     Rule,
@@ -58,12 +57,20 @@ def plan(
     library: Library,
     movies: str = "movies",
 ) -> Plan:
+    # The basis's, and disc.json's `from`, so one hash of the manifest.
     sha256 = manifest_sha256(job)
+
     # Nothing to file, so nothing to identify: TMDB isn't asked.
     empty = nothing_to_file(job, analysis)
     if empty is not None:
         layout = lay_out_leftovers(empty.value)
-        return _plan(job, empty.checks, layout.operations, None, empty.value.paths)
+        return assemble(
+            job,
+            empty.checks,
+            operations=layout.operations,
+            record=None,
+            basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
+        )
 
     checks: list[Check] = []
     joined = join(job, analysis)
@@ -110,16 +117,25 @@ def plan(
         record = laid.value.record
         paths += laid.value.paths
 
-    return _plan(job, checks, operations, record, paths)
+    return assemble(
+        job,
+        checks,
+        operations=operations,
+        record=record,
+        basis=Basis(manifest_sha256=sha256, paths=paths),
+    )
 
 
-def _plan(
+def assemble(
     job: Manifest,
     checks: list[Check],
+    *,
     operations: list[Operation],
     record: str | None,
-    paths: list[PathState],
+    basis: Basis,
 ) -> Plan:
+    """The plan from what the stages made: its checks in `Rule`'s order,
+    whichever stage made each, and its gate from them."""
     checks = sorted(checks, key=lambda check: _ORDER[check.rule])
     return Plan(
         source=job.source,
@@ -128,7 +144,7 @@ def _plan(
         checks=checks,
         operations=operations,
         record=record,
-        basis=Basis(manifest_sha256=manifest_sha256(job), paths=paths),
+        basis=basis,
     )
 
 

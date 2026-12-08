@@ -1068,7 +1068,8 @@ reelbarrow's own, once resolved:
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
-| filing record | reelbarrow's record of one filing |
+| filing record | reelbarrow's record of one filing, kept in the library beside `disc.json` |
+| report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the filing record keeps the same steps where there is a library folder for it |
 
 Outside formats keep their own words, qualified: the *Matroska segment
 title* and the *Matroska `TITLE` tag*. A recorded reply keeps its service's
