@@ -141,7 +141,11 @@ ignore = [
 [tool.mutmut]
 source_paths = ["src/"]
 # The modules whose rules decide where a film is filed.
-only_mutate = ["src/reelbarrow/plan.py", "src/reelbarrow/manifest.py"]
+only_mutate = [
+  "src/reelbarrow/plan.py",
+  "src/reelbarrow/stages/*",
+  "src/reelbarrow/manifest.py",
+]
 # The schemas, which tests compare with what the models write.
 also_copy = ["docs/"]
 # mutmut runs its own workers; xdist's inside each would compete with them.
