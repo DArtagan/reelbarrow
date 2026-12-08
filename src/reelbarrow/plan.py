@@ -57,7 +57,6 @@ def plan(
     library: Library,
     movies: str = "movies",
 ) -> Plan:
-    # The basis's, and disc.json's `from`, so one hash of the manifest.
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
