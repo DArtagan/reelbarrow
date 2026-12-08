@@ -6,8 +6,8 @@ returns, and how the planner puts their checks together."""
 import cases
 import pytest
 
-from reelbarrow.model import Check, Gate, Rule
-from reelbarrow.plan import plan
+from reelbarrow.model import Basis, Check, Gate, Rule
+from reelbarrow.plan import assemble, plan
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
@@ -84,5 +84,11 @@ def test_a_plan_lists_its_checks_in_the_rules_order(case):
     )
     order = list(Rule)
     assert rules(made.checks) == sorted(rules(made.checks), key=order.index)
-    # Job 34 passes every rule there is.
-    assert rules(made.checks) == order
+
+
+def test_checks_made_in_any_order_are_listed_in_the_rules_order(case):
+    """Every rule, its checks made in reverse, comes out in `Rule`'s order."""
+    made = [Check(rule=rule, passed=True, detail="") for rule in reversed(Rule)]
+    basis = Basis(manifest_sha256="", paths=[])
+    assembled = assemble(case.manifest, made, operations=[], record=None, basis=basis)
+    assert rules(assembled.checks) == list(Rule)

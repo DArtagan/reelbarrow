@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "38-179003926579",
+  "state": "failed",
+  "start_time": "2026-09-22T01:07:45.808893Z",
+  "finish_time": "2026-09-22T01:12:35.071066Z",
+  "errors": "Error while running MakeMKV",
+  "disc": {
+    "type": "dvd",
+    "label": "Sherlock",
+    "crc64": "b14a9a4ccf918dae"
+  },
+  "identity": {
+    "title": {
+      "value": "Sherlock Holmes in the 22nd Century",
+      "reason": "set_by_person"
+    },
+    "year": {
+      "value": "1999–2001",
+      "reason": "set_by_person"
+    },
+    "imdb_id": {
+      "value": "tt0218791",
+      "reason": "set_by_person"
+    },
+    "kind": {
+      "value": "series",
+      "reason": "set_by_person"
+    }
+  },
+  "completed": {
+    "folder": {
+      "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)"
+    }
+  }
+}

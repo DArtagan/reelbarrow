@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "4-177657555473",
+  "state": "failed",
+  "start_time": "2026-04-19T05:12:34.747548Z",
+  "finish_time": "2026-04-19T05:18:09.010784Z",
+  "errors": "Received SIGTERM",
+  "disc": {
+    "type": "dvd",
+    "label": "not identified",
+    "crc64": "d9a43894ee1dbac3"
+  },
+  "identity": {
+    "title": {
+      "value": "not identified",
+      "reason": "not_identified"
+    },
+    "year": {
+      "value": null,
+      "reason": "not_identified"
+    },
+    "imdb_id": {
+      "value": null,
+      "reason": "not_identified"
+    },
+    "kind": {
+      "value": null,
+      "reason": "not_identified"
+    }
+  },
+  "completed": null
+}

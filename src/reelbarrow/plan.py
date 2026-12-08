@@ -2,8 +2,9 @@
 
 Steps 3-6 of *The service* in the design, built as far as a film whose
 completed folder holds its feature alone, and whose raw copy is that title's
-MKV. Everything else plans for review, with the checks that say why, so no
-case the rules don't yet cover can file itself.
+MKV, and a failed job that left no file, whose empty folders are
+leftovers. Everything else plans for review, with the checks that say why,
+so no case the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*): join,
 identify, classify, lay out and gate. This runs them in order, each given
@@ -36,8 +37,8 @@ from reelbarrow.model import (
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import DiscIdentity, join, source
-from reelbarrow.stages.lay_out import lay_out
+from reelbarrow.stages.join import DiscIdentity, join, nothing_to_file, source
+from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -56,6 +57,20 @@ def plan(
     library: Library,
     movies: str = "movies",
 ) -> Plan:
+    sha256 = manifest_sha256(job)
+
+    # Nothing to file, so nothing to identify: TMDB isn't asked.
+    empty = nothing_to_file(job, analysis)
+    if empty is not None:
+        layout = lay_out_leftovers(empty.value)
+        return assemble(
+            job,
+            empty.checks,
+            operations=layout.operations,
+            record=None,
+            basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
+        )
+
     checks: list[Check] = []
     joined = join(job, analysis)
     checks += joined.checks
@@ -80,7 +95,6 @@ def plan(
         checks += paired.checks
         raw_source = paired.value
 
-    sha256 = manifest_sha256(job)
     operations: list[Operation] = []
     record: str | None = None
     paths = list(found.paths)
@@ -102,7 +116,26 @@ def plan(
         record = laid.value.record
         paths += laid.value.paths
 
-    checks.sort(key=lambda check: _ORDER[check.rule])
+    return assemble(
+        job,
+        checks,
+        operations=operations,
+        record=record,
+        basis=Basis(manifest_sha256=sha256, paths=paths),
+    )
+
+
+def assemble(
+    job: Manifest,
+    checks: list[Check],
+    *,
+    operations: list[Operation],
+    record: str | None,
+    basis: Basis,
+) -> Plan:
+    """The plan from what the stages made: its checks in `Rule`'s order,
+    whichever stage made each, and its gate from them."""
+    checks = sorted(checks, key=lambda check: _ORDER[check.rule])
     return Plan(
         source=job.source,
         id=job.id,
@@ -110,7 +143,7 @@ def plan(
         checks=checks,
         operations=operations,
         record=record,
-        basis=Basis(manifest_sha256=sha256, paths=paths),
+        basis=basis,
     )
 
 

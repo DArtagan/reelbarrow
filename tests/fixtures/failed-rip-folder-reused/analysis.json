@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "38-179003926579",
+  "completed": {
+    "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)",
+    "mtime": "2026-10-12T00:14:16.773753Z",
+    "folders": [],
+    "files": [
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_1.mkv",
+        "mtime": "2026-10-11T22:35:01.911758Z",
+        "size": 235310992,
+        "video": {
+          "duration": 1172.681,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_2.mkv",
+        "mtime": "2026-10-11T22:55:11.603642Z",
+        "size": 240533006,
+        "video": {
+          "duration": 1174.781,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_3.mkv",
+        "mtime": "2026-10-11T23:15:47.731494Z",
+        "size": 224958576,
+        "video": {
+          "duration": 1172.471,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_4.mkv",
+        "mtime": "2026-10-11T23:32:36.691487Z",
+        "size": 167932453,
+        "video": {
+          "duration": 1173.281,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_5.mkv",
+        "mtime": "2026-10-11T23:53:49.253750Z",
+        "size": 239458013,
+        "video": {
+          "duration": 1171.937,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)/title_6.mkv",
+        "mtime": "2026-10-12T00:14:16.692024Z",
+        "size": 237695301,
+        "video": {
+          "duration": 1172.805,
+          "chapters": [],
+          "subtitles": []
+        },
+        "error": null
+      }
+    ]
+  },
+  "raw": [],
+  "missing": []
+}

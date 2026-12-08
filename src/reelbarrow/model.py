@@ -52,6 +52,7 @@ class Rule(StrEnum):
     NAME = "name"
     IGNORE_MARKERS = "ignore markers"
     LIBRARY = "library"
+    LEFTOVERS = "leftovers"
 
 
 class Check(Model):
@@ -198,8 +199,10 @@ class Plan(Model):
     record: str | None = Field(
         default=None,
         description="Where the executor writes the filing's record: what it "
-        "was given and what each operation did. Null: the plan has no place "
-        "for one, so it is never carried out.",
+        "was given and what each operation did. Null: the plan files nothing "
+        "into the library, so there is nowhere to keep a record. Such a plan "
+        "may only delete empty folders, and the executor's report is all "
+        "that is kept of it.",
     )
     basis: Basis
 

@@ -40,7 +40,7 @@ from reelbarrow.model import (
 )
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.classify import Feature
-from reelbarrow.stages.join import DiscIdentity
+from reelbarrow.stages.join import DiscIdentity, Leftovers
 from reelbarrow.tmdb import Movie
 
 # Kodi's names, which every player that reads artwork reads (*Sidecars and
@@ -131,6 +131,23 @@ def lay_out(
     return Step(
         Layout(operations=operations, record=record, paths=states), check.checks
     )
+
+
+def lay_out_leftovers(leftovers: Leftovers) -> Layout:
+    """A failed job's empty folders, each deleted, deepest first. There is
+    nothing filed, so no library path and no place for a record: the report
+    is the account."""
+    operations: list[Operation] = [
+        DeleteFolder(
+            path=path,
+            reason="the failed job's folder, empty"
+            if path == folder.path
+            else "inside the failed job's folder, empty",
+        )
+        for folder in leftovers.folders
+        for path in _deepest_first(folder)
+    ]
+    return Layout(operations=operations, record=None, paths=[])
 
 
 def unmarked_raw(operations: list[Operation]) -> list[str]:
@@ -336,11 +353,22 @@ def record_name(source: str, id: str) -> str:
 
 
 def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
-    """A folder and those under it, deepest first."""
+    """A folder the plan empties, and those under it, deepest first."""
+    return [
+        DeleteFolder(
+            path=path,
+            reason=f"{what}, emptied"
+            if path == folder.path
+            else f"inside {what}, emptied",
+        )
+        for path in _deepest_first(folder)
+    ]
+
+
+def _deepest_first(folder: Folder) -> list[str]:
+    """A folder's path and those of the folders under it, deepest first, the
+    order they can be removed in."""
     under = sorted(
         (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
     )
-    return [
-        *(DeleteFolder(path=path, reason=f"inside {what}, emptied") for path in under),
-        DeleteFolder(path=folder.path, reason=f"{what}, emptied"),
-    ]
+    return [*under, folder.path]
