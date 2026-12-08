@@ -42,8 +42,10 @@ REFUSED = {
 # one no longer used, so the list only shrinks.
 ALLOWED = {
     # TMDB is asked while identifying, and the library stat'd for a plan's
-    # targets, until those questions are needs the gatherer meets. The
-    # planner names both in its signature, which passes them on.
+    # targets, until those questions are needs the gatherer meets. One entry
+    # for each module that imports an interface, since each import is
+    # checked where it is made: the two stages that ask, and `plan`, which
+    # only names both in its signature to pass them on.
     ("reelbarrow.plan", "reelbarrow.interfaces"): frozenset({"Tmdb", "Library"}),
     ("reelbarrow.stages.identify", "reelbarrow.interfaces"): frozenset({"Tmdb"}),
     ("reelbarrow.stages.lay_out", "reelbarrow.interfaces"): frozenset({"Library"}),

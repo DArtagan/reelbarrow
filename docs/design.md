@@ -902,15 +902,11 @@ gate(checks, needs)                   -> Gate
 | lay out | the operations, in the executor's order |
 | gate | automatic, review, or hold, from every check and any need left |
 
-The stages built so far are the ones job 34 exercises, each a module of
-`reelbarrow.stages` that `reelbarrow.plan` runs in order: join (the
-completed folder's videos as copies, the raw copy, the disc's identity, and
-the feature's raw source), identify (one film), classify (the feature
-alone, and its subtitles), lay out (the film's name too, until a second
-namer makes name a stage of its own) and gate. `Step` (in `model`) holds a
-value and its checks; needs join it with the first stage that has one. A
-check's `rule` is one of `model.Rule`, a fixed set, and a plan lists its
-checks in that set's order, whichever stage made each.
+Each stage is a module of `reelbarrow.stages`, and `reelbarrow.plan` runs
+them in order. Lay out names the film as well, until a second namer makes
+name a stage of its own. A check's `rule` is one of `model.Rule`, a fixed
+set, and a plan lists its checks in that set's order, whichever stage made
+each, so moving a check between stages doesn't change a plan.
 
 ```
 classify, in order:
