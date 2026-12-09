@@ -57,9 +57,10 @@ worktree, in this order. The first two change nothing a plan says.
    backup files whole (*Target layout*), its `arm-job.json` deleted by a
    new `delete_file` operation; `reelbarrow analyse` records a Blu-ray
    backup's playlists, which pair a transcode and find its label.
-   Open, for Will: the whole `01226.mpls` files as
-   `Featurettes/Play All.mkv`, as TheDiscDB labels it; and jobs 43 and
-   78 plan automatic too (E56), each a film with extras by the fallback.
+   Jobs 43 and 78 plan automatic too (E56), each a film with extras by
+   the fallback (Will, 2026-12-08: *"That's fine."*). Open, for Will:
+   the whole `01226.mpls` files as `Featurettes/Play All.mkv`, as
+   TheDiscDB labels it, where its parts are labelled each by name.
    The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from
