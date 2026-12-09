@@ -204,11 +204,12 @@ three disc titles:
 | `01234.mpls`, 609.4 s, clip `00357` | `extras/title_83.mkv` | by its clip, `Featurette` *"Downton Abbey" Series Recap* |
 
 `01227.mpls` and `01228.mpls`, skipped as played by the whole, are
-labelled `Featurette` *Upstairs Cast* and *Downstairs Cast*. Whether the
-whole is filed as *Play All* is open (Will, 2026-12-07: *"Let's come back
-to this when we get to that PR."*). Beside it,
-`completed/movies/Downton-Abbey (2019)/`, a feature and eight extras from
-2026-10-23, is no manifest's; it is left for the backlog.
+labelled `Featurette` *Upstairs Cast* and *Downstairs Cast*; the whole is
+split by re-encoding job 79 under the deployment's `arm-title-selection`
+(above). Beside it, `completed/movies/Downton-Abbey (2019)/`, a feature and
+eight extras from 2026-10-23, is job 79's own October output, which its
+December re-encode superseded and no manifest now names; it is left for
+[superseded-sources](superseded-sources.md) (Will, 2026-12-09).
 
 **Job 113, *Spider-Man: Into the Spider-Verse***, a 4K Blu-ray, content hash
 `28C540AEFE3D3B24F603953ED981A8EC` recorded as ripped, was running on
