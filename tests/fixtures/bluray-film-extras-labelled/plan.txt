@@ -7,7 +7,7 @@ arm 79-179276153586: automatic
   ok   tmdb: tt6398184 is TMDB 535544
   ok   tmdb record: 'Downton Abbey', 2019, 122 min
   ok   runtime: 1 of title_57.mkv 121.7 min (-0.2%), title_75.mkv 16.9 min (-86.1%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min
-  ok   extras: title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles are of one length, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min
+  ok   extras: title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min
   ok   labels: TheDiscDB's release records are of TMDB 535544
   ok   labels: TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_75.mkv, the extra: Extra 'Play All' for 01226.mpls; title_83.mkv, the extra: Featurette '"Downton Abbey" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays
   ok   matroska: title_57.mkv is Matroska, so it can carry its identity

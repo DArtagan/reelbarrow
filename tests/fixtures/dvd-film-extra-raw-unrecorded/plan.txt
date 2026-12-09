@@ -7,7 +7,7 @@ arm 29-178977980949: automatic
   ok   tmdb: tt0059243 is TMDB 11575
   ok   tmdb record: 'The Great Race', 1965, 160 min
   ok   runtime: 1 of The-Great-Race (1965).mkv 160.0 min (-0.0%), title_2.mkv 15.5 min (-90.3%) within 3% of TMDB's 160 min
-  ok   extras: title_2.mkv 15.5 min: extras, as no two titles are of one length, too few for a whole and its parts, and none is as long as a film's 40 min
+  ok   extras: title_2.mkv 15.5 min: extras, as no two titles' video is identical, too few for a whole and its parts, and none is as long as a film's 40 min
   ok   matroska: The-Great-Race (1965).mkv is Matroska, so it can carry its identity
   ok   matroska: every extra is Matroska
   ok   subtitles: s1 eng dvd_subtitle, 1,190 events, 7.4 a minute: a full track, forced

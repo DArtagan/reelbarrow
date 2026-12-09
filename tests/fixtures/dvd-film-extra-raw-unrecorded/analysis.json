@@ -128,7 +128,8 @@
               "forced": false,
               "events": 1411
             }
-          ]
+          ],
+          "md5": "ff315b7bc5e9d89f5e3af7629769e113"
         },
         "error": null
       },
@@ -182,7 +183,8 @@
               "forced": false,
               "events": 146
             }
-          ]
+          ],
+          "md5": "5fff93c8004e9c3568f5d95b2831b325"
         },
         "error": null
       }
@@ -246,7 +248,8 @@
               9364.5552,
               9487.211067
             ],
-            "subtitles": null
+            "subtitles": null,
+            "md5": null
           },
           "error": null
         },
@@ -257,7 +260,8 @@
           "video": {
             "duration": 927.326,
             "chapters": [],
-            "subtitles": null
+            "subtitles": null,
+            "md5": null
           },
           "error": null
         }

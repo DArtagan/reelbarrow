@@ -219,17 +219,44 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
-def test_two_titles_of_one_length_are_reviewed():
-    """Perhaps one title twice, which video MD5 would say."""
+def test_two_titles_of_one_video_are_reviewed():
+    """One title twice: which to keep is choose's, which isn't built."""
     case = cases.load(DOWNTON)
     feature, whole, recap = case.analysis.completed.files
+    assert whole.video is not None
     twin = recap.model_copy(
-        update={"video": recap.video.model_copy(update={"duration": 1014.5})}
+        update={"video": recap.video.model_copy(update={"md5": whole.video.md5})}
     )
     made = planned(case, analysis=with_completed(case, feature, whole, twin))
     extras = next(c for c in made.checks if c.rule == "extras")
     assert not extras.passed
-    assert "of one length" in extras.detail
+    assert "title_75.mkv and title_83.mkv" in extras.detail
+
+
+def test_two_titles_of_one_length_but_not_one_video_are_extras():
+    """Length was the stand-in for MD5; MD5 decides."""
+    case = cases.load(DOWNTON)
+    feature, whole, recap = case.analysis.completed.files
+    assert whole.video is not None
+    same = recap.model_copy(
+        update={
+            "video": recap.video.model_copy(update={"duration": whole.video.duration})
+        }
+    )
+    made = planned(case, analysis=with_completed(case, feature, whole, same))
+    assert next(c for c in made.checks if c.rule == "extras").passed
+
+
+def test_a_title_with_no_md5_is_reviewed():
+    case = cases.load(DOWNTON)
+    feature, whole, recap = case.analysis.completed.files
+    unmeasured = recap.model_copy(
+        update={"video": recap.video.model_copy(update={"md5": None})}
+    )
+    made = planned(case, analysis=with_completed(case, feature, whole, unmeasured))
+    extras = next(c for c in made.checks if c.rule == "extras")
+    assert not extras.passed
+    assert "no video MD5" in extras.detail
 
 
 def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():

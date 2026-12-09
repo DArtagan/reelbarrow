@@ -47,7 +47,7 @@
     {
       "rule": "extras",
       "passed": true,
-      "detail": "title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles are of one length, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
+      "detail": "title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
     },
     {
       "rule": "labels",

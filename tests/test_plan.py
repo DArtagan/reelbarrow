@@ -460,11 +460,17 @@ def test_a_failed_job_is_reviewed(case):
 
 
 def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
+    # Each with its video's MD5, which job 34's fixture, captured before the
+    # rule that reads it, lacks.
     feature = case.analysis.completed.files[0]
+    assert feature.video is not None
+    feature = feature.model_copy(
+        update={"video": feature.video.model_copy(update={"md5": "0" * 32})}
+    )
     extra = feature.model_copy(
         update={
             "path": f"{COMPLETED}/extras/title_2.mkv",
-            "video": Video(duration=600.0, chapters=[], subtitles=[]),
+            "video": Video(duration=600.0, chapters=[], subtitles=[], md5="1" * 32),
         }
     )
     made = planned(

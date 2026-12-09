@@ -1407,6 +1407,20 @@
           "default": null,
           "description": "Each subtitle track, in the file's order. Null: not counted, as a raw copy's aren't: counting reads the whole file, and only a transcode's flags are edited.",
           "title": "Subtitles"
+        },
+        "md5": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "MD5 of the video stream's packets, undecoded: equal in two files, the same video. Null: not measured, as a raw copy's isn't, since only a transcode is classified.",
+          "title": "Md5"
         }
       },
       "required": [

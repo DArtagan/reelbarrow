@@ -58,9 +58,21 @@ worktree, in this order. The first two change nothing a plan says.
    new `delete_file` operation; `reelbarrow analyse` records a Blu-ray
    backup's playlists, which pair a transcode and find its label.
    Jobs 43 and 78 plan automatic too (E56), each a film with extras by
-   the fallback (Will, 2026-12-08: *"That's fine."*). Open, for Will:
-   the whole `01226.mpls` files as `Featurettes/Play All.mkv`, as
-   TheDiscDB labels it, where its parts are labelled each by name.
+   the fallback (Will, 2026-12-08: *"That's fine."*). A duplicate is
+   ruled out by video MD5, which `reelbarrow analyse` takes for a
+   completed folder's videos, not by length (Will, 2026-12-08: *"We should
+   spend our time building the thing that's correct, rather than building
+   work-arounds."*); the two other stand-ins stay until hard-movie-cases'
+   fingerprints replace them.
+
+   Job 79's whole `01226.mpls` still files as `Featurettes/Play All.mkv`.
+   Its cause is ARM keeping a featurette play-all whole, fixed in the
+   deployment repository's `arm-title-selection` (Will, 2026-12-08:
+   *"We'll want to address the root of the "Play All" behavior in the
+   `~/repositories/vulcanus-proxmox` repo."*), with job 79's split a
+   one-time backfill there. So job 79 files as it plans only once its
+   transcodes are the two parts; until then don't carry it out.
+   reelbarrow builds neither splitting nor joining for it.
    The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from

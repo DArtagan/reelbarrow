@@ -911,15 +911,19 @@ that set's order, whichever stage made each, so moving a check between
 stages doesn't change a plan.
 
 **Classify by elimination, before the rules that eliminate are built.**
-Until video MD5 and fingerprints are measured, classify decides from what
-is: a title beside the feature is an extra only where no earlier rule
-could claim it, and goes to review where one could but can't yet decide.
-No two titles within a second of one length (a duplicate plays exactly as
-long as what it repeats); the manifest's titles compared for wholes and
-parts (`raw.titles_compared`), or fewer than three titles, since a whole
-has two parts or more; and none 40 minutes or longer, the Academy's, the
-AFI's and the BFI's least for a feature film, since one that long could be
-another cut or another work. A copy is paired with its disc title before
+Until fingerprints are measured, classify decides from what is: a title
+beside the feature is an extra only where no earlier rule could claim it,
+and goes to review where one could but can't yet decide. Every copy's video
+MD5 measured (`reelbarrow analyse` takes it for a completed folder's
+videos), and no two equal: two equal are one title twice, for choose to
+decide between once it is built. The manifest's titles compared for wholes
+and parts (`raw.titles_compared`), or fewer than three titles, since a
+whole has two parts or more; and none 40 minutes or longer, the Academy's,
+the AFI's and the BFI's least for a feature film, since one that long could
+be another cut or another work. The last two stand in for fingerprints,
+and are kept until fingerprints replace them (Will, 2026-12-08: *"keep the
+rules in"*): without them jobs 35 and 60 file a second cut as an extra
+(E56), where each now goes to review. A copy is paired with its disc title before
 it is named: an extra with none has no disc title to be named by, and goes
 to review. Each copy filed is edited, its tags and its forced full
 subtitle tracks, as the feature is: ARM's DVD extras forced theirs too.

@@ -6,7 +6,8 @@ captured where the media is. It holds only what a rule reads: each file's size
 and modification time, which a plan's basis records; a video's length and
 chapter starts, which identify the feature and pair it with its raw source;
 for a completed folder's videos, each subtitle track's flags and events,
-which tell a full track wrongly forced from a forced-only one; and for a raw
+which tell a full track wrongly forced from a forced-only one, and the video
+stream's MD5, which finds two copies of one title; and for a raw
 folder holding a disc's structure, the disc's content hash, its identity,
 and for a Blu-ray backup each playlist's clips and predicted transcode
 length, which pair a transcode with its playlist and find its TheDiscDB
@@ -24,7 +25,7 @@ from typing import Annotated, Literal, Self
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from reelbarrow import intake
-from reelbarrow.analysis import bluray, content_hash
+from reelbarrow.analysis import bluray, content_hash, video
 from reelbarrow.analysis.probe import probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawFound, RawIndex
@@ -58,6 +59,12 @@ class Video(Model):
         description="Each subtitle track, in the file's order. Null: not "
         "counted, as a raw copy's aren't: counting reads the whole file, and "
         "only a transcode's flags are edited.",
+    )
+    md5: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = Field(
+        default=None,
+        description="MD5 of the video stream's packets, undecoded: equal in two "
+        "files, the same video. Null: not measured, as a raw copy's isn't, "
+        "since only a transcode is classified.",
     )
 
 
@@ -173,7 +180,8 @@ def _time(seconds: float) -> datetime:
 
 def measure(video_root: Path, path: str, *, subtitles: bool = False) -> Folder:
     """A folder and everything under it; with `subtitles`, each video's
-    subtitle tracks counted too."""
+    subtitle tracks counted and its video's MD5 taken too, a completed
+    folder's, as its copies are the ones classified and edited."""
     resolved = ShareRef(path=path).resolve(video_root)
     folders: list[Entry] = []
     files: list[File] = []
@@ -198,6 +206,7 @@ def _file(video_root: Path, path: str, stat: os.stat_result, subtitles: bool) ->
     try:
         measured = probe(resolved)
         events = subtitle_events(resolved) if subtitles else None
+        digest = video.md5(resolved) if subtitles else None
     except (AnalysisError, ValueError) as error:
         return file.model_copy(update={"error": str(error)})
     if measured.duration is None:
@@ -210,9 +219,10 @@ def _file(video_root: Path, path: str, stat: os.stat_result, subtitles: bool) ->
                 f"for {len(events)}"
             }
         )
-    video = Video(
+    measured_video = Video(
         duration=measured.duration,
         chapters=[chapter.start for chapter in measured.chapters],
+        md5=digest,
         subtitles=None
         if events is None
         else [
@@ -226,7 +236,7 @@ def _file(video_root: Path, path: str, stat: os.stat_result, subtitles: bool) ->
             for track, count in zip(tracks, events, strict=True)
         ],
     )
-    return file.model_copy(update={"video": video})
+    return file.model_copy(update={"video": measured_video})
 
 
 def disc(video_root: Path, folder: Folder) -> RawDisc | None:

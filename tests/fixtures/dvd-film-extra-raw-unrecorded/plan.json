@@ -47,7 +47,7 @@
     {
       "rule": "extras",
       "passed": true,
-      "detail": "title_2.mkv 15.5 min: extras, as no two titles are of one length, too few for a whole and its parts, and none is as long as a film's 40 min"
+      "detail": "title_2.mkv 15.5 min: extras, as no two titles' video is identical, too few for a whole and its parts, and none is as long as a film's 40 min"
     },
     {
       "rule": "matroska",

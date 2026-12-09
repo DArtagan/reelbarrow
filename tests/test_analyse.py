@@ -81,6 +81,19 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert "ffprobe" in (files["extras/title_2.mkv"].error or "")
 
 
+def test_a_completed_videos_md5_is_taken_and_a_raw_copys_isnt(share):
+    """Classify reads it to rule out one title twice; the raw copy is never
+    classified, and hashing it would read every byte of a disc's backup."""
+    from reelbarrow.analysis import video
+
+    document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
+
+    film = next(f for f in document.completed.files if f.name == "Film (1969).mkv")
+    assert film.video.md5 == video.md5(share / film.path)
+    (copy,) = document.raw[0].files
+    assert copy.video.md5 is None
+
+
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
 

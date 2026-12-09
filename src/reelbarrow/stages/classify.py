@@ -8,8 +8,10 @@ be decided from what is measured, the plan goes to review.
 
 Which a copy can't be, and what decides it here:
 
-- **a duplicate**, video MD5 identical to a kept copy's: no two copies of
-  one length, since identical video plays for exactly as long;
+- **a duplicate**, video MD5 identical to another copy's: every copy's MD5
+  measured, and no two equal. Two equal are one title twice, which choose
+  decides between once it is built (*Confidence*, a file is a duplicate);
+  until then they go to review;
 - **a whole or a part**: the manifest's titles compared, so ARM skipped one
   side of each (*The raw copy's record*), or fewer than three copies, since a
   whole is of two parts or more;
@@ -43,9 +45,6 @@ FORCED_ONLY_SUBTITLES = 1.0
 # cut of it (case 5) or another film (case 6), which only fingerprints tell
 # from an extra; one shorter is neither.
 FEATURE_LENGTH = 40 * 60
-# Two copies whose lengths are this close could be one title twice. Video
-# MD5 would say; until it is measured, they go to review.
-SAME_LENGTH = 1.0
 
 
 @dataclass(frozen=True)
@@ -113,12 +112,16 @@ def _extras(
         for c in copies
         if c.transcode.video is not None
     }
-    alike = sorted(
-        f"{a} and {b}"
-        for i, a in enumerate(lengths)
-        for b in list(lengths)[i + 1 :]
-        if abs(lengths[a] - lengths[b]) <= SAME_LENGTH
-    )
+    no_md5 = [
+        c.name
+        for c in copies
+        if c.transcode.video is not None and c.transcode.video.md5 is None
+    ]
+    by_md5: dict[str, list[str]] = {}
+    for c in copies:
+        if c.transcode.video is not None and c.transcode.video.md5 is not None:
+            by_md5.setdefault(c.transcode.video.md5, []).append(c.name)
+    alike = sorted(" and ".join(names) for names in by_md5.values() if len(names) > 1)
     long = [
         f"{c.name} {minutes(lengths[c.name])}"
         for c in rest
@@ -128,8 +131,12 @@ def _extras(
     why = []
     if unmeasured:
         why.append(f"not measured: {', '.join(unmeasured)}")
+    if no_md5:
+        why.append(
+            f"no video MD5, so a duplicate can't be ruled out: {', '.join(no_md5)}"
+        )
     if alike:
-        why.append(f"of one length, and so perhaps one title twice: {'; '.join(alike)}")
+        why.append(f"one title twice, their video identical: {'; '.join(alike)}")
     if not wholes_known:
         why.append(
             f"{len(copies)} titles whose wholes and parts aren't known, as "
@@ -146,7 +153,7 @@ def _extras(
     return check(
         Rule.EXTRAS,
         True,
-        f"{found}: extras, as no two titles are of one length, "
+        f"{found}: extras, as no two titles' video is identical, "
         + (
             "the manifest's titles were compared for wholes and parts"
             if titles_compared
