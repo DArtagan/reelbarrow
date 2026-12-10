@@ -32,13 +32,6 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
   each such folder had last changed during exactly one job's run (E55).
 - **No identification of new work.** A folder whose content isn't in the
   library is not this spec's: filing it is the backlog's.
-- **A re-encoded job's old output.** The deployment's re-encode tool moves a
-  job's new transcodes into a completed folder of its own and its `--finish`
-  deletes the ones its record named, but a folder from before the record,
-  as job 79's `completed/movies/Downton-Abbey (2019)/` (a feature and eight
-  extras, 2026-10-23, padded duplicates among them), is no manifest's and is
-  left. Each file is superseded once job 79's re-encode is filed (Will,
-  2026-12-09: *"Leave it for superseded-sources."*).
 
 ## Partial Blu-ray copies
 

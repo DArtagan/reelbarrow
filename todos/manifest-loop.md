@@ -206,10 +206,10 @@ three disc titles:
 `01227.mpls` and `01228.mpls`, skipped as played by the whole, are
 labelled `Featurette` *Upstairs Cast* and *Downstairs Cast*; the whole is
 split by re-encoding job 79 under the deployment's `arm-title-selection`
-(above). Beside it, `completed/movies/Downton-Abbey (2019)/`, a feature and
-eight extras from 2026-10-23, is job 79's own October output, which its
-December re-encode superseded and no manifest now names; it is left for
-[superseded-sources](superseded-sources.md) (Will, 2026-12-09).
+(above), which transcodes those two and drops the two title cards, 5.8 s,
+only the play-all plays. The October output beside it was deleted by the
+December re-encode's `--finish` on 2026-12-10, so its folder is the
+December one again, under the old name.
 
 **Job 113, *Spider-Man: Into the Spider-Verse***, a 4K Blu-ray, content hash
 `28C540AEFE3D3B24F603953ED981A8EC` recorded as ripped, was running on

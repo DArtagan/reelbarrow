@@ -771,11 +771,14 @@ job 36, is that case. Its raw `E1` (3761.6 s, chapters at 0, 1086.1 and
 2854.4 s) is `E2`, `E3` and `E4` (1086.1, 1768.3 and 907.2 s) end to end by
 length, each join on a chapter. Their audio has not been aligned.
 
-Structure also says when two titles are one. Job 79's near-identical playlists
-play the same featurette with a clip of black silence before or after it, 2.7
-to 4.5 s, menu-transition padding on a disc whose menus are BD-J code and can't
-be read for which button plays which. Two such titles are the same content, so
-it doesn't matter which transcode is kept. Their transcodes still differ from
+Structure also says when two titles are nearly one. Job 79's near-identical
+playlists play the same featurette with a title card before it or the copyright
+card after it, 2.7 to 4.5 s of dim text fading in and out of black over silence,
+on a disc whose menus are BD-J code and can't be read for which button plays
+which. Such titles differ by their cards, so which transcode is kept decides
+which card is lost; it is the one TheDiscDB labels, the one its name belongs to,
+which ARM keeps. `blackdetect` counts every frame of those cards black, which
+is how they were first taken for padding. Their transcodes still differ from
 their playlists, by HandBrake rather than the disc: it drops a chapter that
 starts within 1.5 s of a title's end, and stops the encode when playback
 reaches that chapter, at the keyframe before its mark. A stub chapter 0.25 s
