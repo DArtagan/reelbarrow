@@ -72,12 +72,12 @@ worktree, in this order. The first two change nothing a plan says.
    behavior in the `~/repositories/vulcanus-proxmox` repo."*), and job 79
    was re-encoded under it on 2026-12-10: its fixture is that job, the
    featurettes two files. reelbarrow builds neither splitting nor joining.
-   The re-encode found that ARM's short-title skip recorded its titles as
-   played by kept titles, which nothing played, and the manifest's
+   A first re-encode found that ARM's short-title skip recorded its titles
+   as played by kept titles, which nothing played, and the manifest's
    contract refused them; such a title's reason is now
-   `short_and_unlabelled`. Its fixture's manifest is exported from ARM's
-   record of the job with those reasons corrected, as the fixed ARM writes
-   them.
+   `short_and_unlabelled`. The fixture is the second re-encode's, with
+   that ARM deployed: its manifest exported by this branch from ARM's
+   record as ARM wrote it.
    The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from
@@ -200,7 +200,7 @@ Both were read on 2026-12-07; their replies are in
 compared, content hash `6586016A6669180E10B1667F1F636F18`, the one release
 record `2019-blu-ray-dvd-digital-code` disc 1. Re-encoded on 2026-12-10
 under the deployment's `arm-title-selection`, its manifest names
-`completed/movies/Downton-Abbey (2019)/`, and ARM transcoded five disc
+`completed/movies/Downton-Abbey (2019)/`, and ARM transcoded nine disc
 titles:
 
 | disc title | transcode | TheDiscDB label |
@@ -208,19 +208,20 @@ titles:
 | `00800.mpls`, 7303.1 s, clip `00246` | `title_57.mkv` | none; `00612.mpls`, the same clip, is `MainMovie` *Downton Abbey (2019)* |
 | `01227.mpls`, 446.8 s | `extras/title_76.mkv` | `Featurette` *Upstairs Cast* |
 | `01228.mpls`, 566.6 s | `extras/title_77.mkv` | `Featurette` *Downstairs Cast* |
+| `01229.mpls`, 195.9 s, clip `00352` | `extras/title_78.mkv` | by its clip, `Featurette` *The Royal Visit* |
+| `01230.mpls`, 135.7 s, clip `00353` | `extras/title_79.mkv` | by its clip, `Featurette` *True to the Twenties* |
 | `01231.mpls`, 333.8 s | `extras/title_80.mkv` | `DeletedScene` *Deleted Scenes* |
+| `01232.mpls`, 167.5 s, clip `00355` | `extras/title_81.mkv` | by its clip, `Featurette` *Welcome to Downton Abbey* |
+| `01233.mpls`, 134.2 s, clip `00356` | `extras/title_82.mkv` | by its clip, `Featurette` *The Brilliance of Julian Fellowes* |
 | `01234.mpls`, 609.4 s, clip `00357` | `extras/title_83.mkv` | by its clip, `Featurette` *"Downton Abbey" Series Recap* |
 
 The play-all `01226.mpls`, `Extra` *Play All*, is skipped as played by
 `01227` and `01228`; the two title cards, 5.8 s, only it plays are lost.
-Four featurettes of 2–3 minutes TheDiscDB labels only by clip,
-`01229`, `01230`, `01232` and `01233`, were skipped as short and
-unlabelled, as the ARM that re-encoded the job read labels by playlist
-alone; its next deploy reads a one-clip playlist's label from its clip, and
-a re-encode of those playlists would add them. The capture is in
-`captures/manifest-loop/job-79-reencode/`: ARM's row and record, the
-exported manifest, the branch's analysis (checksummed in the pod and after
-the copy), and the fresh listing it was checked against.
+The menu loop `00010.mpls` is skipped as `short_and_unlabelled`. The
+capture is in `captures/manifest-loop/job-79-reencode-2/`: ARM's row and
+record, the exported manifest, the branch's analysis (checksummed in the
+pod and after the copy), and the fresh listing it was checked against: each
+of the nine files' size, ffprobe's duration, and an MD5.
 
 **Job 113, *Spider-Man: Into the Spider-Verse***, a 4K Blu-ray, content hash
 `28C540AEFE3D3B24F603953ED981A8EC` recorded as ripped, was running on
@@ -249,8 +250,9 @@ movies/The Great Race (1965) {tmdb-N}/
 movies/Downton Abbey (2019) {tmdb-N}/
   Downton Abbey (2019).mkv
   Featurettes/
-    Upstairs Cast.mkv
-    Downstairs Cast.mkv
+    Upstairs Cast.mkv · Downstairs Cast.mkv
+    The Royal Visit.mkv · True to the Twenties.mkv
+    Welcome to Downton Abbey.mkv · The Brilliance of Julian Fellowes.mkv
     'Downton Abbey' Series Recap.mkv   tags: 50 MOVIE, TITLE "Downton Abbey"
                                        Series Recap, CONTENT_TYPE Featurette
   Deleted Scenes/

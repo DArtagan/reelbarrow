@@ -8,10 +8,10 @@ Cases are loaded by `cases.load`; each is named for what it holds:
   the job ran; no content hash, so TheDiscDB isn't asked, and the extra takes
   the fallback name from its MKV (*The Great Race*, job 29)
 - `bluray-film-extras-labelled`: a Blu-ray film whose titles were compared,
-  its feature and four extras named by TheDiscDB's labels, its featurette
-  play-all skipped for its labelled parts and its short unlabelled titles as
-  nothing to keep, its backup recorded and moved whole (*Downton Abbey*
-  (2019), job 79, re-encoded)
+  its feature and eight extras named by TheDiscDB's labels, four of them by
+  the one clip each playlist plays, its featurette play-all skipped for its
+  labelled parts and its menu loop as short and unlabelled, its backup
+  recorded and moved whole (*Downton Abbey* (2019), job 79, re-encoded)
 """
 
 import json
@@ -337,10 +337,27 @@ def test_downton_abbey_files_its_extras_by_theDiscDBs_labels():
             f"{ABBEY_COMPLETED}/extras/title_77.mkv",
             f"{ABBEY}/Featurettes/Downstairs Cast.mkv",
         ),
+        # Four short featurettes TheDiscDB labels by the clip each plays.
+        (
+            f"{ABBEY_COMPLETED}/extras/title_78.mkv",
+            f"{ABBEY}/Featurettes/The Royal Visit.mkv",
+        ),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_79.mkv",
+            f"{ABBEY}/Featurettes/True to the Twenties.mkv",
+        ),
         # A type of two words, all of the name: kept whole.
         (
             f"{ABBEY_COMPLETED}/extras/title_80.mkv",
             f"{ABBEY}/Deleted Scenes/Deleted Scenes.mkv",
+        ),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_81.mkv",
+            f"{ABBEY}/Featurettes/Welcome to Downton Abbey.mkv",
+        ),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_82.mkv",
+            f"{ABBEY}/Featurettes/The Brilliance of Julian Fellowes.mkv",
         ),
         (
             f"{ABBEY_COMPLETED}/extras/title_83.mkv",
@@ -393,7 +410,11 @@ def test_disc_json_is_the_manifests_raw_and_titles_as_filed():
         "00800.mpls": "../../Downton Abbey (2019).mkv",
         "01227.mpls": "../../Featurettes/Upstairs Cast.mkv",
         "01228.mpls": "../../Featurettes/Downstairs Cast.mkv",
+        "01229.mpls": "../../Featurettes/The Royal Visit.mkv",
+        "01230.mpls": "../../Featurettes/True to the Twenties.mkv",
         "01231.mpls": "../../Deleted Scenes/Deleted Scenes.mkv",
+        "01232.mpls": "../../Featurettes/Welcome to Downton Abbey.mkv",
+        "01233.mpls": "../../Featurettes/The Brilliance of Julian Fellowes.mkv",
         "01234.mpls": "../../Featurettes/'Downton Abbey' Series Recap.mkv",
     }
     # Every title, the skipped ones with their reasons, as the manifest has.
@@ -401,14 +422,9 @@ def test_disc_json_is_the_manifests_raw_and_titles_as_filed():
     whole = next(t for t in record["titles"] if t["playlist"] == "01226.mpls")
     assert [p["playlist"] for p in whole["parts"]] == ["01227.mpls", "01228.mpls"]
     reasons = {t["playlist"]: t["reason"] for t in record["titles"]}
-    # The menu loop and four featurettes TheDiscDB labels only by clip, which
-    # the ARM that re-encoded the job didn't read.
-    assert sorted(p for p, r in reasons.items() if r == "short_and_unlabelled") == [
-        "00010.mpls",
-        "01229.mpls",
-        "01230.mpls",
-        "01232.mpls",
-        "01233.mpls",
+    # The menu loop: a clip it plays in five-second slices, labelled by none.
+    assert [p for p, r in reasons.items() if r == "short_and_unlabelled"] == [
+        "00010.mpls"
     ]
 
 
@@ -486,7 +502,11 @@ def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
     assert extras == [
         f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01227.mkv",
         f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01228.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01229.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01230.mkv",
         f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01231.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01232.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01233.mkv",
         f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01234.mkv",
     ]
 

@@ -17,7 +17,7 @@
     {
       "rule": "completed folder",
       "passed": true,
-      "detail": "5 videos"
+      "detail": "9 videos"
     },
     {
       "rule": "kind",
@@ -42,12 +42,12 @@
     {
       "rule": "runtime",
       "passed": true,
-      "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_80.mkv 5.5 min (-95.5%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
+      "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_78.mkv 3.3 min (-97.3%), title_79.mkv 2.2 min (-98.2%), title_80.mkv 5.5 min (-95.5%), title_81.mkv 2.8 min (-97.7%), title_82.mkv 2.2 min (-98.2%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
     },
     {
       "rule": "extras",
       "passed": true,
-      "detail": "title_76.mkv 7.4 min, title_77.mkv 9.4 min, title_80.mkv 5.5 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
+      "detail": "title_76.mkv 7.4 min, title_77.mkv 9.4 min, title_78.mkv 3.3 min, title_79.mkv 2.2 min, title_80.mkv 5.5 min, title_81.mkv 2.8 min, title_82.mkv 2.2 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
     },
     {
       "rule": "labels",
@@ -57,7 +57,7 @@
     {
       "rule": "labels",
       "passed": true,
-      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
+      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_78.mkv, the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays; title_79.mkv, the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_81.mkv, the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays; title_82.mkv, the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
     },
     {
       "rule": "matroska",
@@ -87,7 +87,27 @@
     {
       "rule": "subtitles",
       "passed": true,
+      "detail": "title_78.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_79.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
       "detail": "title_80.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_81.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_82.mkv: 3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
@@ -137,7 +157,27 @@
     {
       "rule": "pairing",
       "passed": true,
+      "detail": "title_78.mkv is 01229.mpls's transcode: 195.195 s against 195.277 s predicted, 0.082 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_79.mkv is 01230.mpls's transcode: 134.843 s against 134.924 s predicted, 0.081 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
       "detail": "title_80.mkv is 01231.mpls's transcode: 332.749 s against 332.829 s predicted, 0.080 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_81.mkv is 01232.mpls's transcode: 166.625 s against 166.707 s predicted, 0.082 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_82.mkv is 01233.mpls's transcode: 133.550 s against 133.632 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
@@ -152,7 +192,7 @@
     {
       "rule": "name",
       "passed": true,
-      "detail": "extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
+      "detail": "extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_78.mkv as Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'; title_79.mkv as Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_81.mkv as Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'; title_82.mkv as Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
     },
     {
       "rule": "ignore markers",
@@ -239,6 +279,58 @@
     },
     {
       "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "The Royal Visit",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "The Royal Visit",
+            "CONTENT_TYPE": "Featurette"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "True to the Twenties",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "True to the Twenties",
+            "CONTENT_TYPE": "Featurette"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
       "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
       "reason": "the extra's identity, inside the file",
       "title": "Deleted Scenes",
@@ -258,6 +350,58 @@
           "simple": {
             "TITLE": "Deleted Scenes",
             "CONTENT_TYPE": "DeletedScene"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "Welcome to Downton Abbey",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "Welcome to Downton Abbey",
+            "CONTENT_TYPE": "Featurette"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "The Brilliance of Julian Fellowes",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "The Brilliance of Julian Fellowes",
+            "CONTENT_TYPE": "Featurette"
           }
         }
       ],
@@ -348,9 +492,33 @@
     },
     {
       "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Royal Visit.mkv",
+      "reason": "an extra, 3.3 min, named by TheDiscDB's Featurette 'The Royal Visit'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/True to the Twenties.mkv",
+      "reason": "an extra, 2.2 min, named by TheDiscDB's Featurette 'True to the Twenties'"
+    },
+    {
+      "op": "rename",
       "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
       "target": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes/Deleted Scenes.mkv",
       "reason": "an extra, 5.5 min, named by TheDiscDB's DeletedScene 'Deleted Scenes'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Welcome to Downton Abbey.mkv",
+      "reason": "an extra, 2.8 min, named by TheDiscDB's Featurette 'Welcome to Downton Abbey'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Brilliance of Julian Fellowes.mkv",
+      "reason": "an extra, 2.2 min, named by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'"
     },
     {
       "op": "rename",
@@ -456,7 +624,7 @@
         "from": {
           "source": "arm",
           "id": "79-179276153586",
-          "manifest_sha256": "0caf815a73c2fb6a17db7f4a63186eeb81b908fba6985ee2047a48ac56b87f1f"
+          "manifest_sha256": "aa60a1f4906dc92f834ef4bbeeeeab5bf4570362ff4a140d76330e575bd74c40"
         },
         "films": [
           {
@@ -540,13 +708,17 @@
           },
           {
             "playlist": "01229.mpls",
-            "transcode": null,
-            "reason": "short_and_unlabelled"
+            "transcode": {
+              "path": "../../Featurettes/The Royal Visit.mkv"
+            },
+            "reason": null
           },
           {
             "playlist": "01230.mpls",
-            "transcode": null,
-            "reason": "short_and_unlabelled"
+            "transcode": {
+              "path": "../../Featurettes/True to the Twenties.mkv"
+            },
+            "reason": null
           },
           {
             "playlist": "01231.mpls",
@@ -557,13 +729,17 @@
           },
           {
             "playlist": "01232.mpls",
-            "transcode": null,
-            "reason": "short_and_unlabelled"
+            "transcode": {
+              "path": "../../Featurettes/Welcome to Downton Abbey.mkv"
+            },
+            "reason": null
           },
           {
             "playlist": "01233.mpls",
-            "transcode": null,
-            "reason": "short_and_unlabelled"
+            "transcode": {
+              "path": "../../Featurettes/The Brilliance of Julian Fellowes.mkv"
+            },
+            "reason": null
           },
           {
             "playlist": "01234.mpls",
@@ -614,49 +790,73 @@
   ],
   "record": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/filing-arm-79-179276153586.json",
   "basis": {
-    "manifest_sha256": "0caf815a73c2fb6a17db7f4a63186eeb81b908fba6985ee2047a48ac56b87f1f",
+    "manifest_sha256": "aa60a1f4906dc92f834ef4bbeeeeab5bf4570362ff4a140d76330e575bd74c40",
     "paths": [
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)",
         "present": true,
         "size": null,
-        "mtime": "2026-12-10T12:03:46.116518Z"
+        "mtime": "2026-12-10T22:03:52.916920Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras",
         "present": true,
         "size": null,
-        "mtime": "2026-12-10T12:03:46.328519Z"
+        "mtime": "2026-12-10T22:03:53.268920Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
         "present": true,
         "size": 2274002790,
-        "mtime": "2026-12-10T10:54:09.098271Z"
+        "mtime": "2026-12-10T20:32:42.890090Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
         "present": true,
         "size": 103703904,
-        "mtime": "2026-12-10T11:10:07.370328Z"
+        "mtime": "2026-12-10T20:48:31.498406Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
         "present": true,
         "size": 132620085,
-        "mtime": "2026-12-10T11:30:35.498352Z"
+        "mtime": "2026-12-10T21:08:35.598581Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+        "present": true,
+        "size": 69146518,
+        "mtime": "2026-12-10T21:15:43.050337Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+        "present": true,
+        "size": 44565711,
+        "mtime": "2026-12-10T21:20:45.194323Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
         "present": true,
         "size": 59376392,
-        "mtime": "2026-12-10T11:39:44.490481Z"
+        "mtime": "2026-12-10T21:29:23.818249Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+        "present": true,
+        "size": 48953287,
+        "mtime": "2026-12-10T21:35:26.026405Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+        "present": true,
+        "size": 31686600,
+        "mtime": "2026-12-10T21:39:53.706356Z"
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
         "present": true,
         "size": 248478258,
-        "mtime": "2026-12-10T12:03:46.154987Z"
+        "mtime": "2026-12-10T22:03:52.938627Z"
       },
       {
         "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
@@ -4991,7 +5191,31 @@
         "mtime": null
       },
       {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Royal Visit.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/True to the Twenties.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
         "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes/Deleted Scenes.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Welcome to Downton Abbey.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Brilliance of Julian Fellowes.mkv",
         "present": false,
         "size": null,
         "mtime": null

@@ -108,13 +108,17 @@
     },
     {
       "playlist": "01229.mpls",
-      "transcode": null,
-      "reason": "short_and_unlabelled"
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv"
+      },
+      "reason": null
     },
     {
       "playlist": "01230.mpls",
-      "transcode": null,
-      "reason": "short_and_unlabelled"
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv"
+      },
+      "reason": null
     },
     {
       "playlist": "01231.mpls",
@@ -125,13 +129,17 @@
     },
     {
       "playlist": "01232.mpls",
-      "transcode": null,
-      "reason": "short_and_unlabelled"
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv"
+      },
+      "reason": null
     },
     {
       "playlist": "01233.mpls",
-      "transcode": null,
-      "reason": "short_and_unlabelled"
+      "transcode": {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv"
+      },
+      "reason": null
     },
     {
       "playlist": "01234.mpls",
