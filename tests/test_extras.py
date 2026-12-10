@@ -249,10 +249,12 @@ def test_theDiscDBs_names_are_folded_and_type_words_dropped():
         ),
         "00002.mpls": Label(name="Trailer", type="Trailer", seconds=9),
         "00003.mpls": Label(name="Making-of Featurette", type="Featurette", seconds=9),
+        # Job 79's 01231.mpls: a type of two words, the whole name.
+        "00004.mpls": Label(name="Deleted Scenes", type="DeletedScene", seconds=9),
     }
     naming = named(
         "X",
-        [DiscTitle(playlist=f"0000{n}.mpls", seconds=9) for n in (1, 2, 3)],
+        [DiscTitle(playlist=f"0000{n}.mpls", seconds=9) for n in (1, 2, 3, 4)],
         found,
     )
     assert stems(naming) == [
@@ -260,6 +262,7 @@ def test_theDiscDBs_names_are_folded_and_type_words_dropped():
         # Nothing but the extra type's word: kept, so it has a name.
         ("Trailers", "Trailer"),
         ("Featurettes", "Making-of"),
+        ("Deleted Scenes", "Deleted Scenes"),
     ]
 
 

@@ -65,14 +65,19 @@ worktree, in this order. The first two change nothing a plan says.
    work-arounds."*); the two other stand-ins stay until hard-movie-cases'
    fingerprints replace them.
 
-   Job 79's whole `01226.mpls` still files as `Featurettes/Play All.mkv`.
-   Its cause is ARM keeping a featurette play-all whole, fixed in the
-   deployment repository's `arm-title-selection` (Will, 2026-12-08:
-   *"We'll want to address the root of the "Play All" behavior in the
-   `~/repositories/vulcanus-proxmox` repo."*), with job 79's split a
-   one-time backfill there. So job 79 files as it plans only once its
-   transcodes are the two parts; until then don't carry it out.
-   reelbarrow builds neither splitting nor joining for it.
+   Job 79's play-all `01226.mpls` was transcoded whole, filed as
+   `Featurettes/Play All.mkv`, by ARM keeping a featurette play-all whole.
+   That is fixed in the deployment repository's `arm-title-selection`
+   (Will, 2026-12-08: *"We'll want to address the root of the "Play All"
+   behavior in the `~/repositories/vulcanus-proxmox` repo."*), and job 79
+   was re-encoded under it on 2026-12-10: its fixture is that job, the
+   featurettes two files. reelbarrow builds neither splitting nor joining.
+   The re-encode found that ARM's short-title skip recorded its titles as
+   played by kept titles, which nothing played, and the manifest's
+   contract refused them; such a title's reason is now
+   `short_and_unlabelled`. Its fixture's manifest is exported from ARM's
+   record of the job with those reasons corrected, as the fixed ARM writes
+   them.
    The table's first films with extras, one by each naming:
    - *The Great Race*, job 29, by the fallback: a DVD ripped to MKVs with no
      content hash, so nothing is asked of TheDiscDB, its extra named from
@@ -193,23 +198,29 @@ Both were read on 2026-12-07; their replies are in
 
 **Job 79, *Downton Abbey* (2019)**, a Blu-ray backup whose titles were
 compared, content hash `6586016A6669180E10B1667F1F636F18`, the one release
-record `2019-blu-ray-dvd-digital-code` disc 1. Its manifest names
-`completed/movies/Downton-Abbey (2019)_179641076940/`, and ARM transcoded
-three disc titles:
+record `2019-blu-ray-dvd-digital-code` disc 1. Re-encoded on 2026-12-10
+under the deployment's `arm-title-selection`, its manifest names
+`completed/movies/Downton-Abbey (2019)/`, and ARM transcoded five disc
+titles:
 
 | disc title | transcode | TheDiscDB label |
 |---|---|---|
 | `00800.mpls`, 7303.1 s, clip `00246` | `title_57.mkv` | none; `00612.mpls`, the same clip, is `MainMovie` *Downton Abbey (2019)* |
-| `01226.mpls`, 1014.7 s, five clips, the whole of `01227` and `01228` | `extras/title_75.mkv` | `Extra` *Play All* |
+| `01227.mpls`, 446.8 s | `extras/title_76.mkv` | `Featurette` *Upstairs Cast* |
+| `01228.mpls`, 566.6 s | `extras/title_77.mkv` | `Featurette` *Downstairs Cast* |
+| `01231.mpls`, 333.8 s | `extras/title_80.mkv` | `DeletedScene` *Deleted Scenes* |
 | `01234.mpls`, 609.4 s, clip `00357` | `extras/title_83.mkv` | by its clip, `Featurette` *"Downton Abbey" Series Recap* |
 
-`01227.mpls` and `01228.mpls`, skipped as played by the whole, are
-labelled `Featurette` *Upstairs Cast* and *Downstairs Cast*; the whole is
-split by re-encoding job 79 under the deployment's `arm-title-selection`
-(above), which transcodes those two and drops the two title cards, 5.8 s,
-only the play-all plays. The October output beside it was deleted by the
-December re-encode's `--finish` on 2026-12-10, so its folder is the
-December one again, under the old name.
+The play-all `01226.mpls`, `Extra` *Play All*, is skipped as played by
+`01227` and `01228`; the two title cards, 5.8 s, only it plays are lost.
+Four featurettes of 2–3 minutes TheDiscDB labels only by clip,
+`01229`, `01230`, `01232` and `01233`, were skipped as short and
+unlabelled, as the ARM that re-encoded the job read labels by playlist
+alone; its next deploy reads a one-clip playlist's label from its clip, and
+a re-encode of those playlists would add them. The capture is in
+`captures/manifest-loop/job-79-reencode/`: ARM's row and record, the
+exported manifest, the branch's analysis (checksummed in the pod and after
+the copy), and the fresh listing it was checked against.
 
 **Job 113, *Spider-Man: Into the Spider-Verse***, a 4K Blu-ray, content hash
 `28C540AEFE3D3B24F603953ED981A8EC` recorded as ripped, was running on
@@ -238,9 +249,12 @@ movies/The Great Race (1965) {tmdb-N}/
 movies/Downton Abbey (2019) {tmdb-N}/
   Downton Abbey (2019).mkv
   Featurettes/
-    Play All.mkv                       open: see above
+    Upstairs Cast.mkv
+    Downstairs Cast.mkv
     'Downton Abbey' Series Recap.mkv   tags: 50 MOVIE, TITLE "Downton Abbey"
                                        Series Recap, CONTENT_TYPE Featurette
+  Deleted Scenes/
+    Deleted Scenes.mkv
   raw/
     DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/
       BDMV/ · CERTIFICATE/ · disc.json

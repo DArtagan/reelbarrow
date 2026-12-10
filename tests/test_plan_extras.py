@@ -8,14 +8,16 @@ Cases are loaded by `cases.load`; each is named for what it holds:
   the job ran; no content hash, so TheDiscDB isn't asked, and the extra takes
   the fallback name from its MKV (*The Great Race*, job 29)
 - `bluray-film-extras-labelled`: a Blu-ray film whose titles were compared,
-  its feature and two extras, one a whole, named by TheDiscDB's labels, its
-  backup recorded and moved whole (*Downton Abbey* (2019), job 79)
+  its feature and four extras named by TheDiscDB's labels, its featurette
+  play-all skipped for its labelled parts and its short unlabelled titles as
+  nothing to keep, its backup recorded and moved whole (*Downton Abbey*
+  (2019), job 79, re-encoded)
 """
 
 import json
 import re
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import cases
 import pytest
@@ -52,7 +54,7 @@ RACE_RAW = f"{ARM}/raw/The-Great-Race"
 
 ABBEY = "movies/Downton Abbey (2019) {tmdb-535544}"
 ABBEY_DISC = f"{ABBEY}/raw/DOWNTON_ABBEY {{thediscdb-{HASH}}}"
-ABBEY_COMPLETED = f"{ARM}/completed/movies/Downton-Abbey (2019)_179641076940"
+ABBEY_COMPLETED = f"{ARM}/completed/movies/Downton-Abbey (2019)"
 ABBEY_RAW = f"{ARM}/raw/Downton-Abbey"
 
 
@@ -219,41 +221,54 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
+def abbey_files(case: cases.Case) -> dict[str, File]:
+    """Job 79's transcodes, by file name."""
+    return {PurePosixPath(f.path).name: f for f in case.analysis.completed.files}
+
+
 def test_two_titles_of_one_video_are_reviewed():
     """One title twice: which to keep is choose's, which isn't built."""
     case = cases.load(DOWNTON)
-    feature, whole, recap = case.analysis.completed.files
-    assert whole.video is not None
-    twin = recap.model_copy(
-        update={"video": recap.video.model_copy(update={"md5": whole.video.md5})}
+    files = abbey_files(case)
+    upstairs, recap = files["title_76.mkv"], files["title_83.mkv"]
+    assert upstairs.video is not None
+    assert recap.video is not None
+    files["title_83.mkv"] = recap.model_copy(
+        update={"video": recap.video.model_copy(update={"md5": upstairs.video.md5})}
     )
-    made = planned(case, analysis=with_completed(case, feature, whole, twin))
+    made = planned(case, analysis=with_completed(case, *files.values()))
     extras = next(c for c in made.checks if c.rule == "extras")
     assert not extras.passed
-    assert "title_75.mkv and title_83.mkv" in extras.detail
+    assert "title_76.mkv and title_83.mkv" in extras.detail
 
 
 def test_two_titles_of_one_length_but_not_one_video_are_extras():
     """Length was the stand-in for MD5; MD5 decides."""
     case = cases.load(DOWNTON)
-    feature, whole, recap = case.analysis.completed.files
-    assert whole.video is not None
-    same = recap.model_copy(
+    files = abbey_files(case)
+    upstairs, recap = files["title_76.mkv"], files["title_83.mkv"]
+    assert upstairs.video is not None
+    assert recap.video is not None
+    files["title_83.mkv"] = recap.model_copy(
         update={
-            "video": recap.video.model_copy(update={"duration": whole.video.duration})
+            "video": recap.video.model_copy(
+                update={"duration": upstairs.video.duration}
+            )
         }
     )
-    made = planned(case, analysis=with_completed(case, feature, whole, same))
+    made = planned(case, analysis=with_completed(case, *files.values()))
     assert next(c for c in made.checks if c.rule == "extras").passed
 
 
 def test_a_title_with_no_md5_is_reviewed():
     case = cases.load(DOWNTON)
-    feature, whole, recap = case.analysis.completed.files
-    unmeasured = recap.model_copy(
+    files = abbey_files(case)
+    recap = files["title_83.mkv"]
+    assert recap.video is not None
+    files["title_83.mkv"] = recap.model_copy(
         update={"video": recap.video.model_copy(update={"md5": None})}
     )
-    made = planned(case, analysis=with_completed(case, feature, whole, unmeasured))
+    made = planned(case, analysis=with_completed(case, *files.values()))
     extras = next(c for c in made.checks if c.rule == "extras")
     assert not extras.passed
     assert "no video MD5" in extras.detail
@@ -315,8 +330,17 @@ def test_downton_abbey_files_its_extras_by_theDiscDBs_labels():
     assert renames(made) == [
         (f"{ABBEY_COMPLETED}/title_57.mkv", f"{ABBEY}/Downton Abbey (2019).mkv"),
         (
-            f"{ABBEY_COMPLETED}/extras/title_75.mkv",
-            f"{ABBEY}/Featurettes/Play All.mkv",
+            f"{ABBEY_COMPLETED}/extras/title_76.mkv",
+            f"{ABBEY}/Featurettes/Upstairs Cast.mkv",
+        ),
+        (
+            f"{ABBEY_COMPLETED}/extras/title_77.mkv",
+            f"{ABBEY}/Featurettes/Downstairs Cast.mkv",
+        ),
+        # A type of two words, all of the name: kept whole.
+        (
+            f"{ABBEY_COMPLETED}/extras/title_80.mkv",
+            f"{ABBEY}/Deleted Scenes/Deleted Scenes.mkv",
         ),
         (
             f"{ABBEY_COMPLETED}/extras/title_83.mkv",
@@ -367,13 +391,25 @@ def test_disc_json_is_the_manifests_raw_and_titles_as_filed():
     }
     assert transcodes == {
         "00800.mpls": "../../Downton Abbey (2019).mkv",
-        "01226.mpls": "../../Featurettes/Play All.mkv",
+        "01227.mpls": "../../Featurettes/Upstairs Cast.mkv",
+        "01228.mpls": "../../Featurettes/Downstairs Cast.mkv",
+        "01231.mpls": "../../Deleted Scenes/Deleted Scenes.mkv",
         "01234.mpls": "../../Featurettes/'Downton Abbey' Series Recap.mkv",
     }
     # Every title, the skipped ones with their reasons, as the manifest has.
     assert len(record["titles"]) == len(case.manifest.titles or [])
     whole = next(t for t in record["titles"] if t["playlist"] == "01226.mpls")
-    assert [p["playlist"] for p in whole["parts"]] == ["01227.mpls", "01236.mpls"]
+    assert [p["playlist"] for p in whole["parts"]] == ["01227.mpls", "01228.mpls"]
+    reasons = {t["playlist"]: t["reason"] for t in record["titles"]}
+    # The menu loop and four featurettes TheDiscDB labels only by clip, which
+    # the ARM that re-encoded the job didn't read.
+    assert sorted(p for p, r in reasons.items() if r == "short_and_unlabelled") == [
+        "00010.mpls",
+        "01229.mpls",
+        "01230.mpls",
+        "01232.mpls",
+        "01233.mpls",
+    ]
 
 
 def test_the_feature_takes_the_label_of_the_playlist_that_plays_the_same():
@@ -448,7 +484,9 @@ def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
     assert made.gate is Gate.AUTOMATIC, render(made)
     extras = [t for _, t in renames(made) if "/Other/" in t]
     assert extras == [
-        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01226.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01227.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01228.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01231.mkv",
         f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01234.mkv",
     ]
 
@@ -487,11 +525,13 @@ def test_a_backup_holding_anything_unknown_is_reviewed():
 
 def test_a_transcode_not_its_playlists_length_is_reviewed():
     case = cases.load(DOWNTON)
-    files = list(case.analysis.completed.files)
-    files[2] = files[2].model_copy(
-        update={"video": files[2].video.model_copy(update={"duration": 609.0})}
+    files = abbey_files(case)
+    recap = files["title_83.mkv"]
+    assert recap.video is not None
+    files["title_83.mkv"] = recap.model_copy(
+        update={"video": recap.video.model_copy(update={"duration": 609.0})}
     )
-    made = planned(case, analysis=with_completed(case, *files))
+    made = planned(case, analysis=with_completed(case, *files.values()))
     assert failed(made) == ["pairing", "name"]
     detail = next(c.detail for c in made.checks if c.rule == "pairing" and not c.passed)
     assert "title_83.mkv is 01234.mpls's transcode" in detail
@@ -587,7 +627,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
             if p.startswith(f"{ABBEY_DISC}/")
             and "/" in p.removeprefix(f"{ABBEY_DISC}/")
         } == moved
-        assert (root / ABBEY / "Featurettes" / "Play All.mkv").is_file()
+        assert (root / ABBEY / "Featurettes" / "Upstairs Cast.mkv").is_file()
     else:
         assert (root / RACE / "Other" / "THE_GREAT_RACE_B2_t01.mkv").is_file()
 

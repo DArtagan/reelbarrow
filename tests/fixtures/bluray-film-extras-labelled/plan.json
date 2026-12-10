@@ -17,7 +17,7 @@
     {
       "rule": "completed folder",
       "passed": true,
-      "detail": "3 videos"
+      "detail": "5 videos"
     },
     {
       "rule": "kind",
@@ -42,12 +42,12 @@
     {
       "rule": "runtime",
       "passed": true,
-      "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_75.mkv 16.9 min (-86.1%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
+      "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_80.mkv 5.5 min (-95.5%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
     },
     {
       "rule": "extras",
       "passed": true,
-      "detail": "title_75.mkv 16.9 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
+      "detail": "title_76.mkv 7.4 min, title_77.mkv 9.4 min, title_80.mkv 5.5 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
     },
     {
       "rule": "labels",
@@ -57,7 +57,7 @@
     {
       "rule": "labels",
       "passed": true,
-      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_75.mkv, the extra: Extra 'Play All' for 01226.mpls; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
+      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
     },
     {
       "rule": "matroska",
@@ -77,7 +77,17 @@
     {
       "rule": "subtitles",
       "passed": true,
-      "detail": "title_75.mkv: 3 subtitle tracks, none forced"
+      "detail": "title_76.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_77.mkv: 3 subtitle tracks, none forced"
+    },
+    {
+      "rule": "subtitles",
+      "passed": true,
+      "detail": "title_80.mkv: 3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
@@ -87,7 +97,7 @@
     {
       "rule": "disc identity",
       "passed": true,
-      "detail": "TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy"
+      "detail": "TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, as ripped and from the raw copy"
     },
     {
       "rule": "thediscdb",
@@ -117,7 +127,17 @@
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_75.mkv is 01226.mpls's transcode: 1014.026 s against 1014.010 s predicted, 0.016 s apart"
+      "detail": "title_76.mkv is 01227.mpls's transcode: 446.058 s against 446.110 s predicted, 0.052 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_77.mkv is 01228.mpls's transcode: 565.834 s against 565.896 s predicted, 0.062 s apart"
+    },
+    {
+      "rule": "pairing",
+      "passed": true,
+      "detail": "title_80.mkv is 01231.mpls's transcode: 332.749 s against 332.829 s predicted, 0.080 s apart"
     },
     {
       "rule": "pairing",
@@ -132,7 +152,7 @@
     {
       "rule": "name",
       "passed": true,
-      "detail": "extras: title_75.mkv as Featurettes/Play All.mkv, by TheDiscDB's Extra 'Play All'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
+      "detail": "extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
     },
     {
       "rule": "ignore markers",
@@ -148,7 +168,7 @@
   "operations": [
     {
       "op": "edit",
-      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "reason": "the feature's identity, inside the file",
       "title": "Downton Abbey",
       "tags": [
@@ -167,9 +187,9 @@
     },
     {
       "op": "edit",
-      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
       "reason": "the extra's identity, inside the file",
-      "title": "Play All",
+      "title": "Upstairs Cast",
       "tags": [
         {
           "level": 70,
@@ -184,8 +204,8 @@
           "level": 50,
           "type": "MOVIE",
           "simple": {
-            "TITLE": "Play All",
-            "CONTENT_TYPE": "Extra"
+            "TITLE": "Upstairs Cast",
+            "CONTENT_TYPE": "Featurette"
           }
         }
       ],
@@ -193,7 +213,59 @@
     },
     {
       "op": "edit",
-      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "Downstairs Cast",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "Downstairs Cast",
+            "CONTENT_TYPE": "Featurette"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "reason": "the extra's identity, inside the file",
+      "title": "Deleted Scenes",
+      "tags": [
+        {
+          "level": 70,
+          "type": "COLLECTION",
+          "simple": {
+            "TITLE": "Downton Abbey",
+            "IMDB": "tt6398184",
+            "TMDB": "movie/535544"
+          }
+        },
+        {
+          "level": 50,
+          "type": "MOVIE",
+          "simple": {
+            "TITLE": "Deleted Scenes",
+            "CONTENT_TYPE": "DeletedScene"
+          }
+        }
+      ],
+      "subtitles": []
+    },
+    {
+      "op": "edit",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
       "reason": "the extra's identity, inside the file",
       "title": "\"Downton Abbey\" Series Recap",
       "tags": [
@@ -229,6 +301,11 @@
     },
     {
       "op": "make_folder",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes",
+      "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+    },
+    {
+      "op": "make_folder",
       "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
       "reason": "raw copies, one folder for each disc"
     },
@@ -249,23 +326,35 @@
     {
       "op": "make_folder",
       "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}",
-      "reason": "disc DOWNTON_ABBEY, TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, from the raw copy"
+      "reason": "disc DOWNTON_ABBEY, TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, as ripped and from the raw copy"
     },
     {
       "op": "rename",
-      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "target": "movies/Downton Abbey (2019) {tmdb-535544}/Downton Abbey (2019).mkv",
       "reason": "the feature: 121.7 min against TMDB's 122 min"
     },
     {
       "op": "rename",
-      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
-      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Play All.mkv",
-      "reason": "an extra, 16.9 min, named by TheDiscDB's Extra 'Play All'"
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Upstairs Cast.mkv",
+      "reason": "an extra, 7.4 min, named by TheDiscDB's Featurette 'Upstairs Cast'"
     },
     {
       "op": "rename",
-      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Downstairs Cast.mkv",
+      "reason": "an extra, 9.4 min, named by TheDiscDB's Featurette 'Downstairs Cast'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "target": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes/Deleted Scenes.mkv",
+      "reason": "an extra, 5.5 min, named by TheDiscDB's DeletedScene 'Deleted Scenes'"
+    },
+    {
+      "op": "rename",
+      "source": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
       "target": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/'Downton Abbey' Series Recap.mkv",
       "reason": "an extra, 10.1 min, named by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
     },
@@ -367,7 +456,7 @@
         "from": {
           "source": "arm",
           "id": "79-179276153586",
-          "manifest_sha256": "38f42e31141a765327ad0fc2215ff241bd0f7da554addf1b8e00fa088097c5a3"
+          "manifest_sha256": "0caf815a73c2fb6a17db7f4a63186eeb81b908fba6985ee2047a48ac56b87f1f"
         },
         "films": [
           {
@@ -392,6 +481,11 @@
         },
         "titles": [
           {
+            "playlist": "00010.mpls",
+            "transcode": null,
+            "reason": "short_and_unlabelled"
+          },
+          {
             "playlist": "00800.mpls",
             "transcode": {
               "path": "../../Downton Abbey (2019).mkv"
@@ -403,7 +497,7 @@
             "transcode": null,
             "reason": "played_by_kept_titles",
             "played_by": {
-              "playlist": "01226.mpls"
+              "playlist": "01227.mpls"
             }
           },
           {
@@ -411,15 +505,13 @@
             "transcode": null,
             "reason": "played_by_kept_titles",
             "played_by": {
-              "playlist": "01226.mpls"
+              "playlist": "01228.mpls"
             }
           },
           {
             "playlist": "01226.mpls",
-            "transcode": {
-              "path": "../../Featurettes/Play All.mkv"
-            },
-            "reason": null,
+            "transcode": null,
+            "reason": "played_by_kept_titles",
             "interleaved": false,
             "parts": [
               {
@@ -427,23 +519,51 @@
                 "start": 3.17
               },
               {
-                "playlist": "01236.mpls",
-                "start": 445.445
+                "playlist": "01228.mpls",
+                "start": 448.114
               }
             ]
           },
           {
             "playlist": "01227.mpls",
-            "transcode": null,
-            "reason": "played_by_kept_titles"
+            "transcode": {
+              "path": "../../Featurettes/Upstairs Cast.mkv"
+            },
+            "reason": null
           },
           {
             "playlist": "01228.mpls",
+            "transcode": {
+              "path": "../../Featurettes/Downstairs Cast.mkv"
+            },
+            "reason": null
+          },
+          {
+            "playlist": "01229.mpls",
             "transcode": null,
-            "reason": "played_by_kept_titles",
-            "played_by": {
-              "playlist": "01224.mpls"
-            }
+            "reason": "short_and_unlabelled"
+          },
+          {
+            "playlist": "01230.mpls",
+            "transcode": null,
+            "reason": "short_and_unlabelled"
+          },
+          {
+            "playlist": "01231.mpls",
+            "transcode": {
+              "path": "../../Deleted Scenes/Deleted Scenes.mkv"
+            },
+            "reason": null
+          },
+          {
+            "playlist": "01232.mpls",
+            "transcode": null,
+            "reason": "short_and_unlabelled"
+          },
+          {
+            "playlist": "01233.mpls",
+            "transcode": null,
+            "reason": "short_and_unlabelled"
           },
           {
             "playlist": "01234.mpls",
@@ -457,25 +577,28 @@
             "transcode": null,
             "reason": "played_by_kept_titles",
             "played_by": {
-              "playlist": "01223.mpls"
+              "playlist": "01227.mpls"
             }
           },
           {
             "playlist": "01236.mpls",
             "transcode": null,
-            "reason": "played_by_kept_titles"
+            "reason": "played_by_kept_titles",
+            "played_by": {
+              "playlist": "01228.mpls"
+            }
           }
         ]
       }
     },
     {
       "op": "delete_folder",
-      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras",
       "reason": "inside the job's completed folder, emptied"
     },
     {
       "op": "delete_folder",
-      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)",
       "reason": "the job's completed folder, emptied"
     },
     {
@@ -491,37 +614,49 @@
   ],
   "record": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/filing-arm-79-179276153586.json",
   "basis": {
-    "manifest_sha256": "38f42e31141a765327ad0fc2215ff241bd0f7da554addf1b8e00fa088097c5a3",
+    "manifest_sha256": "0caf815a73c2fb6a17db7f4a63186eeb81b908fba6985ee2047a48ac56b87f1f",
     "paths": [
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)",
         "present": true,
         "size": null,
-        "mtime": "2026-12-05T00:13:39.190386Z"
+        "mtime": "2026-12-10T12:03:46.116518Z"
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras",
         "present": true,
         "size": null,
-        "mtime": "2026-12-05T00:13:39.306386Z"
+        "mtime": "2026-12-10T12:03:46.328519Z"
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
         "present": true,
         "size": 2274002790,
-        "mtime": "2026-12-04T23:03:14.185087Z"
+        "mtime": "2026-12-10T10:54:09.098271Z"
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
         "present": true,
-        "size": 237309545,
-        "mtime": "2026-12-04T23:45:33.128711Z"
+        "size": 103703904,
+        "mtime": "2026-12-10T11:10:07.370328Z"
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+        "present": true,
+        "size": 132620085,
+        "mtime": "2026-12-10T11:30:35.498352Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+        "present": true,
+        "size": 59376392,
+        "mtime": "2026-12-10T11:39:44.490481Z"
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
         "present": true,
         "size": 248478258,
-        "mtime": "2026-12-05T00:13:39.307118Z"
+        "mtime": "2026-12-10T12:03:46.154987Z"
       },
       {
         "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
@@ -4808,6 +4943,12 @@
         "mtime": null
       },
       {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
         "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
         "present": false,
         "size": null,
@@ -4838,7 +4979,19 @@
         "mtime": null
       },
       {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Play All.mkv",
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Upstairs Cast.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Downstairs Cast.mkv",
+        "present": false,
+        "size": null,
+        "mtime": null
+      },
+      {
+        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes/Deleted Scenes.mkv",
         "present": false,
         "size": null,
         "mtime": null

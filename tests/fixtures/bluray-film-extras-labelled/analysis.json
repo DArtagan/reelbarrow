@@ -3,18 +3,18 @@
   "source": "arm",
   "id": "79-179276153586",
   "completed": {
-    "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940",
-    "mtime": "2026-12-05T00:13:39.190386Z",
+    "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)",
+    "mtime": "2026-12-10T12:03:46.116518Z",
     "folders": [
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras",
-        "mtime": "2026-12-05T00:13:39.306386Z"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras",
+        "mtime": "2026-12-10T12:03:46.328519Z"
       }
     ],
     "files": [
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/title_57.mkv",
-        "mtime": "2026-12-04T23:03:14.185087Z",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
+        "mtime": "2026-12-10T10:54:09.098271Z",
         "size": 2274002790,
         "video": {
           "duration": 7302.128,
@@ -75,14 +75,88 @@
         "error": null
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_75.mkv",
-        "mtime": "2026-12-04T23:45:33.128711Z",
-        "size": 237309545,
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+        "mtime": "2026-12-10T11:10:07.370328Z",
+        "size": 103703904,
         "video": {
-          "duration": 1014.026,
+          "duration": 446.058,
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 308
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 292
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 292
+            }
+          ],
+          "md5": "e2a3ca846238765be70f47fe371b56e7"
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+        "mtime": "2026-12-10T11:30:35.498352Z",
+        "size": 132620085,
+        "video": {
+          "duration": 565.834,
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 382
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 364
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 364
+            }
+          ],
+          "md5": "8b2b3008ac3ccc0b399d953ce29d7ba1"
+        },
+        "error": null
+      },
+      {
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+        "mtime": "2026-12-10T11:39:44.490481Z",
+        "size": 59376392,
+        "video": {
+          "duration": 332.749,
           "chapters": [
             0.0,
-            445.504
+            59.059,
+            88.088,
+            104.104,
+            126.585,
+            243.243,
+            260.26,
+            277.277
           ],
           "subtitles": [
             {
@@ -90,30 +164,30 @@
               "language": "eng",
               "default": false,
               "forced": false,
-              "events": 692
+              "events": 200
             },
             {
               "codec": "hdmv_pgs_subtitle",
               "language": "spa",
               "default": false,
               "forced": false,
-              "events": 658
+              "events": 187
             },
             {
               "codec": "hdmv_pgs_subtitle",
               "language": "fre",
               "default": false,
               "forced": false,
-              "events": 658
+              "events": 187
             }
           ],
-          "md5": "4246f2c8a532fd91f38172cb0a719034"
+          "md5": "11dee6d0154997fc1ac8fc1456bb189f"
         },
         "error": null
       },
       {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)_179641076940/extras/title_83.mkv",
-        "mtime": "2026-12-05T00:13:39.307118Z",
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+        "mtime": "2026-12-10T12:03:46.154987Z",
         "size": 248478258,
         "video": {
           "duration": 608.483,

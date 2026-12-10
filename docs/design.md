@@ -372,8 +372,12 @@ What a manifest's raw-copy fields mean:
 - **A title with no transcode** says why in its `reason`:
   `played_by_kept_titles` for a title ARM chose not to transcode because titles
   it kept already play it, compared by what each plays from the disc (a Blu-ray
-  playlist's clips and times, a DVD title's cells) at 99% coverage, and
-  `not_extracted` for a DVD title MakeMKV listed and did not save. Such a
+  playlist's clips and times, a DVD title's cells) at 99% coverage;
+  `not_extracted` for a DVD title MakeMKV listed and did not save; and
+  `short_and_unlabelled` for a title under seven minutes on a disc TheDiscDB
+  knows, which it labels as nothing to keep, not at all or as `Other` (its
+  menus, logos and region notices), so a menu loop or a stinger. Nothing
+  plays a short, unlabelled title, and the manifest says nothing does. Such a
   title's absence is neither a failed transcode nor an incomplete copy.
 - **A whole**, a title that two or more disjoint others play between them,
   carries those `parts`, each with `start`, the second of the whole at which it

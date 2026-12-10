@@ -346,6 +346,29 @@ def test_the_model_refuses(change):
         Manifest.model_validate(broken(change))
 
 
+def short(built: dict) -> dict:
+    """`dvd-whole-kept` with a fifth title, short and unlabelled."""
+    built["titles"].append(
+        {"disc_title": 9, "transcode": None, "reason": "short_and_unlabelled"}
+    )
+    return built
+
+
+def test_a_short_unlabelled_title_needs_nothing_to_play_it():
+    # Job 79's menu loop, 00010.mpls, 330 s and unlabelled on a disc
+    # TheDiscDB knows: skipped as nothing to keep, so nothing plays it.
+    read = Manifest.model_validate(short(load("dvd-whole-kept")))
+    assert read.titles is not None
+    assert read.titles[-1].reason == "short_and_unlabelled"
+
+
+def test_a_short_unlabelled_title_isnt_played_by_another():
+    built = short(load("dvd-whole-kept"))
+    built["titles"][-1]["played_by"] = {"disc_title": 1}
+    with pytest.raises(ValidationError):
+        Manifest.model_validate(built)
+
+
 def test_the_model_reads_past_fields_it_doesnt_know():
     built = load("dvd-whole-kept") | {"added_later": 1}
     assert "added_later" not in Manifest.model_validate(built).to_json()
