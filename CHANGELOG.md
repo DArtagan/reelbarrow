@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.10.0](https://github.com/DArtagan/reelbarrow/compare/v0.9.0...v0.10.0) (2026-12-11)
+
+
+### Features
+
+* **analyse:** record a transcode's video stream's own length ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** file a Blu-ray backup whose record was written afterwards, its sizes passed and its hash check's result not kept ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** pair a Blu-ray transcode by its video stream's length, not its file's ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** rule out wholes and parts where no two transcoded playlists play the same clip ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+
+
+### Documentation
+
+* **design:** backups recorded afterwards, pairing by the video's length, the overlap check, and E59 ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **todos:** replay, planning recorded cases again, and the pinned pre-filing snapshot ([#50](https://github.com/DArtagan/reelbarrow/issues/50)) ([d80f16e](https://github.com/DArtagan/reelbarrow/commit/d80f16e5e28a83582d8c4f2d26b19b642bb69efe))
+
 ## [0.9.0](https://github.com/DArtagan/reelbarrow/compare/v0.8.0...v0.9.0) (2026-12-11)
 
 
