@@ -2,12 +2,14 @@
 
 ## Opening prompt
 
-> Add `reelbarrow replay`, which plans every recorded case again on the
-> current code and reports what changed, and capture the dry run's corpus
-> before automatic-filing starts emptying `import/`. Read `todos/replay.md`,
-> then *Testing* and *The service* (the filing's record, and *Plans, their
-> basis, and the inbox*) in `docs/design.md`. Agree the report's format with
-> Will before building it.
+> Add `reelbarrow replay`, which plans recorded cases again on the current
+> code and reports what changed. Give every plan that changes the share a
+> record, including one that only deletes. Let `REELBARROW_RECORD_DIR` keep
+> a copy of every plan's case. Then capture the dry run's corpus before
+> automatic-filing starts emptying `import/`. Read `todos/replay.md`, then
+> *Testing* and *The service* (the filing's record) and *The manifest* in
+> `docs/design.md`. Agree the report's format and the case file's shape
+> with Will before building either.
 
 ## Why
 
@@ -15,61 +17,69 @@ Will, 2026-12-11: *"having this giant corpus of test cases to do dry-run
 tests against gives us so much data to refine with. It's useful for
 developing new features, improving old cases, and for regression testing."*
 In dry run, every manifest can be planned again against the share, because
-the share still holds what each job left. Filing ends that. A filed job's
-files move and are edited, and its manifest's paths go stale. Leftovers are
-deleted. From the first live filing, the share no longer holds the corpus,
-so the corpus has to be recorded.
+the share still holds what each job left. Filing ends that for the jobs it
+touches. A filed job's files move and are edited, and its manifest's paths
+go stale. Leftovers are deleted.
 
-Three things keep it:
+What is lost is narrower than the whole corpus:
+
+- **Jobs not yet filed** (review and hold) keep their files in `import/`
+  until someone decides them, so they can still be planned from the share.
+- **Jobs filed into the library** keep their case in the filing record.
+- **Plans that only delete** (a failed job's empty folders now, and
+  superseded-sources' deletions later) write no record today, so nothing
+  of their case survives. These are the gap.
+
+Four things keep the corpus:
 
 1. **A held snapshot of the share as it was before filing** (taken
-   2026-12-11, and described under *Testing*, layer 3, in the design). It keeps the media
-   for a rule that needs a measurement nobody has taken yet. It is the
-   expensive route: the snapshot has to be cloned and mounted, and the
-   analysis run again.
-2. **Recorded cases**: each job's manifest, analysis, and providers'
-   replies, plus the library as the plan saw it. This is everything
-   `plan()` reads, so planning a case again needs no share and no network.
-   The filing record already holds most of it, and the inbox will hold it
-   for every plan.
-3. **`reelbarrow replay`**, which plans every recorded case on today's code
-   and reports the differences.
+   2026-12-11, and described under *Testing*, layer 3, in the design). It
+   keeps the media for a rule that needs a measurement nobody has taken
+   yet. It is the expensive route: the snapshot has to be cloned and
+   mounted, and the analysis run again.
+2. **A record for every plan that changes the share**, written where the
+   share keeps it.
+3. **`REELBARROW_RECORD_DIR`**, optional, which keeps a case for every plan
+   made, in dry run too.
+4. **`reelbarrow replay`**, which plans recorded cases again on today's
+   code and reports the differences.
 
-### Why the filing record doesn't replace the inbox
+### reelbarrow stays a command
 
-Will asked (2026-12-11) whether a fuller filing record would make the
-inbox's copy unnecessary. It wouldn't, because a record is written only
-when something is filed into the library:
+Will, 2026-12-11: *"it would be nice to keep reelbarrow capable of being a
+simple CLI command, one that can be arbitrarily filed off and doesn't have
+the feel of a "service" with an explicit data directory. And then maybe we
+could provide an environment variable option that writes these to an
+explicit, fixed folder."*
 
-- **Review and hold plans write none.** Those are most of the corpus and
-  the cases with the most to teach (*The Hallelujah Trail*, the Rescuers,
-  Robin Hood, and Tweety).
-- **A plan that only deletes empty folders writes none** (`record` is null).
-- **A record lives in the film's folder,** so the cases are spread across
-  the library. Collecting them means walking it, and a record that a later
-  filing supersedes goes with its folder.
+So nothing here needs a data directory or the inbox. Records go on the
+share, beside what they describe, and the share's snapshots keep them.
+`REELBARROW_RECORD_DIR` is the one fixed folder, and only when it is set.
+`data_dir` stays the service's (`reelbarrow serve` and plan-inbox's
+SQLite), and no plain command touches it.
 
-So the two hold one shape. A *case* is the planner's inputs. The filing
-record embeds it for a filed job. The inbox keeps it for every plan,
-filed or not. Replay reads either. The record stays the library's own
-history and the one thing undoing a misfile needs. The inbox becomes the
-corpus.
+This replaces an earlier draft of this spec in which plan-inbox stored
+every plan's case and replay read the inbox. A filing record can't replace
+that store, since review, hold, and delete-only plans write none. But
+storing cases in the inbox would have made the corpus depend on the
+service. The record beside the manifest and the record folder cover the
+same ground with no service.
 
 ## What a case holds
 
-The planner's inputs, exactly:
+A *case* is the planner's inputs, exactly:
 
 - the manifest;
 - the analysis;
 - TMDB's, fanart.tv's, and TheDiscDB's replies, trimmed;
 - **the library as the plan saw it**.
 
-The record holds the first three already. For the library, `plan()` asks
-two things. `stat` of the paths it targets is already kept in the plan's
-basis. `movie_folders()` is not kept anywhere. Today's test of the record
-replays against an empty library. That is right for a first filing, but
-not once case 9 (filing into an existing folder) or the any-order rules
-read what is filed. The record gains:
+The filing record holds the first three already. For the library, `plan()`
+asks two things. `stat` of the paths it targets is already kept in the
+plan's basis. `movie_folders()` is not kept anywhere. Today's test of the
+record replays against an empty library. That is right for a first filing,
+but not once case 9 (filing into an existing folder) or the any-order rules
+read what is filed. The case gains:
 
 ```json
 "library": {
@@ -83,30 +93,112 @@ A few hundred names, on the share, is no concern. A case promoted to
 because the repository is public and a fixture holds what a decision
 needs.
 
+The case is its own model, and the filing record holds a case plus what
+carrying it out did (`result`, `started`, `finished`, and `steps`). One
+shape serves the record, the record folder, and a fixture folder.
+
+## Where records go
+
+One rule, by what the plan does:
+
+| the plan | its record |
+|---|---|
+| files into the library | in the disc's folder, beside `disc.json`, as now |
+| deletes and files nothing | beside its manifest: `filing-<source>-<id>.json` in the manifest's folder |
+| does nothing | none |
+
+**Beside the manifest, not beside the sources.** Will asked (2026-12-11)
+whether the record could sit with the source files in `import/`. A
+delete-only plan deletes exactly those, so a record there is either
+deleted with them or blocks the deletion. A record in an empty folder
+makes `rmdir` refuse, and a failed job's folders are leftovers only while
+they hold no file. A record in the folder above sits among ARM's job
+folders, which superseded-sources and the backlog scan as sources. The
+manifest outlives the files it describes, so its folder is the place that
+outlives a deletion.
+
+The manifest's folder is the exporter's, and this makes reelbarrow a second
+writer there. It writes only `filing-*.json`, which neither reader lists:
+intake reads `manifest-*.json`, and the exporter lists
+`manifest-arm-*.json` and never deletes. The design's rule that the service
+never moves or marks a manifest still holds, because the manifest itself is
+untouched.
+
+The record goes through `Writer`, so dry run refuses it, as it refuses the
+deletion it records. A record is never rewritten. A later run that finds
+the folders already gone plans nothing to do, and leaves the first record
+alone.
+
+A manifest outside the video root (a copy on a laptop, say) has nowhere on
+the share for its record. A delete-only plan from one is not carried out,
+as a plan with no place for its record isn't today. A backlog folder has
+no manifest at all, and where its record goes is the backlog spec's to
+decide.
+
+The design's *a failed job's folders are leftovers* row says such a plan
+*"writes no filing record: its report is the account"* (Will, 2026-12-08).
+Will, 2026-12-11, chose a record beside the manifest instead, so that the
+case survives the deletion. The row and the plan's `record` field change
+to match.
+
+## The record folder
+
+`REELBARROW_RECORD_DIR`, unset by default. When set, every plan that
+`plan` or `file` makes writes its case there, in dry run too, whatever its
+gate. A carried-out plan writes its record there too, as a copy of the one
+on the share.
+
+- **Outside the video root**, refused at startup otherwise. Then it is
+  writable in dry run, and the write guard needs only one more exception
+  that lands off the share, the kind the exporter already is.
+- **One file per distinct case**:
+  `<source>-<id>/case-<sha256 of the case>.json`. Planning the same inputs
+  again writes nothing. A changed manifest, analysis, or reply writes a new
+  file beside the old, so the folder keeps each job's history.
+- **The plan it was given** is kept with the case, with the version that
+  made it, so replay has something to compare with.
+- In the cluster it points at the `/data` volume the deployment already
+  mounts, so the dry run's plans pile up as the corpus. Run from a laptop
+  with it unset, reelbarrow writes only what it files.
+
+The case file's shape, agreed with Will before it is built. A draft:
+
+```json
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "15-178822337980",
+  "planned": "2026-12-11T20:14:03Z",
+  "version": "0.10.0",
+  "manifest": {"…": "the manifest, as it was"},
+  "analysis": {"…": "`reelbarrow analyse`'s document"},
+  "replies": {"tmdb": {}, "fanart": {}, "thediscdb": {}},
+  "library": {"movies": "movies", "folders": ["…"]},
+  "plan": {"…": "the plan, with its gate, checks, and basis"}
+}
+```
+
 ## Replay
 
 ```bash
 reelbarrow replay [path ...]
 ```
 
-Each path is one of these:
-
-- a filing record;
-- a case folder in `tests/fixtures/`'s layout;
-- a folder holding either, searched recursively, which covers a library
-  root and the pinned snapshot's;
-- once plan-inbox lands, the inbox (the default when no path is given).
+Each path is a filing record, a case file, or a case folder in
+`tests/fixtures/`'s layout, or a folder searched recursively for any of
+them. That covers the library root, the manifest directory, the record
+folder, and the pinned snapshot's copy of each. With no path, it reads
+`REELBARROW_RECORD_DIR`, and fails if that is unset.
 
 Each case is planned again from its recorded inputs. The providers answer
 from the recorded replies, and the library from the recorded folders and
-the basis's path states. Nothing
-on the share is read or written, and no provider is asked. A question the
-recording can't answer fails that case as `unanswerable`, naming what was
-asked. That is how a new rule wanting new input shows up, and it is
-reported, never guessed.
+the basis's path states. Nothing on the share is read or written, and no
+provider is asked. A question the recording can't answer fails that case
+as `unanswerable`, naming what was asked. That is how a new rule wanting
+new input shows up, and it is reported, never guessed.
 
 The comparison is with the plan recorded beside the inputs: the record's
-plan, the inbox's last plan, or a fixture's `plan.json`. Differences are
+plan, the case file's, or a fixture's `plan.json`. Differences are
 expected, because improving a rule changes plans. So replay reports and
 classifies them, like a snapshot test, and doesn't simply fail:
 
@@ -121,7 +213,7 @@ Exit status 1 when any gate changes to automatic or any case fails. Exit
 status 0 otherwise, so a script can stop on the first two.
 
 `--json` gives each case's old and new plan. `--export <dir>` writes a
-filing record out as a case folder (`manifest.json`, `analysis.json`,
+case out as a fixture folder (`manifest.json`, `analysis.json`,
 `tmdb.json`, `fanart.json`, `thediscdb.json`, and `plan.json`), the
 existing promotion to a regression fixture done by a command. `<dir>`
 must be outside the video root, and the write guard holds that.
@@ -164,29 +256,38 @@ tests that its readers still accept one written months ago.
 ## The pre-filing corpus
 
 Before `REELBARROW_DRY_RUN` goes to `false` (automatic-filing), capture
-every manifest as a case folder:
+every manifest as a case:
 
-- run the branch's code in the pod as a zipapp, read-only, as E58 did;
-- for each manifest, write its analysis, replies, library folders, and
-  plan;
-- checksum the result in the pod and again after the copy;
+- run the branch's `reelbarrow plan` in the pod as a zipapp, read-only, as
+  E58 did, with `REELBARROW_RECORD_DIR` set to a folder in the pod's `/tmp`;
+- checksum the folder in the pod and again after the copy;
 - store it in `captures/corpus-<date>/`, which stays out of the
   repository because it names the whole library and every job.
 
 `reelbarrow replay captures/corpus-<date>/` on the code that captured it
-reports every case `same`. That is the baseline. If plan-inbox stores
-cases by then, the inbox is the capture, and this step only copies it out.
+reports every case `same`. That is the baseline. Once the deployment sets
+`REELBARROW_RECORD_DIR`, the record folder carries the corpus on from
+there.
 
 ## The deployment half
 
-The deployment repository's backups documentation names the held snapshot
-and why it is held, so a cleanup there doesn't release it.
+- The deployment repository's backups documentation names the held
+  snapshot and why it is held, so a cleanup there doesn't release it.
+- reelbarrow's Deployment sets `REELBARROW_RECORD_DIR` to a folder on its
+  `/data` volume. That volume is in a namespace with a K8up Schedule, so
+  restic backs it up; whether its snapshots hold anything yet is unchecked.
 
 ## Done when
 
-- The record carries `library`, and a test plans a record written by the
+- A case carries `library`, and a test plans a record written by the
   executor against that library to the plan carried out, with the library
   holding a folder its check matches.
+- A failed job's empty folders, deleted live, leave
+  `filing-<source>-<id>.json` beside its manifest on the share, and the
+  manifest and the exporter's next pass are unaffected.
+- With `REELBARROW_RECORD_DIR` set, a `reelbarrow plan` run in dry run
+  writes one case per manifest, and a second run with nothing changed
+  writes none.
 - `reelbarrow replay` over the pinned snapshot's `video/movies/` finds
   Monte Carlo's record and reports what the draft above shows, or the
   report Will agrees instead.
@@ -195,5 +296,10 @@ and why it is held, so a cleanup there doesn't release it.
   capturing code reports all of them `same`.
 - A rule changed on purpose in a scratch branch shows up in the corpus's
   replay as the cases it should change, and only those.
-- `tests/test_write_guard.py` passes with replay in it. Replay opens
-  nothing under the video root for writing.
+- `tests/test_write_guard.py` passes. Replay writes nothing under the video
+  root, and the record folder is refused inside it.
+- The design says what this makes true, in the pull request that builds
+  it: *The manifest* allows a `filing-*.json` beside a manifest and still
+  forbids moving or marking the manifest, the *a failed job's folders are
+  leftovers* row says where its record goes, *The service* lists the
+  record folder, and *Testing* names `reelbarrow replay`.

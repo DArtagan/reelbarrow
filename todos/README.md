@@ -24,7 +24,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 7 | [extras](extras.md) | Built: TheDiscDB's content hash as the disc's identity, and extras named from TheDiscDB or by a fallback. Left: two rips checking ARM's recorded hash | — |
 | 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, in any order: the planner split into its stages, then extras filed, related copies chosen, and a pod run against the fixtures table; six pull requests | — |
 | 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
-| 9a | [replay](replay.md) | `reelbarrow replay` plans recorded cases again and reports what changed; the library in the filing record; the pre-filing corpus captured | plan-inbox |
+| 9a | [replay](replay.md) | `reelbarrow replay` plans recorded cases again and reports what changed; a record beside the manifest for a plan that only deletes; `REELBARROW_RECORD_DIR`; the pre-filing corpus captured | — |
 | 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox, replay |
 | 11 | [metrics](metrics.md) | What the service exports, so the cluster can alert on the absence of success | automatic-filing |
 | 12 | [review-ui](review-ui.md) | Review page and Pushover for the inbox's review and hold plans: accept, correct, defer | automatic-filing |

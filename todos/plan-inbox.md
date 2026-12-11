@@ -29,12 +29,11 @@ plans from.
   mounting with `closetimeo=0` lifts the second rule is untested; it is a
   deployment change if it does.
 - **The inbox**, in SQLite under `REELBARROW_DATA_DIR`: each plan, its gate,
-  its reasons, and its basis, and its *case*: the manifest, analysis,
-  providers' replies, and library folders it was planned from
-  ([replay](replay.md)). There is no ledger beside it: what was filed is
-  recorded in the library (step 7 of *The service*). A replan keeps the plan
-  it supersedes and that plan's case. That history is the data the dry run
-  collects, and `reelbarrow replay` plans it again.
+  its reasons, and its basis. There is no ledger beside it: what was filed is
+  recorded in the library (step 7 of *The service*). A replan replaces the plan it supersedes and keeps the history of
+  gates. The corpus of cases isn't kept here: plans write their cases to
+  `REELBARROW_RECORD_DIR` ([replay](replay.md)), so a plain command keeps
+  them too, and the inbox needn't.
 - **The basis** as the design defines it: the manifest's content, and the
   size and modification time of everything the plan reads and of every library
   path it would change, absent ones included. Analysis results are cached
