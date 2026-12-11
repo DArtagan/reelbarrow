@@ -317,7 +317,7 @@ def _operations(
 
 
 def _why(placement: Placement, movie: Movie) -> str:
-    video = placement.copy.transcode.video
+    video = placement.copy.transcode.measured
     if placement.role is Role.FEATURE:
         return (
             f"the feature: {minutes(video.duration)} against TMDB's {movie.runtime} min"

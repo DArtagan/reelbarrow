@@ -15,9 +15,9 @@ from typing import Literal
 import cases
 import pytest
 
-from reelbarrow.analyse import Analysis, File, RawDisc, Subtitle, Video
+from reelbarrow.analyse import Analysis, DvdDisc, File, Subtitle, UnreadDisc, Video
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.intake import RawFound
+from reelbarrow.intake import FoundBy
 from reelbarrow.manifest import IdentityReason, Manifest, State
 from reelbarrow.model import (
     DeleteFolder,
@@ -42,6 +42,8 @@ COMPLETED = (
 )
 RAW = "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies"
 FOLDER = "movies/Monte Carlo or Bust! (1969) {tmdb-38792}"
+# The feature's transcode, by its file name.
+FEATURE = "Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv"
 DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{dvd-ef68a3c769a42a4f}}"
 
 
@@ -242,7 +244,7 @@ def test_job_34s_captions_are_forced_no_longer(case):
     )
     (check,) = [c for c in made.checks if c.rule == "subtitles"]
     assert check.detail == (
-        "s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced"
+        f"{FEATURE}: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced"
     )
 
 
@@ -282,7 +284,7 @@ def test_a_track_not_forced_is_not_judged(case):
     assert subtitle_flags(made) == []
     assert made.operations[0].reason == "the feature's identity, inside the file"
     (check,) = [c for c in made.checks if c.rule == "subtitles"]
-    assert check.detail == "1 subtitle track, none forced"
+    assert check.detail == f"{FEATURE}: 1 subtitle track, none forced"
 
 
 def test_subtitles_not_counted_are_reviewed(case):
@@ -529,7 +531,7 @@ def test_a_recorded_raw_copy_is_not_planned_yet(case):
         "problems": [],
     }
     manifest = Manifest.model_validate({**case.manifest.to_json(), "raw": raw})
-    found = case.analysis.raw[0].model_copy(update={"found": RawFound.RECORDED})
+    found = case.analysis.raw[0].model_copy(update={"found": FoundBy.RECORDED})
     analysis = case.analysis.model_copy(update={"raw": [found]})
     assert failed(planned(case, manifest=manifest, analysis=analysis)) == ["raw copy"]
 
@@ -555,9 +557,11 @@ def with_hash(case, *, recorded=None, computed=None, error=None):
     disc = case.manifest.disc.model_copy(update={"thediscdb_content_hash": recorded})
     manifest = case.manifest.model_copy(update={"disc": disc})
     raw_disc = (
-        None
-        if computed is None and error is None
-        else RawDisc(content_hash=computed, error=error)
+        UnreadDisc(error=error)
+        if error is not None
+        else DvdDisc(content_hash=computed)
+        if computed is not None
+        else None
     )
     folders = [f.model_copy(update={"disc": raw_disc}) for f in case.analysis.raw]
     return manifest, case.analysis.model_copy(update={"raw": folders})

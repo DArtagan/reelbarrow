@@ -10,7 +10,7 @@ arm 29-178977980949: automatic
   ok   extras: title_2.mkv 15.5 min: extras, as no two titles' video is identical, too few for a whole and its parts, and none is as long as a film's 40 min
   ok   matroska: The-Great-Race (1965).mkv is Matroska, so it can carry its identity
   ok   matroska: every extra is Matroska
-  ok   subtitles: s1 eng dvd_subtitle, 1,190 events, 7.4 a minute: a full track, forced
+  ok   subtitles: The-Great-Race (1965).mkv: s1 eng dvd_subtitle, 1,190 events, 7.4 a minute: a full track, forced
   ok   subtitles: title_2.mkv: 6 subtitle tracks, none forced
   ok   disc identity: a DVD with no content hash, CRC64 a494aa5091babe0b
   ok   raw copy: import/automatic-ripping-machine/raw/The-Great-Race, written while the job ran

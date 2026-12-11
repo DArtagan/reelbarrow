@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from reelbarrow import intake
-from reelbarrow.intake import RawFolder, RawFound, RawIndex
+from reelbarrow.intake import FoundBy, RawFound, RawIndex
 from reelbarrow.manifest import Manifest
 
 ARM = "import/automatic-ripping-machine"
@@ -51,7 +51,7 @@ def test_the_raw_copy_is_the_mkvs_written_while_the_job_ran(share):
 
     location = intake.locate(job(), share, RawIndex(share, f"{ARM}/raw"))
 
-    assert location.raw == (RawFolder(f"{ARM}/raw/Film", RawFound.WRITTEN_DURING_RUN),)
+    assert location.raw == (RawFound(f"{ARM}/raw/Film", FoundBy.WRITTEN_DURING_RUN),)
     assert location.completed == f"{ARM}/completed/movies/Film (1969)"
     assert location.missing == ()
 
@@ -86,7 +86,7 @@ def test_a_recorded_raw_folder_is_taken_as_recorded(share):
         "problems": [],
     }
     location = intake.locate(job(raw=raw), share, RawIndex(share, f"{ARM}/raw"))
-    assert location.raw == (RawFolder(f"{ARM}/raw/Recorded", RawFound.RECORDED),)
+    assert location.raw == (RawFound(f"{ARM}/raw/Recorded", FoundBy.RECORDED),)
 
 
 def test_recorded_folders_not_on_the_share_are_missing(share):

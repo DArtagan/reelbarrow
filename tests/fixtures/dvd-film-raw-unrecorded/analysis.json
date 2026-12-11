@@ -44,8 +44,7 @@
               "events": 1790
             }
           ]
-        },
-        "error": null
+        }
       }
     ]
   },
@@ -84,8 +83,7 @@
               7393.953233,
               7486.8794
             ]
-          },
-          "error": null
+          }
         }
       ],
       "found": "written_during_run"

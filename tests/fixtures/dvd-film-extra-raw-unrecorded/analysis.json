@@ -130,8 +130,7 @@
             }
           ],
           "md5": "ff315b7bc5e9d89f5e3af7629769e113"
-        },
-        "error": null
+        }
       },
       {
         "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
@@ -185,8 +184,7 @@
             }
           ],
           "md5": "5fff93c8004e9c3568f5d95b2831b325"
-        },
-        "error": null
+        }
       }
     ]
   },
@@ -250,8 +248,7 @@
             ],
             "subtitles": null,
             "md5": null
-          },
-          "error": null
+          }
         },
         {
           "path": "import/automatic-ripping-machine/raw/The-Great-Race/THE GREAT RACE-B2_t01.mkv",
@@ -262,8 +259,7 @@
             "chapters": [],
             "subtitles": null,
             "md5": null
-          },
-          "error": null
+          }
         }
       ],
       "found": "written_during_run",

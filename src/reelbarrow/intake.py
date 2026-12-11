@@ -25,7 +25,7 @@ from reelbarrow import manifest
 from reelbarrow.manifest import Manifest, ShareRef
 
 
-class RawFound(StrEnum):
+class FoundBy(StrEnum):
     """How intake knows a raw folder is the job's."""
 
     # The manifest records it.
@@ -35,9 +35,12 @@ class RawFound(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class RawFolder:
+class RawFound:
+    """A raw folder intake found for the job, and how; `analyse.RawFolder` is
+    that folder measured."""
+
     path: str
-    found: RawFound
+    found: FoundBy
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +48,7 @@ class Location:
     """The folders a unit of work's files are in, by their share paths."""
 
     completed: str | None
-    raw: tuple[RawFolder, ...]
+    raw: tuple[RawFound, ...]
     # Paths the manifest records that aren't on the share.
     missing: tuple[str, ...]
 
@@ -104,16 +107,16 @@ def locate(job: Manifest, video_root: Path, raw_index: RawIndex) -> Location:
         if not job.completed.folder.resolve(video_root).is_dir():
             missing.append(completed)
             completed = None
-    raw: list[RawFolder] = []
+    raw: list[RawFound] = []
     if job.raw is not None:
         path = job.raw.folder.path
         if job.raw.folder.resolve(video_root).is_dir():
-            raw.append(RawFolder(path, RawFound.RECORDED))
+            raw.append(RawFound(path, FoundBy.RECORDED))
         else:
             missing.append(path)
     elif job.start_time is not None and job.finish_time is not None:
         raw.extend(
-            RawFolder(path, RawFound.WRITTEN_DURING_RUN)
+            RawFound(path, FoundBy.WRITTEN_DURING_RUN)
             for path in raw_index.written_between(job.start_time, job.finish_time)
         )
     return Location(completed=completed, raw=tuple(raw), missing=tuple(missing))

@@ -12,7 +12,7 @@ arm 79-179276153586: automatic
   ok   labels: TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_78.mkv, the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays; title_79.mkv, the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_81.mkv, the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays; title_82.mkv, the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays; title_83.mkv, the extra: Featurette '"Downton Abbey" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays
   ok   matroska: title_57.mkv is Matroska, so it can carry its identity
   ok   matroska: every extra is Matroska
-  ok   subtitles: 4 subtitle tracks, none forced
+  ok   subtitles: title_57.mkv: 4 subtitle tracks, none forced
   ok   subtitles: title_76.mkv: 3 subtitle tracks, none forced
   ok   subtitles: title_77.mkv: 3 subtitle tracks, none forced
   ok   subtitles: title_78.mkv: 3 subtitle tracks, none forced

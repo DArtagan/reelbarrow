@@ -89,6 +89,37 @@
       "title": "Basis",
       "type": "object"
     },
+    "BlurayDisc": {
+      "description": "A Blu-ray backup, its structure read.",
+      "properties": {
+        "kind": {
+          "const": "bluray",
+          "default": "bluray",
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_hash": {
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "playlists": {
+          "description": "Its playlists, in name order.",
+          "items": {
+            "$ref": "#/$defs/Playlist"
+          },
+          "title": "Playlists",
+          "type": "array"
+        }
+      },
+      "required": [
+        "content_hash",
+        "playlists"
+      ],
+      "title": "BlurayDisc",
+      "type": "object"
+    },
     "CheckState": {
       "enum": [
         "passed",
@@ -256,6 +287,28 @@
       "title": "DiscKey",
       "type": "object"
     },
+    "DvdDisc": {
+      "description": "A DVD, as a `VIDEO_TS` folder or an image, its structure read.",
+      "properties": {
+        "kind": {
+          "const": "dvd",
+          "default": "dvd",
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_hash": {
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Content Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content_hash"
+      ],
+      "title": "DvdDisc",
+      "type": "object"
+    },
     "Edit": {
       "additionalProperties": false,
       "description": "Everything reelbarrow sets inside one Matroska file, in place, by one\nedit of its metadata (*Sidecars and embedded metadata*): its segment\ntitle, which most players show as its name; its global tags, by level;\nand its subtitle tracks' flags.\n\nA global tag already in the file is kept unless one of these has the same\nname at the same level, which then replaces it. A track not named in\n`subtitles` is left as it is.",
@@ -344,24 +397,15 @@
               "$ref": "#/$defs/Video"
             },
             {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "A video file's measurements. Null: not a video."
-        },
-        "error": {
-          "anyOf": [
-            {
-              "type": "string"
+              "$ref": "#/$defs/Unmeasured"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "description": "Why a video couldn't be measured.",
-          "title": "Error"
+          "description": "A video file's measurements, or why they couldn't be taken. Null: not a video.",
+          "title": "Video"
         }
       },
       "required": [
@@ -373,6 +417,7 @@
       "type": "object"
     },
     "Folder": {
+      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
         "path": {
           "description": "From the share's root, as a manifest's.",
@@ -409,6 +454,15 @@
       ],
       "title": "Folder",
       "type": "object"
+    },
+    "FoundBy": {
+      "description": "How intake knows a raw folder is the job's.",
+      "enum": [
+        "recorded",
+        "written_during_run"
+      ],
+      "title": "FoundBy",
+      "type": "string"
     },
     "Gate": {
       "enum": [
@@ -895,56 +949,6 @@
       "title": "Raw",
       "type": "object"
     },
-    "RawDisc": {
-      "description": "The disc a raw folder holds, as its structure identifies it: read,\nor why not.",
-      "properties": {
-        "content_hash": {
-          "anyOf": [
-            {
-              "pattern": "^[0-9A-F]{32}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "TheDiscDB's content hash, 32 uppercase hex digits. Null: the disc couldn't be read, and `error` says why.",
-          "title": "Content Hash"
-        },
-        "playlists": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Playlist"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "A Blu-ray backup's playlists, in name order. Null: not a Blu-ray backup, or not read.",
-          "title": "Playlists"
-        },
-        "error": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Why the disc couldn't be read.",
-          "title": "Error"
-        }
-      },
-      "title": "RawDisc",
-      "type": "object"
-    },
     "RawFolder": {
       "properties": {
         "path": {
@@ -974,19 +978,38 @@
           "type": "array"
         },
         "found": {
-          "$ref": "#/$defs/RawFound"
+          "$ref": "#/$defs/FoundBy"
         },
         "disc": {
           "anyOf": [
             {
-              "$ref": "#/$defs/RawDisc"
+              "discriminator": {
+                "mapping": {
+                  "bluray": "#/$defs/BlurayDisc",
+                  "dvd": "#/$defs/DvdDisc",
+                  "unread": "#/$defs/UnreadDisc"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/BlurayDisc"
+                },
+                {
+                  "$ref": "#/$defs/DvdDisc"
+                },
+                {
+                  "$ref": "#/$defs/UnreadDisc"
+                }
+              ]
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "description": "Null: the folder holds no disc structure, as a DVD ripped to MKVs alone doesn't."
+          "description": "Null: the folder holds no disc structure, as a DVD ripped to MKVs alone doesn't.",
+          "title": "Disc"
         }
       },
       "required": [
@@ -1006,15 +1029,6 @@
         "mkv-titles"
       ],
       "title": "RawForm",
-      "type": "string"
-    },
-    "RawFound": {
-      "description": "How intake knows a raw folder is the job's.",
-      "enum": [
-        "recorded",
-        "written_during_run"
-      ],
-      "title": "RawFound",
       "type": "string"
     },
     "Rename": {
@@ -1363,6 +1377,40 @@
       ],
       "title": "TitleReason",
       "type": "string"
+    },
+    "Unmeasured": {
+      "description": "A video that couldn't be measured, and why.",
+      "properties": {
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "Unmeasured",
+      "type": "object"
+    },
+    "UnreadDisc": {
+      "description": "A disc's structure that couldn't be read, and why.",
+      "properties": {
+        "kind": {
+          "const": "unread",
+          "default": "unread",
+          "title": "Kind",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "UnreadDisc",
+      "type": "object"
     },
     "Video": {
       "properties": {

@@ -112,8 +112,7 @@ def plan(
     if work is None:
         return stopped()
 
-    titles_compared = job.raw is not None and bool(job.raw.titles_compared)
-    classified = classify(found.copies, work.movie, titles_compared)
+    classified = classify(found.copies, work.movie, found.titles_compared)
     checks += classified.checks
     if not classified.value:
         return stopped()

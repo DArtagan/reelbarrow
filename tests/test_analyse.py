@@ -4,10 +4,11 @@ import os
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from pydantic import TypeAdapter
 
-from reelbarrow.analyse import Analysis, RawDisc
+from reelbarrow.analyse import Analysis, DvdDisc, File, RawDisc, Unmeasured, UnreadDisc
 from reelbarrow.analyse.measure import analyse
-from reelbarrow.intake import RawFound, RawIndex
+from reelbarrow.intake import FoundBy, RawIndex
 from reelbarrow.manifest import Manifest
 
 ARM = "import/automatic-ripping-machine"
@@ -70,16 +71,20 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert [f.path for f in completed.folders] == [f"{COMPLETED}/extras"]
     files = {f.path.removeprefix(f"{COMPLETED}/"): f for f in completed.files}
     assert sorted(files) == ["Film (1969).mkv", "extras/title_2.mkv", "notes.txt"]
-    film = files["Film (1969).mkv"]
-    assert film.video.duration == pytest.approx(10, abs=0.1)
-    assert film.video.chapters == [0.0, 4.0]
-    assert film.video.subtitles == []
-    assert film.size == (share / COMPLETED / "Film (1969).mkv").stat().st_size
+    film = files["Film (1969).mkv"].measured
+    assert film is not None
+    assert film.duration == pytest.approx(10, abs=0.1)
+    assert film.chapters == [0.0, 4.0]
+    assert film.subtitles == []
+    assert (
+        files["Film (1969).mkv"].size
+        == (share / COMPLETED / "Film (1969).mkv").stat().st_size
+    )
     assert files["notes.txt"].video is None
-    assert files["notes.txt"].error is None
     # A video that can't be measured says so, rather than stopping the job.
-    assert files["extras/title_2.mkv"].video is None
-    assert "ffprobe" in (files["extras/title_2.mkv"].error or "")
+    broken = files["extras/title_2.mkv"].video
+    assert isinstance(broken, Unmeasured)
+    assert "ffprobe" in broken.error
 
 
 def test_a_completed_videos_md5_is_taken_and_a_raw_copys_isnt(share):
@@ -90,9 +95,11 @@ def test_a_completed_videos_md5_is_taken_and_a_raw_copys_isnt(share):
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
 
     film = next(f for f in document.completed.files if f.name == "Film (1969).mkv")
-    assert film.video.md5 == video.md5(share / film.path)
+    assert film.measured is not None
+    assert film.measured.md5 == video.md5(share / film.path)
     (copy,) = document.raw[0].files
-    assert copy.video.md5 is None
+    assert copy.measured is not None
+    assert copy.measured.md5 is None
 
 
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
@@ -100,12 +107,13 @@ def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
 
     (raw,) = document.raw
     assert raw.path == f"{ARM}/raw/Film"
-    assert raw.found is RawFound.WRITTEN_DURING_RUN
+    assert raw.found is FoundBy.WRITTEN_DURING_RUN
     (copy,) = raw.files
     assert copy.mtime == START + timedelta(hours=1)
-    assert copy.video.chapters == [0.0, 4.0]
+    assert copy.measured is not None
+    assert copy.measured.chapters == [0.0, 4.0]
     # A raw copy is never edited, so its subtitles aren't counted.
-    assert copy.video.subtitles is None
+    assert copy.measured.subtitles is None
     # MKVs alone hold no disc structure, so no disc is identified.
     assert raw.disc is None
 
@@ -133,8 +141,7 @@ def test_a_raw_images_disc_is_identified_by_its_content_hash(share, fixtures):
     )
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
-    assert raw.disc.content_hash == "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
-    assert raw.disc.error is None
+    assert raw.disc == DvdDisc(content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D")
 
 
 def test_a_disc_that_cant_be_identified_says_why(share):
@@ -143,17 +150,31 @@ def test_a_disc_that_cant_be_identified_says_why(share):
     (share / folder / "Broken.iso").write_bytes(bytes(4096))
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
-    assert raw.disc.content_hash is None
-    assert "neither UDF nor ISO 9660" in (raw.disc.error or "")
+    assert isinstance(raw.disc, UnreadDisc)
+    assert "neither UDF nor ISO 9660" in raw.disc.error
 
 
 @pytest.mark.parametrize(
     "fields",
-    [{}, {"content_hash": "5D5FFEDB6C9BD3BFFA71032EA077FE0D", "error": "why"}],
+    [
+        {"kind": "dvd"},
+        {"kind": "bluray", "content_hash": "5D5FFEDB6C9BD3BFFA71032EA077FE0D"},
+        {"kind": "unread"},
+        {"kind": "dvd", "error": "why"},
+    ],
 )
-def test_a_raw_disc_has_its_content_hash_or_why_not(fields):
-    with pytest.raises(ValueError, match="content hash or an error"):
-        RawDisc(**fields)
+def test_a_raw_disc_is_one_kind_whole(fields):
+    """Read, with what its kind reads, or unread with why: never a mix."""
+    with pytest.raises(ValueError, match="validation error"):
+        TypeAdapter(RawDisc).validate_python(fields)
+
+
+def test_a_file_is_a_measured_video_an_unmeasured_one_or_no_video():
+    when = START
+    with pytest.raises(ValueError, match="only a video"):
+        File(path="a/notes.txt", mtime=when, size=1, video=Unmeasured(error="x"))
+    with pytest.raises(ValueError, match="only a video"):
+        File(path="a/film.mkv", mtime=when, size=1)
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
@@ -175,7 +196,8 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
     document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
 
     (film,) = document.completed.files
-    assert [s.model_dump() for s in film.video.subtitles or []] == [
+    assert film.measured is not None
+    assert [s.model_dump() for s in film.measured.subtitles or []] == [
         {
             "codec": "subrip",
             "language": "eng",
@@ -209,8 +231,8 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
     document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
 
     (film,) = document.completed.files
-    assert film.error is None
-    assert [s.events for s in film.video.subtitles or []] == [0]
+    assert film.measured is not None
+    assert [s.events for s in film.measured.subtitles or []] == [0]
 
 
 def test_the_document_reads_back_as_written(share):

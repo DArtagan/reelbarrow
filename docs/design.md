@@ -912,7 +912,7 @@ gate(checks, needs)                   -> Gate
 | classify | one `Role` for each copy, by rules in order, each a pure function claiming copies; two rules claiming one copy is a conflict, and a copy none claims is `Unresolved`, never an extra by default |
 | corroborate | every role against its TheDiscDB label, both ways. The plan goes to review, and the label is dropped, where TheDiscDB labels the feature other than `MainMovie` or an extra `MainMovie` or `Episode`. Agreement is a passing check. The release records' film is held against TMDB's |
 | choose | for each work, the best of its copies from this job, other jobs, and the library (*Confidence*: best copy, and which raw survives). The rest are leftovers |
-| name | each kept copy's target and edit, one namer for each role: the film's name, `reelbarrow.extras` for an extra, the editions naming, the second film's folder |
+| name | each kept copy's target and edit, one namer for each role: the film's name, `reelbarrow.extras` for an extra, the editions naming, the second film's folder. The edit is everything written into the file, its forced full subtitle tracks unforced among it, so a copy that is never filed is never judged for one |
 | lay out | the operations, in the executor's order |
 | gate | automatic, review, or hold, from every check and any need left |
 
@@ -943,9 +943,9 @@ them (Will, 2026-12-08: *"keep the rules in"*). Without them jobs 35 and 60
 would file a second cut as an extra (E56); each now goes to review.
 
 A copy is paired with its disc title before it is named. An extra with no
-disc title has nothing to be named by, and goes to review. Each copy filed is
-edited as the feature is (its tags and its forced full subtitle tracks),
-since ARM's DVD extras forced theirs too.
+disc title has nothing to be named by, and goes to review. Name edits each
+copy filed as it does the feature (its tags and its forced full subtitle
+tracks), since ARM's DVD extras forced theirs too.
 
 ```
 classify, in order:
@@ -2125,7 +2125,7 @@ the film's start whose brightest pixel is one step above the black frame
 beneath it (E47), the kind of empty forced picture DVDs carry, so Shrek
 shows the flags but not a forced line on screen.
 
-**The rule**, the planner's `subtitles` check on a feature's transcode:
+**The rule**, name's `subtitles` check on each transcode it files:
 
 - **Only a forced track is judged.** Default is left as it is, since it is
   right for a full track (Will, 2026-11-16, choosing *"Forced only, keep

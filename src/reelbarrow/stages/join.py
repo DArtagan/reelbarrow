@@ -22,11 +22,22 @@ from pathlib import PurePosixPath
 from typing import assert_never
 
 from reelbarrow import thediscdb
-from reelbarrow.analyse import Analysis, File, Folder, Playlist, RawFolder, Video
-from reelbarrow.intake import RawFound
+from reelbarrow.analyse import (
+    Analysis,
+    BlurayDisc,
+    DvdDisc,
+    File,
+    Folder,
+    Playlist,
+    RawFolder,
+    UnreadDisc,
+    Video,
+)
+from reelbarrow.intake import FoundBy
 from reelbarrow.manifest import Disc, Manifest, RawForm, State, Title
 from reelbarrow.model import (
     BlurayPlaylist,
+    Check,
     DiscTitle,
     DvdTitle,
     ExtractedTitle,
@@ -150,6 +161,9 @@ class Joined:
     raw: RawCopy | None
     # Every copy paired with its disc title, and every raw MKV with a copy.
     paired: bool
+    # The manifest's titles were compared for wholes and parts
+    # (`raw.titles_compared`), so no two kept titles are a whole and its parts.
+    titles_compared: bool
     identity: DiscIdentity | Unidentified
     # Every path read, for the plan's basis.
     paths: list[PathState]
@@ -174,14 +188,14 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
         raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
-    _recorded_paths(analysis, check)
+    check.extend(_recorded_paths(analysis))
 
     copies: list[Copy] = []
     completed = analysis.completed
     if completed is not None:
         videos = [f for f in completed.files if f.is_video]
         others = [f.name for f in completed.files if not f.is_video]
-        unread = [f.name for f in videos if f.video is None]
+        unread = [f.name for f in videos if f.measured is None]
         check(
             Rule.COMPLETED_FOLDER,
             bool(videos) and not others and not unread,
@@ -195,8 +209,8 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
 
     identity = disc_identity(job, analysis)
     check(Rule.DISC_IDENTITY, isinstance(identity, DiscIdentity), identity.detail)
-    raw = _raw(job, analysis, check)
-    copies, paired = _pair(job, raw, copies, check)
+    raw = check.take(_raw(job, analysis))
+    copies, paired = check.take(_pair(job, raw, copies))
 
     records: list[ReleaseRecord] = []
     content_hash = (
@@ -205,7 +219,7 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
         else None
     )
     if content_hash:
-        records = _thediscdb(content_hash, reply, check)
+        records = check.take(_thediscdb(content_hash, reply))
         copies = _labelled(copies, thediscdb.agreed(records))
     else:
         reply = None
@@ -221,6 +235,7 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
             completed=completed,
             raw=raw,
             paired=paired,
+            titles_compared=job.raw is not None and bool(job.raw.titles_compared),
             identity=identity,
             paths=paths,
             records=records,
@@ -253,7 +268,7 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
         return None
     check = Checks()
     check(Rule.STATE, True, "the job failed, and left no file")
-    _recorded_paths(analysis, check)
+    check.extend(_recorded_paths(analysis))
     check(
         Rule.LEFTOVERS,
         True,
@@ -265,26 +280,29 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
     return Step(Leftovers(folders=folders, paths=paths), check.checks)
 
 
-def _recorded_paths(analysis: Analysis, check: Checks) -> None:
-    check(
-        Rule.RECORDED_PATHS,
-        not analysis.missing,
-        "every path the manifest records is on the share"
-        if not analysis.missing
-        else f"not on the share: {', '.join(analysis.missing)}",
-    )
+def _recorded_paths(analysis: Analysis) -> list[Check]:
+    return [
+        Check(
+            rule=Rule.RECORDED_PATHS,
+            passed=not analysis.missing,
+            detail="every path the manifest records is on the share"
+            if not analysis.missing
+            else f"not on the share: {', '.join(analysis.missing)}",
+        )
+    ]
 
 
-def _raw(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
+def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     """The job's raw copy, if it is one that can be planned: MKVs alone,
     written while the job ran, or a whole Blu-ray backup its manifest
     records."""
+    check = Checks()
     if job.raw is not None:
         if job.raw.form is RawForm.BLURAY_BACKUP:
-            return _backup(job, analysis, check)
+            return _backup(job, analysis)
         check(Rule.RAW_COPY, False, f"a recorded {job.raw.form} isn't planned yet")
-        return None
-    found = [f for f in analysis.raw if f.found is RawFound.WRITTEN_DURING_RUN]
+        return Step(None, check.checks)
+    found = [f for f in analysis.raw if f.found is FoundBy.WRITTEN_DURING_RUN]
     if not check(
         Rule.RAW_COPY,
         len(found) == 1,
@@ -297,13 +315,13 @@ def _raw(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
             else f"{found[0].path}, written while the job ran"
         ),
     ):
-        return None
+        return Step(None, check.checks)
     (folder,) = found
     files = folder.files
     unpaired = [
         f.name
         for f in files
-        if f.video is None or PurePosixPath(f.path).suffix.lower() != ".mkv"
+        if f.measured is None or PurePosixPath(f.path).suffix.lower() != ".mkv"
     ]
     if not check(
         Rule.RAW_FOLDER,
@@ -316,20 +334,21 @@ def _raw(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
             else ""
         ),
     ):
-        return None
-    return RawCopy(folder, RawForm.MKV_TITLES)
+        return Step(None, check.checks)
+    return Step(RawCopy(folder, RawForm.MKV_TITLES), check.checks)
 
 
-def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
+def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     """A Blu-ray backup the manifest records: whole by both its checks, the
     disc's structure at its top and nothing else, its playlists read, and its
     titles recorded."""
     assert job.raw is not None
-    found = [f for f in analysis.raw if f.found is RawFound.RECORDED]
+    check = Checks()
+    found = [f for f in analysis.raw if f.found is FoundBy.RECORDED]
     if not found:
         # Its folder isn't on the share, which `recorded paths` says.
         check(Rule.RAW_COPY, False, f"{job.raw.folder.path} isn't on the share")
-        return None
+        return Step(None, check.checks)
     (folder,) = found
     sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
     if not check(
@@ -337,19 +356,20 @@ def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
         job.raw.check.whole,
         f"{folder.path}, a Blu-ray backup, recorded: sizes {sizes}, hashes {hashes}",
     ):
-        return None
+        return Step(None, check.checks)
     raw = RawCopy(folder, RawForm.BLURAY_BACKUP)
     names = [PurePosixPath(p).name for p in raw.top]
     folders = {PurePosixPath(f.path).name for f in folder.folders} & set(names)
     unknown = [
         n for n in names if n not in (BACKUP_FOLDERS if n in folders else {STAMP})
     ]
-    playlists = folder.disc.playlists if folder.disc is not None else None
+    disc = folder.disc
+    playlists = disc.playlists if isinstance(disc, BlurayDisc) else None
     why = (f"; besides them {', '.join(unknown)}" if unknown else "") + (
         ""
         if playlists is not None
-        else f"; not read: {folder.disc.error}"
-        if folder.disc is not None and folder.disc.error
+        else f"; not read: {disc.error}"
+        if isinstance(disc, UnreadDisc)
         else "; not read"
     )
     if not check(
@@ -359,7 +379,7 @@ def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
         + (f": {len(playlists)} playlists" if playlists is not None else "")
         + why,
     ):
-        return None
+        return Step(None, check.checks)
     if not check(
         Rule.RAW_COPY,
         job.titles is not None,
@@ -367,36 +387,35 @@ def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
         if job.titles is not None
         else "its titles aren't recorded, so no transcode is paired with one",
     ):
-        return None
-    return raw
+        return Step(None, check.checks)
+    return Step(raw, check.checks)
 
 
 def _pair(
-    job: Manifest, raw: RawCopy | None, copies: list[Copy], check: Checks
-) -> tuple[list[Copy], bool]:
+    job: Manifest, raw: RawCopy | None, copies: list[Copy]
+) -> Step[tuple[list[Copy], bool]]:
     """Each copy with the disc title it is a transcode of, by the raw's
     form; and whether every copy, and every raw MKV, was paired."""
     if raw is None:
-        return copies, False
+        return Step((copies, False))
     if raw.form is RawForm.BLURAY_BACKUP:
-        return _pair_playlists(job, raw, copies, check)
-    return _pair_mkvs(raw, copies, check)
+        return _pair_playlists(job, raw, copies)
+    return _pair_mkvs(raw, copies)
 
 
-def _pair_mkvs(
-    raw: RawCopy, copies: list[Copy], check: Checks
-) -> tuple[list[Copy], bool]:
+def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]]:
     """Each transcode with the one MKV that equals it in length and
     chapters, one to one."""
+    check = Checks()
     files = raw.files
     candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
     for copy in copies:
-        video = copy.transcode.video
+        video = copy.transcode.measured
         if video is not None:
             candidates[copy.name] = [
-                (mkv, pairing(mkv.video, video))
+                (mkv, pairing(source, video))
                 for mkv in files
-                if mkv.video is not None
+                if (source := mkv.measured) is not None
             ]
     # Each MKV, and the transcodes it equals.
     sources = {
@@ -447,18 +466,19 @@ def _pair_mkvs(
     unused = [mkv.name for mkv in files if not sources[mkv.path]]
     if unused and paired_all:
         check(Rule.PAIRING, False, f"no transcode of {', '.join(unused)}")
-    return out, paired_all and not unused
+    return Step((out, paired_all and not unused), check.checks)
 
 
 def _pair_playlists(
-    job: Manifest, raw: RawCopy, copies: list[Copy], check: Checks
-) -> tuple[list[Copy], bool]:
+    job: Manifest, raw: RawCopy, copies: list[Copy]
+) -> Step[tuple[list[Copy], bool]]:
     """Each transcode with the playlist the manifest's titles give it, its
     length within two frames of HandBrake's predicted from the playlist."""
+    check = Checks()
     assert job.titles is not None
-    assert raw.folder.disc is not None
-    assert raw.folder.disc.playlists is not None
-    playlists = {p.name.lower(): p for p in raw.folder.disc.playlists}
+    disc = raw.folder.disc
+    assert isinstance(disc, BlurayDisc)
+    playlists = {p.name.lower(): p for p in disc.playlists}
     by_transcode: dict[str, list[Title]] = {}
     for title in job.titles:
         if title.transcode is not None:
@@ -491,7 +511,7 @@ def _pair_playlists(
             continue
         (title,) = titles
         playlist = playlists.get(number.lower())
-        video = copy.transcode.video
+        video = copy.transcode.measured
         if playlist is None or video is None:
             paired_all = False
             check(
@@ -522,7 +542,7 @@ def _pair_playlists(
                 title=BlurayPlaylist(
                     filename=number,
                     seconds=playlist.duration,
-                    twins=_twins(playlist, raw.folder.disc.playlists),
+                    twins=_twins(playlist, disc.playlists),
                     whole_clip=_whole_clip(playlist),
                 ),
             )
@@ -532,25 +552,24 @@ def _pair_playlists(
     for path in by_transcode:
         paired_all = False
         check(Rule.PAIRING, False, f"{path}, a recorded transcode, isn't a copy")
-    return out, paired_all
+    return Step((out, paired_all), check.checks)
 
 
-def _thediscdb(
-    content_hash: str, reply: Reply | None, check: Checks
-) -> list[ReleaseRecord]:
+def _thediscdb(content_hash: str, reply: Reply | None) -> Step[list[ReleaseRecord]]:
     """TheDiscDB's release records of the disc, from the reply the gatherer
     was given. Not asked is a question unanswered, never "unknown"."""
+    check = Checks()
     if reply is None or reply.content_hash != content_hash:
         check(Rule.THEDISCDB, False, f"TheDiscDB wasn't asked about {content_hash}")
-        return []
+        return Step([], check.checks)
     try:
         records = reply.records()
     except (ValueError, KeyError, TypeError) as error:
         check(Rule.THEDISCDB, False, f"TheDiscDB's reply not understood: {error}")
-        return []
+        return Step([], check.checks)
     if not records:
         check(Rule.THEDISCDB, True, f"TheDiscDB doesn't know {content_hash}")
-        return []
+        return Step([], check.checks)
     labelled = len(thediscdb.agreed(records))
     films = sorted({f"{r.film!r} ({r.year})" for r in records})
     check(
@@ -560,7 +579,7 @@ def _thediscdb(
         f"{len(records)} release record{'' if len(records) == 1 else 's'}, "
         f"{labelled} entries labelled where they agree",
     )
-    return records
+    return Step(records, check.checks)
 
 
 def _labelled(copies: list[Copy], labels: dict[str, Label]) -> list[Copy]:
@@ -681,7 +700,7 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
     measured = {
         folder.disc.content_hash
         for folder in analysis.raw
-        if folder.disc is not None and folder.disc.content_hash is not None
+        if isinstance(folder.disc, BlurayDisc | DvdDisc)
     }
     if len(measured) > 1:
         return Unidentified(
@@ -711,7 +730,7 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
     unhashed = [
         f"{folder.path}: {folder.disc.error}"
         for folder in analysis.raw
-        if folder.disc is not None and folder.disc.error
+        if isinstance(folder.disc, UnreadDisc)
     ]
     return Unidentified(
         "no content hash"

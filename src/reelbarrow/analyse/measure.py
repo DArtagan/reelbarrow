@@ -16,7 +16,10 @@ from pathlib import Path, PurePosixPath
 from reelbarrow import intake
 from reelbarrow.analyse import (
     SCHEMA,
+    VIDEO_SUFFIXES,
     Analysis,
+    BlurayDisc,
+    DvdDisc,
     Entry,
     File,
     Folder,
@@ -25,6 +28,8 @@ from reelbarrow.analyse import (
     RawDisc,
     RawFolder,
     Subtitle,
+    Unmeasured,
+    UnreadDisc,
     Video,
 )
 from reelbarrow.analysis import bluray, content_hash, video
@@ -83,14 +88,15 @@ def folder(video_root: Path, path: str, *, transcodes: bool = False) -> Folder:
 def file(
     video_root: Path, path: str, stat: os.stat_result, *, transcodes: bool
 ) -> File:
-    found = File(path=path, mtime=_time(stat.st_mtime), size=stat.st_size)
-    if not found.is_video:
-        return found
-    try:
-        measured = _video(ShareRef(path=path).resolve(video_root), transcodes)
-    except (AnalysisError, ValueError) as error:
-        return found.model_copy(update={"error": str(error)})
-    return found.model_copy(update={"video": measured})
+    measured: Video | Unmeasured | None = None
+    if PurePosixPath(path).suffix.lower() in VIDEO_SUFFIXES:
+        try:
+            measured = _video(ShareRef(path=path).resolve(video_root), transcodes)
+        except (AnalysisError, ValueError) as error:
+            measured = Unmeasured(error=str(error))
+    return File(
+        path=path, mtime=_time(stat.st_mtime), size=stat.st_size, video=measured
+    )
 
 
 def _video(path: Path, transcode: bool) -> Video:
@@ -141,24 +147,24 @@ def disc(video_root: Path, measured: Folder) -> RawDisc | None:
         if (root / "BDMV").is_dir():
             return _bluray(root)
         if (root / "VIDEO_TS").is_dir():
-            return RawDisc(content_hash=content_hash.video_ts(root))
+            return DvdDisc(content_hash=content_hash.video_ts(root))
         if len(images) == 1:
             image = ShareRef(path=images[0].path).resolve(video_root)
-            return RawDisc(content_hash=content_hash.image(image))
+            return DvdDisc(content_hash=content_hash.image(image))
     except (AnalysisError, OSError) as error:
-        return RawDisc(error=str(error))
+        return UnreadDisc(error=str(error))
     if len(images) > 1:
-        return RawDisc(error=f"{len(images)} images in one folder")
+        return UnreadDisc(error=f"{len(images)} images in one folder")
     return None
 
 
-def _bluray(root: Path) -> RawDisc:
+def _bluray(root: Path) -> BlurayDisc:
     """A Blu-ray backup's content hash and playlists, from one reading of
     its structure. A backup a playlist of which plays a clip with no `.clpi`
     is refused whole: every one on the share reads (93 of 93, in the pod,
     2026-12-10)."""
     backup = bluray.Backup.from_folder(root)
-    return RawDisc(
+    return BlurayDisc(
         content_hash=content_hash.bluray(backup.clips.values()),
         playlists=[
             Playlist(

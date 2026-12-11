@@ -7,21 +7,8 @@ captured where the media is. This module holds the document's types alone,
 which the planner imports. `reelbarrow.analyse.measure` measures the share,
 and only the gatherer runs it.
 
-It holds only what a rule reads, each for the rule named:
-
-- each file's size and modification time, for a plan's basis;
-- a video's length and chapter starts, to identify the feature and pair it
-  with its raw source;
-- for a completed folder's videos, each subtitle track's flags and events, to
-  tell a full track wrongly forced from a forced-only one;
-- for those videos too, the video stream's MD5, to find two copies of one
-  title;
-- for a raw folder holding a disc's structure, the disc's content hash, which
-  identifies it;
-- for a Blu-ray backup, each playlist's play items and predicted transcode
-  length, to pair a transcode with its playlist and find its TheDiscDB label.
-
-Each new rule that reads more adds a field here, and the case that needs it
+A field is here only because a rule reads it, and its description says what
+for. A new rule that reads more adds a field, and the case that needs it
 captures it.
 """
 
@@ -30,7 +17,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from reelbarrow.intake import RawFound
+from reelbarrow.intake import FoundBy
 
 SCHEMA = 1
 # Probed for length and chapters; nothing else on the share is a video ARM
@@ -69,6 +56,12 @@ class Video(Model):
     )
 
 
+class Unmeasured(Model):
+    """A video that couldn't be measured, and why."""
+
+    error: str
+
+
 class Entry(Model):
     path: str = Field(description="From the share's root, as a manifest's.")
     mtime: AwareDatetime
@@ -76,11 +69,10 @@ class Entry(Model):
 
 class File(Entry):
     size: int
-    video: Video | None = Field(
-        default=None, description="A video file's measurements. Null: not a video."
-    )
-    error: str | None = Field(
-        default=None, description="Why a video couldn't be measured."
+    video: Video | Unmeasured | None = Field(
+        default=None,
+        description="A video file's measurements, or why they couldn't be "
+        "taken. Null: not a video.",
     )
 
     @property
@@ -91,8 +83,25 @@ class File(Entry):
     def is_video(self) -> bool:
         return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
 
+    @property
+    def measured(self) -> Video | None:
+        """Its measurements; None for a file that isn't a video, or a video
+        that couldn't be measured."""
+        return self.video if isinstance(self.video, Video) else None
+
+    @model_validator(mode="after")
+    def _video_or_not(self) -> Self:
+        if self.is_video != (self.video is not None):
+            raise ValueError(
+                f"{self.path}: a video is measured or says why not, and only a video"
+            )
+        return self
+
 
 class Folder(Entry):
+    """A folder and everything under it, flat: each entry's path says where
+    it is, so a reader wanting every file or every path needn't walk a tree."""
+
     folders: list[Entry] = Field(description="Every folder under it, at any depth.")
     files: list[File] = Field(description="Every file under it, at any depth.")
 
@@ -123,35 +132,42 @@ class Playlist(Model):
     items: list[PlayItem] = Field(description="Its play items, in play order.")
 
 
-class RawDisc(Model):
-    """The disc a raw folder holds, as its structure identifies it: read,
-    or why not."""
+ContentHash = Annotated[
+    str,
+    Field(
+        pattern=r"^[0-9A-F]{32}$",
+        description="TheDiscDB's content hash, 32 uppercase hex digits.",
+    ),
+]
 
-    content_hash: Annotated[str, Field(pattern=r"^[0-9A-F]{32}$")] | None = Field(
-        default=None,
-        description="TheDiscDB's content hash, 32 uppercase hex digits. "
-        "Null: the disc couldn't be read, and `error` says why.",
-    )
-    playlists: list[Playlist] | None = Field(
-        default=None,
-        description="A Blu-ray backup's playlists, in name order. Null: not a "
-        "Blu-ray backup, or not read.",
-    )
-    error: str | None = Field(
-        default=None, description="Why the disc couldn't be read."
-    )
 
-    @model_validator(mode="after")
-    def _read_or_why_not(self) -> Self:
-        if (self.content_hash is None) == (self.error is None):
-            raise ValueError("a raw disc has its content hash or an error, one")
-        if self.error is not None and self.playlists is not None:
-            raise ValueError("a raw disc that couldn't be read has no playlists")
-        return self
+class BlurayDisc(Model):
+    """A Blu-ray backup, its structure read."""
+
+    kind: Literal["bluray"] = "bluray"
+    content_hash: ContentHash
+    playlists: list[Playlist] = Field(description="Its playlists, in name order.")
+
+
+class DvdDisc(Model):
+    """A DVD, as a `VIDEO_TS` folder or an image, its structure read."""
+
+    kind: Literal["dvd"] = "dvd"
+    content_hash: ContentHash
+
+
+class UnreadDisc(Model):
+    """A disc's structure that couldn't be read, and why."""
+
+    kind: Literal["unread"] = "unread"
+    error: str
+
+
+RawDisc = Annotated[BlurayDisc | DvdDisc | UnreadDisc, Field(discriminator="kind")]
 
 
 class RawFolder(Folder):
-    found: RawFound
+    found: FoundBy
     disc: RawDisc | None = Field(
         default=None,
         description="Null: the folder holds no disc structure, as a DVD "

@@ -137,8 +137,8 @@ def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
         )
 
     classified = [
-        Classified(copy("00801.mpls"), Role.FEATURE, []),
-        Classified(copy("00800.mpls"), Role.EXTRA, []),
+        Classified(copy("00801.mpls"), Role.FEATURE),
+        Classified(copy("00800.mpls"), Role.EXTRA),
     ]
     corroborated = corroborate(classified, film, records)
     (labels_check,) = [c for c in corroborated.checks if not c.passed]
