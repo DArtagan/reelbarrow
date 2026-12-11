@@ -31,9 +31,7 @@ plans from.
 - **The inbox**, in SQLite under `REELBARROW_DATA_DIR`: each plan, its gate,
   its reasons, and its basis. There is no ledger beside it: what was filed is
   recorded in the library (step 7 of *The service*). A replan replaces the plan it supersedes and keeps the history of
-  gates. The corpus of cases isn't kept here: plans write their cases to
-  `REELBARROW_RECORD_DIR` ([replay](replay.md)), so a plain command keeps
-  them too, and the inbox needn't.
+  gates, which is the data the dry run collects.
 - **The basis** as the design defines it: the manifest's content, and the
   size and modification time of everything the plan reads and of every library
   path it would change, absent ones included. Analysis results are cached
