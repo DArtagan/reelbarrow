@@ -31,7 +31,10 @@ was filed by first-filing, one deliberate run (E49); this files the other two.
 
 ## The switch, in the deployment repository
 
-First, confirm in the inbox that only *The Great Race* and *The Polar
+First, [replay](replay.md)'s pre-filing corpus must be captured, since
+filing empties the folders it is planned from.
+
+Then confirm in the inbox that only *The Great Race* and *The Polar
 Express* are automatic, and every other plan review or hold.
 
 **Not true on 0.7.1** (2026-11-30, `reelbarrow plan` over all 105
