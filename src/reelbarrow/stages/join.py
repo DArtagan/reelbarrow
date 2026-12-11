@@ -79,9 +79,11 @@ STAMP = "arm-job.json"
 @dataclass(frozen=True)
 class Copy:
     """A disc title as one file holds it: so far, a transcode in the job's
-    completed folder."""
+    completed folder, measured. A video that couldn't be measured is no copy:
+    the completed folder's check names it, and the plan goes to review."""
 
     transcode: File
+    video: Video
     # The disc title it is a transcode of; None until paired.
     title: DiscTitle | None = None
     # Its raw MKV, where the raw copy is MKVs.
@@ -198,7 +200,7 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
     if completed is not None:
         videos = [f for f in completed.files if f.is_video]
         others = [f.name for f in completed.files if not f.is_video]
-        unread = [f.name for f in videos if f.measured is None]
+        unread = [f.name for f in videos if not isinstance(f.video, Video)]
         check(
             Rule.COMPLETED_FOLDER,
             bool(videos) and not others and not unread,
@@ -206,7 +208,11 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
             + (f"; besides them {', '.join(others)}" if others else "")
             + (f"; not measured: {', '.join(unread)}" if unread else ""),
         )
-        copies = [Copy(transcode=f) for f in videos]
+        copies = [
+            Copy(transcode=f, video=f.video)
+            for f in videos
+            if isinstance(f.video, Video)
+        ]
     else:
         check(Rule.COMPLETED_FOLDER, False, "none to file")
 
@@ -320,7 +326,8 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     unpaired = [
         f.name
         for f in files
-        if f.measured is None or PurePosixPath(f.path).suffix.lower() != ".mkv"
+        if not isinstance(f.video, Video)
+        or PurePosixPath(f.path).suffix.lower() != ".mkv"
     ]
     if not check(
         Rule.RAW_FOLDER,
@@ -409,13 +416,11 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
     files = raw.files
     candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
     for copy in copies:
-        video = copy.transcode.measured
-        if video is not None:
-            candidates[copy.name] = [
-                (mkv, pairing(source, video))
-                for mkv in files
-                if (source := mkv.measured) is not None
-            ]
+        candidates[copy.name] = [
+            (mkv, pairing(mkv.video, copy.video))
+            for mkv in files
+            if isinstance(mkv.video, Video)
+        ]
     # Each MKV, and the transcodes it equals.
     sources = {
         mkv.path: [
@@ -429,11 +434,7 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
     paired_all = True
     out: list[Copy] = []
     for copy in copies:
-        found = candidates.get(copy.name)
-        if found is None:
-            out.append(copy)
-            paired_all = False
-            continue
+        found = candidates[copy.name]
         matches = [(mkv, detail) for mkv, (paired, detail) in found if paired]
         if len(matches) == 1 and sources[matches[0][0].path] == [copy.name]:
             ((mkv, detail),) = matches
@@ -510,18 +511,13 @@ def _pair_playlists(
             continue
         (title,) = titles
         playlist = playlists.get(number.lower())
-        video = copy.transcode.measured
-        if playlist is None or video is None:
+        video = copy.video
+        if playlist is None:
             paired_all = False
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name}, {title.playlist}: "
-                + (
-                    "no such playlist in the backup"
-                    if playlist is None
-                    else "not measured"
-                ),
+                f"{copy.name}, {title.playlist}: no such playlist in the backup",
             )
             out.append(copy)
             continue

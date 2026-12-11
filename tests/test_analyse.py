@@ -6,7 +6,15 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import TypeAdapter
 
-from reelbarrow.analyse import Analysis, DvdDisc, File, RawDisc, Unmeasured, UnreadDisc
+from reelbarrow.analyse import (
+    Analysis,
+    DvdDisc,
+    File,
+    RawDisc,
+    Unmeasured,
+    UnreadDisc,
+    Video,
+)
 from reelbarrow.analyse.measure import analyse
 from reelbarrow.intake import FoundBy, RawIndex
 from reelbarrow.manifest import Manifest
@@ -71,8 +79,8 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert [f.path for f in completed.folders] == [f"{COMPLETED}/extras"]
     files = {f.path.removeprefix(f"{COMPLETED}/"): f for f in completed.files}
     assert sorted(files) == ["Film (1969).mkv", "extras/title_2.mkv", "notes.txt"]
-    film = files["Film (1969).mkv"].measured
-    assert film is not None
+    film = files["Film (1969).mkv"].video
+    assert isinstance(film, Video)
     assert film.duration == pytest.approx(10, abs=0.1)
     assert film.chapters == [0.0, 4.0]
     assert film.subtitles == []
@@ -95,11 +103,11 @@ def test_a_completed_videos_md5_is_taken_and_a_raw_copys_isnt(share):
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
 
     film = next(f for f in document.completed.files if f.name == "Film (1969).mkv")
-    assert film.measured is not None
-    assert film.measured.md5 == video.md5(share / film.path)
+    assert isinstance(film.video, Video)
+    assert film.video.md5 == video.md5(share / film.path)
     (copy,) = document.raw[0].files
-    assert copy.measured is not None
-    assert copy.measured.md5 is None
+    assert isinstance(copy.video, Video)
+    assert copy.video.md5 is None
 
 
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
@@ -110,10 +118,10 @@ def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
     assert raw.found is FoundBy.WRITTEN_DURING_RUN
     (copy,) = raw.files
     assert copy.mtime == START + timedelta(hours=1)
-    assert copy.measured is not None
-    assert copy.measured.chapters == [0.0, 4.0]
+    assert isinstance(copy.video, Video)
+    assert copy.video.chapters == [0.0, 4.0]
     # A raw copy is never edited, so its subtitles aren't counted.
-    assert copy.measured.subtitles is None
+    assert copy.video.subtitles is None
     # MKVs alone hold no disc structure, so no disc is identified.
     assert raw.disc is None
 
@@ -196,8 +204,8 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
     document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
 
     (film,) = document.completed.files
-    assert film.measured is not None
-    assert [s.model_dump() for s in film.measured.subtitles or []] == [
+    assert isinstance(film.video, Video)
+    assert [s.model_dump() for s in film.video.subtitles or []] == [
         {
             "codec": "subrip",
             "language": "eng",
@@ -231,8 +239,8 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
     document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
 
     (film,) = document.completed.files
-    assert film.measured is not None
-    assert [s.events for s in film.measured.subtitles or []] == [0]
+    assert isinstance(film.video, Video)
+    assert [s.events for s in film.video.subtitles or []] == [0]
 
 
 def test_the_document_reads_back_as_written(share):

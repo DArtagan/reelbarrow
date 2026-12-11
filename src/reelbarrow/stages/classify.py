@@ -57,17 +57,13 @@ def classify(
     if not movie.runtime:
         return Step([])
     runtime = movie.runtime * 60
-    measured = [c for c in copies if c.transcode.measured is not None]
 
     def off(copy: Copy) -> float:
-        assert copy.transcode.measured is not None
-        return copy.transcode.measured.duration / runtime - 1
+        return copy.video.duration / runtime - 1
 
-    near = [c for c in measured if abs(off(c)) <= RUNTIME_TOLERANCE]
+    near = [c for c in copies if abs(off(c)) <= RUNTIME_TOLERANCE]
     lengths = ", ".join(
-        f"{c.name} {minutes(c.transcode.measured.duration)} ({off(c):+.1%})"
-        for c in measured
-        if c.transcode.measured is not None
+        f"{c.name} {minutes(c.video.duration)} ({off(c):+.1%})" for c in copies
     )
     if not check(
         Rule.RUNTIME,
@@ -93,31 +89,19 @@ def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool
     """Whether every copy beside the feature is an extra, by elimination."""
     check = Checks()
     copies = [feature, *rest]
-    unmeasured = [c.name for c in rest if c.transcode.measured is None]
-    lengths = {
-        c.name: c.transcode.measured.duration
-        for c in copies
-        if c.transcode.measured is not None
-    }
-    no_md5 = [
-        c.name
-        for c in copies
-        if c.transcode.measured is not None and c.transcode.measured.md5 is None
-    ]
+    no_md5 = [c.name for c in copies if c.video.md5 is None]
     by_md5: dict[str, list[str]] = {}
     for c in copies:
-        if c.transcode.measured is not None and c.transcode.measured.md5 is not None:
-            by_md5.setdefault(c.transcode.measured.md5, []).append(c.name)
+        if c.video.md5 is not None:
+            by_md5.setdefault(c.video.md5, []).append(c.name)
     alike = sorted(" and ".join(names) for names in by_md5.values() if len(names) > 1)
     long = [
-        f"{c.name} {minutes(lengths[c.name])}"
+        f"{c.name} {minutes(c.video.duration)}"
         for c in rest
-        if c.name in lengths and lengths[c.name] >= FEATURE_LENGTH
+        if c.video.duration >= FEATURE_LENGTH
     ]
     wholes_known = titles_compared or len(copies) < 3
     why = []
-    if unmeasured:
-        why.append(f"not measured: {', '.join(unmeasured)}")
     if no_md5:
         why.append(
             f"no video MD5, so a duplicate can't be ruled out: {', '.join(no_md5)}"
@@ -136,7 +120,7 @@ def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool
         )
     if why:
         return Step(check(Rule.EXTRAS, False, "; ".join(why)), check.checks)
-    found = ", ".join(f"{c.name} {minutes(lengths[c.name])}" for c in rest)
+    found = ", ".join(f"{c.name} {minutes(c.video.duration)}" for c in rest)
     passed = check(
         Rule.EXTRAS,
         True,

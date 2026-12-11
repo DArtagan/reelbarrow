@@ -124,13 +124,15 @@ def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
         title = BlurayPlaylist(playlist, 5751.788)
         found = label_for(title, labels)
         assert found is not None
+        video = Video(duration=5751.7, chapters=[])
         return Copy(
             transcode=File(
                 path=f"completed/{playlist}.mkv",
                 mtime=datetime(2026, 1, 1, tzinfo=UTC),
                 size=1,
-                video=Video(duration=5751.7, chapters=[]),
+                video=video,
             ),
+            video=video,
             title=title,
             label=found[1],
             label_entry=found[0],

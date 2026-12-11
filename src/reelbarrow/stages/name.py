@@ -206,8 +206,8 @@ def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
     judged, its check naming it."""
     check = Checks()
     named = f"{copy.name}: "
-    video = copy.transcode.measured
-    if video is None or video.subtitles is None:
+    video = copy.video
+    if video.subtitles is None:
         check(Rule.SUBTITLES, False, f"{copy.name}'s subtitles weren't counted")
         return Step([], check.checks)
     length = video.duration / 60

@@ -24,7 +24,14 @@ import cases
 import pytest
 
 from reelbarrow import fanart
-from reelbarrow.analyse import Analysis, BlurayDisc, File, RawDisc, UnreadDisc
+from reelbarrow.analyse import (
+    Analysis,
+    BlurayDisc,
+    File,
+    RawDisc,
+    Unmeasured,
+    UnreadDisc,
+)
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.executor import Executor, FilingRecord, Result, Writer
 from reelbarrow.library import ShareLibrary
@@ -322,6 +329,29 @@ def test_an_extra_that_isnt_matroska_is_reviewed():
     mp4 = extra.model_copy(update={"path": extra.path.removesuffix(".mkv") + ".mp4"})
     made = planned(case, analysis=with_completed(case, feature, mp4))
     assert failed(made) == ["matroska"]
+
+
+def test_a_video_that_couldnt_be_measured_is_reviewed_and_its_folder_kept():
+    """No copy is made of it, so the completed folder isn't emptied by the
+    plan: what it holds stays where it is, the folder with it."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.analysis.completed.files
+    unread = File(
+        path=extra.path,
+        mtime=extra.mtime,
+        size=extra.size,
+        video=Unmeasured(error="ffprobe gives no duration"),
+    )
+    made = planned(case, analysis=with_completed(case, feature, unread))
+    assert made.gate is Gate.REVIEW
+    (folder,) = [c for c in made.checks if c.rule == "completed folder"]
+    assert not folder.passed
+    assert "not measured: title_2.mkv" in folder.detail
+    deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
+    assert RACE_COMPLETED not in deleted
+    assert not any(
+        isinstance(op, Rename) and op.source == unread.path for op in made.operations
+    )
 
 
 # Downton Abbey: TheDiscDB's labels, and a Blu-ray backup.

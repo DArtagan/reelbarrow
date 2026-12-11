@@ -83,12 +83,6 @@ class File(Entry):
     def is_video(self) -> bool:
         return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
 
-    @property
-    def measured(self) -> Video | None:
-        """Its measurements; None for a file that isn't a video, or a video
-        that couldn't be measured."""
-        return self.video if isinstance(self.video, Video) else None
-
     @model_validator(mode="after")
     def _video_or_not(self) -> Self:
         if self.is_video != (self.video is not None):

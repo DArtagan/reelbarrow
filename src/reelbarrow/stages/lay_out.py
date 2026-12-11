@@ -317,15 +317,10 @@ def _operations(
 
 
 def _why(placement: Placement, movie: Movie) -> str:
-    video = placement.copy.transcode.measured
+    duration = minutes(placement.copy.video.duration)
     if placement.role is Role.FEATURE:
-        return (
-            f"the feature: {minutes(video.duration)} against TMDB's {movie.runtime} min"
-            if video
-            else "the feature"
-        )
-    length = f", {minutes(video.duration)}" if video else ""
-    return f"an extra{length}, named by " + (
+        return f"the feature: {duration} against TMDB's {movie.runtime} min"
+    return f"an extra, {duration}, named by " + (
         placement.label or "its disc title's number, TheDiscDB labelling none"
     )
 
