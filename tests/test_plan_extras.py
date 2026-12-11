@@ -225,15 +225,15 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
-def abbey_files(case: cases.Case) -> dict[str, File]:
-    """The labelled Blu-ray film's transcodes, by file name."""
+def transcodes(case: cases.Case) -> dict[str, File]:
+    """The completed folder's transcodes, by file name."""
     return {PurePosixPath(f.path).name: f for f in case.analysis.completed.files}
 
 
 def test_two_titles_of_one_video_are_reviewed():
     """One title twice: which to keep is choose's, which isn't built."""
     case = cases.load(DOWNTON)
-    files = abbey_files(case)
+    files = transcodes(case)
     upstairs, recap = files["title_76.mkv"], files["title_83.mkv"]
     assert upstairs.video is not None
     assert recap.video is not None
@@ -249,7 +249,7 @@ def test_two_titles_of_one_video_are_reviewed():
 def test_two_titles_of_one_length_but_not_one_video_are_extras():
     """Length was the stand-in for MD5; MD5 decides."""
     case = cases.load(DOWNTON)
-    files = abbey_files(case)
+    files = transcodes(case)
     upstairs, recap = files["title_76.mkv"], files["title_83.mkv"]
     assert upstairs.video is not None
     assert recap.video is not None
@@ -266,7 +266,7 @@ def test_two_titles_of_one_length_but_not_one_video_are_extras():
 
 def test_a_title_with_no_md5_is_reviewed():
     case = cases.load(DOWNTON)
-    files = abbey_files(case)
+    files = transcodes(case)
     recap = files["title_83.mkv"]
     assert recap.video is not None
     files["title_83.mkv"] = recap.model_copy(
@@ -604,7 +604,7 @@ def test_a_backup_holding_anything_unknown_is_reviewed():
 
 def test_a_transcode_not_its_playlists_length_is_reviewed():
     case = cases.load(DOWNTON)
-    files = abbey_files(case)
+    files = transcodes(case)
     recap = files["title_83.mkv"]
     assert recap.video is not None
     files["title_83.mkv"] = recap.model_copy(

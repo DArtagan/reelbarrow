@@ -58,7 +58,6 @@ With no raw copy recorded:
 
 import json
 import re
-from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
 
@@ -83,7 +82,7 @@ ROOT = ArmPaths.parse(
 SHARE = "import/automatic-ripping-machine"
 
 
-def _load(case: str) -> dict:
+def load(case: str) -> dict:
     return json.loads((CASES_DIR / case / "manifest.json").read_text())
 
 
@@ -103,32 +102,8 @@ def case(request: pytest.FixtureRequest) -> str:
 
 
 @pytest.fixture
-def frozen() -> Callable[[str], dict]:
-    """A frozen case's manifest by its name, read afresh each call, so a
-    test can change what it is given."""
-    return _load
-
-
-@pytest.fixture
-def built(case: str, frozen: Callable[[str], dict]) -> dict:
-    return frozen(case)
-
-
-@pytest.fixture
-def whole_kept(frozen: Callable[[str], dict]) -> dict:
-    """A DVD whose whole is kept and its parts placed: the case the model's
-    contract is tested against."""
-    return frozen("dvd-whole-kept")
-
-
-@pytest.fixture
-def short_unlabelled(whole_kept: dict) -> dict:
-    """`whole_kept` with a fifth title, short and unlabelled on a disc
-    TheDiscDB knows: skipped as nothing to keep, so nothing plays it."""
-    whole_kept["titles"].append(
-        {"disc_title": 9, "transcode": None, "reason": "short_and_unlabelled"}
-    )
-    return whole_kept
+def built(case: str) -> dict:
+    return load(case)
 
 
 def test_every_case_in_the_docstring_has_a_fixture():
@@ -140,7 +115,7 @@ def test_every_case_in_the_docstring_has_a_fixture():
         ]
 
 
-def test_each_case_exports_as_frozen(case, built, tmp_path):
+def test_each_case_exports_as_frozen(case, tmp_path):
     fixture = json.loads((CASES_DIR / case / "arm-db.json").read_text())
     job = fixture["job"]
     db = arm_db.create(tmp_path / "arm.db")
@@ -155,7 +130,7 @@ def test_each_case_exports_as_frozen(case, built, tmp_path):
     exporter = Exporter(db=db, out=out, root=ROOT, zone=ZoneInfo("Etc/UTC"))
     assert exporter.run_pass()
     (written,) = out.glob("manifest-*.json")
-    assert json.loads(written.read_text()) == built
+    assert json.loads(written.read_text()) == load(case)
     assert written.name == f"manifest-arm-{job['job_id']}-{job['stage']}.json"
 
 
@@ -198,25 +173,24 @@ def test_every_path_is_a_share_reference_in_arms_slice(built):
         assert ShareRef.model_validate(ref).path.startswith(f"{SHARE}/")
 
 
-def test_a_disc_arm_never_identified_says_so(frozen):
-    identity = frozen("not-identified")["identity"]
+def test_a_disc_arm_never_identified_says_so():
+    identity = load("not-identified")["identity"]
     assert {claim["reason"] for claim in identity.values()} == {"not_identified"}
 
 
-def test_a_correction_in_arms_ui_is_a_persons(frozen):
-    identity = frozen("backfilled-bluray-misidentified")["identity"]
+def test_a_correction_in_arms_ui_is_a_persons():
+    identity = load("backfilled-bluray-misidentified")["identity"]
     assert identity["title"] == {
         "value": "The-Polar-Express",
         "reason": "set_by_person",
     }
 
 
-def test_an_identity_arm_copied_by_label_says_so(frozen):
-    # A person's correction of an earlier job, copied by ARM's job_dupe_check
-    # onto the same disc ripped again. Its IMDb ID isn't copied, so it has
-    # none.
+def test_an_identity_arm_copied_by_label_says_so():
+    # A person's correction, copied by ARM's job_dupe_check onto the same
+    # disc ripped again. Its IMDb ID isn't copied, so it has none.
     for case in ("backfilled-bluray-failed-rip", "backfilled-bluray-two-films"):
-        identity = frozen(case)["identity"]
+        identity = load(case)["identity"]
         assert identity["title"] == {
             "value": "The Rescuers",
             "reason": "copied_from_earlier_job",
@@ -233,12 +207,12 @@ def test_only_a_dvd_has_a_crc64(built):
         assert disc["crc64"] is None
 
 
-def test_a_job_from_before_arms_mount_moved_is_on_the_share(frozen):
-    folder = frozen("dvd-under-the-old-mount")["completed"]["folder"]["path"]
+def test_a_job_from_before_arms_mount_moved_is_on_the_share():
+    folder = load("dvd-under-the-old-mount")["completed"]["folder"]["path"]
     assert folder == f"{SHARE}/completed/movies/Le Mans (1971)"
 
 
-def test_each_check_says_what_it_found(case, built, frozen):
+def test_each_check_says_what_it_found(case, built):
     if "raw" not in built:
         pytest.skip("no raw copy recorded")
     check = built["raw"]["check"]
@@ -247,15 +221,15 @@ def test_each_check_says_what_it_found(case, built, frozen):
         assert check["hashes"] == "not_run"
     if built["state"] == "succeeded" and not case.startswith("backfilled-"):
         assert check == {"sizes": "passed", "hashes": "passed"}
-    assert frozen("bluray-backup-errored")["raw"]["check"] == {
+    assert load("bluray-backup-errored")["raw"]["check"] == {
         "sizes": "not_run",
         "hashes": "not_run",
     }
 
 
-def test_no_raw_copy_is_not_recorded_rather_than_none(frozen):
+def test_no_raw_copy_is_not_recorded_rather_than_none():
     for case in ("dvd-before-the-record", "dvd-failed-rip", "not-identified"):
-        assert {"raw", "titles"} & set(frozen(case)) == set()
+        assert {"raw", "titles"} & set(load(case)) == set()
 
 
 def test_titles_trace_each_title_from_disc_to_transcode(built):
@@ -273,27 +247,27 @@ def test_titles_trace_each_title_from_disc_to_transcode(built):
             assert title["transcode"]["path"].startswith(f"{completed}/")
 
 
-def test_featurette_variants_map_to_their_own_playlists(frozen):
+def test_featurette_variants_map_to_their_own_playlists():
     # The job's log shows these, which length alone pairs the wrong way round.
-    titles = by_key(frozen("bluray-featurette-variants"))
+    titles = by_key(load("bluray-featurette-variants"))
     assert name(titles["01227.mpls"]["transcode"]) == "title_76.mkv"
     assert name(titles["01235.mpls"]["transcode"]) == "title_84.mkv"
 
 
-def test_a_feature_arm_renamed_is_recorded_from_arms_main_feature(frozen):
+def test_a_feature_arm_renamed_is_recorded_from_arms_main_feature():
     # Before the patch that keeps title_N.mkv, ARM named the feature for the
     # film; its main-feature track says which title that was.
     for case, film in (
         ("bluray-movie", "Downton-Abbey--A-New-Era (2022).mkv"),
         ("bluray-featurette-variants", "Downton-Abbey (2019).mkv"),
     ):
-        titles = frozen(case)["titles"]
+        titles = load(case)["titles"]
         assert all("transcode" in t for t in titles), case
         assert [name(t["transcode"]) for t in titles].count(film) == 1
 
 
-def test_a_series_play_all_is_skipped_and_its_episodes_placed(frozen):
-    titles = by_key(frozen("bluray-parts-kept-among-others"))
+def test_a_series_play_all_is_skipped_and_its_episodes_placed():
+    titles = by_key(load("bluray-parts-kept-among-others"))
     (whole,) = [t for t in titles.values() if "parts" in t]
     assert whole["reason"] == "played_by_kept_titles"
     assert "played_by" not in whole
@@ -303,8 +277,8 @@ def test_a_series_play_all_is_skipped_and_its_episodes_placed(frozen):
         assert titles[part["playlist"]]["transcode"] is not None
 
 
-def test_a_movie_discs_whole_is_kept_and_its_parts_placed_in_playback_seconds(frozen):
-    titles = by_key(frozen("dvd-whole-kept"))
+def test_a_movie_discs_whole_is_kept_and_its_parts_placed_in_playback_seconds():
+    titles = by_key(load("dvd-whole-kept"))
     (whole,) = [t for t in titles.values() if "parts" in t]
     assert whole["transcode"] is not None
     for part in whole["parts"]:
@@ -316,8 +290,8 @@ def test_a_movie_discs_whole_is_kept_and_its_parts_placed_in_playback_seconds(fr
     assert [p["start"] for p in whole["parts"]] == [0.0, 1086.118, 2854.385]
 
 
-def test_shuffles_name_the_title_they_repeat_through_a_chain(frozen):
-    titles = by_key(frozen("bluray-shuffled"))
+def test_shuffles_name_the_title_they_repeat_through_a_chain():
+    titles = by_key(load("bluray-shuffled"))
     shuffles = [t for t in titles.values() if "played_by" in t]
     assert len(shuffles) == 297
     # One repeats a play-all, which its episodes play in turn.
@@ -327,7 +301,7 @@ def test_shuffles_name_the_title_they_repeat_through_a_chain(frozen):
     assert play_all["reason"] == "played_by_kept_titles"
 
 
-def test_a_missing_field_reads_as_not_recorded(frozen):
+def test_a_missing_field_reads_as_not_recorded():
     # Titles not compared, before it was done or on a disc whose structure
     # couldn't be read, or recorded afterwards: nothing is known of repeats.
     uncompared = [
@@ -336,13 +310,19 @@ def test_a_missing_field_reads_as_not_recorded(frozen):
         *(case for case in CASES if case.startswith("backfilled-")),
     ]
     for case in uncompared:
-        built = frozen(case)
+        built = load(case)
         assert "titles_compared" not in built["raw"]
         assert all("parts" not in t for t in built.get("titles", []))
-    assert "titles" not in frozen("backfilled-bluray-log-lost")
+    assert "titles" not in load("backfilled-bluray-log-lost")
 
 
 # --- the model refuses a manifest that breaks the contract ------------------
+
+
+def broken(change) -> dict:
+    built = load("dvd-whole-kept")
+    change(built)
+    return built
 
 
 @pytest.mark.parametrize(
@@ -361,27 +341,37 @@ def test_a_missing_field_reads_as_not_recorded(frozen):
         lambda m: m["completed"]["folder"].update(path="/abs/olute"),
     ],
 )
-def test_the_model_refuses(change, whole_kept):
-    change(whole_kept)
+def test_the_model_refuses(change):
     with pytest.raises(ValidationError):
-        Manifest.model_validate(whole_kept)
+        Manifest.model_validate(broken(change))
 
 
-def test_a_short_unlabelled_title_needs_nothing_to_play_it(short_unlabelled):
-    read = Manifest.model_validate(short_unlabelled)
+def short(built: dict) -> dict:
+    """`dvd-whole-kept` with a fifth title, short and unlabelled."""
+    built["titles"].append(
+        {"disc_title": 9, "transcode": None, "reason": "short_and_unlabelled"}
+    )
+    return built
+
+
+def test_a_short_unlabelled_title_needs_nothing_to_play_it():
+    # Unlabelled on a disc TheDiscDB knows: skipped as nothing to keep, so
+    # nothing plays it.
+    read = Manifest.model_validate(short(load("dvd-whole-kept")))
     assert read.titles is not None
     assert read.titles[-1].reason == "short_and_unlabelled"
 
 
-def test_a_short_unlabelled_title_isnt_played_by_another(short_unlabelled):
-    short_unlabelled["titles"][-1]["played_by"] = {"disc_title": 1}
+def test_a_short_unlabelled_title_isnt_played_by_another():
+    built = short(load("dvd-whole-kept"))
+    built["titles"][-1]["played_by"] = {"disc_title": 1}
     with pytest.raises(ValidationError):
-        Manifest.model_validate(short_unlabelled)
+        Manifest.model_validate(built)
 
 
-def test_the_model_reads_past_fields_it_doesnt_know(whole_kept):
-    read = Manifest.model_validate(whole_kept | {"added_later": 1})
-    assert "added_later" not in read.to_json()
+def test_the_model_reads_past_fields_it_doesnt_know():
+    built = load("dvd-whole-kept") | {"added_later": 1}
+    assert "added_later" not in Manifest.model_validate(built).to_json()
 
 
 # --- the share reference ----------------------------------------------------

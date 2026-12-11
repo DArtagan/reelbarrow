@@ -204,7 +204,7 @@ def test_the_rendered_plan_shows_each_tag_and_flag(case):
 
 
 def with_subtitles(case: cases.Case, *tracks: Subtitle | None) -> Analysis:
-    """The case's analysis, its feature's subtitles as given; None: not
+    """The analysis with its feature's subtitles as given; None: not
     counted."""
     completed = case.analysis.completed
     (feature,) = completed.files
@@ -256,7 +256,7 @@ def test_a_forced_only_track_is_left_as_it_is_beside_a_full_one(case):
     assert [(f.track, f.forced) for f in subtitle_flags(made)] == [(2, False)]
 
 
-# Over the case's feature, 124.799 minutes long.
+# Over a feature 124.799 minutes long.
 @pytest.mark.parametrize(
     ("events", "gate", "cleared"),
     [
@@ -466,8 +466,7 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     by its disc title, which its raw MKV gives it. With no MKV its source,
     it has no disc title and so no name, and the whole plan goes to review:
     one failed check holds every operation, the completed folder's deletion
-    too. Each title is given its video's MD5, which classify reads and this
-    fixture, captured before that rule, lacks."""
+    too. Each title is given a video MD5, which classify reads."""
     feature = case.analysis.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
@@ -574,8 +573,7 @@ def disc_folder(made: Plan) -> str:
 
 
 def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
-    # The case's raw copy is MKVs alone, ripped before ARM recorded the
-    # hash.
+    # MKVs alone, ripped before ARM recorded the hash.
     made = planned(case)
     assert disc_folder(made) == DISC
     assert "CRC64 ef68a3c769a42a4f" in next(
@@ -618,7 +616,7 @@ def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
 def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):
     made = planned(case)
     assert made.basis.thediscdb == {}
-    # Left out of the JSON, so the case's plan reads as before TheDiscDB.
+    # Left out of the JSON, so the plan reads as before TheDiscDB.
     assert "thediscdb" not in made.to_json()["basis"]
 
 
@@ -711,8 +709,7 @@ def test_pairing_allows_a_quarter_second():
 
 
 def test_pairing_allows_the_stub_chapter_handbrake_drops():
-    # As the case's MKV has one, 1.03 s before the end, and its transcode
-    # one chapter fewer.
+    # 1.03 s before the end, and the transcode has one chapter fewer.
     assert pairing(video(100.0, 0, 50.0, 98.97), video(100.0, 0, 50.0))[0]
     assert not pairing(video(100.0, 0, 50.0, 98.4), video(100.0, 0, 50.0))[0]
     assert not pairing(video(100.0, 0, 50.0), video(100.0, 0, 50.0, 98.97))[0]
