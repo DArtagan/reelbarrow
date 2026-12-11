@@ -3,7 +3,7 @@
 ## Opening prompt
 
 > Rewrite the repository's prose to the rules in `AGENTS.md`'s *How it is
-> phrased*, file by file, `docs/design.md` first. Read
+> phrased*, `docs/design.md` first. Read
 > `todos/prose-clarity.md`. Change the wording only, never what a sentence
 > says; a fact that reads wrong once untangled goes to Will, not into the
 > rewrite.
@@ -147,8 +147,6 @@ print(f"{total['commas']:6} {total['list']:4}  total")
 
 ## How
 
-- **One file per commit**, so a review reads one document's rewrite at a time.
-  `docs/design.md` is about 2,300 lines; its sections go in several commits.
 - **Wording only.** A rewrite keeps every fact, figure, quotation, and
   reference. Will's quoted words are never reworded. A sentence that turns
   out ambiguous once split, where either reading could be meant, is asked
