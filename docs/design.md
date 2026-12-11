@@ -1140,7 +1140,7 @@ the specs bring them:
 |---|---|
 | the model module, the stages with `Step`, these words | [manifest-loop](../todos/manifest-loop.md), first, with job 34's plan unchanged byte for byte |
 | a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
-| related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
+| related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
 | needs, `Measure` | manifest-loop: the first pairing by fingerprint |
 | the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |

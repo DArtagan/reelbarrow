@@ -124,20 +124,29 @@ worktree, in this order. The first two change nothing a plan says.
    - *The Rescuers*: jobs 5, 7, 8, and 23, which sit beside job 27.
    - Tweety job 33, byte-identical to job 22.
 
-   Then the test that carries the table's manifests out on a synthetic tree
-   in shuffled orders and finds the same library each time.
+   Related copies and choose are deferred (below, *Related copies wait
+   for their first case*): of the cases above, only The Polar Express is
+   built, and it needs neither. Done on the branch: The Polar Express, and
+   `tests/test_any_order.py`, which lays every case out on one synthetic
+   share and files it as `reelbarrow file` would, in six shuffled orders,
+   each run until a run changes nothing, and finds the same library each
+   time: the four films and Hallelujah Trail's failed job's folder gone,
+   the review cases' folders left.
 
    Job 3, *Le Mans*, comes here from pull request 3 (Will, 2026-12-08). It
    succeeded, but all that is left of it is
    `raw/Le Mans_177654944116/B1_t00.mkv`, 7,431,779,485 bytes, the size of
    job 61's raw copy of the same disc (CRC64 `d9a43894ee1dbac3`). Whether
    it is that copy's equal, and so a leftover, is a related-copies
-   question; until then it plans for review.
+   question; until then it plans for review. Its MKV's video MD5 equals
+   job 61's (`a0af7ae5…`, measured in the pod on 2026-12-11), but job 61
+   isn't filed, as TMDB has no film for its IMDb id.
 
    Reconsider, here, a rule that reads other manifests (Will, 2026-12-08:
    *"Looking at other manifests may be useful in a later phase, doing
    related copies work."*): a failed job's empty folder isn't deleted while
-   a manifest still `running` names it. Pull request 3 doesn't have it,
+   a manifest still `running` names it (deferred with related copies, as
+   it reads another manifest). Pull request 3 doesn't have it,
    since each manifest is planned alone. The gap it would close: a new job
    given the folder a failed job named, as jobs 2 and 3 were both given
    `completed/movies/Le Mans (1971)`, between ARM choosing it and writing
@@ -214,6 +223,22 @@ worktree, in this order. The first two change nothing a plan says.
   [plan-inbox](plan-inbox.md)'s. The shuffled-order test files every
   manifest in a shuffled order, runs again until a run changes nothing,
   and compares the libraries.
+- **Related copies wait for their first case** (Will, 2026-12-11,
+  choosing to defer over building on synthetic cases alone). No
+  manifest's disc is in the library on 2026-12-11: every manifest's disc
+  identity was compared with the content hashes of the library's 101
+  discs (E50, E54), and none matched. By TMDB id, only *Shrek the Third*
+  (jobs 28, 44, and 105) is filed, which is case 9's fold. Every group of
+  manifests sharing a disc is unfiled, and none of them can file yet:
+  *Le Mans* (1, 3, 61), *Tweety* D2 (22, 33), *The Rescuers* (7, 8, 23,
+  27), *Shrek the Third* (28, 44), *Field of Dreams* (30, 31, 60), and
+  series' and failed jobs. So the rule would change no plan, and it would
+  have to guess what makes two raw copies equal: analysis takes no raw
+  copy's MD5, as that reads every byte of the disc. It comes with the
+  first group one member of which files: *Le Mans* once job 61's IMDb id
+  is corrected, or *The Rescuers* in
+  [hard-movie-cases](hard-movie-cases.md). The library-only design above
+  stands for it.
 - **Polar Express's partial goes to superseded-sources** (Will,
   2026-12-11). `raw/The-Polar-Express` was written 14:04:40–14:05:40 on
   2026-09-04, during job 26's run, whose manifest names no raw folder, so

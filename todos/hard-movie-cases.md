@@ -19,6 +19,24 @@
 | Around the World in 80 Days, jobs 39–42 | **hold**: probably one film split across two discs (case 4); disc 2 not yet ripped | the hold, moved here from manifest-loop (Will, 2026-12-07) |
 | Shrek the Third, job 28 | fold: ARM's transcode replaces the `.m4v`; the ISO becomes the raw; ARM's MKVs and the old files are leftovers | the fold rules; scanning a renamed folder's old path as well, which keeps Plex's watched state (E48) |
 
+## Related copies and choose, built here
+
+manifest-loop deferred them to their first case (Will, 2026-12-11): no
+manifest's disc was in the library, so the rule would have changed no plan.
+The Rescuers' other backups (jobs 7, 8, and 23, beside job 27) and Field of
+Dreams' two raws are among the first. The design is settled in
+manifest-loop's decisions (*Related copies are compared only with the
+library*): a plan reads one manifest and the library, never another job's
+folders, and a copy whose equal, or better, is filed is a leftover.
+Still to decide, with an example agreed before building it:
+
+- **What makes two raw copies equal.** Analysis takes no raw copy's video
+  MD5, as it reads every byte of the disc; the filing record keeps the
+  transcodes' MD5s. Le Mans' two raw MKVs (jobs 3 and 61) have equal MD5s,
+  measured by hand on 2026-12-11. Two complete backups of one disc by
+  content hash being interchangeable is a rule the design doesn't have.
+- **The library looked up by disc identity**, from each filed `disc.json`.
+
 ## Fingerprints in place of classify's two stand-ins
 
 Until fingerprints are measured, manifest-loop's classify sends two cases to
