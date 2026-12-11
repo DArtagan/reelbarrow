@@ -34,7 +34,7 @@ from reelbarrow.analyse import (
     Video,
 )
 from reelbarrow.intake import FoundBy
-from reelbarrow.manifest import Disc, Manifest, RawForm, State, Title
+from reelbarrow.manifest import CheckState, Disc, Manifest, RawForm, State, Title
 from reelbarrow.model import (
     BlurayPlaylist,
     Check,
@@ -56,8 +56,11 @@ PAIRING_TOLERANCE = 0.25
 # MKV as from a Blu-ray playlist (E35): job 34's MKV has one at 1.03 s before
 # its end, and its transcode, of equal length, doesn't.
 HANDBRAKE_LAST_CHAPTER = 1.5
-# A Blu-ray transcode against the length HandBrake's is predicted at from its
-# playlist (*Confidence*): within two frames on 22 transcodes (E35).
+# A Blu-ray transcode's video against the length HandBrake's is predicted at
+# from its playlist (*Confidence*): within two frames on 22 transcodes (E35).
+# The video's own length, not the file's: a Matroska file is as long as its
+# longest stream, and job 25's `title_26.mkv` runs its audio 0.25 s past its
+# video, as every re-encode of that playlist does.
 BLURAY_PAIRING_TOLERANCE = 0.15
 # An entry matching a disc title by number is its label only where its length
 # agrees too (*Extras*, in the design). On our 47 Blu-rays TheDiscDB knows, 20
@@ -345,9 +348,9 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
 
 
 def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
-    """A Blu-ray backup the manifest records: whole by both its checks, the
-    disc's structure at its top and nothing else, its playlists read, and its
-    titles recorded."""
+    """A Blu-ray backup the manifest records: whole as far as its checks can
+    still say (`Check.whole_enough`), the disc's structure at its top and
+    nothing else, its playlists read, and its titles recorded."""
     assert job.raw is not None
     check = Checks()
     found = [f for f in analysis.raw if f.found is FoundBy.RECORDED]
@@ -357,10 +360,16 @@ def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
         return Step(None, check.checks)
     (folder,) = found
     sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
+    lost = (
+        ", the hash check's result not kept"
+        if sizes is CheckState.PASSED and hashes is CheckState.NOT_RUN
+        else ""
+    )
     if not check(
         Rule.RAW_COPY,
-        job.raw.check.whole,
-        f"{folder.path}, a Blu-ray backup, recorded: sizes {sizes}, hashes {hashes}",
+        job.raw.check.whole_enough,
+        f"{folder.path}, a Blu-ray backup, recorded: sizes {sizes}, hashes "
+        f"{hashes}{lost}",
     ):
         return Step(None, check.checks)
     raw = RawCopy(folder, RawForm.BLURAY_BACKUP)
@@ -521,15 +530,25 @@ def _pair_playlists(
             )
             out.append(copy)
             continue
-        apart = abs(video.duration - playlist.handbrake_duration)
+        if video.video_duration is None:
+            paired_all = False
+            check(
+                Rule.PAIRING,
+                False,
+                f"{copy.name}, {title.playlist}: its video stream's length isn't "
+                "measured",
+            )
+            out.append(copy)
+            continue
+        apart = abs(video.video_duration - playlist.handbrake_duration)
         paired = apart <= BLURAY_PAIRING_TOLERANCE
         paired_all = paired_all and paired
         check(
             Rule.PAIRING,
             paired,
-            f"{copy.name} is {title.playlist}'s transcode: {video.duration:.3f} s "
-            f"against {playlist.handbrake_duration:.3f} s predicted, "
-            f"{apart:.3f} s apart",
+            f"{copy.name} is {title.playlist}'s transcode: its video "
+            f"{video.video_duration:.3f} s against "
+            f"{playlist.handbrake_duration:.3f} s predicted, {apart:.3f} s apart",
         )
         out.append(
             replace(
@@ -539,6 +558,9 @@ def _pair_playlists(
                     seconds=playlist.duration,
                     twins=_twins(playlist, disc.playlists),
                     whole_clip=_whole_clip(playlist),
+                    plays=tuple(
+                        (item.clip, item.start, item.end) for item in playlist.items
+                    ),
                 ),
             )
             if paired

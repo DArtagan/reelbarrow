@@ -142,47 +142,47 @@
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_57.mkv is 00800.mpls's transcode: 7302.128 s against 7302.207 s predicted, 0.079 s apart"
+      "detail": "title_57.mkv is 00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_76.mkv is 01227.mpls's transcode: 446.058 s against 446.110 s predicted, 0.052 s apart"
+      "detail": "title_76.mkv is 01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_77.mkv is 01228.mpls's transcode: 565.834 s against 565.896 s predicted, 0.062 s apart"
+      "detail": "title_77.mkv is 01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_78.mkv is 01229.mpls's transcode: 195.195 s against 195.277 s predicted, 0.082 s apart"
+      "detail": "title_78.mkv is 01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_79.mkv is 01230.mpls's transcode: 134.843 s against 134.924 s predicted, 0.081 s apart"
+      "detail": "title_79.mkv is 01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_80.mkv is 01231.mpls's transcode: 332.749 s against 332.829 s predicted, 0.080 s apart"
+      "detail": "title_80.mkv is 01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_81.mkv is 01232.mpls's transcode: 166.625 s against 166.707 s predicted, 0.082 s apart"
+      "detail": "title_81.mkv is 01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_82.mkv is 01233.mpls's transcode: 133.550 s against 133.632 s predicted, 0.082 s apart"
+      "detail": "title_82.mkv is 01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
       "passed": true,
-      "detail": "title_83.mkv is 01234.mpls's transcode: 608.483 s against 608.478 s predicted, 0.005 s apart"
+      "detail": "title_83.mkv is 01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart"
     },
     {
       "rule": "name",

@@ -26,15 +26,15 @@ arm 79-179276153586: automatic
   ok   raw copy: import/automatic-ripping-machine/raw/Downton-Abbey, a Blu-ray backup, recorded: sizes passed, hashes passed
   ok   raw copy: its titles are recorded
   ok   raw folder: BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists
-  ok   pairing: title_57.mkv is 00800.mpls's transcode: 7302.128 s against 7302.207 s predicted, 0.079 s apart
-  ok   pairing: title_76.mkv is 01227.mpls's transcode: 446.058 s against 446.110 s predicted, 0.052 s apart
-  ok   pairing: title_77.mkv is 01228.mpls's transcode: 565.834 s against 565.896 s predicted, 0.062 s apart
-  ok   pairing: title_78.mkv is 01229.mpls's transcode: 195.195 s against 195.277 s predicted, 0.082 s apart
-  ok   pairing: title_79.mkv is 01230.mpls's transcode: 134.843 s against 134.924 s predicted, 0.081 s apart
-  ok   pairing: title_80.mkv is 01231.mpls's transcode: 332.749 s against 332.829 s predicted, 0.080 s apart
-  ok   pairing: title_81.mkv is 01232.mpls's transcode: 166.625 s against 166.707 s predicted, 0.082 s apart
-  ok   pairing: title_82.mkv is 01233.mpls's transcode: 133.550 s against 133.632 s predicted, 0.082 s apart
-  ok   pairing: title_83.mkv is 01234.mpls's transcode: 608.483 s against 608.478 s predicted, 0.005 s apart
+  ok   pairing: title_57.mkv is 00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart
+  ok   pairing: title_76.mkv is 01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart
+  ok   pairing: title_77.mkv is 01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart
+  ok   pairing: title_78.mkv is 01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart
+  ok   pairing: title_79.mkv is 01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart
+  ok   pairing: title_80.mkv is 01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart
+  ok   pairing: title_81.mkv is 01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart
+  ok   pairing: title_82.mkv is 01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart
+  ok   pairing: title_83.mkv is 01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart
   ok   name: 'Downton Abbey (2019)', from TMDB's 'Downton Abbey'
   ok   name: extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_78.mkv as Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'; title_79.mkv as Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_81.mkv as Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'; title_82.mkv as Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '"Downton Abbey" Series Recap'
   ok   ignore markers: every raw/ filed into has .ignore before anything moves in

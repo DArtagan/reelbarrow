@@ -13,7 +13,11 @@ What an extra must not be, and what rules each out here:
   built (*Confidence*, a file is a duplicate). Until then they go to review.
 - **A whole or a part.** The manifest's titles were compared, so ARM skipped
   one side of each (*The raw copy's record*). Or there are fewer than three
-  copies, since a whole is of two parts or more.
+  copies, since a whole is of two parts or more. Or every copy is paired
+  with a Blu-ray playlist and no two play any of the same clip, so none can
+  be a whole and another its part (Will, 2026-12-11: *"keep it simple with
+  the overlap plan for now"*). Where two do, which to keep is a decision
+  left to hard-movie-cases, and the plan goes to review.
 - **Another cut, or another work.** The copy is shorter than a feature
   film's 40 minutes. Fingerprints would tell a longer one apart, and aren't
   measured yet.
@@ -24,7 +28,7 @@ What a copy filed becomes, its edit included, is name's.
 
 from dataclasses import dataclass
 
-from reelbarrow.model import Role, Rule, Step
+from reelbarrow.model import BlurayPlaylist, Role, Rule, Step
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import Copy
 from reelbarrow.tmdb import Movie
@@ -100,7 +104,8 @@ def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool
         for c in rest
         if c.video.duration >= FEATURE_LENGTH
     ]
-    wholes_known = titles_compared or len(copies) < 3
+    apart = _apart(copies)
+    wholes_known = titles_compared or len(copies) < 3 or apart is True
     why = []
     if no_md5:
         why.append(
@@ -112,6 +117,7 @@ def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool
         why.append(
             f"{len(copies)} titles whose wholes and parts aren't known, as "
             "the manifest's titles weren't compared"
+            + (f" and {apart} play the same clips" if isinstance(apart, str) else "")
         )
     if long:
         why.append(
@@ -129,7 +135,25 @@ def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool
             "the manifest's titles were compared for wholes and parts"
             if titles_compared
             else "too few for a whole and its parts"
+            if len(copies) < 3
+            else "no two titles play the same clip"
         )
         + f", and none is as long as a film's {FEATURE_LENGTH // 60} min",
     )
     return Step(passed, check.checks)
+
+
+def _apart(copies: list[Copy]) -> bool | str | None:
+    """Whether the copies' disc titles share nothing on the disc: True where
+    every one is a Blu-ray playlist whose play items are known and no two
+    play any of the same clip; the first two that do, named, where they do;
+    None where what each plays isn't known, as an MKV's isn't."""
+    titles = [c.title for c in copies]
+    playlists = [t for t in titles if isinstance(t, BlurayPlaylist) and t.plays]
+    if len(playlists) != len(titles):
+        return None
+    for i, one in enumerate(playlists):
+        for other in playlists[i + 1 :]:
+            if one.shares_with(other):
+                return f"{one.filename} and {other.filename}"
+    return True
