@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 
-from reelbarrow.thediscdb import Entry, Item, ReleaseRecord, TheDiscDbError
+from reelbarrow.thediscdb import Reply, TheDiscDbError
 
 API = "https://thediscdb.com/graphql"
 
@@ -45,11 +45,6 @@ query ByHash($hash: String!) {
   }
 }
 """
-
-
-def _seconds(duration: str) -> int:
-    hours, minutes, seconds = (int(part) for part in duration.split(":"))
-    return hours * 3600 + minutes * 60 + seconds
 
 
 def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
@@ -89,65 +84,29 @@ def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
     return {"data": {"mediaItems": {"nodes": nodes}}}
 
 
-def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
-    """Each release record of the disc in a trimmed reply."""
-    out = []
-    for item in reply["data"]["mediaItems"]["nodes"]:
-        ids = item.get("externalids") or {}
-        for release in item["releases"]:
-            for disc in release["discs"]:
-                entries = []
-                for entry in disc["titles"]:
-                    source = entry.get("sourceFile")
-                    if not source or not entry.get("duration"):
-                        continue
-                    labelled = Item.model_validate(entry.get("item") or {})
-                    entries.append(
-                        Entry(
-                            source=source.lower(),
-                            seconds=_seconds(entry["duration"]),
-                            name=labelled.title,
-                            type=labelled.type,
-                        )
-                    )
-                out.append(
-                    ReleaseRecord(
-                        release=release.get("slug") or "",
-                        disc=disc.get("slug") or "",
-                        film=item.get("title") or "",
-                        year=item.get("year"),
-                        tmdb=ids.get("tmdb"),
-                        imdb=ids.get("imdb"),
-                        entries=entries,
-                    )
-                )
-    return out
-
-
 class Replies:
-    """TheDiscDB's replies, by content hash, parsed one way."""
-
-    def __init__(self) -> None:
-        self.recorded: dict[str, dict] = {}
+    """TheDiscDB's replies, by content hash, trimmed one way."""
 
     def get(self, content_hash: str) -> Mapping[str, Any]:
         raise NotImplementedError
 
-    def disc(self, content_hash: str) -> list[ReleaseRecord]:
+    def reply(self, content_hash: str) -> Reply:
+        """TheDiscDB's reply for a content hash, trimmed, checked to be one
+        the planner reads: a reply not understood is TheDiscDB failing, not
+        an answer."""
         content_hash = content_hash.upper()
         try:
-            reply = _trim(self.get(content_hash), content_hash)
-            self.recorded[content_hash] = reply
-            return records(reply)
+            reply = Reply(content_hash, _trim(self.get(content_hash), content_hash))
+            reply.records()
         except (ValueError, KeyError, TypeError) as error:
             raise TheDiscDbError(
                 f"TheDiscDB's reply for {content_hash} not understood: {error}"
             ) from error
+        return reply
 
 
 class Client(Replies):
     def __init__(self, transport: httpx.BaseTransport | None = None) -> None:
-        super().__init__()
         self._http = httpx.Client(
             headers={"Content-Type": "application/json"},
             timeout=90.0,
@@ -177,7 +136,6 @@ class Recorded(Replies):
     """Replays a recording; a hash it doesn't hold is a test's mistake."""
 
     def __init__(self, replies: Mapping[str, dict]) -> None:
-        super().__init__()
         self._replies = dict(replies)
 
     def get(self, content_hash: str) -> Mapping[str, Any]:
@@ -188,6 +146,4 @@ class Recorded(Replies):
 
 if __name__ == "__main__":
     (content_hash,) = sys.argv[1:]
-    client = Client()
-    client.disc(content_hash)
-    print(json.dumps(client.recorded, indent=2))
+    print(json.dumps(Client().reply(content_hash).to_json(), indent=2))

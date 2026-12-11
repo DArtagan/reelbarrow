@@ -9,6 +9,8 @@ parsed.
 
 from pydantic import BaseModel, ConfigDict
 
+from reelbarrow.model import ServiceError
+
 # What a film's NFO lists of its cast, in billing order.
 CAST = 10
 # The crew an NFO names: its <director> and its <credits>.
@@ -16,7 +18,7 @@ DIRECTING = frozenset({"Director"})
 WRITING = frozenset({"Screenplay", "Writer", "Story", "Novel", "Author"})
 
 
-class TmdbError(Exception):
+class TmdbError(ServiceError):
     """TMDB could not be asked, or gave a reply that isn't understood."""
 
 

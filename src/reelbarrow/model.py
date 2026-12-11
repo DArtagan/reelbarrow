@@ -8,6 +8,7 @@ without a cycle, and the planner can import it without reaching a client
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -17,6 +18,12 @@ SCHEMA = 1
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ServiceError(Exception):
+    """An outside service could not be asked, or gave a reply that isn't
+    understood: no answer, which is never taken for one (*A service that
+    doesn't answer is not an answer*, in the design)."""
 
 
 class Gate(StrEnum):
@@ -43,9 +50,11 @@ class Rule(StrEnum):
     TMDB_RECORD = "tmdb record"
     RUNTIME = "runtime"
     EXTRAS = "extras"
+    LABELS = "labels"
     MATROSKA = "matroska"
     SUBTITLES = "subtitles"
     DISC_IDENTITY = "disc identity"
+    THEDISCDB = "thediscdb"
     RAW_COPY = "raw copy"
     RAW_FOLDER = "raw folder"
     PAIRING = "pairing"
@@ -59,6 +68,66 @@ class Check(Model):
     rule: Rule
     passed: bool
     detail: str
+
+
+class Role(StrEnum):
+    """What a copy is to the work it is of, as classify decides."""
+
+    FEATURE = "feature"
+    EXTRA = "extra"
+
+
+# A disc title, by what is known of it: the disc's own number where known, a
+# DVD's title or a Blu-ray's playlist, else only the MKV MakeMKV made of it.
+# Exactly one: each is its own type, and a rule that differs by kind matches
+# on them. Each one's `name` is its numbering, as an extra's fallback name
+# ends in it.
+
+
+@dataclass(frozen=True)
+class DvdTitle:
+    # The DVD's own title number, the one ARM's record calls `disc_title`.
+    number: int
+    # Its length as MakeMKV, and so TheDiscDB, counts it: each cell's whole
+    # seconds of the IFO's clock. None: not measured.
+    seconds: float | None = None
+
+    @property
+    def name(self) -> str:
+        return f"disc_title_{self.number}"
+
+
+@dataclass(frozen=True)
+class BlurayPlaylist:
+    # Its file name in `BDMV/PLAYLIST/`: `00800.mpls`.
+    filename: str
+    seconds: float
+    # The other playlists that play exactly what it does, the same clips
+    # between the same times: one disc title by two numbers.
+    twins: tuple[str, ...] = ()
+    # The one clip it plays, where it plays it whole and nothing else, so
+    # that clip's TheDiscDB entry is its; None where it plays several clips,
+    # or part of one.
+    whole_clip: str | None = None
+
+    @property
+    def name(self) -> str:
+        return f"playlist_{PurePosixPath(self.filename).stem}"
+
+
+@dataclass(frozen=True)
+class ExtractedTitle:
+    # The MKV MakeMKV made of it: `THE GREAT RACE-B2_t01.mkv`.
+    filename: str
+
+    @property
+    def name(self) -> str:
+        # MakeMKV's `<its name for the disc>-<segment>_t<NN>`: the part after
+        # the last `-` is its numbering, and follows the label.
+        return PurePosixPath(self.filename).stem.rsplit("-", 1)[-1]
+
+
+type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
 @dataclass(frozen=True)
@@ -158,6 +227,16 @@ class Write(Model):
     )
 
 
+class DeleteFile(Model):
+    """A file a leftover: superseded by what the filing writes, as a raw
+    folder's `arm-job.json` is by `disc.json`. Its size and modification time
+    are in the basis, so one changed since planning isn't deleted."""
+
+    op: Literal["delete_file"] = "delete_file"
+    path: str
+    reason: str
+
+
 class DeleteFolder(Model):
     """A folder the operations before it have emptied."""
 
@@ -167,7 +246,8 @@ class DeleteFolder(Model):
 
 
 Operation = Annotated[
-    Edit | MakeFolder | Rename | Write | DeleteFolder, Field(discriminator="op")
+    Edit | MakeFolder | Rename | Write | DeleteFile | DeleteFolder,
+    Field(discriminator="op"),
 ]
 
 
@@ -186,6 +266,15 @@ class Basis(Model):
     paths: list[PathState] = Field(
         description="Every path it reads, and every library path it writes, "
         "renames onto or deletes, absent ones included."
+    )
+    thediscdb: dict[str, dict] = Field(
+        default_factory=dict,
+        # Left out where nothing was asked, so a plan of a disc without a
+        # content hash reads as it did before TheDiscDB was asked at all.
+        exclude_if=lambda replies: not replies,
+        description="TheDiscDB's reply for the disc, trimmed, by content "
+        "hash, as its client records it. Left out: not asked, the disc having "
+        "no content hash.",
     )
 
 

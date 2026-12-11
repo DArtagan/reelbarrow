@@ -54,6 +54,7 @@ from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.model import (
     Basis,
+    DeleteFile,
     DeleteFolder,
     Edit,
     Gate,
@@ -86,9 +87,11 @@ DEFAULT_LEVEL = 50
 
 class Writer:
     """Every change under the video root: make a folder, rename, write a new
-    file, edit a Matroska file, remove an emptied folder. Nothing is ever
-    overwritten, copied or removed with what it holds, and an edit changes a
-    file's metadata, never its streams."""
+    file, edit a Matroska file, delete a file, or remove an empty folder.
+
+    Nothing is ever overwritten or copied. A folder is never removed with
+    what it holds. An edit changes a file's metadata and never its
+    streams."""
 
     def __init__(self, video_root: Path, *, dry_run: bool = True) -> None:
         self.video_root = video_root
@@ -149,6 +152,15 @@ class Writer:
             os.unlink(target)
             raise
         os.close(fd)
+
+    def delete_file(self, path: str) -> None:
+        """Delete a regular file; a folder, a link, or anything else at the
+        path is refused."""
+        self._refuse_in_dry_run()
+        target = self._path(path)
+        if not stat.S_ISREG(os.lstat(target).st_mode):
+            raise WriterError(f"{path} isn't a file")
+        os.unlink(target)
 
     def delete_folder(self, path: str) -> None:
         """An empty folder; one holding anything is refused by the
@@ -288,12 +300,15 @@ def _flags_unlike(
 
 
 def merged_tags(existing: bytes, tags: Sequence[TargetTags]) -> tuple[list[str], bytes]:
-    """The global tags to write, as mkvpropedit reads them: those in
-    `existing`, mkvextract's XML, but for any `tags` names at the same level,
-    then `tags`; and the names kept.
+    """The global tags to write, as mkvpropedit reads them, and the names kept
+    from `existing`.
 
-    A tag aimed at a track, an edition, a chapter or an attachment isn't
-    global, and `--tags global:` leaves it alone, so it is left out here."""
+    `existing` is mkvextract's XML of the file's tags. The tags written are
+    those of `existing`, less any name `tags` sets at the same level, then
+    `tags` themselves.
+
+    A tag aimed at a track, an edition, a chapter, or an attachment isn't
+    global. `--tags global:` leaves such a tag alone, so it is left out here."""
     setting = {(t.level, name.upper()) for t in tags for name in t.simple}
     found = ET.fromstring(existing) if existing.strip() else ET.Element("Tags")
     merged = ET.Element("Tags")
@@ -417,6 +432,12 @@ class Report(Model):
 class Replies(Model):
     tmdb: dict[str, dict]
     fanart: dict[str, dict]
+    thediscdb: dict[str, dict] = Field(
+        default_factory=dict,
+        description="TheDiscDB's reply, trimmed, by content hash: the plan's "
+        "basis's, in the shape of a case's `thediscdb.json`. Empty: not asked, "
+        "the disc having no content hash.",
+    )
 
 
 class FilingRecord(Model):
@@ -447,8 +468,8 @@ class FilingRecord(Model):
     manifest: Manifest = Field(description="As it was when it was filed.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
     replies: Replies = Field(
-        description="TMDB's and fanart.tv's, trimmed, by request, as a case's "
-        "`tmdb.json` and `fanart.json` hold them."
+        description="TMDB's, fanart.tv's and TheDiscDB's, trimmed, as a case's "
+        "`tmdb.json`, `fanart.json` and `thediscdb.json` hold them."
     )
     plan: Plan
     steps: list[Step] = Field(description="Each operation, in the plan's order.")
@@ -560,32 +581,27 @@ class Executor:
             steps.append(step("sidecars", Outcome.FAILED, str(error)))
             return report(Result.NOT_RENDERED)
 
-        operations = [
-            Step(
+        def done(op: Operation, outcome: Outcome, detail: str = "") -> Step:
+            return Step(
                 step=op.op,
                 subject=_subject(op),
-                outcome=Outcome.NOT_RUN,
-                detail=op.reason,
+                outcome=outcome,
+                detail=f"{op.reason}: {detail}" if detail else op.reason,
             )
-            for op in plan.operations
-        ]
 
         started = self.clock()
         failed = False
+        operations: list[Step] = []
         for index, op in enumerate(plan.operations):
             outcome, detail = self._apply(op, rendered.get(index))
-            planned = operations[index]
-            operations[index] = planned.model_copy(
-                update={
-                    "outcome": outcome,
-                    "detail": f"{planned.detail}: {detail}"
-                    if detail
-                    else planned.detail,
-                }
-            )
+            operations.append(done(op, outcome, detail))
             if outcome is Outcome.FAILED:
                 failed = True
                 break
+        # An operation stopped before is in the record too, as not run.
+        operations += [
+            done(op, Outcome.NOT_RUN) for op in plan.operations[len(operations) :]
+        ]
         steps += operations
 
         # Folders deleted, and nothing filed: no record, and nothing to scan.
@@ -626,6 +642,7 @@ class Executor:
             replies=Replies(
                 tmdb=dict(sorted(sources.tmdb.recorded.items())),
                 fanart=dict(sorted(sources.fanart.recorded.items())),
+                thediscdb=plan.basis.thediscdb,
             ),
             plan=plan,
             steps=operations,
@@ -666,6 +683,8 @@ class Executor:
                     if rendered.content is None:
                         return Outcome.SKIPPED, detail
                     self.writer.write(op.path, rendered.content)
+                case DeleteFile():
+                    self.writer.delete_file(op.path)
                 case DeleteFolder():
                     self.writer.delete_folder(op.path)
         except Refused:
@@ -679,7 +698,7 @@ class Executor:
         folders: dict[str, None] = {}
         for op in plan.operations:
             path = op.target if isinstance(op, Rename) else op.path
-            if isinstance(op, DeleteFolder):
+            if isinstance(op, DeleteFile | DeleteFolder):
                 continue
             for library in self.libraries:
                 if path.startswith(f"{library}/"):

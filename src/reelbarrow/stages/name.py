@@ -1,0 +1,251 @@
+"""Name: each kept copy's place in the film's folder and what is set inside
+it, one namer for each role (*The planner's structure*, in the design).
+
+The feature takes the film's name, folded from TMDB's. An extra takes the
+name `reelbarrow.extras` gives it (by its TheDiscDB label or by the
+fallback), in its extra type's folder (*Extras*). Every extra of the disc is
+named at once: a name repeated on the disc, or two names that meet, are only
+seen together.
+"""
+
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+
+from reelbarrow import extras, names
+from reelbarrow.model import Check, Role, Rule, Step, SubtitleFlags, TargetTags
+from reelbarrow.stages import Checks
+from reelbarrow.stages.classify import Classified
+from reelbarrow.stages.join import Copy
+from reelbarrow.tmdb import Movie
+
+# Subtitle events a minute (*Subtitle flags*): a full track at least this
+# many, a forced-only one at most the other. The full tracks of four DVD
+# transcodes ran 7.5 to 16.7 and Shrek the Third's forced-only track 0.01
+# (E44). A forced track between the two goes to review.
+FULL_SUBTITLES = 5.0
+FORCED_ONLY_SUBTITLES = 1.0
+
+
+@dataclass(frozen=True)
+class Placement:
+    """One copy, where it is filed and what it is given inside."""
+
+    copy: Copy
+    role: Role
+    # From the film's folder.
+    path: str
+    # The Matroska segment title, and the tags, set by the copy's edit.
+    title: str
+    tags: list[TargetTags]
+    subtitles: list[SubtitleFlags]
+    # TheDiscDB's label it was named by, for a person: None for the fallback.
+    label: str | None = None
+
+
+@dataclass(frozen=True)
+class Placed:
+    # The film's folded name, `Title (Year)`, which its folder and its
+    # feature are named by.
+    film: str
+    placements: list[Placement]
+
+
+def name(
+    classified: list[Classified], movie: Movie, volume_label: str | None
+) -> Step[Placed | None]:
+    check = Checks()
+    if movie.year is None:
+        return Step(None)
+    title = names.fold(movie.title)
+    try:
+        if not title.strip(". "):
+            raise names.UnwritableName(
+                f"nothing of {movie.title!r} can be written to the share"
+            )
+        film = names.component(f"{title} ({movie.year})")
+    except names.UnwritableName as error:
+        check(Rule.NAME, False, str(error))
+        return Step(None, check.checks)
+    check(Rule.NAME, True, f"{film!r}, from TMDB's {movie.title!r}")
+
+    # Each copy filed is edited: it must be Matroska to carry its identity,
+    # and its forced subtitle tracks are judged (*Subtitle flags*).
+    (feature,) = [one.copy for one in classified if one.role is Role.FEATURE]
+    rest = [one.copy for one in classified if one.role is not Role.FEATURE]
+    check.extend(_matroska(feature, rest))
+    subtitles = {one.copy.name: check.take(_subtitles(one.copy)) for one in classified}
+
+    placements = [
+        Placement(
+            copy=one.copy,
+            role=one.role,
+            path=f"{film}{_suffix(one.copy)}",
+            title=movie.title,
+            tags=feature_tags(movie),
+            subtitles=subtitles[one.copy.name],
+        )
+        for one in classified
+        if one.role is Role.FEATURE
+    ]
+    found = [one for one in classified if one.role is Role.EXTRA]
+    if found:
+        placements += check.take(_extras(found, movie, volume_label, subtitles))
+    return Step(Placed(film=film, placements=placements), check.checks)
+
+
+def _extras(
+    found: list[Classified],
+    movie: Movie,
+    volume_label: str | None,
+    subtitles: dict[str, list[SubtitleFlags]],
+) -> Step[list[Placement]]:
+    check = Checks()
+    given = [
+        extras.Extra(one.copy.title, one.copy.label)
+        for one in found
+        if one.copy.title is not None
+    ]
+    if len(given) != len(found):
+        unnumbered = [one.copy.name for one in found if one.copy.title is None]
+        check(
+            Rule.NAME,
+            False,
+            f"no disc title to name {', '.join(unnumbered)} by, as it isn't paired",
+        )
+        return Step([], check.checks)
+    try:
+        naming = extras.name_extras(movie, volume_label, given)
+    except names.UnwritableName as error:
+        check(Rule.NAME, False, f"an extra: {error}")
+        return Step([], check.checks)
+    placements = [
+        Placement(
+            copy=one.copy,
+            role=one.role,
+            path=f"{named.folder}/{named.stem}{_suffix(one.copy)}",
+            title=named.segment_title,
+            tags=named.tags,
+            subtitles=subtitles[one.copy.name],
+            label=None
+            if named.label is None
+            else f"TheDiscDB's {named.label.type} {named.label.name!r}",
+        )
+        for one, named in zip(found, naming.named, strict=True)
+    ]
+    check(
+        Rule.NAME,
+        not naming.conflicts,
+        "; ".join(naming.conflicts)
+        if naming.conflicts
+        else "extras: "
+        + "; ".join(
+            f"{p.copy.name} as {p.path}, "
+            + (f"by {p.label}" if p.label else "by its disc title's number")
+            for p in placements
+        ),
+    )
+    return Step(placements, check.checks)
+
+
+def _suffix(copy: Copy) -> str:
+    return PurePosixPath(copy.transcode.path).suffix
+
+
+def feature_tags(movie: Movie) -> list[TargetTags]:
+    """A feature's tags, by Matroska's tagging specification, all about the
+    film: its title, its release date, and both ids. TMDB's id is prefixed by
+    its kind, as the specification requires.
+
+    The title is TMDB's, not the folder's name for the film: a tag holds any
+    Unicode, where a name on the share is folded to ASCII."""
+    simple = {"TITLE": movie.title}
+    if movie.release_date:
+        simple["DATE_RELEASED"] = movie.release_date
+    if movie.imdb_id:
+        simple["IMDB"] = movie.imdb_id
+    simple["TMDB"] = f"movie/{movie.id}"
+    return [TargetTags(level=50, type="MOVIE", simple=simple)]
+
+
+def _matroska(feature: Copy, rest: list[Copy]) -> list[Check]:
+    check = Checks()
+
+    def suffix(copy: Copy) -> str:
+        return PurePosixPath(copy.transcode.path).suffix
+
+    check(
+        Rule.MATROSKA,
+        suffix(feature).lower() == ".mkv",
+        f"{feature.name} is Matroska, so it can carry its identity"
+        if suffix(feature).lower() == ".mkv"
+        else f"{feature.name} is {suffix(feature) or 'of no type'}, which isn't tagged",
+    )
+    if not rest:
+        return check.checks
+    others = [c for c in rest if suffix(c).lower() != ".mkv"]
+    check(
+        Rule.MATROSKA,
+        not others,
+        "every extra is Matroska"
+        if not others
+        else ", ".join(
+            f"{c.name} is {suffix(c) or 'of no type'}, which isn't tagged"
+            for c in others
+        ),
+    )
+    return check.checks
+
+
+def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
+    """A copy's forced subtitle tracks that are full ones, to be forced no
+    longer (*Subtitle flags*). A full track's events run through the film,
+    where a forced-only track holds the few lines a viewer needs whatever
+    they chose. Only a forced track is judged, and one whose events fall
+    between the two rates sends the plan to review. ARM forced a DVD's
+    extras' full tracks as it did its feature's, so every copy filed is
+    judged, its check naming it."""
+    check = Checks()
+    named = f"{copy.name}: "
+    video = copy.video
+    if video.subtitles is None:
+        check(Rule.SUBTITLES, False, f"{copy.name}'s subtitles weren't counted")
+        return Step([], check.checks)
+    length = video.duration / 60
+    flags: list[SubtitleFlags] = []
+    judged: list[str] = []
+    unsure = False
+    for number, track in enumerate(video.subtitles, 1):
+        if not track.forced:
+            continue
+        rate = track.events / length if length else 0.0
+        measured = f"{track.events:,} events, {rate:.1f} a minute"
+        what = f"s{number} {track.language or 'und'} {track.codec or '?'}, {measured}"
+        if rate >= FULL_SUBTITLES:
+            flags.append(
+                SubtitleFlags(
+                    track=number,
+                    forced=False,
+                    reason=f"a full track, forced: {measured}",
+                )
+            )
+            judged.append(f"{what}: a full track, forced")
+        elif rate <= FORCED_ONLY_SUBTITLES:
+            judged.append(f"{what}: forced-only, left as it is")
+        else:
+            unsure = True
+            judged.append(
+                f"{what}: neither {FULL_SUBTITLES:g} a minute or more, as a full"
+                f" track has, nor {FORCED_ONLY_SUBTITLES:g} or fewer"
+            )
+    count = len(video.subtitles)
+    check(
+        Rule.SUBTITLES,
+        not unsure,
+        named
+        + (
+            "; ".join(judged)
+            if judged
+            else f"{count} subtitle track{'' if count == 1 else 's'}, none forced"
+        ),
+    )
+    return Step(flags, check.checks)

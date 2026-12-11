@@ -2,7 +2,18 @@ import argparse
 import json
 import logging
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
+
+    from reelbarrow.analyse import Analysis
+    from reelbarrow.config import Settings
+    from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
+    from reelbarrow.manifest import Manifest
+    from reelbarrow.model import Plan
 
 
 def main() -> None:
@@ -123,7 +134,7 @@ def main() -> None:
 
 def _analyse(path: Path) -> int:
     from reelbarrow import intake
-    from reelbarrow.analyse import analyse
+    from reelbarrow.analyse.measure import analyse
     from reelbarrow.config import Settings
 
     settings = Settings()
@@ -140,17 +151,57 @@ def _missing(*names: str) -> int:
     return 2
 
 
-def _planned(settings, tmdb, path: Path | None, as_json: bool):
-    """Each manifest's plan, as (manifest, analysis, plan, the TMDB client it
-    was planned with); None for one that couldn't be planned, which is
-    reported here. `tmdb` makes a client."""
+@dataclass(frozen=True)
+class Planned:
+    """One manifest planned: the plan, what it was made from, and the TMDB
+    client that recorded its replies. Filing's sidecars ask that client
+    again."""
+
+    job: "Manifest"
+    analysis: "Analysis"
+    plan: "Plan"
+    tmdb: "TmdbSidecars"
+
+
+@dataclass(frozen=True)
+class Unplanned:
+    """One manifest that couldn't be planned, and why: unreadable, or a
+    service that didn't answer."""
+
+    name: str
+    reason: str
+
+
+@dataclass(frozen=True)
+class Running:
+    """A job still running, whose manifest isn't planned until it ends."""
+
+    name: str
+
+
+def _planned(
+    settings: "Settings",
+    tmdb: "Callable[[], TmdbSidecars]",
+    thediscdb: "TheDiscDb",
+    path: Path | None,
+) -> "Iterator[Planned | Unplanned | Running]":
+    """Gather and plan each manifest at `path` (by default, every one in the
+    manifest folder). Gathering measures the manifest's files and asks
+    TheDiscDB about its disc; the planner then runs on those.
+
+    A job still running is left until it ends. A manifest that can't be read
+    is left unplanned, as is one whose service doesn't answer: what a plan is
+    made from is never a guess. The other manifests are planned regardless.
+    `tmdb` makes a client for each manifest, so what one records is its own
+    replies."""
     from pydantic import ValidationError
 
     from reelbarrow import intake, plan
-    from reelbarrow.analyse import analyse
+    from reelbarrow.analyse.measure import analyse
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
-    from reelbarrow.tmdb import TmdbError
+    from reelbarrow.model import ServiceError
+    from reelbarrow.stages.join import content_hash
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
@@ -158,29 +209,48 @@ def _planned(settings, tmdb, path: Path | None, as_json: bool):
         try:
             job = intake.read(manifest_path)
         except (OSError, ValidationError) as error:
-            print(f"{manifest_path.name}: unreadable: {error}", file=sys.stderr)
-            yield None
+            yield Unplanned(manifest_path.name, f"unreadable: {error}")
             continue
         if job.state is State.RUNNING:
-            if not as_json:
-                print(f"{job.source} {job.id}: running, not planned yet\n")
+            yield Running(f"{job.source} {job.id}")
             continue
-        # A client of its own for each unit, so what it records is that
-        # unit's replies alone.
         unit_tmdb = tmdb()
+        analysis = analyse(job, settings.video_root, index)
+        disc_content_hash = content_hash(job, analysis)
         try:
-            analysis = analyse(job, settings.video_root, index)
-            made = plan.plan(job, analysis, unit_tmdb, library, movies=settings.movies)
-        except TmdbError as error:
-            print(f"{job.source} {job.id}: {error}", file=sys.stderr)
-            yield None
+            reply = (
+                None
+                if disc_content_hash is None
+                else thediscdb.reply(disc_content_hash)
+            )
+            made = plan.plan(
+                job,
+                analysis,
+                unit_tmdb,
+                library,
+                movies=settings.movies,
+                thediscdb=reply,
+            )
+        except ServiceError as error:
+            yield Unplanned(f"{job.source} {job.id}", str(error))
             continue
-        yield job, analysis, made, unit_tmdb
+        yield Planned(job, analysis, made, unit_tmdb)
+
+
+def _not_planned(outcome: Unplanned | Running, as_json: bool) -> bool:
+    """Say why a manifest has no plan; True where that is a failure."""
+    if isinstance(outcome, Running):
+        if not as_json:
+            print(f"{outcome.name}: running, not planned yet\n")
+        return False
+    print(f"{outcome.name}: {outcome.reason}", file=sys.stderr)
+    return True
 
 
 def _plan(path: Path | None, as_json: bool) -> int:
     from reelbarrow import plan
     from reelbarrow.config import Settings
+    from reelbarrow.thediscdb.client import Client as TheDiscDbClient
     from reelbarrow.tmdb.client import Client
 
     settings = Settings()
@@ -189,15 +259,13 @@ def _plan(path: Path | None, as_json: bool) -> int:
     token = settings.tmdb_token.get_secret_value()
     failed = False
     plans = []
-    for planned in _planned(settings, lambda: Client(token), path, as_json):
-        if planned is None:
-            failed = True
-            continue
-        _, _, made, _ = planned
-        if as_json:
-            plans.append(made.to_json())
+    for outcome in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+        if not isinstance(outcome, Planned):
+            failed = _not_planned(outcome, as_json) or failed
+        elif as_json:
+            plans.append(outcome.plan.to_json())
         else:
-            print(plan.render(made) + "\n")
+            print(plan.render(outcome.plan) + "\n")
     if as_json:
         print(json.dumps(plans, indent=2, ensure_ascii=False))
     return 1 if failed else 0
@@ -208,6 +276,7 @@ def _file(path: Path | None, as_json: bool) -> int:
     from reelbarrow.config import Settings
     from reelbarrow.model import Gate
     from reelbarrow.plex import Plex
+    from reelbarrow.thediscdb.client import Client as TheDiscDbClient
     from reelbarrow.tmdb.client import Client
 
     settings = Settings()
@@ -257,17 +326,19 @@ def _file(path: Path | None, as_json: bool) -> int:
         )
     failed = False
     documents = []
-    for planned in _planned(settings, lambda: Client(token), path, as_json):
-        if planned is None:
-            failed = True
+    for outcome in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+        if not isinstance(outcome, Planned):
+            failed = _not_planned(outcome, as_json) or failed
             continue
-        job, analysis, made, unit_tmdb = planned
+        made = outcome.plan
         report = None
         if made.gate is Gate.AUTOMATIC:
             sources = sidecars.Sources(
-                tmdb=unit_tmdb, fanart=fanart.Client(fanart_key), images=images
+                tmdb=outcome.tmdb, fanart=fanart.Client(fanart_key), images=images
             )
-            report = carrying_out.carry_out(made, job, analysis, sources)
+            report = carrying_out.carry_out(
+                made, outcome.job, outcome.analysis, sources
+            )
             failed = failed or not report.succeeded
         if as_json:
             documents.append(

@@ -159,3 +159,19 @@ def test_not_lsdvd_output():
 def test_not_a_dvd(tmp_path):
     with pytest.raises(AnalysisError, match="lsdvd"):
         dvd.structure(tmp_path / "absent.iso")
+
+
+def test_dvd_lengths_are_counted_as_theDiscDB_counts_them():
+    # The Princess Bride's disc title 3: its IFO's cells, scaled to playback as
+    # `dvd.structure` gives them, are 151 whole IFO seconds, TheDiscDB's 2:31,
+    # where the disc title plays 153.45 s.
+    cells = (36.2, 40.5, 38.9, 37.7)
+    title = dvd.Title(
+        disc_title=3,
+        vts=1,
+        fps=29.97,
+        duration=sum(cells) * 1.001,
+        chapters=tuple(c * 1.001 for c in cells),
+        cells=tuple(Segment(1, 0, 1, c * 1.001) for c in cells),
+    )
+    assert title.thediscdb_seconds == 36 + 40 + 38 + 37

@@ -39,7 +39,7 @@ docker compose exec reelbarrow reelbarrow file    # each automatic plan carried 
 ### Plex's token
 
 Filing live ends by asking Plex to scan the film's folder, which needs
-`PLEX_URL`, `PLEX_PATHS` and `PLEX_TOKEN`. Plex has no page that issues API
+`PLEX_URL`, `PLEX_PATHS`, and `PLEX_TOKEN`. Plex has no page that issues API
 keys: each app that signs in to an account gets a token of its own. So
 reelbarrow gets its own by signing in as a device named "reelbarrow", through
 Plex's PIN flow ([*Authenticating with

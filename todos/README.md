@@ -35,9 +35,10 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
 
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
+| — | [prose-clarity](prose-clarity.md) | The repository's prose brought to *How it is phrased*: one job per comma, a list ending its clause, sentences with verbs. `docs/design.md` first | — |
 
-editions and mutation-testing need nothing else and can run whenever there is
-a free session.
+editions, mutation-testing, and prose-clarity need nothing else and can run
+whenever there is a free session.
 extras came before manifest-loop, which plans the first films with extras
 (Will, 2026-11-11); manifest-loop began with only extras' check of two new
 rips left (Will, 2026-12-07).
@@ -58,10 +59,10 @@ remains.
 - **Point at the design rather than restating it.** Two copies drift.
 - **Show an example of each new thing the spec writes**, to the share or for a
   person to read: a file's contents, a folder's layout, a report. Agree it with
-  Will before building it. On the executor, `disc.json`'s shape, the ledger and
-  the filing record were each redesigned once Will saw an example, after the
-  code was written; and once something is in the library, changing its format
-  is a migration.
+  Will before building it. On the executor, three things were redesigned once
+  Will saw an example, after the code was written: `disc.json`'s shape, the
+  ledger, and the filing record. Once something is in the library, changing its
+  format is a migration.
 - **End with done-when conditions measured on the share or in Plex**, never
   inferred from the service's own report.
 - **Include the opening prompt.**

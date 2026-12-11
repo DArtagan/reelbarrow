@@ -1,22 +1,29 @@
 """The planner: one manifest's unit of work, through its stages, to a plan.
 
-Steps 3-6 of *The service* in the design, built as far as a film whose
-completed folder holds its feature alone, and whose raw copy is that title's
-MKV, and a failed job that left no file, whose empty folders are
-leftovers. Everything else plans for review, with the checks that say why,
-so no case the rules don't yet cover can file itself.
+Steps 3-6 of *The service* in the design. They are built as far as two
+cases:
+
+- a film whose copies are its feature and its extras, its raw copy their
+  MKVs or the disc's Blu-ray backup;
+- a failed job that left no file, whose empty folders are leftovers.
+
+Everything else plans for review, with the checks that say why, so no case
+the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*): join,
-identify, classify, lay out and gate. This runs them in order, each given
-what it reads, and gathers their checks into the plan. The planner reads
-the manifest, its analysis (`reelbarrow.analyse`) and the library, and
-measures nothing itself, so a fixture plans exactly as the share does.
+identify, classify, corroborate, name, lay out, and gate. This runs them in
+order, gives each what it reads, and gathers their checks into the plan.
+
+The planner reads the manifest, its analysis (`reelbarrow.analyse`),
+TheDiscDB's reply for the disc, and the library. It measures nothing
+itself, so a fixture plans exactly as the share does.
 """
 
 import hashlib
 import json
+from collections.abc import Sequence
 
-from reelbarrow.analyse import Analysis, File
+from reelbarrow.analyse import Analysis
 
 # Asked while planning, until the gatherer asks them before it: the
 # interfaces the planner imports, which `tests/test_planner_imports.py` names.
@@ -25,20 +32,25 @@ from reelbarrow.manifest import Manifest
 from reelbarrow.model import (
     Basis,
     Check,
+    DeleteFile,
     DeleteFolder,
     Edit,
     MakeFolder,
     Operation,
+    PathState,
     Plan,
     Rename,
     Rule,
     Write,
 )
 from reelbarrow.stages.classify import classify
+from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import DiscIdentity, join, nothing_to_file, source
+from reelbarrow.stages.join import Joined, join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
+from reelbarrow.stages.name import name
+from reelbarrow.thediscdb import Reply
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -56,7 +68,19 @@ def plan(
     tmdb: Tmdb,
     library: Library,
     movies: str = "movies",
+    thediscdb: Reply | None = None,
 ) -> Plan:
+    """Plan one manifest's unit of work.
+
+    The stages run in order on the manifest, its analysis, and TheDiscDB's
+    reply for its disc. The plan gathers their checks, their operations, and
+    what it was made from. It is gated automatic only where every check
+    passed.
+
+    Planning stops at the first stage that has nothing to hand on, so a plan
+    holds operations only where every stage made its part. `thediscdb` is
+    None where the gatherer didn't ask; a disc with a content hash goes to
+    review for that."""
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
@@ -71,57 +95,62 @@ def plan(
             basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
         )
 
-    checks: list[Check] = []
-    joined = join(job, analysis)
-    checks += joined.checks
+    joined = join(job, analysis, thediscdb)
     found = joined.value
+    checks = list(joined.checks)
+
+    def stopped() -> Plan:
+        """The plan where a stage has nothing to hand on: its checks, no
+        operations, and the paths join read."""
+        return assemble(
+            job, checks, operations=[], record=None, basis=_basis(sha256, found)
+        )
 
     identified = identify(job.identity, tmdb)
     checks += identified.checks
     work = identified.value
+    if work is None:
+        return stopped()
 
-    feature = None
-    if work is not None:
-        classified = classify(found.copies, work.movie)
-        checks += classified.checks
-        feature = classified.value
+    classified = classify(found.copies, work.movie, found.titles_compared)
+    checks += classified.checks
+    if not classified.value:
+        return stopped()
 
-    # Checked whether or not the disc is known, so a review shows the raw
-    # copy's checks too. Its folder in the library is named by the disc's
-    # identity, though, so without one its moves aren't planned.
-    raw_source: list[File] = []
-    if found.raw is not None and feature is not None:
-        paired = source(found.raw, feature.copy)
-        checks += paired.checks
-        raw_source = paired.value
+    corroborated = corroborate(classified.value, work.movie, found.records)
+    checks += corroborated.checks
 
-    operations: list[Operation] = []
-    record: str | None = None
-    paths = list(found.paths)
-    if work is not None and feature is not None:
-        identity = found.identity
-        laid = lay_out(
-            job,
-            work.movie,
-            feature,
-            found.completed,
-            raw_source,
-            identity if isinstance(identity, DiscIdentity) else None,
-            sha256,
-            library,
-            movies,
-        )
-        checks += laid.checks
-        operations = laid.value.operations
-        record = laid.value.record
-        paths += laid.value.paths
+    volume_label = job.disc.label if job.disc is not None else None
+    named = name(corroborated.value, work.movie, volume_label)
+    checks += named.checks
+    if named.value is None:
+        return stopped()
 
+    laid = lay_out(job, work.movie, named.value, found, sha256, library, movies)
+    checks += laid.checks
     return assemble(
         job,
         checks,
-        operations=operations,
-        record=record,
-        basis=Basis(manifest_sha256=sha256, paths=paths),
+        operations=laid.value.operations,
+        record=laid.value.record,
+        basis=_basis(sha256, found, written=laid.value.paths),
+    )
+
+
+def _basis(sha256: str, found: Joined, written: Sequence[PathState] = ()) -> Basis:
+    """What a plan was made from, which the executor compares before it
+    changes anything:
+
+    - the manifest;
+    - every path join read;
+    - TheDiscDB's reply;
+    - every library path lay out writes, renames onto, or deletes (only a
+      plan that reached lay out has these).
+    """
+    return Basis(
+        manifest_sha256=sha256,
+        paths=[*found.paths, *written],
+        thediscdb={} if found.thediscdb is None else found.thediscdb.to_json(),
     )
 
 
@@ -180,7 +209,7 @@ def render(plan: Plan) -> str:
                 lines.append(f"           to  {op.target}")
             case Write():
                 lines.append(f"  write        {op.path}")
-            case DeleteFolder():
+            case DeleteFile() | DeleteFolder():
                 lines.append(f"  delete       {op.path}")
         lines.append(f"               {op.reason}")
     return "\n".join(lines)

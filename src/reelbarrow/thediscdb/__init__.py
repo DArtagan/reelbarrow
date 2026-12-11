@@ -11,10 +11,17 @@ a label only where the release records that label it agree (Will,
 fallback for the rest."*).
 """
 
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
+from reelbarrow.model import ServiceError
 
-class TheDiscDbError(Exception):
+
+class TheDiscDbError(ServiceError):
     """TheDiscDB could not be asked, or gave a reply that isn't understood."""
 
 
@@ -36,8 +43,8 @@ class Entry(Model):
     """
 
     source: str
-    # Whole seconds: TheDiscDB keeps `H:MM:SS`.
-    seconds: int
+    # Whole seconds, cut: TheDiscDB keeps `H:MM:SS`.
+    duration: timedelta
     # Null: nobody labelled it.
     name: str | None
     type: str | None
@@ -62,24 +69,80 @@ class Label(Model):
 
     name: str
     type: str
-    seconds: int
+    duration: timedelta
+
+
+def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
+    """Each release record of the disc in a reply as its client records it,
+    trimmed: here, beside the types, so the planner reads a recorded reply
+    without importing the client."""
+    out = []
+    for item in reply["data"]["mediaItems"]["nodes"]:
+        ids = item.get("externalids") or {}
+        for release in item["releases"]:
+            for disc in release["discs"]:
+                entries = []
+                for entry in disc["titles"]:
+                    source = entry.get("sourceFile")
+                    if not source or not entry.get("duration"):
+                        continue
+                    labelled = Item.model_validate(entry.get("item") or {})
+                    entries.append(
+                        Entry(
+                            source=source.lower(),
+                            duration=entry["duration"],
+                            name=labelled.title,
+                            type=labelled.type,
+                        )
+                    )
+                out.append(
+                    ReleaseRecord(
+                        release=release.get("slug") or "",
+                        disc=disc.get("slug") or "",
+                        film=item.get("title") or "",
+                        year=item.get("year"),
+                        tmdb=ids.get("tmdb"),
+                        imdb=ids.get("imdb"),
+                        entries=entries,
+                    )
+                )
+    return out
+
+
+@dataclass(frozen=True)
+class Reply:
+    """TheDiscDB's reply for one content hash, trimmed, as its client gives
+    it and a plan's basis keeps it: `body` in TheDiscDB's own shape, so a
+    recording replays exactly what was parsed."""
+
+    content_hash: str
+    body: dict
+
+    def records(self) -> list[ReleaseRecord]:
+        """Each release record of the disc; none where TheDiscDB doesn't
+        know it. Raises ValueError, KeyError or TypeError for a body not
+        shaped as asked."""
+        return records(self.body)
+
+    def to_json(self) -> dict[str, dict]:
+        """As a plan's basis and a filing record hold it, by content hash."""
+        return {self.content_hash: self.body}
 
 
 def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
-    """Each entry's label, by its source, where every release record
-    labelling it gives the same name, type and length; a disagreement
-    leaves it out, and reelbarrow's naming gives that extra its fallback
-    name."""
-    labels: dict[str, set[tuple[str, str, int]]] = {}
+    """Each entry's label, by its source, where every release record that
+    labels it agrees on its name, type, and length. A disagreement leaves the
+    entry out, and reelbarrow's naming gives that extra its fallback name."""
+    labels: dict[str, set[Label]] = {}
     for record in found:
         for entry in record.entries:
             if entry.name and entry.type:
                 labels.setdefault(entry.source, set()).add(
-                    (entry.name, entry.type, entry.seconds)
+                    Label(name=entry.name, type=entry.type, duration=entry.duration)
                 )
     return {
-        source: Label(name=name, type=type_, seconds=seconds)
+        source: label
         for source, values in labels.items()
         if len(values) == 1
-        for name, type_, seconds in values
+        for label in values
     }

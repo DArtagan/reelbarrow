@@ -1,16 +1,21 @@
-"""Lay out: the film's name, and the operations that file it, in the
-executor's order.
+"""Lay out: the operations that file what name placed, in the executor's
+order.
 
-The feature's edit, then folders with `raw/`'s ignore markers, then renames,
-then sidecars, then leftovers (*Target layout*, in the design); their
-targets, stat'd in the library; and where the filing's record goes.
+It returns three things:
+
+- the operations, in the executor's order (*Target layout*, in the design):
+  each copy's edit, then the folders with `raw/`'s ignore markers, then the
+  renames, the sidecars, and the leftovers;
+- each operation's target as it stands in the library, which the plan's basis
+  records;
+- the path the filing's record is written to.
 """
 
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from reelbarrow import disc_record, names
-from reelbarrow.analyse import File, Folder
+from reelbarrow.analyse import Folder
 from reelbarrow.disc_record import (
     DiscRecord,
     FiledFrom,
@@ -24,23 +29,24 @@ from reelbarrow.disc_record import (
 # need: the one interface this stage imports, which
 # `tests/test_planner_imports.py` names.
 from reelbarrow.interfaces import Library
-from reelbarrow.manifest import Manifest, RawForm
+from reelbarrow.manifest import Disc, Manifest, RawForm
 from reelbarrow.model import (
+    DeleteFile,
     DeleteFolder,
     Edit,
     MakeFolder,
     Operation,
     PathState,
     Rename,
+    Role,
     Rule,
     Sidecar,
     Step,
-    TargetTags,
     Write,
 )
 from reelbarrow.stages import Checks, minutes
-from reelbarrow.stages.classify import Feature
-from reelbarrow.stages.join import DiscIdentity, Leftovers
+from reelbarrow.stages.join import STAMP, DiscIdentity, Joined, Leftovers, RawCopy
+from reelbarrow.stages.name import Placed, Placement
 from reelbarrow.tmdb import Movie
 
 # Kodi's names, which every player that reads artwork reads (*Sidecars and
@@ -70,41 +76,18 @@ class Layout:
 def lay_out(
     job: Manifest,
     movie: Movie,
-    feature: Feature,
-    completed: Folder | None,
-    raw_source: list[File],
-    identity: DiscIdentity | None,
+    placed: Placed,
+    joined: Joined,
     manifest_sha256: str,
     library: Library,
     movies: str,
 ) -> Step[Layout]:
-    """`raw_source` is the feature's raw MKVs, which are filed only under a
-    disc's `identity`; without one they are left where they are."""
+    """The raw copy is filed only under a disc's identity, with every copy
+    paired with its disc title and placed; otherwise it is left where it
+    is, and the checks that failed say why."""
     check = Checks()
-    empty = Layout(operations=[], record=None, paths=[])
-    if movie.year is None:
-        return Step(empty)
-    title = names.fold(movie.title)
-    try:
-        if not title.strip(". "):
-            raise names.UnwritableName(
-                f"nothing of {movie.title!r} can be written to the share"
-            )
-        film = names.component(f"{title} ({movie.year})")
-    except names.UnwritableName as error:
-        check(Rule.NAME, False, str(error))
-        return Step(empty, check.checks)
-    check(Rule.NAME, True, f"{film!r}, from TMDB's {movie.title!r}")
     operations, targets, record = _operations(
-        job,
-        movie,
-        film,
-        movies,
-        completed,
-        feature,
-        raw_source if identity is not None else [],
-        identity,
-        manifest_sha256,
+        job, movie, placed, joined, manifest_sha256, movies
     )
     unmarked = unmarked_raw(operations)
     check(
@@ -114,6 +97,7 @@ def lay_out(
         if not unmarked
         else f"raw/ without .ignore first: {', '.join(unmarked)}",
     )
+    film = placed.film
     states = [library.stat(path) for path in targets]
     there = [state.path for state in states if state.present]
     filed = _already_filed(library, film, movie.id)
@@ -184,51 +168,57 @@ def _already_filed(library: Library, film: str, tmdb_id: int) -> bool:
 def _operations(
     job: Manifest,
     movie: Movie,
-    film: str,
-    movies: str,
-    completed: Folder | None,
-    feature: Feature,
-    raw_source: list[File],
-    identity: DiscIdentity | None,
+    placed: Placed,
+    joined: Joined,
     manifest_sha256: str,
+    movies: str,
 ) -> tuple[list[Operation], list[str], str | None]:
     """The operations, in the order the executor carries them out; their
     target paths; and where the filing's record goes.
 
-    The feature is edited where ARM left it, before anything moves: an edit
+    Each copy is edited where ARM left it, before anything moves: an edit
     that fails or is interrupted can leave the file's own metadata damaged,
     never its streams, and there it stops the filing with the library
     untouched and the damage out of Plex's sight. Every folder is made before
     anything moves, so once anything has, the disc's folder is there for the
     record of what was done."""
     assert job.disc is not None
-    transcode = feature.copy.transcode
-    folder = f"{movies}/{film} {{tmdb-{movie.id}}}"
-    target = f"{folder}/{film}{PurePosixPath(transcode.path).suffix}"
-    runtime = f"TMDB's {movie.runtime} min"
+    folder = f"{movies}/{placed.film} {{tmdb-{movie.id}}}"
+    placements = placed.placements
     filing_record = None
     edits: list[Operation] = [
         Edit(
-            path=transcode.path,
-            reason="the feature's identity"
-            + (" and its subtitles' flags" if feature.subtitles else "")
+            path=p.copy.transcode.path,
+            reason=f"the {p.role}'s identity"
+            + (" and its subtitles' flags" if p.subtitles else "")
             + ", inside the file",
-            title=movie.title,
-            tags=feature_tags(movie),
-            subtitles=feature.subtitles,
+            title=p.title,
+            tags=p.tags,
+            subtitles=p.subtitles,
         )
+        for p in placements
     ]
     folders: list[Operation] = [
         MakeFolder(path=folder, reason=f"{movie.title}'s folder, TMDB {movie.id}"),
     ]
+    folders += [
+        MakeFolder(
+            path=f"{folder}/{kind}",
+            reason="extras of one extra type, where Plex and Jellyfin look for them",
+        )
+        for kind in dict.fromkeys(
+            str(PurePosixPath(p.path).parent)
+            for p in placements
+            if p.role is Role.EXTRA
+        )
+    ]
     renames: list[Operation] = [
         Rename(
-            source=transcode.path,
-            target=target,
-            reason=f"the feature: {minutes(transcode.video.duration)} against {runtime}"
-            if transcode.video
-            else "the feature",
-        ),
+            source=p.copy.transcode.path,
+            target=f"{folder}/{p.path}",
+            reason=_why(p, movie),
+        )
+        for p in placements
     ]
     sidecars: list[Operation] = [
         Write(
@@ -249,21 +239,31 @@ def _operations(
     ]
     # A folder is a leftover only once every file in it has moved.
     leftovers: list[Operation] = []
-    if completed is not None and [f.path for f in completed.files] == [transcode.path]:
+    completed = joined.completed
+    moved = {p.copy.transcode.path for p in placements}
+    if completed is not None and {f.path for f in completed.files} == moved:
         leftovers += _emptied(completed, "the job's completed folder")
-    if raw_source:
-        assert identity is not None
-        label = names.component(job.disc.label or "DVD")
-        raw = f"{folder}/raw"
-        disc = f"{raw}/{label} {{{identity.folder_id}}}"
+
+    identity = joined.identity
+    raw = joined.raw
+    every_copy = {c.transcode.path for c in joined.copies} == moved
+    if (
+        raw is not None
+        and isinstance(identity, DiscIdentity)
+        and joined.paired
+        and every_copy
+    ):
+        label = names.component(job.disc.label or "DISC")
+        raw_folder = f"{folder}/raw"
+        disc = f"{raw_folder}/{label} {{{identity.folder_id}}}"
         filing_record = f"{disc}/{record_name(job.source, job.id)}"
         folders += [
-            MakeFolder(path=raw, reason="raw copies, one folder for each disc"),
+            MakeFolder(path=raw_folder, reason="raw copies, one folder for each disc"),
             # Before anything is moved in: Jellyfin keeps what it has indexed,
             # so a raw MKV it scans without .ignore stays a film (E52).
             *(
                 Write(
-                    path=f"{raw}/{marker}",
+                    path=f"{raw_folder}/{marker}",
                     sidecar=Sidecar.IGNORE_MARKER,
                     reason="keeps the raw copies out of players' scans",
                 )
@@ -271,33 +271,21 @@ def _operations(
             ),
             MakeFolder(path=disc, reason=f"disc {job.disc.label}, {identity.detail}"),
         ]
-        # Paired by content, so known by its MKV: a job from before the raw
-        # copy's record has no disc number for it.
-        filed = [
-            FiledTitle(
-                extracted=FiledRef(path=source.name),
-                transcode=FiledRef(path=f"../../{PurePosixPath(target).name}"),
-            )
-            for source in raw_source
-        ]
+        if raw.form is RawForm.BLURAY_BACKUP:
+            moves, titles, filed_raw, stamps = _backup(job, raw, disc, placements)
+        else:
+            moves, titles, filed_raw, stamps = _mkvs(disc, placements)
+        renames += moves
         disc_json = DiscRecord(
             schema=1,
             from_=FiledFrom(
                 source=job.source, id=job.id, manifest_sha256=manifest_sha256
             ),
             films=[Film(tmdb_id=movie.id, imdb_id=movie.imdb_id)],
-            disc=identity.disc,
-            raw=FiledRaw(form=RawForm.MKV_TITLES),
-            titles=filed,
+            disc=_disc(job, identity),
+            raw=filed_raw,
+            titles=titles,
         )
-        renames += [
-            Rename(
-                source=source.path,
-                target=f"{disc}/{source.name}",
-                reason="the feature's source, written while the job ran",
-            )
-            for source in raw_source
-        ]
         sidecars.append(
             Write(
                 path=f"{disc}/{disc_record.FILENAME}",
@@ -307,12 +295,10 @@ def _operations(
                 content=disc_json.to_json(),
             )
         )
-        source_folder = PurePosixPath(raw_source[0].path).parent
-        leftovers += [
-            DeleteFolder(
-                path=str(source_folder), reason="the job's raw folder, emptied"
-            )
-        ]
+        leftovers += stamps
+        leftovers.append(
+            DeleteFolder(path=raw.folder.path, reason="the job's raw folder, emptied")
+        )
     operations = edits + folders + renames + sidecars + leftovers
     targets = [
         path
@@ -330,20 +316,91 @@ def _operations(
     return operations, targets, filing_record
 
 
-def feature_tags(movie: Movie) -> list[TargetTags]:
-    """A feature's tags, by Matroska's tagging specification, all about the
-    film: its title, its release date, and both ids, TMDB's prefixed by its
-    kind as the specification requires.
+def _why(placement: Placement, movie: Movie) -> str:
+    duration = minutes(placement.copy.video.duration)
+    if placement.role is Role.FEATURE:
+        return f"the feature: {duration} against TMDB's {movie.runtime} min"
+    return f"an extra, {duration}, named by " + (
+        placement.label or "its disc title's number, TheDiscDB labelling none"
+    )
 
-    The title is TMDB's, not the folder's name for the film: a tag holds any
-    Unicode, where a name on the share is folded to ASCII."""
-    simple = {"TITLE": movie.title}
-    if movie.release_date:
-        simple["DATE_RELEASED"] = movie.release_date
-    if movie.imdb_id:
-        simple["IMDB"] = movie.imdb_id
-    simple["TMDB"] = f"movie/{movie.id}"
-    return [TargetTags(level=50, type="MOVIE", simple=simple)]
+
+def _mkvs(
+    disc: str, placements: list[Placement]
+) -> tuple[list[Operation], list[FiledTitle], FiledRaw, list[Operation]]:
+    """MKVs written while the job ran: each the source of one copy, moved
+    into the disc's folder. Paired by content, so known by its MKV: a job
+    from before the raw copy's record has no disc number for it."""
+    moves: list[Operation] = []
+    titles: list[FiledTitle] = []
+    for p in placements:
+        source = p.copy.source
+        assert source is not None
+        moves.append(
+            Rename(
+                source=source.path,
+                target=f"{disc}/{source.name}",
+                reason="the feature's source, written while the job ran"
+                if p.role is Role.FEATURE
+                else f"{p.copy.name}'s source, written while the job ran",
+            )
+        )
+        titles.append(
+            FiledTitle(
+                extracted=FiledRef(path=source.name),
+                transcode=FiledRef(path=f"../../{p.path}"),
+            )
+        )
+    return moves, titles, FiledRaw(form=RawForm.MKV_TITLES), []
+
+
+def _backup(
+    job: Manifest, raw: RawCopy, disc: str, placements: list[Placement]
+) -> tuple[list[Operation], list[FiledTitle], FiledRaw, list[Operation]]:
+    """A Blu-ray backup filed whole (*Target layout*). Its folders move into
+    the disc's folder. Its `arm-job.json` (the raw copy's record from before
+    the manifest held it) is a leftover, since `disc.json` supersedes it.
+    The titles are the manifest's, each transcode at the path it is filed
+    at."""
+    assert job.raw is not None
+    assert job.titles is not None
+    moves: list[Operation] = []
+    stamps: list[Operation] = []
+    for path in raw.top:
+        name = PurePosixPath(path).name
+        if name == STAMP:
+            stamps.append(
+                DeleteFile(
+                    path=path,
+                    reason="the raw copy's record from before the manifest held "
+                    "it, which disc.json supersedes",
+                )
+            )
+            continue
+        moves.append(
+            Rename(
+                source=path,
+                target=f"{disc}/{name}",
+                reason={
+                    "BDMV": "the disc's backup",
+                    "MAKEMKV": "the disc's backup: what MakeMKV moved aside to "
+                    "decrypt it",
+                }.get(name, "the disc's backup: its certificates"),
+            )
+        )
+    filed = {p.copy.transcode.path: f"../../{p.path}" for p in placements}
+    titles = []
+    for title in job.titles:
+        recorded = title.model_dump(
+            mode="json", exclude_unset=True, exclude={"extracted"}
+        )
+        if title.transcode is not None:
+            recorded["transcode"] = {"path": filed[title.transcode.path]}
+        titles.append(FiledTitle.model_validate(recorded))
+    filed_raw = FiledRaw.model_validate(
+        job.raw.model_dump(mode="json", exclude_unset=True, exclude={"folder", "image"})
+    )
+    return moves, titles, filed_raw, stamps
 
 
 def record_name(source: str, id: str) -> str:
@@ -372,3 +429,14 @@ def _deepest_first(folder: Folder) -> list[str]:
         (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
     )
     return [*under, folder.path]
+
+
+def _disc(job: Manifest, identity: DiscIdentity) -> Disc:
+    """The disc as `disc.json` records it: the manifest's, with the content
+    hash it is filed under, which the raw copy may have given where the
+    manifest recorded none. Built, not copied, so it is validated."""
+    recorded = job.disc or Disc()
+    fields = recorded.model_dump(exclude_unset=True)
+    if identity.content_hash:
+        fields["thediscdb_content_hash"] = identity.content_hash
+    return Disc.model_validate(fields)

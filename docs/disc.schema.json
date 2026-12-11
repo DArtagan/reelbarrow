@@ -310,7 +310,8 @@
       "description": "Why a title has no transcode.",
       "enum": [
         "played_by_kept_titles",
-        "not_extracted"
+        "not_extracted",
+        "short_and_unlabelled"
       ],
       "title": "TitleReason",
       "type": "string"

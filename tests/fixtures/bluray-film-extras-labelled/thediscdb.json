@@ -1,0 +1,236 @@
+{
+  "6586016A6669180E10B1667F1F636F18": {
+    "data": {
+      "mediaItems": {
+        "nodes": [
+          {
+            "title": "Downton Abbey",
+            "year": 2019,
+            "externalids": {
+              "tmdb": "535544",
+              "imdb": "tt6398184"
+            },
+            "releases": [
+              {
+                "slug": "2019-blu-ray-dvd-digital-code",
+                "discs": [
+                  {
+                    "slug": "disc01",
+                    "contentHash": "6586016A6669180E10B1667F1F636F18",
+                    "titles": [
+                      {
+                        "sourceFile": "00036.mpls",
+                        "duration": "0:00:14",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00037.mpls",
+                        "duration": "0:00:14",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00038.mpls",
+                        "duration": "0:00:14",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00010.mpls",
+                        "duration": "0:05:30",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00612.mpls",
+                        "duration": "2:01:43",
+                        "item": {
+                          "title": "Downton Abbey (2019)",
+                          "type": "MainMovie"
+                        }
+                      },
+                      {
+                        "sourceFile": "01231.mpls",
+                        "duration": "0:05:33",
+                        "item": {
+                          "title": "Deleted Scenes",
+                          "type": "DeletedScene"
+                        }
+                      },
+                      {
+                        "sourceFile": "00149.mpls",
+                        "duration": "0:01:31",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "01226.mpls",
+                        "duration": "0:16:54",
+                        "item": {
+                          "title": "Play All",
+                          "type": "Extra"
+                        }
+                      },
+                      {
+                        "sourceFile": "01227.mpls",
+                        "duration": "0:07:26",
+                        "item": {
+                          "title": "Upstairs Cast",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "01228.mpls",
+                        "duration": "0:09:26",
+                        "item": {
+                          "title": "Downstairs Cast",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "01235.mpls",
+                        "duration": "0:07:25",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "01236.mpls",
+                        "duration": "0:09:29",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00174.m2ts",
+                        "duration": "0:00:46",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00175.m2ts",
+                        "duration": "0:00:45",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00179.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00180.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00181.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00182.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00183.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00184.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00185.m2ts",
+                        "duration": "0:00:01",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00165.m2ts",
+                        "duration": "0:00:25",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00173.m2ts",
+                        "duration": "0:01:00",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00178.m2ts",
+                        "duration": "0:01:00",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00247.m2ts",
+                        "duration": "0:00:29",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00347.m2ts",
+                        "duration": "0:00:03",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00348.m2ts",
+                        "duration": "0:00:02",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00349.m2ts",
+                        "duration": "0:07:22",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00350.m2ts",
+                        "duration": "0:09:22",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00351.m2ts",
+                        "duration": "0:00:04",
+                        "item": null
+                      },
+                      {
+                        "sourceFile": "00352.m2ts",
+                        "duration": "0:03:15",
+                        "item": {
+                          "title": "The Royal Visit",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "00353.m2ts",
+                        "duration": "0:02:15",
+                        "item": {
+                          "title": "True to the Twenties",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "00355.m2ts",
+                        "duration": "0:02:47",
+                        "item": {
+                          "title": "Welcome to Downton Abbey",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "00356.m2ts",
+                        "duration": "0:02:14",
+                        "item": {
+                          "title": "The Brilliance of Julian Fellowes",
+                          "type": "Featurette"
+                        }
+                      },
+                      {
+                        "sourceFile": "00357.m2ts",
+                        "duration": "0:10:09",
+                        "item": {
+                          "title": "\"Downton Abbey\" Series Recap",
+                          "type": "Featurette"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

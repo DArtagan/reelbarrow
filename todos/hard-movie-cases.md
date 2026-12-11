@@ -19,6 +19,29 @@
 | Around the World in 80 Days, jobs 39–42 | **hold**: probably one film split across two discs (case 4); disc 2 not yet ripped | the hold, moved here from manifest-loop (Will, 2026-12-07) |
 | Shrek the Third, job 28 | fold: ARM's transcode replaces the `.m4v`; the ISO becomes the raw; ARM's MKVs and the old files are leftovers | the fold rules; scanning a renamed folder's old path as well, which keeps Plex's watched state (E48) |
 
+## Fingerprints in place of classify's two stand-ins
+
+Until fingerprints are measured, manifest-loop's classify sends two cases to
+review (*Classify by elimination*, in the design):
+
+1. a title 40 minutes or longer beside the feature, perhaps another cut or
+   another work;
+2. three or more titles whose wholes and parts the manifest doesn't record.
+
+Fingerprint coverage (*Title identity* 2) decides the first. Structure or
+fingerprints decide the second (*Title identity* 4, and the section below).
+Will, 2026-12-08: *"Good investigation, keep the rules in."*
+
+What removing them unbuilt would have done, from manifest-loop's pod run
+(E56): five plans turn automatic, two of them misfiles. *Robin Hood*'s
+155.9-minute director's cut, job 35, as `Other/ROBIN_HOOD_B1_t01.mkv`;
+*Field of Dreams*' 88.8-minute title, job 60, 4:3 with 31 chapters, which
+the deployment's disc-ripping evidence reads as another cut. *The Shack*
+(52), *Dust to Glory* (59) and *True Crime* (69) file their 9–23-minute
+extras, probably rightly. So replace each rule with its fingerprint check
+when this spec builds it, and hold jobs 35 and 60 as its regression cases:
+both must come out as an edition or for review, never as an extra.
+
 ## Wholes and parts the manifest doesn't record
 
 Moved here from manifest-loop (Will, 2026-12-07), as Robin Hood job 36 is

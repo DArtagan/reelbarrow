@@ -9,7 +9,7 @@ arm 34-178993082181: automatic
   ok   runtime: 1 of Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv 124.8 min (+2.3%) within 3% of TMDB's 122 min
   ok   extras: the feature alone
   ok   matroska: Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv is Matroska, so it can carry its identity
-  ok   subtitles: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced
+  ok   subtitles: Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced
   ok   disc identity: a DVD with no content hash, CRC64 ef68a3c769a42a4f
   ok   raw copy: import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies, written while the job ran
   ok   raw folder: 1 MKVs

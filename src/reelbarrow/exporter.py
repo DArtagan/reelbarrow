@@ -1,15 +1,15 @@
 """ARM's jobs, copied out of its database as manifests.
 
-`reelbarrow arm-export-manifests` runs beside ARM, reads its SQLite database
-read-only on an interval, and writes a manifest for every job into the
-manifest directory, which the service scans. *The manifest* in the design says
+`reelbarrow arm-export-manifests` runs beside ARM. On an interval it reads
+ARM's SQLite database read-only and writes a manifest for every job into the
+manifest directory. The service scans that directory. *The manifest* in the design says
 why it polls rather than hooks a notification: ARM sets a job's final status
 after its last notification, so only a reader that comes back later sees it.
 
 This is the one place that knows ARM's schema. It reads the `job` row and the
-deployment's raw-copy record (*The raw copy's record*), and translates both
-into the manifest's vocabulary: ARM's statuses, its container's paths, its
-local times and HandBrake's title numbers go no further.
+deployment's raw-copy record (*The raw copy's record*) and translates both
+into the manifest's vocabulary. Nothing past it sees ARM's statuses, its
+container's paths, its local times, or HandBrake's title numbers.
 
 It writes inside the output directory and nowhere else. It never mounts the
 library; the executor's write rule allows it this one directory.
@@ -215,10 +215,10 @@ def _identity(job: dict) -> dict:
     lookup the `_auto` ones; the plain column is what ARM filed under. Two other
     writers leave no column of their own. ARM's series route sets `year`
     without `year_manual`, so on a job with a manual title a field that differs
-    from ARM's lookup is a person's too. And `job_dupe_check`, finding one
-    earlier successful job with the same disc label, copies its title, year
-    and kind over whatever the lookup found, so on a job with no manual title
-    such a field was copied.
+    from ARM's lookup is a person's too. And `job_dupe_check` looks for one
+    earlier successful job with the same disc label. Where it finds one, it
+    copies that job's title, year, and kind over whatever the lookup found;
+    on a job with no manual title, such a field was copied.
     """
     corrected = _text(job["title_manual"]) is not None
     identity = {}

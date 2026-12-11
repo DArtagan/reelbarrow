@@ -187,8 +187,8 @@ def test_a_correction_in_arms_ui_is_a_persons():
 
 
 def test_an_identity_arm_copied_by_label_says_so():
-    # Job 5's correction, copied by ARM's job_dupe_check onto the same disc
-    # ripped again. Its IMDb ID isn't copied, so it has none.
+    # A person's correction, copied by ARM's job_dupe_check onto the same
+    # disc ripped again. Its IMDb ID isn't copied, so it has none.
     for case in ("backfilled-bluray-failed-rip", "backfilled-bluray-two-films"):
         identity = load(case)["identity"]
         assert identity["title"] == {
@@ -344,6 +344,29 @@ def broken(change) -> dict:
 def test_the_model_refuses(change):
     with pytest.raises(ValidationError):
         Manifest.model_validate(broken(change))
+
+
+def short(built: dict) -> dict:
+    """`dvd-whole-kept` with a fifth title, short and unlabelled."""
+    built["titles"].append(
+        {"disc_title": 9, "transcode": None, "reason": "short_and_unlabelled"}
+    )
+    return built
+
+
+def test_a_short_unlabelled_title_needs_nothing_to_play_it():
+    # Unlabelled on a disc TheDiscDB knows: skipped as nothing to keep, so
+    # nothing plays it.
+    read = Manifest.model_validate(short(load("dvd-whole-kept")))
+    assert read.titles is not None
+    assert read.titles[-1].reason == "short_and_unlabelled"
+
+
+def test_a_short_unlabelled_title_isnt_played_by_another():
+    built = short(load("dvd-whole-kept"))
+    built["titles"][-1]["played_by"] = {"disc_title": 1}
+    with pytest.raises(ValidationError):
+        Manifest.model_validate(built)
 
 
 def test_the_model_reads_past_fields_it_doesnt_know():

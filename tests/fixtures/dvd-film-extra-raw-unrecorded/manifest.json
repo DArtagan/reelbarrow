@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "29-178977980949",
+  "state": "succeeded",
+  "start_time": "2026-09-19T01:03:29.679949Z",
+  "finish_time": "2026-09-19T06:36:14.438502Z",
+  "errors": null,
+  "disc": {
+    "type": "dvd",
+    "label": "THE_GREAT_RACE",
+    "crc64": "a494aa5091babe0b"
+  },
+  "identity": {
+    "title": {
+      "value": "The-Great-Race",
+      "reason": "lookup"
+    },
+    "year": {
+      "value": "1965",
+      "reason": "lookup"
+    },
+    "imdb_id": {
+      "value": "tt0059243",
+      "reason": "lookup"
+    },
+    "kind": {
+      "value": "movie",
+      "reason": "lookup"
+    }
+  },
+  "completed": {
+    "folder": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)"
+    }
+  }
+}

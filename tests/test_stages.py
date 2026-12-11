@@ -3,15 +3,24 @@ planner's structure*, in the design). The rules themselves are held through
 the whole planner in `test_plan.py`; these hold what each stage takes and
 returns, and how the planner puts their checks together."""
 
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
 import cases
 import pytest
 
-from reelbarrow.model import Basis, Check, Gate, Rule
+from reelbarrow.analyse import File, Video
+from reelbarrow.model import Basis, BlurayPlaylist, Check, Gate, Role, Rule
 from reelbarrow.plan import assemble, plan
-from reelbarrow.stages.classify import classify
+from reelbarrow.stages.classify import Classified, classify
+from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import DiscIdentity, join, source
+from reelbarrow.stages.join import Copy, DiscIdentity, join, label_for
+from reelbarrow.thediscdb import agreed
+from reelbarrow.thediscdb import client as thediscdb
+from reelbarrow.tmdb import Movie
 
 
 @pytest.fixture
@@ -24,7 +33,7 @@ def rules(checks: list[Check]) -> list[Rule]:
 
 
 def test_join_reads_the_manifest_and_its_analysis_alone(case):
-    joined = join(case.manifest, case.analysis)
+    joined = join(case.manifest, case.analysis, None)
     found = joined.value
     assert [copy.name for copy in found.copies] == [
         "Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv"
@@ -39,7 +48,13 @@ def test_join_reads_the_manifest_and_its_analysis_alone(case):
         Rule.DISC_IDENTITY,
         Rule.RAW_COPY,
         Rule.RAW_FOLDER,
+        Rule.PAIRING,
     ]
+    # Each copy paired with its source as it is joined.
+    (copy,) = found.copies
+    assert copy.source is not None
+    assert copy.source.name == "B1_t00.mkv"
+    assert found.paired
 
 
 def test_identify_reads_arms_identity_and_tmdb(case):
@@ -55,16 +70,13 @@ def test_identify_without_an_identity_finds_no_work(case):
     assert rules(identified.checks) == [Rule.KIND]
 
 
-def test_classify_finds_the_feature_and_its_raw_source(case):
-    found = join(case.manifest, case.analysis).value
+def test_classify_finds_the_feature(case):
+    found = join(case.manifest, case.analysis, None).value
     movie = case.tmdb.movie(38792)
-    classified = classify(found.copies, movie)
-    assert classified.value is not None
-    assert classified.value.copy is found.copies[0]
-    assert found.raw is not None
-    paired = source(found.raw, classified.value.copy)
-    assert [f.name for f in paired.value] == ["B1_t00.mkv"]
-    assert rules(paired.checks) == [Rule.PAIRING]
+    classified = classify(found.copies, movie, titles_compared=False)
+    ((feature, role),) = [(c.copy, c.role) for c in classified.value]
+    assert feature is found.copies[0]
+    assert role is Role.FEATURE
 
 
 def test_one_failed_check_gates_the_whole_plan_for_review():
@@ -92,3 +104,51 @@ def test_checks_made_in_any_order_are_listed_in_the_rules_order(case):
     basis = Basis(manifest_sha256="", paths=[])
     assembled = assemble(case.manifest, made, operations=[], record=None, basis=basis)
     assert rules(assembled.checks) == list(Rule)
+
+
+def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
+    """Dredd's Blu-ray holds the film twice, `00801.mpls` in 2D and
+    `00800.mpls` in 3D, and TheDiscDB labels both `MainMovie`. One taken as
+    the feature leaves the other an extra by elimination, which TheDiscDB
+    says is another version of the film, or a second film: never a
+    featurette to file by its name. The label is dropped, so a review shows
+    the fallback name it would have."""
+    fixture = Path(__file__).parent / "fixtures" / "thediscdb" / "dredd-bluray.json"
+    replies = json.loads(fixture.read_text())
+    (content_hash,) = replies
+    records = thediscdb.Recorded(replies).reply(content_hash).records()
+    labels = agreed(records)
+    film = Movie(id=49049, title="Dredd", release_date="2012-09-07")
+
+    def copy(playlist: str) -> Copy:
+        title = BlurayPlaylist(playlist, 5751.788)
+        found = label_for(title, labels)
+        assert found is not None
+        video = Video(duration=5751.7, chapters=[])
+        return Copy(
+            transcode=File(
+                path=f"completed/{playlist}.mkv",
+                mtime=datetime(2026, 1, 1, tzinfo=UTC),
+                size=1,
+                video=video,
+            ),
+            video=video,
+            title=title,
+            label=found[1],
+            label_entry=found[0],
+        )
+
+    classified = [
+        Classified(copy("00801.mpls"), Role.FEATURE),
+        Classified(copy("00800.mpls"), Role.EXTRA),
+    ]
+    corroborated = corroborate(classified, film, records)
+    (labels_check,) = [c for c in corroborated.checks if not c.passed]
+    assert labels_check.rule is Rule.LABELS
+    assert (
+        "00800.mpls.mkv was found to be the extra, and is MainMovie 'Dredd (3D)'"
+        in labels_check.detail
+    )
+    feature, extra = corroborated.value
+    assert feature.copy.label is not None
+    assert extra.copy.label is None

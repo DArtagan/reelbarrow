@@ -214,9 +214,10 @@ could make the analysis hang.
 - **The score is never a target.** It is reported to show a trend. A test
   written to kill a mutant rather than to hold a rule, such as one asserting a
   message's exact text, is worse than the survivor.
-- **`docs/`**, once the regime is running: how to run mutmut, the tiers, the
-  four resolutions and the deselected tests, in a short section of the design's
-  *Testing* or a page of its own, so the rules outlive this spec.
+- **`docs/`**, once the regime is running, so the rules outlive this spec. A
+  short section of the design's *Testing*, or a page of its own, says how to
+  run mutmut and gives the tiers, the four resolutions, and the deselected
+  tests.
 
 ## The backlog: the first run's survivors
 
