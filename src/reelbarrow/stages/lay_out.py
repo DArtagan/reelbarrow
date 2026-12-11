@@ -1,9 +1,14 @@
 """Lay out: the operations that file what name placed, in the executor's
 order.
 
-Each copy's edit, then folders with `raw/`'s ignore markers, then renames,
-then sidecars, then leftovers (*Target layout*, in the design); their
-targets, stat'd in the library; and where the filing's record goes.
+It returns three things:
+
+- the operations, in the executor's order (*Target layout*, in the design):
+  each copy's edit, then the folders with `raw/`'s ignore markers, then the
+  renames, the sidecars, and the leftovers;
+- each operation's target as it stands in the library, which the plan's basis
+  records;
+- the path the filing's record is written to.
 """
 
 from dataclasses import dataclass
@@ -357,10 +362,11 @@ def _mkvs(
 def _backup(
     job: Manifest, raw: RawCopy, disc: str, placements: list[Placement]
 ) -> tuple[list[Operation], list[FiledTitle], FiledRaw, list[Operation]]:
-    """A Blu-ray backup, its folders moved whole into the disc's folder, and
-    its `arm-job.json`, the raw copy's record from before the manifest held
-    it, a leftover: `disc.json` supersedes it (*Target layout*). The titles
-    are the manifest's, each transcode where it is filed."""
+    """A Blu-ray backup filed whole (*Target layout*). Its folders move into
+    the disc's folder. Its `arm-job.json` (the raw copy's record from before
+    the manifest held it) is a leftover, since `disc.json` supersedes it.
+    The titles are the manifest's, each transcode at the path it is filed
+    at."""
     assert job.raw is not None
     assert job.titles is not None
     moves: list[Operation] = []

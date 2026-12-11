@@ -1,11 +1,11 @@
 """Name: each kept copy's place in the film's folder and what is set inside
 it, one namer for each role (*The planner's structure*, in the design).
 
-The feature takes the film's name, folded from TMDB's; an extra takes the
-name `reelbarrow.extras` gives it, by its TheDiscDB label or by the
-fallback, in its extra type's folder (*Extras*). Every extra of the disc is
-named at once, since a name repeated on the disc, and two names that meet,
-are only seen together.
+The feature takes the film's name, folded from TMDB's. An extra takes the
+name `reelbarrow.extras` gives it (by its TheDiscDB label or by the
+fallback), in its extra type's folder (*Extras*). Every extra of the disc is
+named at once: a name repeated on the disc, or two names that meet, are only
+seen together.
 """
 
 from dataclasses import dataclass
@@ -135,8 +135,8 @@ def _suffix(copy: Copy) -> str:
 
 def feature_tags(movie: Movie) -> list[TargetTags]:
     """A feature's tags, by Matroska's tagging specification, all about the
-    film: its title, its release date, and both ids, TMDB's prefixed by its
-    kind as the specification requires.
+    film: its title, its release date, and both ids. TMDB's id is prefixed by
+    its kind, as the specification requires.
 
     The title is TMDB's, not the folder's name for the film: a tag holds any
     Unicode, where a name on the share is folded to ASCII."""

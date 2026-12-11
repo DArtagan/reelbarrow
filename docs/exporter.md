@@ -121,10 +121,10 @@ sidecar replaced `exporter.json` every 30 seconds and job 104's manifest as the
 job moved (2026-11-09). The mount is SMB 3.1.1 with `cache=strict`,
 `actimeo=1` and `closetimeo=1`:
 
-- **Never partial, never missing**, in about 3,000 reads by a lone reader
-  opening, reading, and closing every 1.5 to 2 seconds, which saw every
-  rewrite. Reads that far apart can't rule out a gap of milliseconds with no
-  file; none was seen.
+- **Never partial, never missing.** A lone reader read the file about 3,000
+  times, opening and closing it every 1.5 to 2 seconds. It saw every rewrite
+  and never a partial or missing file. Reads that far apart can't rule out a
+  gap of milliseconds with no file; none was seen.
 - **But stale, without limit, if the node keeps a handle on the file.** The
   Linux client defers each close by `closetimeo` and reuses that handle when
   the path is opened again, and nothing told it the file had been replaced.

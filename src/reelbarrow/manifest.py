@@ -78,8 +78,8 @@ class TitleReason(StrEnum):
     PLAYED_BY_KEPT_TITLES = "played_by_kept_titles"
     # A DVD title MakeMKV listed and didn't save.
     NOT_EXTRACTED = "not_extracted"
-    # Short, on a disc TheDiscDB knows, and labelled by it as nothing to keep:
-    # not at all, or as `Other`, its menus and logos. Nothing plays it.
+    # Short, on a disc TheDiscDB knows, and labelled by it as nothing to keep
+    # (unlabelled, or `Other`: its menus and logos). Nothing plays it.
     SHORT_AND_UNLABELLED = "short_and_unlabelled"
 
 

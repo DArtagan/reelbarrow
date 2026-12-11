@@ -43,8 +43,9 @@ OTHER = "Other"
 # file has been placed into its category directory"). Jellyfin cuts some of
 # these from a name itself (`CleanStrings` in its NamingOptions), so dropping
 # them first has both servers show the same name.
-# Matched from the name's start too, so a name that is nothing but a type of
-# two words, "Deleted Scenes", is all of it and kept, not cut to "Deleted".
+# It matches from the name's start too. A name that is nothing but a type of
+# two words ("Deleted Scenes") matches whole and is kept, not cut to
+# "Deleted".
 _TYPE_WORD = re.compile(
     r"(?:^|[\s._-]+)(trailers?|samples?|featurettes?|deleted[\s._-]*scenes?|scenes?"
     r"|clips?|interviews?|shorts?|extras?|other|behind[\s._-]*the[\s._-]*scenes"

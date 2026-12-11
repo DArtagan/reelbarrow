@@ -88,8 +88,10 @@ DEFAULT_LEVEL = 50
 class Writer:
     """Every change under the video root: make a folder, rename, write a new
     file, edit a Matroska file, delete a file, or remove an empty folder.
-    Nothing is ever overwritten, copied, or removed with what it holds, and an
-    edit changes a file's metadata, never its streams."""
+
+    Nothing is ever overwritten or copied. A folder is never removed with
+    what it holds. An edit changes a file's metadata and never its
+    streams."""
 
     def __init__(self, video_root: Path, *, dry_run: bool = True) -> None:
         self.video_root = video_root
@@ -298,12 +300,15 @@ def _flags_unlike(
 
 
 def merged_tags(existing: bytes, tags: Sequence[TargetTags]) -> tuple[list[str], bytes]:
-    """The global tags to write, as mkvpropedit reads them: those in
-    `existing`, mkvextract's XML, but for any `tags` names at the same level,
-    then `tags`; and the names kept.
+    """The global tags to write, as mkvpropedit reads them, and the names kept
+    from `existing`.
+
+    `existing` is mkvextract's XML of the file's tags. The tags written are
+    those of `existing`, less any name `tags` sets at the same level, then
+    `tags` themselves.
 
     A tag aimed at a track, an edition, a chapter, or an attachment isn't
-    global, and `--tags global:` leaves it alone, so it is left out here."""
+    global. `--tags global:` leaves such a tag alone, so it is left out here."""
     setting = {(t.level, name.upper()) for t in tags for name in t.simple}
     found = ET.fromstring(existing) if existing.strip() else ET.Element("Tags")
     merged = ET.Element("Tags")

@@ -21,13 +21,16 @@
 
 ## Fingerprints in place of classify's two stand-ins
 
-manifest-loop's classify sends to review, until fingerprints are measured,
-a title 40 minutes or longer beside the feature (perhaps another cut or
-another work), and three or more titles whose wholes and parts the manifest
-doesn't record (*Classify by elimination*, in the design). Fingerprint
-coverage (*Title identity* 2) decides the first; structure or fingerprints
-(*Title identity* 4, and the section below) the second. Will, 2026-12-08:
-*"Good investigation, keep the rules in."*
+Until fingerprints are measured, manifest-loop's classify sends two cases to
+review (*Classify by elimination*, in the design):
+
+1. a title 40 minutes or longer beside the feature, perhaps another cut or
+   another work;
+2. three or more titles whose wholes and parts the manifest doesn't record.
+
+Fingerprint coverage (*Title identity* 2) decides the first. Structure or
+fingerprints decide the second (*Title identity* 4, and the section below).
+Will, 2026-12-08: *"Good investigation, keep the rules in."*
 
 What removing them unbuilt would have done, from manifest-loop's pod run
 (E56): five plans turn automatic, two of them misfiles. *Robin Hood*'s

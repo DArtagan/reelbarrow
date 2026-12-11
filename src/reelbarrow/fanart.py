@@ -2,7 +2,7 @@
 landscape thumbs.
 
 As with TMDB (`reelbarrow.tmdb`), only the fields a sidecar reads are kept from
-its replies, and a fixture records those replies trimmed, in fanart.tv's own
+its replies. A fixture records those replies trimmed, in fanart.tv's own
 shape. `python -m reelbarrow.fanart <tmdb_id>` prints such a recording, made
 with the key in the environment.
 """

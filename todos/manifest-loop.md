@@ -38,9 +38,9 @@ worktree, in this order. The first two change nothing a plan says.
    and `thediscdb` each a package of its types and its `client`;
    reelbarrow's own types in a `model` module that imports nothing of
    reelbarrow's; `extras.py` importing `TargetTags` from `model`, not
-   `plan.py`; and a test reading the planner's and its stages' imports,
-   refusing any of a client, a service interface, or the executor. Moves
-   only: every existing test passes unchanged but for its imports.
+   `plan.py`; and a test that reads the planner's and its stages' imports
+   and refuses a client, a service interface, or the executor. Moves only:
+   every existing test passes unchanged but for its imports.
 2. **The stages and `Step`.** `plan.py` split into the stages job 34
    exercises (join, identify, classify, lay out, gate), each taking what it
    reads and returning a `Step`; the types named by the design's words.
@@ -59,20 +59,20 @@ worktree, in this order. The first two change nothing a plan says.
    backup's playlists, which pair a transcode and find its label.
    Jobs 43 and 78 plan automatic too (E56), each a film with extras by
    the fallback (Will, 2026-12-08: *"That's fine."*). A duplicate is
-   ruled out by video MD5, which `reelbarrow analyse` takes for a
-   completed folder's videos, not by length (Will, 2026-12-08: *"We should
+   ruled out by video MD5, not by length (Will, 2026-12-08: *"We should
    spend our time building the thing that's correct, rather than building
-   work-arounds."*); the two other stand-ins stay until hard-movie-cases'
+   work-arounds."*). `reelbarrow analyse` takes the MD5 for a completed
+   folder's videos. The two other stand-ins stay until hard-movie-cases'
    fingerprints replace them.
 
    Job 79's play-all `01226.mpls` was transcoded whole, filed as
    `Featurettes/Play All.mkv`, by ARM keeping a featurette play-all whole.
    That is fixed in the deployment repository's `arm-title-selection`
    (Will, 2026-12-08: *"We'll want to address the root of the "Play All"
-   behavior in the `~/repositories/vulcanus-proxmox` repo."*), and job 79
-   was re-encoded under it, finishing on 2026-12-10: its fixture is that
-   job, the play-all skipped for its two labelled featurettes, and every
-   extra TheDiscDB labels transcoded, eight in all (below).
+   behavior in the `~/repositories/vulcanus-proxmox` repo."*). Job 79 was
+   re-encoded under it, finishing on 2026-12-10, and its fixture is that
+   job (below). The play-all is skipped for its two labelled featurettes,
+   and every extra TheDiscDB labels is transcoded: eight in all.
    reelbarrow builds neither splitting nor joining.
    A first re-encode found that ARM's short-title skip recorded its titles
    as played by kept titles, which nothing played, and the manifest's
@@ -101,15 +101,18 @@ worktree, in this order. The first two change nothing a plan says.
 5. **Related copies and choose.** Other jobs' copies of a disc found by
    content hash, and the library's entry for a work by TMDB id (*Related
    copies*, in the design); choose, by *Confidence*'s best copy and which
-   raw survives. The cases: *The Polar Express*, job 25, whose complete
-   backup is in job 24's misnamed folder and whose 0.4 GB
-   `raw/The-Polar-Express` is a leftover, paired by structure,
-   `analysis.bluray.Playlist.handbrake_duration` (E36), with its extras named
-   by playlist (`LOGICAL_VOLUME_ID_playlist_00019.mkv`), TheDiscDB not
-   knowing the disc; job 24 itself; *The Rescuers* jobs 5, 7, 8, and 23
-   beside job 27; Tweety job 33, byte-identical to job 22. Then the test
-   that carries the table's manifests out on a synthetic tree in shuffled
-   orders and finds the same library each time.
+   raw survives. The cases:
+   - *The Polar Express*, job 25. Its complete backup is in job 24's
+     misnamed folder, and its 0.4 GB `raw/The-Polar-Express` is a leftover.
+     It pairs by structure (`analysis.bluray.Backup.handbrake_duration`,
+     E36). TheDiscDB doesn't know the disc, so its extras are named by
+     playlist (`LOGICAL_VOLUME_ID_playlist_00019.mkv`).
+   - Job 24 itself.
+   - *The Rescuers*: jobs 5, 7, 8, and 23, which sit beside job 27.
+   - Tweety job 33, byte-identical to job 22.
+
+   Then the test that carries the table's manifests out on a synthetic tree
+   in shuffled orders and finds the same library each time.
 
    Job 3, *Le Mans*, comes here from pull request 3 (Will, 2026-12-08). It
    succeeded, but all that is left of it is
@@ -198,12 +201,11 @@ worktree, in this order. The first two change nothing a plan says.
 Both were read on 2026-12-07; their replies are in
 `captures/manifest-loop/thediscdb/`.
 
-**Job 79, *Downton Abbey* (2019)**, a Blu-ray backup whose titles were
-compared, content hash `6586016A6669180E10B1667F1F636F18`, the one release
-record `2019-blu-ray-dvd-digital-code` disc 1. Re-encoded on 2026-12-10
-under the deployment's `arm-title-selection`, its manifest names
-`completed/movies/Downton-Abbey (2019)/`, and ARM transcoded nine disc
-titles:
+**Job 79, *Downton Abbey* (2019)**, is a Blu-ray backup whose titles were
+compared. Its content hash is `6586016A6669180E10B1667F1F636F18`, and its one
+release record is `2019-blu-ray-dvd-digital-code` disc 1. It was re-encoded on
+2026-12-10 under the deployment's `arm-title-selection`. Its manifest names
+`completed/movies/Downton-Abbey (2019)/`, and ARM transcoded nine disc titles:
 
 | disc title | transcode | TheDiscDB label |
 |---|---|---|
@@ -217,18 +219,21 @@ titles:
 | `01233.mpls`, 134.2 s, clip `00356` | `extras/title_82.mkv` | by its clip, `Featurette` *The Brilliance of Julian Fellowes* |
 | `01234.mpls`, 609.4 s, clip `00357` | `extras/title_83.mkv` | by its clip, `Featurette` *"Downton Abbey" Series Recap* |
 
-The play-all `01226.mpls`, `Extra` *Play All*, is skipped as played by
-`01227` and `01228`; the two title cards, 5.8 s, only it plays are lost.
+The play-all `01226.mpls` (`Extra` *Play All*) is skipped as played by
+`01227` and `01228`. That loses the two title cards only it plays (5.8 s).
 The menu loop `00010.mpls` is skipped as `short_and_unlabelled`. The
-capture is in `captures/manifest-loop/job-79-reencode-2/`: ARM's row and
-record, the exported manifest, the branch's analysis (checksummed in the
-pod and after the copy), and the fresh listing it was checked against: each
-of the nine files' size, ffprobe's duration, and an MD5.
+capture is in `captures/manifest-loop/job-79-reencode-2/`:
+
+- ARM's row and record;
+- the exported manifest;
+- the branch's analysis, checksummed in the pod and after the copy;
+- the fresh listing it was checked against, with each of the nine files'
+  size, ffprobe's duration, and an MD5.
 
 Recaptured on 2026-12-11 for pull request 49's review (E57), in
-`captures/manifest-loop/review-49/`. The deployed exporter, 0.8.0, refuses
-the re-encode's manifest for `short_and_unlabelled`, which only the branch
-has, so the share's still says `running`. The manifest was exported by the
+`captures/manifest-loop/review-49/`. The deployed exporter (0.8.0) refuses
+the re-encode's manifest, because only the branch has `short_and_unlabelled`.
+So the share's copy still says `running`. The manifest was exported by the
 branch from a copy of `arm.db`, and equals the fixture's. The analysis,
 taken by the branch in the pod, records whether each play item plays its
 clip whole. Every one of the five clip-labelled featurettes does, so the

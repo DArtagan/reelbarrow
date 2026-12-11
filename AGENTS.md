@@ -46,18 +46,18 @@ starts it to check that it serves, in dry run (`image-smoke.sh`).
   about 80 of every activation's 110; what remains is devenv's progress, each
   line starting `•` or `✓`, which `grep -v '^[•✓]'` removes.
 - **`wt switch --create <slug> --yes`.** Without `--yes`, `wt` stops to ask
-  approval for the post-start commands in `.config/wt.toml`, and run by an
-  agent, with no terminal to ask in, it fails instead.
+  approval for the post-start commands in `.config/wt.toml`. An agent has no
+  terminal to answer in, so there it fails instead.
 
 ## Rules that protect the library
 
 - **Dry run is the default, and it must be impossible to bypass by accident.**
-  `REELBARROW_DRY_RUN` is true unless set to `false`. Every change to the share,
-  whether rename, write, tag, or delete, goes through a single executor that
+  `REELBARROW_DRY_RUN` is true unless set to `false`. Every change to the share
+  (a rename, a write, a tag, or a delete) goes through a single executor that
   checks it (`reelbarrow.executor.Writer`). No other code opens anything under
-  the video root for writing or runs a tool that writes, and
-  `tests/test_write_guard.py` holds that line: a module that writes, or starts
-  a tool other than the analysis's readers, fails it, and a test that builds a
+  the video root for writing or runs a tool that writes.
+  `tests/test_write_guard.py` holds that line. A module fails it if it writes
+  or starts a tool other than the analysis's readers. A test that builds a
   share takes the `guarded` fixture.
 - **A misfile is a bug, not a tuning problem.** Per the design's *Confidence*
   section, the fix is a new rule plus a regression fixture, never a confirmation
@@ -79,8 +79,8 @@ worktree made with `wt switch --create <slug>`, and lands on `main` through a
 pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 `git worktree add` skips that and shares git hooks with every other checkout.
 
-When a spec is done, whatever it leaves permanently true goes into `docs/`, and
-the spec is deleted in the same pull request, with a line added to
+When a spec is done, whatever it leaves permanently true goes into `docs/`. The
+spec is deleted in the same pull request, and a line is added to
 [`docs/project_log.md`](docs/project_log.md). A retired slug is never reused.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/);
@@ -99,14 +99,14 @@ deploys nothing until the release pull request is merged.
 reelbarrow runs on a Kubernetes cluster deployed by Flux from a separate GitOps
 repository, called **the deployment repository** throughout this one. It holds
 reelbarrow's manifests and secrets, the exporter's sidecar in ARM's pod, and
-the alert rules, and has its own spec for that half and its own rules for changing it. A spec here
-that needs a deployment change says what has to change, not how that repository
-is laid out.
+the alert rules. It has its own spec for that half and its own rules for
+changing it. A spec here that needs a deployment change says what has to
+change, not how that repository is laid out.
 
 ### Debugging captures
 
-Anything pulled from a running system, such as ffprobe dumps, fingerprints,
-transcripts, or logs, goes under `captures/<topic>/` at the root of the checkout.
+Anything pulled from a running system goes under `captures/<topic>/` at the
+root of the checkout: ffprobe dumps, fingerprints, transcripts, or logs.
 `.gitignore` excludes it. `captures/design/` holds the prototypes and results
 from the design sessions; the experiments table in the design names what each
 is. Whatever a conclusion rests on beyond the session
@@ -116,5 +116,20 @@ belongs in a spec or in `docs/` as quoted figures.
 
 Comments and docs describe what is, in present tense, and carry the reason where
 a reader could otherwise reintroduce a bug. Dates and history belong in specs and
-commit messages. A fact lives in one place. A list of three or more takes the
-serial comma, before its `and` or `or`: "a rename, a write, and a delete".
+commit messages. A fact lives in one place.
+
+- **The serial comma.** A list of three or more takes a comma before its
+  `and` or `or`: "a rename, a write, and a delete".
+- **One job per comma.** A sentence uses its commas for one job: to separate
+  list items, to set off an aside, or to join two clauses. Where it needs a
+  second job, give that job another mark: a spaced hyphen ` - ` for a turn or
+  an aside ("add them, rewrite the prose, and then - as you say - write a
+  spec"), a colon for what explains the clause before it, or parentheses.
+  Or split it into two sentences. A list long enough to need asides of its
+  own is a bulleted list.
+- **A list ends its clause.** No comma follows a list's last item, since the
+  reader can't tell that the list has ended. Put the list last, or move what
+  follows into a sentence of its own.
+- **Sentences have a subject and a verb.** Say what does what. Facts strung
+  together as appositives ("its record, the stamp's, superseded") leave the
+  reader to rebuild the verbs.

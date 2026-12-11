@@ -1,23 +1,23 @@
 """Classify: what each copy is to the work.
 
-By the design's classify order (*The planner's structure*): the feature, the
-one copy within 3% of TMDB's runtime; then every other copy an extra, by
-elimination, once nothing earlier in the order can claim it. A copy no rule
-claims is never an extra by default: where a rule that could claim it can't
-be decided from what is measured, the plan goes to review.
+It follows the design's classify order (*The planner's structure*). The
+feature is the one copy within 3% of TMDB's runtime. Every other copy is an
+extra by elimination, once nothing earlier in the order can claim it. A copy
+no rule claims is never an extra by default: where a rule that could claim it
+can't be decided from what is measured, the plan goes to review.
 
-Which a copy can't be, and what decides it here:
+What an extra must not be, and what rules each out here:
 
-- **a duplicate**, video MD5 identical to another copy's: every copy's MD5
-  measured, and no two equal. Two equal are one title twice, which choose
-  decides between once it is built (*Confidence*, a file is a duplicate);
-  until then they go to review;
-- **a whole or a part**: the manifest's titles compared, so ARM skipped one
-  side of each (*The raw copy's record*), or fewer than three copies, since a
-  whole is of two parts or more;
-- **another cut, or another work**: shorter than a feature film's 40
-  minutes. Fingerprints tell a longer one apart, and aren't measured yet;
-- **an episode**: the work is a film.
+- **A duplicate.** Every copy's video MD5 is measured, and no two are equal.
+  Two equal are one title twice, which choose decides between once it is
+  built (*Confidence*, a file is a duplicate). Until then they go to review.
+- **A whole or a part.** The manifest's titles were compared, so ARM skipped
+  one side of each (*The raw copy's record*). Or there are fewer than three
+  copies, since a whole is of two parts or more.
+- **Another cut, or another work.** The copy is shorter than a feature
+  film's 40 minutes. Fingerprints would tell a longer one apart, and aren't
+  measured yet.
+- **An episode.** The work is a film.
 
 Each copy filed must be Matroska to carry its identity, and its forced
 subtitle tracks are judged full or forced-only (*Subtitle flags*).

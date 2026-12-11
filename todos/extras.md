@@ -15,9 +15,10 @@ and file them in the extra type folders Plex reads. Measuring which of TheDiscDB
 ids reelbarrow could compute showed its content hash does everything
 reelbarrow's own disc ids did, so the disc's identity moved to it too (Will,
 2026-12-03: *"A migration is acceptable. We're still forming the system, now
-is the time to build the right thing."*). The design states every decision,
-in Will's words, under *Disc identity*, *Extras*, *Sidecars and embedded
-metadata*, and *Decisions already made*, with the measurements as E50–E54.
+is the time to build the right thing."*). The design states every decision
+in Will's words, with the measurements as E50–E54. They are under *Disc
+identity*, *Extras*, *Sidecars and embedded metadata*, and *Decisions already
+made*.
 
 Built, in PR #40:
 

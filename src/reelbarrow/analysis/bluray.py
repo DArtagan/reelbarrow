@@ -1,11 +1,11 @@
 """A Blu-ray backup's structure: its clips and the playlists that play them.
 
-A clip is one stream on the disc, `BDMV/STREAM/<name>.m2ts`, described by
-its `BDMV/CLIPINF/<name>.clpi`. A playlist, `BDMV/PLAYLIST/<name>.mpls`, is a
-disc title: play items, each a stretch of a clip between an in and an out
-time, and the chapter marks on them. One clip can be played by many
-playlists, wholly or a stretch at a time, as a menu loop plays a long clip
-five seconds at a time.
+A clip is one stream on the disc (`BDMV/STREAM/<name>.m2ts`), and its
+`BDMV/CLIPINF/<name>.clpi` describes it. A playlist
+(`BDMV/PLAYLIST/<name>.mpls`) is a disc title. It holds play items and the
+chapter marks on them; each play item is a stretch of a clip between an in and
+an out time. Many playlists can play one clip, whole or a stretch at a time: a
+menu loop plays a long clip five seconds at a time.
 """
 
 import struct
@@ -136,10 +136,11 @@ class Backup:
     def plays_whole(self, item: Segment) -> bool:
         """Whether a play item plays its clip from its first frame to its last.
 
-        To the tick: on four of our backups (jobs 78, 79, 80, and 83), 4,598
-        of 5,043 play items play their clip's span exactly, 145 stop one frame
-        short, which are menu transitions, and 300 play part of it, as a menu
-        loop does (the deployment repository's `arm-title-selection`)."""
+        To the tick, as the deployment repository's `arm-title-selection`
+        measured on four of our backups (jobs 78, 79, 80, and 83). Of 5,043
+        play items, 4,598 play their clip's span exactly. Another 145 stop one
+        frame short; those are menu transitions. The other 300 play part of
+        their clip, as a menu loop does."""
         return (item.start, item.end) == self.clips[str(item.source)].span
 
 

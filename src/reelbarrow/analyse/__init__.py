@@ -2,21 +2,27 @@
 holds, measured.
 
 The document is what the planner reads, from the share or from a fixture
-(*Testing*, layer 1, in the design), so a fixture is the command's output,
-captured where the media is. These are its types alone, which the planner
-imports; measuring the share is `reelbarrow.analyse.measure`'s, which only
-the gatherer runs.
+(*Testing*, layer 1, in the design). So a fixture is the command's output,
+captured where the media is. This module holds the document's types alone,
+which the planner imports. `reelbarrow.analyse.measure` measures the share,
+and only the gatherer runs it.
 
-It holds only what a rule reads: each file's size and modification time,
-which a plan's basis records; a video's length and chapter starts, which
-identify the feature and pair it with its raw source; for a completed
-folder's videos, each subtitle track's flags and events, which tell a full
-track wrongly forced from a forced-only one, and the video stream's MD5,
-which finds two copies of one title; and for a raw folder holding a disc's
-structure, the disc's content hash, its identity, and for a Blu-ray backup
-each playlist's play items and predicted transcode length, which pair a
-transcode with its playlist and find its TheDiscDB label. Each new rule
-that reads more adds a field here, and the case that needs it captures it.
+It holds only what a rule reads, each for the rule named:
+
+- each file's size and modification time, for a plan's basis;
+- a video's length and chapter starts, to identify the feature and pair it
+  with its raw source;
+- for a completed folder's videos, each subtitle track's flags and events, to
+  tell a full track wrongly forced from a forced-only one;
+- for those videos too, the video stream's MD5, to find two copies of one
+  title;
+- for a raw folder holding a disc's structure, the disc's content hash, which
+  identifies it;
+- for a Blu-ray backup, each playlist's play items and predicted transcode
+  length, to pair a transcode with its playlist and find its TheDiscDB label.
+
+Each new rule that reads more adds a field here, and the case that needs it
+captures it.
 """
 
 from pathlib import PurePosixPath

@@ -130,10 +130,9 @@ class Reply:
 
 
 def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
-    """Each entry's label, by its source, where every release record
-    labelling it gives the same name, type, and length; a disagreement
-    leaves it out, and reelbarrow's naming gives that extra its fallback
-    name."""
+    """Each entry's label, by its source, where every release record that
+    labels it agrees on its name, type, and length. A disagreement leaves the
+    entry out, and reelbarrow's naming gives that extra its fallback name."""
     labels: dict[str, set[Label]] = {}
     for record in found:
         for entry in record.entries:

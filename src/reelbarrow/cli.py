@@ -154,7 +154,8 @@ def _missing(*names: str) -> int:
 @dataclass(frozen=True)
 class Planned:
     """One manifest planned: the plan, what it was made from, and the TMDB
-    client that recorded its replies, which filing's sidecars ask again."""
+    client that recorded its replies. Filing's sidecars ask that client
+    again."""
 
     job: "Manifest"
     analysis: "Analysis"
@@ -184,13 +185,15 @@ def _planned(
     thediscdb: "TheDiscDb",
     path: Path | None,
 ) -> "Iterator[Planned | Unplanned | Running]":
-    """Each manifest at `path`, or in the manifest folder, gathered and
-    planned: its files measured, TheDiscDB asked about its disc, and the
-    planner run on those. A job still running is left until it ends. A
-    manifest that can't be read, or a service that doesn't answer, leaves
-    that one unplanned and the rest planned: what a plan is made from is
-    never a guess. `tmdb` makes each its own client, so what one records is
-    its own replies."""
+    """Gather and plan each manifest at `path` (by default, every one in the
+    manifest folder). Gathering measures the manifest's files and asks
+    TheDiscDB about its disc; the planner then runs on those.
+
+    A job still running is left until it ends. A manifest that can't be read
+    is left unplanned, as is one whose service doesn't answer: what a plan is
+    made from is never a guess. The other manifests are planned regardless.
+    `tmdb` makes a client for each manifest, so what one records is its own
+    replies."""
     from pydantic import ValidationError
 
     from reelbarrow import intake, plan

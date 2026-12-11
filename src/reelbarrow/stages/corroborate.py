@@ -1,13 +1,17 @@
 """Corroborate: every role against its TheDiscDB label, both ways.
 
 TheDiscDB's labels are a second, independent account of what each disc title
-is (*Confidence*). Where they agree with classify, that is a passing check;
-where they don't, the plan goes to review: the feature it calls something
-other than `MainMovie`, or an extra it calls `MainMovie` or `Episode`, which
-may be a second film (case 6) or another version of the feature, as Dredd's
-*Dredd (3D)* beside *Dredd* (Will, 2026-12-03: *"Yes, that's a conflict and
-should be reviewed."*). Its release records' film is held against TMDB's, as
-the disc identified as another film is case 7.
+is (*Confidence*). Where they agree with classify, that is a passing check.
+The plan goes to review where they don't:
+
+- the feature, where TheDiscDB labels it something other than `MainMovie`;
+- an extra, where TheDiscDB labels it `MainMovie` or `Episode`. That may be a
+  second film (case 6) or another version of the feature, as Dredd's *Dredd
+  (3D)* is beside *Dredd* (Will, 2026-12-03: *"Yes, that's a conflict and
+  should be reviewed."*).
+
+The release records' film is also held against TMDB's: a disc identified as
+another film is case 7.
 
 A copy without a label has nothing to corroborate it, and isn't checked: a
 disc TheDiscDB doesn't know is an answer, which gives no labels.

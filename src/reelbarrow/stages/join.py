@@ -49,16 +49,18 @@ HANDBRAKE_LAST_CHAPTER = 1.5
 # playlist (*Confidence*): within two frames on 22 transcodes (E35).
 BLURAY_PAIRING_TOLERANCE = 0.15
 # An entry matching a disc title by number is its label only where its length
-# agrees too: on our 47 Blu-rays TheDiscDB knows, every playlist entry that
-# didn't, 20 of 219, labelled something other than what plays, a menu loop's
-# one pass, a play-all's parts, a feature 13 minutes shorter (*Extras*, in the
-# design). TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's
-# 00452.mpls plays 867.909 s and is 0:14:27 there. So a disc title agrees when
-# its length, cut the same way, is within a second.
+# agrees too (*Extras*, in the design). On our 47 Blu-rays TheDiscDB knows, 20
+# of 219 playlist entries didn't agree. Each one labelled something other than
+# what plays: a menu loop's one pass, a play-all's parts, or a feature 13
+# minutes shorter.
+# TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's 00452.mpls
+# plays 867.909 s and is 0:14:27 there. So a disc title agrees when its length,
+# cut the same way, is within a second.
 LABEL_LENGTH_TOLERANCE = 1
 # What a Blu-ray backup's folder holds at its top (*What a raw folder holds*):
-# the disc's structure, the AACS data MakeMKV moved aside, and the raw copy's
-# record from before the manifest held it, which `disc.json` supersedes.
+# the disc's structure, the AACS data MakeMKV moved aside, and the stamp. The
+# stamp is the raw copy's record from before the manifest held it, and
+# `disc.json` supersedes it.
 BACKUP_FOLDERS = frozenset({"BDMV", "CERTIFICATE", "MAKEMKV"})
 STAMP = "arm-job.json"
 
@@ -575,8 +577,8 @@ def _labelled(copies: list[Copy], labels: dict[str, Label]) -> list[Copy]:
 
 def _whole_clip(playlist: Playlist) -> str | None:
     """The one clip a playlist plays, where it plays all of it and nothing
-    else: TheDiscDB lists many an extra by its clip, and a playlist playing
-    part of that clip, as a menu loop does, isn't that extra."""
+    else. TheDiscDB lists many an extra by its clip. A playlist playing only
+    part of that clip (as a menu loop does) isn't that extra."""
     if len(playlist.items) == 1 and playlist.items[0].whole:
         return playlist.items[0].clip
     return None
@@ -596,10 +598,14 @@ def _twins(playlist: Playlist, playlists: list[Playlist]) -> tuple[str, ...]:
 
 
 def _listed(title: DiscTitle, labels: dict[str, Label]) -> tuple[str, Label] | None:
-    """The entry listing a disc title by number, and its label: a DVD title
-    by its number; a Blu-ray playlist by its own entry or, where it has none,
-    a twin's, where they agree, else by the one clip it plays whole. MakeMKV's
-    numbering is no entry of TheDiscDB's."""
+    """The entry listing a disc title by number, and its label.
+
+    - A DVD title is listed by its number.
+    - A Blu-ray playlist is listed by its own entry. Where it has none, its
+      twins' entries list it if they agree. Failing those, the one clip it
+      plays whole lists it.
+    - MakeMKV's numbering is no entry of TheDiscDB's.
+    """
     match title:
         case DvdTitle(number=number):
             # TheDiscDB numbers a DVD's titles `01`, `02`.

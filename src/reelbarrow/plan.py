@@ -1,17 +1,22 @@
 """The planner: one manifest's unit of work, through its stages, to a plan.
 
-Steps 3-6 of *The service* in the design, built as far as a film whose
-copies are its feature and its extras, whose raw copy is their MKVs or the
-disc's Blu-ray backup, and a failed job that left no file, whose empty
-folders are leftovers. Everything else plans for review, with the checks
-that say why, so no case the rules don't yet cover can file itself.
+Steps 3-6 of *The service* in the design. They are built as far as two
+cases:
+
+- a film whose copies are its feature and its extras, its raw copy their
+  MKVs or the disc's Blu-ray backup;
+- a failed job that left no file, whose empty folders are leftovers.
+
+Everything else plans for review, with the checks that say why, so no case
+the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*): join,
 identify, classify, corroborate, name, lay out, and gate. This runs them in
-order, each given what it reads, and gathers their checks into the plan. The
-planner reads the manifest, its analysis (`reelbarrow.analyse`), TheDiscDB's
-reply for the disc, and the library, and measures nothing itself, so a
-fixture plans exactly as the share does.
+order, gives each what it reads, and gathers their checks into the plan.
+
+The planner reads the manifest, its analysis (`reelbarrow.analyse`),
+TheDiscDB's reply for the disc, and the library. It measures nothing
+itself, so a fixture plans exactly as the share does.
 """
 
 import hashlib
@@ -65,15 +70,17 @@ def plan(
     movies: str = "movies",
     thediscdb: Reply | None = None,
 ) -> Plan:
-    """Plan one manifest's unit of work: run the stages in order on its
-    manifest, its analysis, and TheDiscDB's reply for its disc, and gather
-    their checks, the operations, and what the plan was made from into a
-    plan, gated automatic only where every check passed.
+    """Plan one manifest's unit of work.
 
-    It stops at the first stage that has nothing to hand on, so a plan
+    The stages run in order on the manifest, its analysis, and TheDiscDB's
+    reply for its disc. The plan gathers their checks, their operations, and
+    what it was made from. It is gated automatic only where every check
+    passed.
+
+    Planning stops at the first stage that has nothing to hand on, so a plan
     holds operations only where every stage made its part. `thediscdb` is
-    None where the gatherer didn't ask, which a disc with a content hash
-    goes to review for."""
+    None where the gatherer didn't ask; a disc with a content hash goes to
+    review for that."""
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
@@ -133,9 +140,14 @@ def plan(
 
 def _basis(sha256: str, found: Joined, written: Sequence[PathState] = ()) -> Basis:
     """What a plan was made from, which the executor compares before it
-    changes anything: the manifest, every path join read, TheDiscDB's reply,
-    and every library path lay out writes, renames onto, or deletes, which
-    only a plan that reached lay out has."""
+    changes anything:
+
+    - the manifest;
+    - every path join read;
+    - TheDiscDB's reply;
+    - every library path lay out writes, renames onto, or deletes (only a
+      plan that reached lay out has these).
+    """
     return Basis(
         manifest_sha256=sha256,
         paths=[*found.paths, *written],
