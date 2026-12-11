@@ -3,9 +3,9 @@
 ## Opening prompt
 
 > Add `reelbarrow replay`, which plans recorded cases again on the current
-> code and reports what changed. Give every plan that changes the share a
-> record, including one that only deletes. Let `REELBARROW_RECORD_DIR` keep
-> a copy of every plan's case. Then capture the dry run's corpus before
+> code and reports what changed. Add `REELBARROW_RECORD_DIR`, which, when
+> set, keeps every plan's case and every deletion's record. Then capture
+> the dry run's corpus before
 > automatic-filing starts emptying `import/`. Read `todos/replay.md`, then
 > *Testing* and *The service* (the filing's record) and *The manifest* in
 > `docs/design.md`. Agree the report's format and the case file's shape
@@ -30,18 +30,16 @@ What is lost is narrower than the whole corpus:
   superseded-sources' deletions later) write no record today, so nothing
   of their case survives. These are the gap.
 
-Four things keep the corpus:
+Three things keep the corpus:
 
 1. **A held snapshot of the share as it was before filing** (taken
    2026-12-11, and described under *Testing*, layer 3, in the design). It
    keeps the media for a rule that needs a measurement nobody has taken
    yet. It is the expensive route: the snapshot has to be cloned and
    mounted, and the analysis run again.
-2. **A record for every plan that changes the share**, written where the
-   share keeps it.
-3. **`REELBARROW_RECORD_DIR`**, optional, which keeps a case for every plan
-   made, in dry run too.
-4. **`reelbarrow replay`**, which plans recorded cases again on today's
+2. **`REELBARROW_RECORD_DIR`**, optional, which keeps a case for every plan
+   made (in dry run too) and a record for every deletion carried out.
+3. **`reelbarrow replay`**, which plans recorded cases again on today's
    code and reports the differences.
 
 ### reelbarrow stays a command
@@ -52,18 +50,30 @@ the feel of a "service" with an explicit data directory. And then maybe we
 could provide an environment variable option that writes these to an
 explicit, fixed folder."*
 
-So nothing here needs a data directory or the inbox. Records go on the
-share, beside what they describe, and the share's snapshots keep them.
+So nothing here needs a data directory or the inbox.
 `REELBARROW_RECORD_DIR` is the one fixed folder, and only when it is set.
 `data_dir` stays the service's (`reelbarrow serve` and plan-inbox's
 SQLite), and no plain command touches it.
 
-This replaces an earlier draft of this spec in which plan-inbox stored
-every plan's case and replay read the inbox. A filing record can't replace
-that store, since review, hold, and delete-only plans write none. But
-storing cases in the inbox would have made the corpus depend on the
-service. The record beside the manifest and the record folder cover the
-same ground with no service.
+Two earlier drafts of this spec were dropped:
+
+- **plan-inbox storing every plan's case**, with replay reading the inbox.
+  A filing record can't replace that store, since review, hold, and
+  delete-only plans write none. But it made the corpus depend on the
+  service.
+- **A delete-only plan's record written beside its manifest.** It would
+  have made reelbarrow a second writer in the exporter's directory, and
+  overturned Will's 2026-12-08 rule that such a plan's report is its
+  account. With the record folder, a deletion leaves a file only where
+  one was asked for (Will, 2026-12-11).
+
+The record can't sit beside the source files in `import/` either (Will
+asked, 2026-12-11). A delete-only plan deletes exactly those, so a record
+there is either deleted with them or blocks the deletion. A record in an
+empty folder makes `rmdir` refuse, and a failed job's folders are
+leftovers only while they hold no file. A record in the folder above sits
+among ARM's job folders, which superseded-sources and the backlog scan as
+sources.
 
 ## What a case holds
 
@@ -99,67 +109,58 @@ shape serves the record, the record folder, and a fixture folder.
 
 ## Where records go
 
-One rule, by what the plan does:
+By what the plan does, and whether `REELBARROW_RECORD_DIR` is set:
 
-| the plan | its record |
-|---|---|
-| files into the library | in the disc's folder, beside `disc.json`, as now |
-| deletes and files nothing | beside its manifest: `filing-<source>-<id>.json` in the manifest's folder |
-| does nothing | none |
+| the plan | unset | set |
+|---|---|---|
+| files into the library | its record in the disc's folder, beside `disc.json`, as now | the same, and a copy in the record folder |
+| deletes and files nothing | its report on stdout, and no file, as now | its record in the record folder |
+| does nothing | nothing | nothing |
+| any plan made, by `plan` or `file`, in dry run too | nothing | its case in the record folder |
 
-**Beside the manifest, not beside the sources.** Will asked (2026-12-11)
-whether the record could sit with the source files in `import/`. A
-delete-only plan deletes exactly those, so a record there is either
-deleted with them or blocks the deletion. A record in an empty folder
-makes `rmdir` refuse, and a failed job's folders are leftovers only while
-they hold no file. A record in the folder above sits among ARM's job
-folders, which superseded-sources and the backlog scan as sources. The
-manifest outlives the files it describes, so its folder is the place that
-outlives a deletion.
-
-The manifest's folder is the exporter's, and this makes reelbarrow a second
-writer there. It writes only `filing-*.json`, which neither reader lists:
-intake reads `manifest-*.json`, and the exporter lists
-`manifest-arm-*.json` and never deletes. The design's rule that the service
-never moves or marks a manifest still holds, because the manifest itself is
-untouched.
-
-The record goes through `Writer`, so dry run refuses it, as it refuses the
-deletion it records. A record is never rewritten. A later run that finds
-the folders already gone plans nothing to do, and leaves the first record
-alone.
-
-A manifest outside the video root (a copy on a laptop, say) has nowhere on
-the share for its record. A delete-only plan from one is not carried out,
-as a plan with no place for its record isn't today. A backlog folder has
-no manifest at all, and where its record goes is the backlog spec's to
-decide.
-
-The design's *a failed job's folders are leftovers* row says such a plan
-*"writes no filing record: its report is the account"* (Will, 2026-12-08).
-Will, 2026-12-11, chose a record beside the manifest instead, so that the
-case survives the deletion. The row and the plan's `record` field change
-to match.
+Setting the variable is the one way to keep a deletion's record (Will,
+2026-12-11: *"Let's make setting that the one-way that enables deletions
+capture."*). A filing's record in the disc's folder is part of the
+library and doesn't depend on it.
 
 ## The record folder
 
-`REELBARROW_RECORD_DIR`, unset by default. When set, every plan that
-`plan` or `file` makes writes its case there, in dry run too, whatever its
-gate. A carried-out plan writes its record there too, as a copy of the one
-on the share.
+`REELBARROW_RECORD_DIR`, unset by default.
 
 - **Outside the video root**, refused at startup otherwise. Then it is
   writable in dry run, and the write guard needs only one more exception
   that lands off the share, the kind the exporter already is.
-- **One file per distinct case**:
+- **A case file per distinct case**:
   `<source>-<id>/case-<sha256 of the case>.json`. Planning the same inputs
   again writes nothing. A changed manifest, analysis, or reply writes a new
-  file beside the old, so the folder keeps each job's history.
-- **The plan it was given** is kept with the case, with the version that
-  made it, so replay has something to compare with.
-- In the cluster it points at the `/data` volume the deployment already
-  mounts, so the dry run's plans pile up as the corpus. Run from a laptop
-  with it unset, reelbarrow writes only what it files.
+  file beside the old, so the folder keeps each job's history. The plan it
+  was given is kept with the case, with the version that made it, so
+  replay has something to compare with.
+- **A record per carried-out plan**:
+  `<source>-<id>/filing-<started>.json`, the filing record's shape. A
+  deletion's has no place in the library, so this is its one copy. A
+  record is never rewritten. A later run that finds the folders already
+  gone plans nothing to do and writes no record.
+- **In the cluster it is `/data/records`**, on the `/data` volume the
+  deployment already mounts (Will, 2026-12-11). Run from a laptop with it
+  unset, reelbarrow writes only what it files.
+- **Its size is no concern.** The largest analysis among the fixtures is
+  0.6 MB, a Blu-ray with 92 playlists, so a pass over all 116 manifests
+  writes well under 100 MB at worst, and a pass with nothing changed
+  writes nothing. The volume is 5 GiB.
+
+**Not forgetting to set it** (Will, 2026-12-11, asking for both):
+
+- **The report says so.** When `reelbarrow file` carries out a deletion
+  with the variable unset, its report ends with a line naming it, for
+  example `deleted 3 folders; no record kept (REELBARROW_RECORD_DIR
+  unset)`. In dry run, where nothing is deleted, the line says what
+  would be lost.
+- **The switch sets it.** automatic-filing's commit that sets
+  `REELBARROW_DRY_RUN` to `"false"` sets `REELBARROW_RECORD_DIR` to
+  `/data/records` too, so no live deletion runs without it. Setting it
+  earlier, in dry run, starts the corpus sooner and changes nothing on the
+  share.
 
 The case file's shape, agreed with Will before it is built. A draft:
 
@@ -273,18 +274,22 @@ there.
 
 - The deployment repository's backups documentation names the held
   snapshot and why it is held, so a cleanup there doesn't release it.
-- reelbarrow's Deployment sets `REELBARROW_RECORD_DIR` to a folder on its
-  `/data` volume. That volume is in a namespace with a K8up Schedule, so
-  restic backs it up; whether its snapshots hold anything yet is unchecked.
+- reelbarrow's Deployment sets `REELBARROW_RECORD_DIR` to `/data/records`,
+  no later than the commit that turns dry run off. The volume,
+  `reelbarrow-pvc`, is in the `apps` namespace, which has a K8up
+  Schedule, so restic backs it up. That was read from the manifests;
+  whether restic's snapshots hold it is unchecked, and is checked before
+  the switch, since a deletion's record has no other copy.
 
 ## Done when
 
 - A case carries `library`, and a test plans a record written by the
   executor against that library to the plan carried out, with the library
   holding a folder its check matches.
-- A failed job's empty folders, deleted live, leave
-  `filing-<source>-<id>.json` beside its manifest on the share, and the
-  manifest and the exporter's next pass are unaffected.
+- A failed job's empty folders, deleted live with `REELBARROW_RECORD_DIR`
+  set, leave their record in `/data/records`, and nothing new on the
+  share. Deleted with it unset, in a test, they leave no file, and the
+  report's last line says no record was kept.
 - With `REELBARROW_RECORD_DIR` set, a `reelbarrow plan` run in dry run
   writes one case per manifest, and a second run with nothing changed
   writes none.
@@ -299,7 +304,6 @@ there.
 - `tests/test_write_guard.py` passes. Replay writes nothing under the video
   root, and the record folder is refused inside it.
 - The design says what this makes true, in the pull request that builds
-  it: *The manifest* allows a `filing-*.json` beside a manifest and still
-  forbids moving or marking the manifest, the *a failed job's folders are
-  leftovers* row says where its record goes, *The service* lists the
+  it: the *a failed job's folders are leftovers* row says its record goes
+  to the record folder when one is set, *The service* describes the
   record folder, and *Testing* names `reelbarrow replay`.
