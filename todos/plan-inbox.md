@@ -36,7 +36,9 @@ plans from.
   size and modification time of everything the plan reads and of every library
   path it would change, absent ones included. Analysis results are cached
   against the same size and time, so a rescan with nothing changed reads no
-  media.
+  media. Without the cache, one pass over every manifest took about 45
+  minutes on 2026-12-11 (E58), most of it taking video MD5s and counting
+  subtitle events, which read every byte of each transcode.
 - **A filed unit's manifest changing** goes to review, not to a fresh plan
   (*The manifest*). The share says which units are filed: the filing record
   in the disc's folder, named for the manifest's `source` and `id`.
