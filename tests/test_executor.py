@@ -1,5 +1,6 @@
-"""The executor, carrying out job 34's plan on a synthetic share built from its
-fixture (`cases.Case.build`), live and in dry run.
+"""The executor, carrying out a DVD film's plan on a synthetic share built
+from its fixture, `dvd-film-raw-unrecorded` (`cases.Case.build`), live and in
+dry run.
 
 The fixtures table's row: *Monte Carlo or Bust! (1969) {tmdb-38792}*, film
 only, its sidecars, `raw/` holding the disc's folder with `disc.json` and the

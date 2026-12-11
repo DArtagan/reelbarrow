@@ -47,8 +47,8 @@ def test_every_case_in_the_docstring_has_a_fixture():
 
 
 def test_a_failed_jobs_empty_folder_is_deleted_automatically():
-    """Job 15, one of The Hallelujah Trail's three failed rips beside job
-    18: its folder, empty, goes, and TMDB isn't asked."""
+    """A failed rip whose folder is empty: the folder goes, and TMDB isn't
+    asked."""
     case = cases.load(EMPTY)
     assert case.tmdb_replies == {}
 
@@ -96,8 +96,8 @@ def test_a_folder_under_an_empty_one_goes_first():
 
 
 def test_a_failed_job_whose_raw_mkv_survived_is_not_a_leftover():
-    """Job 31, Field of Dreams: MakeMKV wrote its 6,336 s MKV before the job
-    failed. It plans as a job with files does, for review on its state."""
+    """MakeMKV wrote the raw MKV before the job failed. It plans as a job
+    with files does, for review on its state."""
     made = planned(cases.load("dvd-failed-rip-raw-kept"))
     assert made.gate is Gate.REVIEW
     assert not any(isinstance(op, DeleteFolder) for op in made.operations)
@@ -107,8 +107,8 @@ def test_a_failed_job_whose_raw_mkv_survived_is_not_a_leftover():
 
 
 def test_a_failed_jobs_folder_a_later_job_filled_is_left_alone():
-    """Job 38's folder holds job 50's six episodes, written after job 38
-    failed. A file in it means the job isn't a leftover."""
+    """The failed job's folder holds a later job's transcodes, written
+    after it failed. A file in it means the job isn't a leftover."""
     made = planned(cases.load("failed-rip-folder-reused"))
     assert made.gate is Gate.REVIEW
     assert not any(isinstance(op, DeleteFolder) for op in made.operations)

@@ -7,7 +7,7 @@ folders are leftovers. Everything else plans for review, with the checks
 that say why, so no case the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*): join,
-identify, classify, corroborate, name, lay out and gate. This runs them in
+identify, classify, corroborate, name, lay out, and gate. This runs them in
 order, each given what it reads, and gathers their checks into the plan. The
 planner reads the manifest, its analysis (`reelbarrow.analyse`), TheDiscDB's
 reply for the disc, and the library, and measures nothing itself, so a
@@ -16,7 +16,7 @@ fixture plans exactly as the share does.
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Sequence
 
 from reelbarrow.analyse import Analysis
 
@@ -32,6 +32,7 @@ from reelbarrow.model import (
     Edit,
     MakeFolder,
     Operation,
+    PathState,
     Plan,
     Rename,
     Rule,
@@ -41,9 +42,10 @@ from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
-from reelbarrow.stages.join import join, nothing_to_file
+from reelbarrow.stages.join import Joined, join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 from reelbarrow.stages.name import name
+from reelbarrow.thediscdb import Reply
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -61,12 +63,17 @@ def plan(
     tmdb: Tmdb,
     library: Library,
     movies: str = "movies",
-    thediscdb: Mapping[str, dict] | None = None,
+    thediscdb: Reply | None = None,
 ) -> Plan:
-    """`thediscdb` is TheDiscDB's reply for the disc, by content hash, as
-    the gatherer asked it before planning (`stages.join.content_hash` says
-    which); a disc with a content hash TheDiscDB wasn't asked about goes to
-    review."""
+    """Plan one manifest's unit of work: run the stages in order on its
+    manifest, its analysis, and TheDiscDB's reply for its disc, and gather
+    their checks, the operations, and what the plan was made from into a
+    plan, gated automatic only where every check passed.
+
+    It stops at the first stage that has nothing to hand on, so a plan
+    holds operations only where every stage made its part. `thediscdb` is
+    None where the gatherer didn't ask, which a disc with a content hash
+    goes to review for."""
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
@@ -81,25 +88,28 @@ def plan(
             basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
         )
 
-    checks: list[Check] = []
-    joined = join(job, analysis, thediscdb or {})
-    checks += joined.checks
+    joined = join(job, analysis, thediscdb)
     found = joined.value
-    basis = Basis(manifest_sha256=sha256, paths=list(found.paths))
-    if found.thediscdb:
-        basis = basis.model_copy(update={"thediscdb": found.thediscdb})
+    checks = list(joined.checks)
+
+    def stopped() -> Plan:
+        """The plan where a stage has nothing to hand on: its checks, no
+        operations, and the paths join read."""
+        return assemble(
+            job, checks, operations=[], record=None, basis=_basis(sha256, found)
+        )
 
     identified = identify(job.identity, tmdb)
     checks += identified.checks
     work = identified.value
     if work is None:
-        return assemble(job, checks, operations=[], record=None, basis=basis)
+        return stopped()
 
     titles_compared = job.raw is not None and bool(job.raw.titles_compared)
     classified = classify(found.copies, work.movie, titles_compared)
     checks += classified.checks
     if not classified.value:
-        return assemble(job, checks, operations=[], record=None, basis=basis)
+        return stopped()
 
     corroborated = corroborate(classified.value, work.movie, found.records)
     checks += corroborated.checks
@@ -108,17 +118,28 @@ def plan(
     named = name(corroborated.value, work.movie, volume_label)
     checks += named.checks
     if named.value is None:
-        return assemble(job, checks, operations=[], record=None, basis=basis)
+        return stopped()
 
     laid = lay_out(job, work.movie, named.value, found, sha256, library, movies)
     checks += laid.checks
-    basis = basis.model_copy(update={"paths": basis.paths + laid.value.paths})
     return assemble(
         job,
         checks,
         operations=laid.value.operations,
         record=laid.value.record,
-        basis=basis,
+        basis=_basis(sha256, found, written=laid.value.paths),
+    )
+
+
+def _basis(sha256: str, found: Joined, written: Sequence[PathState] = ()) -> Basis:
+    """What a plan was made from, which the executor compares before it
+    changes anything: the manifest, every path join read, TheDiscDB's reply,
+    and every library path lay out writes, renames onto, or deletes, which
+    only a plan that reached lay out has."""
+    return Basis(
+        manifest_sha256=sha256,
+        paths=[*found.paths, *written],
+        thediscdb={} if found.thediscdb is None else found.thediscdb.to_json(),
     )
 
 

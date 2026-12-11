@@ -26,7 +26,7 @@ _ENTRY_MARK = 1
 # end (libhb/bd.c, 1.10 and 1.11).
 HANDBRAKE_CHAPTER_MARGIN = 1.5
 # Where a .clpi's ClipInfo records its source packet count: the 4-byte
-# number_of_source_packets, after the header, ClipInfo's length and its
+# number_of_source_packets, after the header, ClipInfo's length, and its
 # fields before (ARM's patch reads it at the same offset).
 _PACKETS_AT = 56
 # An EP_map entry's stream type for video.
@@ -136,7 +136,7 @@ class Backup:
     def plays_whole(self, item: Segment) -> bool:
         """Whether a play item plays its clip from its first frame to its last.
 
-        To the tick: on four of our backups (jobs 78, 79, 80 and 83), 4,598
+        To the tick: on four of our backups (jobs 78, 79, 80, and 83), 4,598
         of 5,043 play items play their clip's span exactly, 145 stop one frame
         short, which are menu transitions, and 300 play part of it, as a menu
         loop does (the deployment repository's `arm-title-selection`)."""

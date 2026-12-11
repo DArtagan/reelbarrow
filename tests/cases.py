@@ -35,6 +35,7 @@ from pathlib import Path, PurePosixPath
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import PathState
+from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -51,6 +52,15 @@ class Case:
     @property
     def tmdb(self) -> Recorded:
         return Recorded(self.tmdb_replies)
+
+    @property
+    def thediscdb(self) -> Reply | None:
+        """TheDiscDB's reply, as the gatherer gives it; None where the case
+        has none, its disc having no content hash."""
+        if not self.thediscdb_replies:
+            return None
+        ((content_hash, body),) = self.thediscdb_replies.items()
+        return Reply(content_hash, body)
 
     def build(self, root: Path) -> None:
         """The job's folders and files under a share's root, as the analysis

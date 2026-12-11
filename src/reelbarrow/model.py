@@ -77,35 +77,57 @@ class Role(StrEnum):
     EXTRA = "extra"
 
 
+# A disc title, by what is known of it: the disc's own number where known, a
+# DVD's title or a Blu-ray's playlist, else only the MKV MakeMKV made of it.
+# Exactly one: each is its own type, and a rule that differs by kind matches
+# on them. Each one's `name` is its numbering, as an extra's fallback name
+# ends in it.
+
+
 @dataclass(frozen=True)
-class DiscTitle:
-    """A disc title, by what is known of it.
-
-    Its number is the disc's own where known, `disc_title` or `playlist`, else
-    `extracted`, the MKV MakeMKV made of it. `seconds` is its length as
-    TheDiscDB counts it (a DVD's whole IFO seconds, or a Blu-ray playlist's),
-    and `whole_clip` the one clip a Blu-ray playlist plays, where it plays it
-    whole and nothing else: that clip's TheDiscDB entry is the playlist's.
-    """
-
-    disc_title: int | None = None
-    playlist: str | None = None
-    extracted: str | None = None
+class DvdTitle:
+    # The DVD's own title number, the one ARM's record calls `disc_title`.
+    number: int
+    # Its length as MakeMKV, and so TheDiscDB, counts it: each cell's whole
+    # seconds of the IFO's clock. None: not measured.
     seconds: float | None = None
+
+    @property
+    def name(self) -> str:
+        return f"disc_title_{self.number}"
+
+
+@dataclass(frozen=True)
+class BlurayPlaylist:
+    # Its file name in `BDMV/PLAYLIST/`: `00800.mpls`.
+    filename: str
+    seconds: float
+    # The other playlists that play exactly what it does, the same clips
+    # between the same times: one disc title by two numbers.
+    twins: tuple[str, ...] = ()
+    # The one clip it plays, where it plays it whole and nothing else, so
+    # that clip's TheDiscDB entry is its; None where it plays several clips,
+    # or part of one.
     whole_clip: str | None = None
 
     @property
-    def number(self) -> str:
-        """The disc title's number, named for its numbering."""
-        if self.disc_title is not None:
-            return f"disc_title_{self.disc_title}"
-        if self.playlist is not None:
-            return f"playlist_{PurePosixPath(self.playlist).stem}"
-        if self.extracted is not None:
-            # MakeMKV's `<its name for the disc>-<segment>_t<NN>`: the part
-            # after the last `-` is its numbering, and follows the label.
-            return PurePosixPath(self.extracted).stem.rsplit("-", 1)[-1]
-        raise ValueError("a disc title is known by its disc number or its MKV")
+    def name(self) -> str:
+        return f"playlist_{PurePosixPath(self.filename).stem}"
+
+
+@dataclass(frozen=True)
+class ExtractedTitle:
+    # The MKV MakeMKV made of it: `THE GREAT RACE-B2_t01.mkv`.
+    filename: str
+
+    @property
+    def name(self) -> str:
+        # MakeMKV's `<its name for the disc>-<segment>_t<NN>`: the part after
+        # the last `-` is its numbering, and follows the label.
+        return PurePosixPath(self.filename).stem.rsplit("-", 1)[-1]
+
+
+type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
 @dataclass(frozen=True)

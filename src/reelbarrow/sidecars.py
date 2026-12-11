@@ -7,7 +7,7 @@ rather than leaving a film filed without its sidecars and nothing to add them
 later. Rendering reads from TMDB and fanart.tv, and writes nothing.
 
 The formats are *Sidecars and embedded metadata*, in the design: Kodi's NFO,
-which Kodi, Jellyfin, Emby and tinyMediaManager all read, and artwork at Kodi's
+which Kodi, Jellyfin, Emby, and tinyMediaManager all read, and artwork at Kodi's
 names. An artwork that neither provider has is not written, and says so.
 """
 

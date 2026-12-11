@@ -39,7 +39,7 @@ worktree, in this order. The first two change nothing a plan says.
    reelbarrow's own types in a `model` module that imports nothing of
    reelbarrow's; `extras.py` importing `TargetTags` from `model`, not
    `plan.py`; and a test reading the planner's and its stages' imports,
-   refusing any of a client, a service interface or the executor. Moves
+   refusing any of a client, a service interface, or the executor. Moves
    only: every existing test passes unchanged but for its imports.
 2. **The stages and `Step`.** `plan.py` split into the stages job 34
    exercises (join, identify, classify, lay out, gate), each taking what it
@@ -70,8 +70,10 @@ worktree, in this order. The first two change nothing a plan says.
    That is fixed in the deployment repository's `arm-title-selection`
    (Will, 2026-12-08: *"We'll want to address the root of the "Play All"
    behavior in the `~/repositories/vulcanus-proxmox` repo."*), and job 79
-   was re-encoded under it on 2026-12-10: its fixture is that job, the
-   featurettes two files. reelbarrow builds neither splitting nor joining.
+   was re-encoded under it, finishing on 2026-12-10: its fixture is that
+   job, the play-all skipped for its two labelled featurettes, and every
+   extra TheDiscDB labels transcoded, eight in all (below).
+   reelbarrow builds neither splitting nor joining.
    A first re-encode found that ARM's short-title skip recorded its titles
    as played by kept titles, which nothing played, and the manifest's
    contract refused them; such a title's reason is now
@@ -104,7 +106,7 @@ worktree, in this order. The first two change nothing a plan says.
    `raw/The-Polar-Express` is a leftover, paired by structure,
    `analysis.bluray.Playlist.handbrake_duration` (E36), with its extras named
    by playlist (`LOGICAL_VOLUME_ID_playlist_00019.mkv`), TheDiscDB not
-   knowing the disc; job 24 itself; *The Rescuers* jobs 5, 7, 8 and 23
+   knowing the disc; job 24 itself; *The Rescuers* jobs 5, 7, 8, and 23
    beside job 27; Tweety job 33, byte-identical to job 22. Then the test
    that carries the table's manifests out on a synthetic tree in shuffled
    orders and finds the same library each time.

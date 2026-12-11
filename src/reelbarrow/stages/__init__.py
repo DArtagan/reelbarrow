@@ -1,5 +1,6 @@
 """The planner's stages (*The planner's structure*, in the design): join,
-identify, classify, lay out and gate, so far, each a module of its own.
+identify, classify, corroborate, name, lay out, and gate, each a module of
+its own.
 
 Each takes what it reads and returns a `model.Step`: its value and the
 checks it made. None asks anything of the network or writes anything;

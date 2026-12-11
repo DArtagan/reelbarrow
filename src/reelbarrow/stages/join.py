@@ -1,4 +1,4 @@
-"""Join: what a job's unit holds, as copies, its raw copy and its disc.
+"""Join: what a job's unit holds, as copies, its raw copy, and its disc.
 
 One `Copy` for each video the completed folder holds: the disc title it is a
 transcode of, its raw source where the raw copy is MKVs, and the TheDiscDB
@@ -17,17 +17,25 @@ no copy to make of it, and the folders it names are leftovers.
 """
 
 import math
-from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
+from typing import assert_never
 
 from reelbarrow import thediscdb
 from reelbarrow.analyse import Analysis, File, Folder, Playlist, RawFolder, Video
 from reelbarrow.intake import RawFound
 from reelbarrow.manifest import Disc, Manifest, RawForm, State, Title
-from reelbarrow.model import DiscTitle, PathState, Rule, Step
+from reelbarrow.model import (
+    BlurayPlaylist,
+    DiscTitle,
+    DvdTitle,
+    ExtractedTitle,
+    PathState,
+    Rule,
+    Step,
+)
 from reelbarrow.stages import Checks
-from reelbarrow.thediscdb import Label, ReleaseRecord
+from reelbarrow.thediscdb import Label, ReleaseRecord, Reply
 
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
@@ -143,10 +151,10 @@ class Joined:
     identity: DiscIdentity | Unidentified
     # Every path read, for the plan's basis.
     paths: list[PathState]
-    # TheDiscDB's release records of the disc, and its reply as recorded, by
-    # content hash: empty where it wasn't asked.
+    # TheDiscDB's release records of the disc, and its reply: None where it
+    # wasn't asked, the disc having no content hash.
     records: list[ReleaseRecord] = field(default_factory=list)
-    thediscdb: dict[str, dict] = field(default_factory=dict)
+    thediscdb: Reply | None = None
 
 
 @dataclass(frozen=True)
@@ -157,11 +165,9 @@ class Leftovers:
     paths: list[PathState]
 
 
-def join(
-    job: Manifest, analysis: Analysis, thediscdb_replies: Mapping[str, dict]
-) -> Step[Joined]:
-    """`thediscdb_replies` is TheDiscDB's reply for the disc's content hash,
-    by hash, as the gatherer asked it before planning."""
+def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]:
+    """`reply` is TheDiscDB's for the disc's content hash, as the gatherer
+    asked it before planning; None: not asked."""
     if (analysis.source, analysis.id) != (job.source, job.id):
         raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     check = Checks()
@@ -191,15 +197,16 @@ def join(
     copies, paired = _pair(job, raw, copies, check)
 
     records: list[ReleaseRecord] = []
-    asked: dict[str, dict] = {}
     content_hash = (
         identity.disc.thediscdb_content_hash
         if isinstance(identity, DiscIdentity)
         else None
     )
     if content_hash:
-        records, asked = _thediscdb(content_hash, thediscdb_replies, check)
-        copies = _labelled(copies, raw, thediscdb.agreed(records))
+        records = _thediscdb(content_hash, reply, check)
+        copies = _labelled(copies, thediscdb.agreed(records))
+    else:
+        reply = None
 
     paths: list[PathState] = []
     if completed is not None:
@@ -215,7 +222,7 @@ def join(
             identity=identity,
             paths=paths,
             records=records,
-            thediscdb=asked,
+            thediscdb=reply,
         ),
         check.checks,
     )
@@ -411,7 +418,7 @@ def _pair_mkvs(
         if len(matches) == 1 and sources[matches[0][0].path] == [copy.name]:
             ((mkv, detail),) = matches
             check(Rule.PAIRING, True, f"{mkv.name} is {copy.name}'s source: {detail}")
-            out.append(replace(copy, source=mkv, title=DiscTitle(extracted=mkv.name)))
+            out.append(replace(copy, source=mkv, title=ExtractedTitle(mkv.name)))
             continue
         paired_all = False
         if len(found) == 1 and not matches:
@@ -510,9 +517,10 @@ def _pair_playlists(
         out.append(
             replace(
                 copy,
-                title=DiscTitle(
-                    playlist=title.playlist,
+                title=BlurayPlaylist(
+                    filename=number,
                     seconds=playlist.duration,
+                    twins=_twins(playlist, raw.folder.disc.playlists),
                     whole_clip=_whole_clip(playlist),
                 ),
             )
@@ -526,22 +534,21 @@ def _pair_playlists(
 
 
 def _thediscdb(
-    content_hash: str, replies: Mapping[str, dict], check: Checks
-) -> tuple[list[ReleaseRecord], dict[str, dict]]:
+    content_hash: str, reply: Reply | None, check: Checks
+) -> list[ReleaseRecord]:
     """TheDiscDB's release records of the disc, from the reply the gatherer
-    recorded. Not asked is a question unanswered, never "unknown"."""
-    if content_hash not in replies:
+    was given. Not asked is a question unanswered, never "unknown"."""
+    if reply is None or reply.content_hash != content_hash:
         check(Rule.THEDISCDB, False, f"TheDiscDB wasn't asked about {content_hash}")
-        return [], {}
-    reply = replies[content_hash]
+        return []
     try:
-        records = thediscdb.records(reply)
+        records = reply.records()
     except (ValueError, KeyError, TypeError) as error:
         check(Rule.THEDISCDB, False, f"TheDiscDB's reply not understood: {error}")
-        return [], {content_hash: reply}
+        return []
     if not records:
         check(Rule.THEDISCDB, True, f"TheDiscDB doesn't know {content_hash}")
-        return [], {content_hash: reply}
+        return []
     labelled = len(thediscdb.agreed(records))
     films = sorted({f"{r.film!r} ({r.year})" for r in records})
     check(
@@ -551,25 +558,13 @@ def _thediscdb(
         f"{len(records)} release record{'' if len(records) == 1 else 's'}, "
         f"{labelled} entries labelled where they agree",
     )
-    return records, {content_hash: reply}
+    return records
 
 
-def _labelled(
-    copies: list[Copy], raw: RawCopy | None, labels: dict[str, Label]
-) -> list[Copy]:
-    if not labels:
-        return copies
-    playlists = (
-        raw.folder.disc.playlists
-        if raw is not None and raw.folder.disc is not None
-        else None
-    ) or []
+def _labelled(copies: list[Copy], labels: dict[str, Label]) -> list[Copy]:
     out = []
     for copy in copies:
-        if copy.title is None:
-            out.append(copy)
-            continue
-        found = label_for(copy.title, labels, twins(copy.title, playlists))
+        found = None if copy.title is None else label_for(copy.title, labels)
         out.append(
             copy
             if found is None
@@ -587,63 +582,58 @@ def _whole_clip(playlist: Playlist) -> str | None:
     return None
 
 
-def twins(title: DiscTitle, playlists: list[Playlist]) -> tuple[str, ...]:
-    """The other playlists that play exactly what a Blu-ray disc title does,
-    the same clips between the same times. They are one disc title where a
-    TheDiscDB label is matched (Will, 2026-12-07): job 79's `00800.mpls`
-    and `00612.mpls` are byte-identical, and TheDiscDB listed the one,
-    ARM's HandBrake transcoded the other, each the first of two by its own
-    order."""
-    if title.playlist is None:
-        return ()
-    by_name = {p.name.lower(): p for p in playlists}
-    own = by_name.get(title.playlist.lower())
-    if own is None:
-        return ()
+def _twins(playlist: Playlist, playlists: list[Playlist]) -> tuple[str, ...]:
+    """The other playlists that play exactly what one does, the same clips
+    between the same times. They are one disc title where a TheDiscDB label
+    is matched (Will, 2026-12-07): two such playlists on one disc are
+    byte-identical, and TheDiscDB can list the one while ARM's HandBrake
+    transcodes the other, each the first of two by its own order."""
     return tuple(
-        p.name.lower() for p in playlists if p is not own and p.items == own.items
+        other.name.lower()
+        for other in playlists
+        if other is not playlist and other.items == playlist.items
     )
 
 
-def _listed(
-    title: DiscTitle, labels: dict[str, Label], twins: tuple[str, ...]
-) -> tuple[str, Label] | None:
+def _listed(title: DiscTitle, labels: dict[str, Label]) -> tuple[str, Label] | None:
     """The entry listing a disc title by number, and its label: a DVD title
-    number; else a Blu-ray playlist, its own entry or, where it has none, a
-    playlist that plays the same, if they agree; else the one clip it plays
-    whole."""
-    if title.disc_title is not None:
-        # TheDiscDB numbers a DVD's titles `01`, `02`.
-        by_number = {int(s): (s, label) for s, label in labels.items() if s.isdigit()}
-        return by_number.get(title.disc_title)
-    if title.playlist is None:
-        return None
-    # The playlist's own entry first: a clip it plays may also be listed, as
-    # something else. A playlist playing several clips, or part of one, is
-    # none of them.
-    own = title.playlist.lower()
-    if own in labels:
-        return own, labels[own]
-    listed = {twin: labels[twin] for twin in twins if twin in labels}
-    if len(set(listed.values())) == 1:
-        twin = min(listed)
-        return twin, listed[twin]
-    if listed:
-        return None
-    if title.whole_clip is not None:
-        clip = f"{title.whole_clip}.m2ts".lower()
-        if clip in labels:
-            return clip, labels[clip]
-    return None
+    by its number; a Blu-ray playlist by its own entry or, where it has none,
+    a twin's, where they agree, else by the one clip it plays whole. MakeMKV's
+    numbering is no entry of TheDiscDB's."""
+    match title:
+        case DvdTitle(number=number):
+            # TheDiscDB numbers a DVD's titles `01`, `02`.
+            by_number = {
+                int(s): (s, label) for s, label in labels.items() if s.isdigit()
+            }
+            return by_number.get(number)
+        case BlurayPlaylist(filename=filename, twins=twins, whole_clip=clip):
+            # Its own entry first: a clip it plays may also be listed, as
+            # something else.
+            own = filename.lower()
+            if own in labels:
+                return own, labels[own]
+            listed = {twin: labels[twin] for twin in twins if twin in labels}
+            if listed:
+                if len(set(listed.values())) > 1:
+                    return None
+                twin = min(listed)
+                return twin, listed[twin]
+            entry = None if clip is None else f"{clip}.m2ts".lower()
+            if entry is not None and entry in labels:
+                return entry, labels[entry]
+            return None
+        case ExtractedTitle():
+            return None
+        case _:
+            assert_never(title)
 
 
-def label_for(
-    title: DiscTitle, labels: dict[str, Label], twins: tuple[str, ...] = ()
-) -> tuple[str, Label] | None:
+def label_for(title: DiscTitle, labels: dict[str, Label]) -> tuple[str, Label] | None:
     """The TheDiscDB entry, and its label, matching a disc title in number
     and in length (*Extras*, in the design)."""
-    found = _listed(title, labels, twins)
-    if found is None or title.seconds is None:
+    found = _listed(title, labels)
+    if found is None or isinstance(title, ExtractedTitle) or title.seconds is None:
         return None
     listed = found[1].duration.total_seconds()
     if abs(listed - math.floor(title.seconds)) > LABEL_LENGTH_TOLERANCE:

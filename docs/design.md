@@ -211,7 +211,7 @@ exactly why Will wants them.
 ### How FileBot was actually used in 2024
 
 `/data` on the filebot PVC holds `history.xml` (363 renames, last 2024-08-05),
-the `amc` task arguments and a shell history. Together they show:
+the `amc` task arguments, and a shell history. Together they show:
 
 - `amc` ran with `--def artwork=y clean=y ignore=raw`. Raw folders were moved
   into `<film>/raw` **by hand** afterwards (`mv Skyfall/ /video/movies/Skyfall\ (2012)\ \{tmdb-37724\}/raw`
@@ -270,7 +270,7 @@ manifest*).
 - **ARM copies an identity between jobs by volume label.** After its lookup,
   `job_dupe_check` (`main.py:116`) finds the successful jobs with the new job's
   volume label and, when there is exactly one, copies its `title`, `year`,
-  `video_type` and `hasnicetitle` over the lookup's, writing no `_auto` or
+  `video_type`, and `hasnicetitle` over the lookup's, writing no `_auto` or
   `_manual` column and leaving `imdb_id` as the lookup found it. Volume labels
   are shared by different discs (`Sherlock` is on five successful jobs), so a
   copied identity is as good as the volume label match. Jobs 23, 27 and 61 have one:
@@ -328,7 +328,7 @@ its raw folders are paired by structure and fingerprint. On a real job (104,
 
 Before the record, the patch wrote the same facts into each raw folder as
 `arm-job.json` (from job 76, and written afterwards for Blu-ray jobs 7, 8, 23,
-25 and 27, the early folders that hold the whole disc and are provably their
+25, and 27, the early folders that hold the whole disc and are provably their
 job's). The deployment moves those into the table once, so a job's record is
 in one place whenever it was ripped. A stamp still in a folder is superseded,
 and nothing reads it.
@@ -337,7 +337,7 @@ What a manifest's raw-copy fields mean:
 
 - **`raw.form`** is what the folder holds (*What a raw folder holds*):
   `bluray-backup`, `dvd-image` with its `image`, or `mkv-titles`.
-- **`raw.check`** is the backup's two checks, each `passed`, `failed` or
+- **`raw.check`** is the backup's two checks, each `passed`, `failed`, or
   `not_run`: `sizes`, every Blu-ray clip against its `.clpi` or a DVD image
   against its ISO 9660 volume size, and `hashes`, MakeMKV's check of each file
   against the disc's hashes as it copied. The copy is whole when both passed.
@@ -368,7 +368,7 @@ What a manifest's raw-copy fields mean:
   wrong on a bonus disc; the feature is decided here. Earlier jobs renamed it
   `<Name (Year)>.mkv`; which title that was is ARM's own record, the one
   HandBrake track it marked `main_feature`, and the record names that file
-  its transcode (jobs 25, 27, 78 and 79).
+  its transcode (jobs 25, 27, 78, and 79).
 - **A title with no transcode** says why in its `reason`:
   `played_by_kept_titles` for a title ARM chose not to transcode because titles
   it kept already play it, compared by what each plays from the disc (a Blu-ray
@@ -376,7 +376,7 @@ What a manifest's raw-copy fields mean:
   `not_extracted` for a DVD title MakeMKV listed and did not save; and
   `short_and_unlabelled` for a title under seven minutes on a disc TheDiscDB
   knows, which it labels as nothing to keep, not at all or as `Other` (its
-  menus, logos and region notices), so a menu loop or a stinger. Nothing
+  menus, logos, and region notices), so a menu loop or a stinger. Nothing
   plays a short, unlabelled title, and the manifest says nothing does. Such a
   title's absence is neither a failed transcode nor an incomplete copy.
 - **A whole**, a title that two or more disjoint others play between them,
@@ -479,7 +479,7 @@ Will asked for rough awareness only (2026-10-03); it is the next project.
   suffixed siblings, `Puccini_-_Manon_Lescaut` 49, `Dune` 9 — almost all empty.
 
 The design below is built so that the backlog is a *source*, not a special case:
-the same analysis, identity and filing, with no ARM manifest and a name supplied
+the same analysis, identity, and filing, with no ARM manifest and a name supplied
 by a person where ARM had none.
 
 ---
@@ -666,7 +666,7 @@ nothing on the share can recompute either id for it.
 
 | measured on the share, 2026-12-03 | |
 |---|---|
-| the 87 Blu-ray backups | 74 discs, exactly as the nav hash this replaced divided them: the 13 partial copies give their whole twins' hashes, joining the 0.4 GB `raw/The-Polar-Express` to the misnamed Mary-Kate folder, the partial Scott Pilgrim, X-Men and Downton Abbey copies to theirs; on all 74 whole backups every clip's `.clpi` agreed with its `.m2ts` |
+| the 87 Blu-ray backups | 74 discs, exactly as the nav hash this replaced divided them: the 13 partial copies give their whole twins' hashes, joining the 0.4 GB `raw/The-Polar-Express` to the misnamed Mary-Kate folder, the partial Scott Pilgrim, X-Men, and Downton Abbey copies to theirs; on all 74 whole backups every clip's `.clpi` agreed with its `.m2ts` |
 | 158 DVD images | 133 hashed. 5 list some IFOs and BUPs a few sectors longer in ISO 9660 than in UDF, whose sizes equal what each IFO records of itself, so UDF is read. 18 are Blu-ray images, UDF 2.50 alone, not read here; 2 begin with no file system. None of those 25 is in ARM's `raw/` |
 | in TheDiscDB | 42 of the 74 Blu-ray discs and 3 of the images; none of the fixtures table's discs |
 
@@ -886,7 +886,7 @@ asking again.
 
 **Stages take what they read.** Each declares its inputs, rather than
 taking all the evidence, so its signature says what it depends on and its
-test builds only that. Each returns a `Step`: its value, its checks and its
+test builds only that. Each returns a `Step`: its value, its checks, and its
 needs.
 
 ```python
@@ -906,7 +906,7 @@ gate(checks, needs)                   -> Gate
 | identify | each `Work` a disc holds: a film, a series, a second film (case 6), each through TMDB |
 | classify | one `Role` for each copy, by rules in order, each a pure function claiming copies; two rules claiming one copy is a conflict, and a copy none claims is `Unresolved`, never an extra by default |
 | corroborate | every role against its TheDiscDB label, both ways: the feature it labels other than `MainMovie`, or an extra it labels `MainMovie` or `Episode`, goes to review, and the label is dropped; agreement is a passing check. Its release records' film is held against TMDB's |
-| choose | for each work, the best of its copies from this job, other jobs and the library (*Confidence*, best copy, which raw survives); the rest are leftovers |
+| choose | for each work, the best of its copies from this job, other jobs, and the library (*Confidence*, best copy, which raw survives); the rest are leftovers |
 | name | each kept copy's target and edit, one namer for each role: the film's name, `reelbarrow.extras` for an extra, the editions naming, the second film's folder |
 | lay out | the operations, in the executor's order |
 | gate | automatic, review, or hold, from every check and any need left |
@@ -990,7 +990,7 @@ flowchart TB
   when one is no longer used, so the exception only shrinks.
 - **Each outside service has an interface** (a small `Protocol`) **and two
   implementations**: a client that calls it, and a recording that replays
-  its replies, as `Tmdb`, `TheDiscDb`, `Library` and fanart.tv have
+  its replies, as `Tmdb`, `TheDiscDb`, `Library`, and fanart.tv have
   already; the analysis tools become one too, `Measure`. Only the gatherer
   uses them.
 
@@ -1046,7 +1046,7 @@ was named by. A disc with a content hash and no reply given goes to review
 `reelbarrow plan` reports TheDiscDB failing, as it does TMDB, and plans
 nothing for that unit.
 
-**A unit's states**, which the inbox, the executor and the review UI share:
+**A unit's states**, which the inbox, the executor, and the review UI share:
 
 ```mermaid
 stateDiagram-v2
@@ -1292,7 +1292,7 @@ manifest for every job in the database.
 
 ### The service
 
-Python (ffmpeg, chromaprint and Whisper bindings all live there, as do ARM and
+Python (ffmpeg, chromaprint, and Whisper bindings all live there, as do ARM and
 beets), a server-rendered web UI (FastAPI + HTMX — phone-first, no SPA build),
 SQLite for job state, one worker process. The library's history isn't kept
 there: what was filed, and how, is recorded in the library. This repository's CI
@@ -1328,7 +1328,7 @@ The pipeline, per ARM job (and later per backlog folder):
 3. **Classify titles**: feature, episode, play-all, extra, exact duplicate, other
    cut of the same work, other work. Pair each transcode with its raw source by
    the manifest's `titles` where it has them, otherwise by fingerprint. Where
-   its titles were compared, their `parts`, `reason`s and `played_by` name the
+   its titles were compared, their `parts`, `reason`s, and `played_by` name the
    play-alls, and the wholes and parts, that ARM resolved before transcoding.
    Where they weren't, the raw's structure or the fingerprints find them, and
    the same rule decides which to keep.
@@ -1352,7 +1352,7 @@ The pipeline, per ARM job (and later per backlog folder):
    anything moves (Will, 2026-11-11, against tagging last in the library and
    against keeping a copy of the bytes an edit can change). The `edit`
    operation sets everything inside the file in one run of mkvpropedit: its
-   segment title, its tags and its subtitle tracks' flags (Will,
+   segment title, its tags, and its subtitle tracks' flags (Will,
    2026-11-16, choosing one edit over a second operation for the flags, so
    the file has one window in which an interruption can damage it, not
    two). mkvpropedit rewrites only a file's metadata, but killed part way it
@@ -1411,13 +1411,13 @@ plan to the executor, which carries out step 7, and prints each review or
 hold plan and leaves it. In dry run it reports every change as refused, and
 changes nothing on the share. It needs fanart.tv's key as well as
 TMDB's token, so a film is never filed without the artwork only fanart.tv
-has (Will, 2026-11-10), and, when live, Plex's URL, token and paths.
+has (Will, 2026-11-10), and, when live, Plex's URL, token, and paths.
 
 **Plans, their basis, and the inbox** (Will, 2026-11-09). A plan is what steps
 1–6 make of one manifest: every operation with its reasons, and the gate's
 outcome. It records its **basis**, the state it was made from: the manifest's
 content, and the size and modification time of every file it reads and of
-every library path it writes, renames onto or deletes, absent ones included.
+every library path it writes, renames onto, or deletes, absent ones included.
 The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
 analysis, cached against the same size and time.
 
@@ -1695,13 +1695,13 @@ inspect-ai`) maps onto this directly:
 | Inspect piece | here |
 |---|---|
 | dataset | one sample per decision: a disc's episode mapping, a case photo, a "which film is this" for a misidentified disc or a second film on a disc. Targets are known answers |
-| solver | reelbarrow's own prompt and call, not a reimplementation. So reelbarrow's model interface is pluggable, and the eval drives it through Inspect's model layer, gaining its logging, caching and provider switching |
+| solver | reelbarrow's own prompt and call, not a reimplementation. So reelbarrow's model interface is pluggable, and the eval drives it through Inspect's model layer, gaining its logging, caching, and provider switching |
 | scorer | custom, scoring the **gate's outcome**: filed correctly, **filed wrongly**, sent to review, or invalid output |
 | epochs and reducer | each sample repeated N times (10 to start). A custom reducer fails the sample if **any** epoch filed it wrongly; a mean would hide a 1-in-10 misfile |
 | several models | Haiku against Sonnet, as cost against automation rate |
 | log viewer | the transcript, reference text and evidence behind every wrong answer |
 
-Inspect's datasets, custom solvers and scorers, epochs and multi-provider support
+Inspect's datasets, custom solvers and scorers, epochs, and multi-provider support
 are documented; the reducer behaviour described here has not yet been exercised.
 At this volume a full run costs pennies.
 
@@ -1796,7 +1796,7 @@ would be wrong in the library four ways:
 - **Its identity is the producer's claim**, which can be wrong (job 34's is
   the US release's name for the film; job 24 named The Polar Express as another film).
   `disc.json` holds the identity decided, a TMDB id, and names the manifest it
-  was filed `from` by source, id and content hash. The filing's record
+  was filed `from` by source, id, and content hash. The filing's record
   beside it keeps the manifest itself.
 - **It can be silent on what `disc.json` is for.** A job from before the raw
   copy's record has no `titles`; which raw title became which file is known
@@ -1847,7 +1847,7 @@ The Rescuers Down Under (1990) {tmdb-N}/raw/RESCUERS_35TH_ANNIVERSARY {thediscdb
 
 Not a symlink. The cluster mounts the share over CIFS with no `mfsymlinks`
 (`video-pv` mount options are just `rw`), so a symlink could only be made on the
-fileserver itself, and it would not survive a copy to exFAT, a Windows client or
+fileserver itself, and it would not survive a copy to exFAT, a Windows client, or
 most backup tools. A text file reads the same everywhere, and the first film's
 `disc.json` records both films for any program that needs it.
 
@@ -1948,9 +1948,9 @@ always safe.
   *"If TheDiscDB is down, we may want to consider holding off from filing
   - as there's not another opportunity for us to know the most 'correct'
   way for the extras to be filed."*).
-- **A TheDiscDB label's type to a folder**: `Featurette`, `Extra` and
+- **A TheDiscDB label's type to a folder**: `Featurette`, `Extra`, and
   `Music` to `Featurettes`; `DeletedScene` to `Deleted Scenes`; `Trailer`,
-  `Interview`, `Scene` and `Short` to theirs; anything else to `Other`
+  `Interview`, `Scene`, and `Short` to theirs; anything else to `Other`
   (Will, 2026-12-03: *"we need to have a mapping from TheDiscDB's types to
   Plex's types, so we know what folders to file them in"*; for `Extra`,
   *"Good call, let's do that"*; for `Music`, *"Let's go with Featurettes,
@@ -2021,7 +2021,7 @@ For goal 4 and Will's portability requirement:
 
 | what | why |
 |---|---|
-| NFO per movie, show and episode, Kodi schema, with TMDB and IMDb IDs | the one format Kodi, Jellyfin, Emby and tinyMediaManager all read; the durable record of the identification decision |
+| NFO per movie, show and episode, Kodi schema, with TMDB and IMDb IDs | the one format Kodi, Jellyfin, Emby, and tinyMediaManager all read; the durable record of the identification decision |
 | artwork at Kodi-standard names (`poster`, `fanart`, `clearlogo`, `clearart`, `landscape`, `disc`, `season01-poster`) | read by all four; Plex can use it as a local asset |
 | `{tmdb-N}` in folder names | Plex; it is the existing convention |
 | inside each MKV: its segment title, the Matroska `TITLE` and ID tags, a full subtitle track not forced (*Subtitle flags*), chapter names; for an extra, its film's ids and, where TheDiscDB names it, its TheDiscDB type as `CONTENT_TYPE` | travels with the file through any rename. Raw copies aren't tagged: they are the disc's own bytes (Will, 2026-11-11) |
@@ -2037,7 +2037,7 @@ The tags inside a file follow Matroska's tagging specification
   which most players show as its name. For a feature the segment title and the `TITLE` tag agree;
   for an extra they can differ.
 - **Each tag's target level is in the plan** (`model.Edit`, a list of groups,
-  each with its level, type and tags), so a filing record says where each
+  each with its level, type, and tags), so a filing record says where each
   tag went without the code that wrote it, and an episode's file can carry
   its show's tags at 70, `COLLECTION`, its season's at 60, `SEASON`, and its
   own at 50, `EPISODE` (Will, 2026-11-16). Each level and type appears once
@@ -2194,30 +2194,30 @@ All read-only against the cluster and the share. Artefacts in
 | E31 | 10-28 | lsdvd over job 76's and 77's images and the Shrek ISO's IFOs, against ffprobe of job 76's `titles/` and job 28's raw MKVs; job 83's playlists and job 76's cells through `reelbarrow.analysis.segments`; ffprobe of job 36's raw | NTSC IFO lengths are 0.1% short, and scaled agree within 0.06 s bar dropped 0.5 s stubs; lsdvd's title numbers are the stamp's `disc_title`; job 83's whole and starts reproduced exactly; job 36's `E1` is `E2`–`E4` by length |
 | E32 | 10-28 | ffprobe chapters of job 76's `B1_t00` and its transcode, and job 28's raw feature and its transcode, against their images' chapter starts | MakeMKV's within 0.10 s of the scaled starts, HandBrake's within 0.21 s; unscaled, 7.7 s and 5.0 s off by the last chapter |
 | E33 | 10-28 | MakeMKV `info` over job 76's image; ARM's `convert_to_seconds`; ffprobe of job 76's and job 28's transcodes against their MKVs | MakeMKV's reported duration is Σ⌊cell⌋ in IFO time over the cells it keeps, exact on all 7 of job 76's titles and all 5 of Shrek's; a transcode's length equals its MKV's to the millisecond, chapters within 0.13 s |
-| E34 | 10-28 | ffprobe of jobs 78, 79, 80 and 83's 21 transcodes against their playlists; job 79's job log; every Blu-ray job log's title-to-playlist lines | transcodes run 1.0 s shorter to 0.05 s longer than their playlist, chapters within 0.67 s; 17 of 21 unambiguous by length; job 79's variants share their clips and nearest length mispaired `title_76`; 14 of 19 Blu-ray jobs still have their logs, jobs 5–9's are gone |
+| E34 | 10-28 | ffprobe of jobs 78, 79, 80, and 83's 21 transcodes against their playlists; job 79's job log; every Blu-ray job log's title-to-playlist lines | transcodes run 1.0 s shorter to 0.05 s longer than their playlist, chapters within 0.67 s; 17 of 21 unambiguous by length; job 79's variants share their clips and nearest length mispaired `title_76`; 14 of 19 Blu-ray jobs still have their logs, jobs 5–9's are gone |
 | E35 | 10-28 | job 79's playlists, clips and job log; HandBrake 1.11.2's `bd.c` and `reader.c`; keyframes at each playlist's last mark; thumbnails of transcode and clip frames | the near-identical playlists differ only by clips of black silence; HandBrake drops a chapter starting within 1.5 s of the end and stops the encode at the keyframe before it; that prediction is within −0.084 to +0.048 s on all 22 transcodes, and separates the variants by ≥ 1.4 s |
-| E36 | 10-28 | the `.clpi` EP maps of jobs 78, 79, 80 and 83 through `bluray.clips`, against ffprobe's keyframes and the 22 transcodes | every keyframe is an entry point, 2–5 ms early as the map's 5.7 ms steps store it; `Playlist.handbrake_duration` from playlists and EP maps alone is within −0.079 to +0.048 s of all 22, and each of job 79's variants is nearest its own playlist of 92, the next 1.4 s or more away |
+| E36 | 10-28 | the `.clpi` EP maps of jobs 78, 79, 80, and 83 through `bluray.clips`, against ffprobe's keyframes and the 22 transcodes | every keyframe is an entry point, 2–5 ms early as the map's 5.7 ms steps store it; `Playlist.handbrake_duration` from playlists and EP maps alone is within −0.079 to +0.048 s of all 22, and each of job 79's variants is nearest its own playlist of 92, the next 1.4 s or more away |
 | E37 | 11-08 | ARM 2.24.4's `main.py`, `arm_ripper.py`, `utils.py`, `ProcessHandler.py`, `models/job.py` and the UI's JSON API, from GitHub | the final status is set after the last notification, and an abandoned job is never notified; the hook runs synchronously and its exit status is ignored; the UI's JSON API lists finished jobs only when authenticated, as strings and without tracks; `JSON_URL` carries no job id |
 | E38 | 11-10 | job 34's completed and raw folders through `reelbarrow analyse` in the pod, checked against a fresh listing and checksum there; ffprobe of job 18's transcode and raw MKV; MKVs under `raw/` by modification time against jobs 18, 34 and 35's runs; TMDB's and AFI's runtimes for both films | one folder of MKVs written during each job's run, and none from another job's; job 34's MKV and transcode both 7487.913 s, the MKV's 21st chapter 1.03 s before its end and dropped by HandBrake, the other 20 within 0.10 s; job 18's within 0.13 s; job 34 within 2.3% of TMDB's 122 min, job 18 −5.7% of its 165 min, the roadshow length AFI also gives |
 | E39 | 11-10 | `reelbarrow plan --json` on job 34's manifest in the deployed pod (0.4.0), against the share, beside the plan its fixture gives | identical, byte for byte, checksummed in the pod and after the copy: `automatic`, the same operations and basis. The pod mounts the share read-only, in dry run |
 | E40 | 11-11 | `reelbarrow file` on job 34's manifest in the deployed pod (0.5.0), in dry run, with job 34's folders and the film's library folder listed with sizes and modification times before and after; Plex's sections and the 2024 entries' `extras/` read through Plex's API with reelbarrow's token | every operation refused but the four artworks neither provider has, after the basis (the manifest and 20 paths) matched; rendering fetched TMDB's poster (830,862 bytes) and backdrop (427,378 bytes) and fanart.tv answered; the listings identical. Plex's section 1 alone holds `/data/movies`; it shows none of the 44 MKVs in 14 film folders' `extras/` |
 | E41 | 11-11 | mkvpropedit 102.0 setting job 34's tags and segment title on a copy of its transcode, checksummed against the pod's, outside the library; killed before each of its 19 writes in turn; a second run, and mkvmerge, on each state left; the built image's `Writer.tag` (mkvpropedit 92.0) on another copy | every stream's hash unchanged; 983 bytes changed at the head and 502 appended, in 0.06 s, in place with no temporary file or fsync; interrupted, the streams always survive but the metadata can be left without a duration, failing mkvinfo, or with HandBrake's track tags lost, and a second run refuses 7 of the 19 states; mkvmerge rebuilds them with every stream's hash changed; the image's run gives the same tags |
-| E42 | 11-11 | ffprobe's stream flags over every MKV in ARM's `completed/` in the pod; subtitle event counts for job 34, Pale Rider, Field of Dreams and Shrek the Third; ARM's HandBrake preset | on every DVD transcode the full English subtitle track is default and forced (job 34's 1,790 closed captions; Pale Rider's 876; Field of Dreams' 1,703; Shrek's 1,092, beside a forced track of 1 event); Blu-ray transcodes' are neither; the preset has foreign-audio search on |
+| E42 | 11-11 | ffprobe's stream flags over every MKV in ARM's `completed/` in the pod; subtitle event counts for job 34, Pale Rider, Field of Dreams, and Shrek the Third; ARM's HandBrake preset | on every DVD transcode the full English subtitle track is default and forced (job 34's 1,790 closed captions; Pale Rider's 876; Field of Dreams' 1,703; Shrek's 1,092, beside a forced track of 1 event); Blu-ray transcodes' are neither; the preset has foreign-audio search on |
 | E43 | 11-16 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.6.0), in dry run | `automatic`, all 16 checks passing, `matroska` among them; 18 operations, the first the tag of the transcode in `import/`: segment title *Monte Carlo or Bust!*, and at 50, `MOVIE`, `TITLE` the same, `DATE_RELEASED` 1969-04-28, `IMDB` tt0064688, `TMDB` movie/38792 |
-| E44 | 11-16 | ffprobe's subtitle flags on job 34's, Pale Rider's, Field of Dreams' and Shrek the Third's transcodes and the MKVs MakeMKV made of them, and each subtitle event's time on the transcodes, in the reelbarrow pod; HandBrake's source at 1.11.2 and its history; HandBrake 1.11.2 with ARM's preset on an MKV made by ffmpeg, its subtitle track default, with and without `--subtitle-default=none` | every MakeMKV MKV's first subtitle track default, none forced; on the transcodes that track default and forced, 876 to 1,790 events, 7.5 to 16.7 a minute, with events in every tenth of the film; Shrek's forced-only track 1 event, forced and not default; the muxer flags each default subtitle forced (`7e6a28f65`, removed by #8187 after 1.11.2); the transcode's track default and forced without the argument, neither with it |
+| E44 | 11-16 | ffprobe's subtitle flags on job 34's, Pale Rider's, Field of Dreams', and Shrek the Third's transcodes and the MKVs MakeMKV made of them, and each subtitle event's time on the transcodes, in the reelbarrow pod; HandBrake's source at 1.11.2 and its history; HandBrake 1.11.2 with ARM's preset on an MKV made by ffmpeg, its subtitle track default, with and without `--subtitle-default=none` | every MakeMKV MKV's first subtitle track default, none forced; on the transcodes that track default and forced, 876 to 1,790 events, 7.5 to 16.7 a minute, with events in every tenth of the film; Shrek's forced-only track 1 event, forced and not default; the muxer flags each default subtitle forced (`7e6a28f65`, removed by #8187 after 1.11.2); the transcode's track default and forced without the argument, neither with it |
 | E45 | 11-30 | job 105, Shrek the Third ripped again after `--subtitle-default=none` was deployed: ffprobe's subtitle flags and event counts on its feature and four extras; HandBrake's commands and subtitle setup in ARM's log of the job; `reelbarrow plan` on its manifest in the deployed pod (0.7.0) | the feature's full English track (1,092 events), SubRip, French and Spanish neither default nor forced; the foreign-audio search's track (1 event) default and forced; each extra the same, its forced-only track 1 or 3 events; every command carries the argument, and only the search's track is set `Default`; the plan's `subtitles` check passes, the forced-only track left as it is |
 | E46 | 11-30 | `reelbarrow plan` on job 34's manifest in the deployed pod (0.7.0), in dry run, its analysis made there | `automatic`, all 17 checks passing; `subtitles`: s1, English SubRip, 1,790 events, 14.3 a minute, a full track forced; the first operation, `edit`, sets the four `MOVIE` tags and segment title as E43 found, and subtitle s1 not forced |
 | E47 | 11-30 | job 105's first frame drawn with and without its forced-only track's one event; the forced subpictures in eight of the library's DVD images, each one's data size, read from the VOBs of the title `lsdvd` calls longest; `lsdvd`'s audio and subtitle lists for Totoro and Howl's | Shrek's event 0.6 s long at 0:00, the frame's brightest pixel 17 against 16: blank. Blank forced pictures recur at one size, 988 or 996 bytes; text varies. Shrek, Hunchback (2) and Crouching Tiger (1) only blank ones; Totoro's English track 3 21 forced, about 14 text; Howl's forced track French; Porco Rosso's 9 with 1 text. Times within a disc aren't reliable, its timestamps restarting |
 | E48 | 11-30 | Plex 1.43.5, its change detection and scheduled scans off: a throwaway *Night of the Living Dead (1968)* folder with a 10 s MKV, scanned by path with reelbarrow's token, marked watched and rated 8; the folder renamed to `… {tmdb-10331}` and its file replaced by a different 12 s MKV, then each folder scanned by path; then deleted and scanned | the first scan matched it, item 21508; after the rename, the new folder's scan added its file to the same item, which also kept the old, missing path; the old folder's scan dropped that, leaving one file, the new one, with play count 1 and rating 8 intact. Deleting the folder and scanning removed the item, with nothing left in the trash |
-| E49 | 11-30 | `reelbarrow file` on job 34's manifest in the deployed pod (0.7.1), live, its video mount writable as uid 1000 (a PV of its own, the shared one presenting every file as root's); its feature's streams hashed with ffmpeg's `streamhash` and its raw MKV with `sha256sum` before and after; Plex read with reelbarrow's token, no scan asked but the run's own | `filed`, exit 0: the edit, 3 folders, 2 renames, 6 sidecars written and 4 artwork kinds skipped as neither provider has them, both emptied folders deleted, the record, the scan. All four streams hash as before, and the raw MKV; duration 7487.913 s and the 20 chapter starts as before; mkvinfo finds no fault. The file carries its segment title and the four `MOVIE` tags; its caption track is default and no longer forced. Plex matched it to `tmdb://38792`, but shows its own agent's title, *Those Daring Young Men in Their Jaunty Jalopies*, not the folder's. `reelbarrow plan` over every manifest before it, in one run: 105 plans, 6 automatic, 99 review |
+| E49 | 11-30 | `reelbarrow file` on job 34's manifest in the deployed pod (0.7.1), live, its video mount writable as uid 1000 (a PV of its own, the shared one presenting every file as root's); its feature's streams hashed with ffmpeg's `streamhash` and its raw MKV with `sha256sum` before and after; Plex read with reelbarrow's token, no scan asked but the run's own | `filed`, exit 0: the edit, 3 folders, 2 renames, 6 sidecars written, and 4 artwork kinds skipped as neither provider has them, both emptied folders deleted, the record, the scan. All four streams hash as before, and the raw MKV; duration 7487.913 s and the 20 chapter starts as before; mkvinfo finds no fault. The file carries its segment title and the four `MOVIE` tags; its caption track is default and no longer forced. Plex matched it to `tmdb://38792`, but shows its own agent's title, *Those Daring Young Men in Their Jaunty Jalopies*, not the folder's. `reelbarrow plan` over every manifest before it, in one run: 105 plans, 6 automatic, 99 review |
 | E50 | 12-02 | TheDiscDB's data repository at `9586ddb`, its *optical-disc-manifest* specification and its site's source; every DVD image, `VIDEO_TS` folder and Blu-ray backup on the share hashed in the reelbarrow pod by each of its ids; libdvdread's `DVDDiscID` on four images | its content hash is MD5 over the media files' sizes; computed for 245 of 246 copies' first survey; 41 Blu-ray copies and 3 images matched; libdvdread's id differs between images of one disc; 7,888 disc files, 83% of titles unlabelled, `Extra` the commonest label after `Episode` |
 | E51 | 12-03 | each Blu-ray backup's `.clpi` packet counts against its `.m2ts` sizes; the content hash from each, and the nav hash, over all 87 | every clip agreed on the 74 whole backups; the `.clpi` hash gives a partial backup its whole twin's, divides the 87 into the same 74 discs as the nav hash, and matches 48 copies in TheDiscDB against 41 |
 | E52 | 12-03 | Plex 1.43.5 and Jellyfin 12.4 in podman, Kodi 21.3 under Xvfb, on a scratch folder with a film, six extras in five extra type folders and `Other/`, and `raw/` with its markers | both servers list every extra under the film by its folder's extra type, titled by file name, not segment title; Jellyfin cuts a trailing ` Trailer`; `raw/` hidden by `.plexignore`, `.ignore` and `.nomedia`; Jellyfin keeps a raw MKV it indexed before `.ignore` was written; Kodi shows none of the extras |
 | E53 | 12-03 | TheDiscDB's `/api/dischash/<hash>` for each of the 45 matched hashes, and its GraphQL by content hash | all 45 answered, one after a retry; the REST lookup gives one record of several, GraphQL all; the API and the repository disagree on 2 discs' labels |
-| E55 | 12-08 | `reelbarrow analyse` of jobs 4, 15, 31, 38 and 41 in the pod (0.8.0), checked against a fresh listing of `completed/`, `transcode/` and `raw/` there (35,154 entries) and ffprobe's durations; every manifest's state and named folders against the listing; then the branch's `reelbarrow plan --json` over every manifest, as a zipapp in the pod's `/tmp`, checksummed there and after the copy | 113 manifests: 77 succeeded, 35 failed, 1 running (113). Of the failed, 12 name a completed folder that is there and empty, and plan automatic, each deleting it; 10 name no folder and plan automatic with nothing to do; 26's folder is gone, so review; 31, 38 and 99 name one holding files, 38's job 50's, and with the recorded raw backups of 7, 8, 23, 82 and 100–102 plan for review. 112 plans: 27 automatic, the five films of first-filing's run among them, 85 review. Every top-level folder of ARM's last changed during exactly one job's run, and no two runs overlapped. Job 113's completed folder was there and empty while it ran |
+| E55 | 12-08 | `reelbarrow analyse` of jobs 4, 15, 31, 38, and 41 in the pod (0.8.0), checked against a fresh listing of `completed/`, `transcode/`, and `raw/` there (35,154 entries) and ffprobe's durations; every manifest's state and named folders against the listing; then the branch's `reelbarrow plan --json` over every manifest, as a zipapp in the pod's `/tmp`, checksummed there and after the copy | 113 manifests: 77 succeeded, 35 failed, 1 running (113). Of the failed, 12 name a completed folder that is there and empty, and plan automatic, each deleting it; 10 name no folder and plan automatic with nothing to do; 26's folder is gone, so review; 31, 38 and 99 name one holding files, 38's job 50's, and with the recorded raw backups of 7, 8, 23, 82, and 100–102 plan for review. 112 plans: 27 automatic, the five films of first-filing's run among them, 85 review. Every top-level folder of ARM's last changed during exactly one job's run, and no two runs overlapped. Job 113's completed folder was there and empty while it ran |
 | E56 | 12-08 | the branch's `reelbarrow analyse` of jobs 29 and 79 in the pod (0.8.0, as a zipapp checksummed there and after the copy), checked against a fresh listing of their folders (724 entries) and ffprobe's durations; TMDB's, fanart.tv's and TheDiscDB's replies recorded there; then the branch's `reelbarrow plan --json` over every manifest | both analyses match the listing in every entry, size and time, and every duration; job 79's 92 playlists equal the local capture's. TheDiscDB's reply for job 79's disc is as on 12-07. 112 plans: 31 automatic, 81 review, against E55's 27 and 85; job 34's plan identical. New automatic: 29 and 79, as the agreed example; 43, *Meat Loaf: Three Bats Live*, a DVD's concert and one 7.2-minute extra by the fallback; 78, *Downton Abbey: A New Era*, a Blu-ray TheDiscDB doesn't know, its two extras by the fallback. Of the review plans, 25 and 28 now fail on classify's elimination, their titles not compared, and 35 on its 155.9-minute second cut; series' plans, reviewed on their kind, also fail pairing, each copy now paired. Job 110's (*Cowboy Bebop* D2) fail it rightly: jobs 109 and 110 were both given `completed/movies/Cowboy Bebop (1998-1999)`, ARM's log for D2 has each of its nine moves `already exists.  Not moving.`, and the folder holds D1's transcodes, each within 0.041 s of D1's playlist, where D2's lie unmoved in `transcode/movies/Perfect-Cowboy (2014)_179643815517/`, each within 0.019 s of the playlist its manifest names. Its manifest names transcodes at paths holding another job's files: pairing by predicted length is what caught it |
 | E54 | 12-03 | `analysis.content_hash` in the reelbarrow pod over the same 246 copies; ISO 9660 against UDF sizes and each IFO's own length on five images | all 87 backups and the folder as E51; 133 of 158 images as E50; 5 differ by reading UDF, whose sizes are the IFOs' own; 18 Blu-ray images and 2 not images say why |
-| E57 | 12-11 | `bluray.Backup.from_folder` over every Blu-ray backup on the share, in the reelbarrow pod as a zipapp checksummed there and after the copy; TheDiscDB's data repository at `9586ddb` against our 47 Blu-rays it knows; job 79's manifest from the branch's exporter over a copy of ARM's `arm.db` (checksummed in the sidecar and after the copy), and the branch's `reelbarrow analyse` of it in the pod, checked against a fresh listing (723 entries) and ffprobe's durations | all 93 backups read whole, every clip a playlist plays with its `.clpi`; 88,698 of 98,493 play items play their clip whole, and 157 of 3,337 one-clip playlists play part of theirs. Of 219 labelled playlist entries, 199 agree in length within a second; the 20 that don't are menu loops labelled for one pass, play-alls labelled for less than they play, and two features, *The Dark Knight Rises*'s 13 minutes longer and *Scott Pilgrim*'s 4K 6 s shorter than labelled. Job 79's re-encode finished on 12-10 with nine transcodes; its manifest equals the fixture's, its analysis the fixture's in every entry, size, time, duration and MD5, and its 92 playlists in every length and play item. TheDiscDB's reply is unchanged. The deployed exporter, 0.8.0, refuses the manifest, `short_and_unlabelled` being the branch's |
+| E57 | 12-11 | `bluray.Backup.from_folder` over every Blu-ray backup on the share, in the reelbarrow pod as a zipapp checksummed there and after the copy; TheDiscDB's data repository at `9586ddb` against our 47 Blu-rays it knows; job 79's manifest from the branch's exporter over a copy of ARM's `arm.db` (checksummed in the sidecar and after the copy), and the branch's `reelbarrow analyse` of it in the pod, checked against a fresh listing (723 entries) and ffprobe's durations | all 93 backups read whole, every clip a playlist plays with its `.clpi`; 88,698 of 98,493 play items play their clip whole, and 157 of 3,337 one-clip playlists play part of theirs. Of 219 labelled playlist entries, 199 agree in length within a second; the 20 that don't are menu loops labelled for one pass, play-alls labelled for less than they play, and two features, *The Dark Knight Rises*'s 13 minutes longer and *Scott Pilgrim*'s 4K 6 s shorter than labelled. Job 79's re-encode finished on 12-10 with nine transcodes; its manifest equals the fixture's, its analysis the fixture's in every entry, size, time, duration, and MD5, and its 92 playlists in every length and play item. TheDiscDB's reply is unchanged. The deployed exporter, 0.8.0, refuses the manifest, `short_and_unlabelled` being the branch's |
 
 ---
 

@@ -215,10 +215,10 @@ def _planned(
         analysis = analyse(job, settings.video_root, index)
         disc_content_hash = content_hash(job, analysis)
         try:
-            replies = (
-                {}
+            reply = (
+                None
                 if disc_content_hash is None
-                else {disc_content_hash: thediscdb.reply(disc_content_hash)}
+                else thediscdb.reply(disc_content_hash)
             )
             made = plan.plan(
                 job,
@@ -226,7 +226,7 @@ def _planned(
                 unit_tmdb,
                 library,
                 movies=settings.movies,
-                thediscdb=replies,
+                thediscdb=reply,
             )
         except ServiceError as error:
             yield Unplanned(f"{job.source} {job.id}", str(error))

@@ -133,7 +133,7 @@ def test_an_ignore_marker_is_empty():
 def test_the_poster_is_tmdbs_best_voted_english_one():
     images = Images()
     rendered = render(artwork("poster"), sources(images=images))
-    # Of job 34's four English posters, the one voted 8.596.
+    # Of the film's four English posters, the one voted 8.596.
     assert images.fetched == [f"{TMDB_IMAGES}/21mBl3ohfohEdvfbNcHEbxmXVkX.jpg"]
     assert rendered.content.startswith(JPG)
     assert "TMDB's /21mBl3ohfohEdvfbNcHEbxmXVkX.jpg" in rendered.detail

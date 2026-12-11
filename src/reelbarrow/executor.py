@@ -87,9 +87,9 @@ DEFAULT_LEVEL = 50
 
 class Writer:
     """Every change under the video root: make a folder, rename, write a new
-    file, edit a Matroska file, remove a superseded record or an emptied
-    folder. Nothing is ever overwritten, copied or removed with what it
-    holds, and an edit changes a file's metadata, never its streams."""
+    file, edit a Matroska file, delete a file, or remove an empty folder.
+    Nothing is ever overwritten, copied, or removed with what it holds, and an
+    edit changes a file's metadata, never its streams."""
 
     def __init__(self, video_root: Path, *, dry_run: bool = True) -> None:
         self.video_root = video_root
@@ -152,9 +152,8 @@ class Writer:
         os.close(fd)
 
     def delete_file(self, path: str) -> None:
-        """A file, never a folder or a link. Only a plan's leftover records
-        come here, small JSON a filing supersedes, and the plan's basis held
-        each one's size and time, compared just before."""
+        """Delete a regular file; a folder, a link, or anything else at the
+        path is refused."""
         self._refuse_in_dry_run()
         target = self._path(path)
         if not stat.S_ISREG(os.lstat(target).st_mode):
@@ -303,7 +302,7 @@ def merged_tags(existing: bytes, tags: Sequence[TargetTags]) -> tuple[list[str],
     `existing`, mkvextract's XML, but for any `tags` names at the same level,
     then `tags`; and the names kept.
 
-    A tag aimed at a track, an edition, a chapter or an attachment isn't
+    A tag aimed at a track, an edition, a chapter, or an attachment isn't
     global, and `--tags global:` leaves it alone, so it is left out here."""
     setting = {(t.level, name.upper()) for t in tags for name in t.simple}
     found = ET.fromstring(existing) if existing.strip() else ET.Element("Tags")
@@ -430,9 +429,9 @@ class Replies(Model):
     fanart: dict[str, dict]
     thediscdb: dict[str, dict] = Field(
         default_factory=dict,
-        description="TheDiscDB's, trimmed, by content hash, as a case's "
-        "`thediscdb.json` holds it and the plan's basis does. Empty: not "
-        "asked, the disc having no content hash.",
+        description="TheDiscDB's reply, trimmed, by content hash: the plan's "
+        "basis's, in the shape of a case's `thediscdb.json`. Empty: not asked, "
+        "the disc having no content hash.",
     )
 
 
@@ -445,8 +444,7 @@ class FilingRecord(Model):
     It holds everything the plan was made from, as it was then, so a misfile
     can be replayed exactly, as a case in `tests/fixtures/`: the manifest, the
     analysis of the job's files before they moved, and the providers' replies,
-    which change over time and can't be asked again as they were. TheDiscDB's
-    is the plan's basis's, as planning was given it."""
+    which change over time and can't be asked again as they were."""
 
     model_config = ConfigDict(
         extra="forbid",

@@ -12,6 +12,7 @@ fallback for the rest."*).
 """
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -108,9 +109,29 @@ def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
     return out
 
 
+@dataclass(frozen=True)
+class Reply:
+    """TheDiscDB's reply for one content hash, trimmed, as its client gives
+    it and a plan's basis keeps it: `body` in TheDiscDB's own shape, so a
+    recording replays exactly what was parsed."""
+
+    content_hash: str
+    body: dict
+
+    def records(self) -> list[ReleaseRecord]:
+        """Each release record of the disc; none where TheDiscDB doesn't
+        know it. Raises ValueError, KeyError or TypeError for a body not
+        shaped as asked."""
+        return records(self.body)
+
+    def to_json(self) -> dict[str, dict]:
+        """As a plan's basis and a filing record hold it, by content hash."""
+        return {self.content_hash: self.body}
+
+
 def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
     """Each entry's label, by its source, where every release record
-    labelling it gives the same name, type and length; a disagreement
+    labelling it gives the same name, type, and length; a disagreement
     leaves it out, and reelbarrow's naming gives that extra its fallback
     name."""
     labels: dict[str, set[Label]] = {}

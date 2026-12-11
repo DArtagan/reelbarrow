@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from reelbarrow.model import PathState
+from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb import Credits, Details, Images, Movie
 
 
@@ -35,10 +36,9 @@ class TmdbSidecars(Tmdb, Protocol):
 
 
 class TheDiscDb(Protocol):
-    def reply(self, content_hash: str) -> dict:
-        """Its reply for the disc with this content hash, trimmed, which
-        `thediscdb.records` reads: every release record of the disc, none if
-        TheDiscDB doesn't know it."""
+    def reply(self, content_hash: str) -> Reply:
+        """Its reply for the disc with this content hash: every release
+        record of the disc, none if TheDiscDB doesn't know it."""
         ...
 
 

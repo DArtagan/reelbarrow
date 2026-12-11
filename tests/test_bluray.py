@@ -215,7 +215,8 @@ def test_no_clips_is_refused(tmp_path):
 
 
 # A featurette of 442 s on clip 00349 from 11.651 s, its keyframes about a
-# second apart, and a 4.5 s title card on clip 00351 after it, as on job 79.
+# second apart, and a 4.5 s title card on clip 00351 after it, as on the
+# labelled Blu-ray film's disc.
 START = int(11.651 * TICKS)
 FEATURETTE = Segment("00349", START, START + 442 * TICKS, 442.0)
 CARD = Segment("00351", START, START + int(4.5 * TICKS), 4.5)

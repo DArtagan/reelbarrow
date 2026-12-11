@@ -17,7 +17,7 @@ reelbarrow's own disc ids did, so the disc's identity moved to it too (Will,
 2026-12-03: *"A migration is acceptable. We're still forming the system, now
 is the time to build the right thing."*). The design states every decision,
 in Will's words, under *Disc identity*, *Extras*, *Sidecars and embedded
-metadata* and *Decisions already made*, with the measurements as E50–E54.
+metadata*, and *Decisions already made*, with the measurements as E50–E54.
 
 Built, in PR #40:
 

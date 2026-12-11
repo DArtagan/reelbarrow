@@ -121,11 +121,11 @@ def name_extras(
             folder = FOLDERS.get(found.type, OTHER)
             stem = _without_type_word(names.fold(found.name))
             if stems[stem.lower()] > 1:
-                stem = f"{stem} ({extra.title.number})"
+                stem = f"{stem} ({extra.title.name})"
             segment_title = found.name
         else:
             folder = OTHER
-            stem = f"{disc_label}_{extra.title.number}"
+            stem = f"{disc_label}_{extra.title.name}"
             segment_title = stem
         stem = names.component(stem)
         named.append(

@@ -1,4 +1,4 @@
-"""fanart.tv, for the artwork TMDB doesn't keep: logos, clear art, disc art and
+"""fanart.tv, for the artwork TMDB doesn't keep: logos, clear art, disc art, and
 landscape thumbs.
 
 As with TMDB (`reelbarrow.tmdb`), only the fields a sidecar reads are kept from

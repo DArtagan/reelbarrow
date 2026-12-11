@@ -5,14 +5,14 @@ Guidance for coding agents working in this repository.
 reelbarrow files automatic-ripping-machine's output into the video library Plex
 reads. [`docs/design.md`](docs/design.md) is the design: the cases an ingest must
 tell apart, the identity techniques that were measured to work, the confidence
-gate, the testing strategy and the target layout. Read the sections a spec names
+gate, the testing strategy, and the target layout. Read the sections a spec names
 before changing behaviour; most rules there exist because the obvious approach
 was tried on real discs and failed.
 
 ## Development environment
 
 [devenv](https://devenv.sh/) provides Python 3.13, uv, ffmpeg, chromaprint, `gh`,
-`jq` and `skopeo`. `direnv` loads it on `cd`; otherwise `devenv shell`.
+`jq`, and `skopeo`. `direnv` loads it on `cd`; otherwise `devenv shell`.
 
 ```bash
 uv add <package>               # a runtime dependency; --group dev for a test one
@@ -53,7 +53,7 @@ starts it to check that it serves, in dry run (`image-smoke.sh`).
 
 - **Dry run is the default, and it must be impossible to bypass by accident.**
   `REELBARROW_DRY_RUN` is true unless set to `false`. Every change to the share,
-  whether rename, write, tag or delete, goes through a single executor that
+  whether rename, write, tag, or delete, goes through a single executor that
   checks it (`reelbarrow.executor.Writer`). No other code opens anything under
   the video root for writing or runs a tool that writes, and
   `tests/test_write_guard.py` holds that line: a module that writes, or starts
@@ -98,16 +98,15 @@ deploys nothing until the release pull request is merged.
 
 reelbarrow runs on a Kubernetes cluster deployed by Flux from a separate GitOps
 repository, called **the deployment repository** throughout this one. It holds
-reelbarrow's manifests and secrets, the exporter's sidecar in ARM's pod and the
-alert rules, and
-has its own spec for that half and its own rules for changing it. A spec here
+reelbarrow's manifests and secrets, the exporter's sidecar in ARM's pod, and
+the alert rules, and has its own spec for that half and its own rules for changing it. A spec here
 that needs a deployment change says what has to change, not how that repository
 is laid out.
 
 ### Debugging captures
 
 Anything pulled from a running system, such as ffprobe dumps, fingerprints,
-transcripts or logs, goes under `captures/<topic>/` at the root of the checkout.
+transcripts, or logs, goes under `captures/<topic>/` at the root of the checkout.
 `.gitignore` excludes it. `captures/design/` holds the prototypes and results
 from the design sessions; the experiments table in the design names what each
 is. Whatever a conclusion rests on beyond the session
@@ -117,4 +116,5 @@ belongs in a spec or in `docs/` as quoted figures.
 
 Comments and docs describe what is, in present tense, and carry the reason where
 a reader could otherwise reintroduce a bug. Dates and history belong in specs and
-commit messages. A fact lives in one place.
+commit messages. A fact lives in one place. A list of three or more takes the
+serial comma, before its `and` or `or`: "a rename, a write, and a delete".

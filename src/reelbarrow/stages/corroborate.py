@@ -15,7 +15,7 @@ disc TheDiscDB doesn't know is an answer, which gives no labels.
 
 from dataclasses import replace
 
-from reelbarrow.model import Role, Rule, Step
+from reelbarrow.model import BlurayPlaylist, DiscTitle, Role, Rule, Step
 from reelbarrow.stages import Checks
 from reelbarrow.stages.classify import Classified
 from reelbarrow.thediscdb import ReleaseRecord
@@ -54,18 +54,7 @@ def corroborate(
             said.append(f"{copy.name}, the {one.role}: no label")
             out.append(one)
             continue
-        if copy.title is not None and copy.label_entry not in (
-            (copy.title.playlist or "").lower(),
-            str(copy.title.disc_title).zfill(2),
-        ):
-            entry = f"{copy.label_entry}, which plays as {copy.title.playlist} does"
-            if copy.title.whole_clip is not None and copy.label_entry == (
-                f"{copy.title.whole_clip}.m2ts".lower()
-            ):
-                entry = f"{copy.label_entry}, the one clip {copy.title.playlist} plays"
-        else:
-            entry = copy.label_entry or "?"
-        what = f"{label.type} {label.name!r} for {entry}"
+        what = f"{label.type} {label.name!r} for {_entry(copy.title, copy.label_entry)}"
         agrees = (
             label.type == FEATURE
             if one.role is Role.FEATURE
@@ -84,3 +73,17 @@ def corroborate(
         "TheDiscDB's labels: " + "; ".join(said),
     )
     return Step(out, check.checks)
+
+
+def _entry(title: DiscTitle | None, entry: str | None) -> str:
+    """The TheDiscDB entry a label came from, and, where it isn't the disc
+    title's own, why it is the disc title's."""
+    match title:
+        case BlurayPlaylist(filename=filename, whole_clip=clip) if (
+            entry is not None and entry != filename.lower()
+        ):
+            if clip is not None and entry == f"{clip}.m2ts".lower():
+                return f"{entry}, the one clip {filename} plays"
+            return f"{entry}, which plays as {filename} does"
+        case _:
+            return entry or "?"

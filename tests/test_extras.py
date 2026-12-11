@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from reelbarrow.extras import Extra, extra_tags, name_extras
-from reelbarrow.model import DiscTitle
+from reelbarrow.model import BlurayPlaylist, DvdTitle, ExtractedTitle
 from reelbarrow.stages.join import label_for
 from reelbarrow.thediscdb import (
     Entry,
@@ -24,7 +24,6 @@ from reelbarrow.thediscdb import (
     ReleaseRecord,
     TheDiscDbError,
     agreed,
-    records,
 )
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import Movie
@@ -46,7 +45,7 @@ def replies(*names: str) -> thediscdb.Recorded:
 
 
 def found(name: str, content_hash: str) -> list[ReleaseRecord]:
-    return records(replies(name).reply(content_hash))
+    return replies(name).reply(content_hash).records()
 
 
 def labels(name: str, content_hash: str) -> dict[str, Label]:
@@ -83,7 +82,7 @@ def test_a_reply_gives_each_release_records_entries():
 
 
 def test_a_hash_is_asked_for_in_uppercase():
-    assert records(replies("dredd-bluray").reply(DREDD.lower()))
+    assert replies("dredd-bluray").reply(DREDD.lower()).records()
 
 
 def test_an_unknown_disc_has_no_records():
@@ -159,8 +158,8 @@ def named(volume_label, titles, labels=None, taken=frozenset()):
     return name_extras(FILM, volume_label, extras, taken)
 
 
-def dredd(playlist: str, seconds: float, clip: str) -> DiscTitle:
-    return DiscTitle(playlist=playlist, seconds=seconds, whole_clip=clip)
+def dredd(playlist: str, seconds: float, clip: str) -> BlurayPlaylist:
+    return BlurayPlaylist(playlist, seconds, whole_clip=clip)
 
 
 def test_extras_theDiscDB_labels_take_their_names_and_extra_types():
@@ -188,14 +187,14 @@ def test_an_entry_listed_by_its_clip_is_found_through_its_playlist():
     by_clip = {"00086.m2ts": label("You Look Familiar", "Extra", 250)}
     naming = named(
         "X",
-        [DiscTitle(playlist="00120.mpls", seconds=250.4, whole_clip="00086")],
+        [BlurayPlaylist("00120.mpls", 250.4, whole_clip="00086")],
         by_clip,
     )
     assert stems(naming) == [("Featurettes", "You Look Familiar")]
     # A playlist that plays several clips, or part of one, isn't that clip.
     naming = named(
         "X",
-        [DiscTitle(playlist="00120.mpls", seconds=250.4)],
+        [BlurayPlaylist("00120.mpls", 250.4)],
         by_clip,
     )
     assert stems(naming) == [("Other", "X_playlist_00120")]
@@ -222,7 +221,7 @@ def test_a_disc_theDiscDB_doesnt_know_falls_back():
 def test_a_dvd_disc_title_by_its_number():
     naming = named(
         "PRINCESS_BRIDE",
-        [DiscTitle(disc_title=2, seconds=235), DiscTitle(disc_title=4, seconds=1635)],
+        [DvdTitle(2, 235), DvdTitle(4, 1635)],
         labels("princess-bride-dvd", PRINCESS_BRIDE),
     )
     assert stems(naming) == [
@@ -235,9 +234,9 @@ def test_fallback_names_by_each_numbering():
     naming = named(
         "THE_GREAT_RACE",
         [
-            DiscTitle(disc_title=4),
-            DiscTitle(playlist="00083.mpls"),
-            DiscTitle(extracted="THE GREAT RACE-B2_t01.mkv"),
+            DvdTitle(4),
+            BlurayPlaylist("00083.mpls", 100.0),
+            ExtractedTitle("THE GREAT RACE-B2_t01.mkv"),
         ],
         None,
     )
@@ -253,12 +252,12 @@ def test_theDiscDBs_names_are_folded_and_type_words_dropped():
         "00001.mpls": label("Sneak Peek: Part 2 — Trailer", "Trailer", 9),
         "00002.mpls": label("Trailer", "Trailer", 9),
         "00003.mpls": label("Making-of Featurette", "Featurette", 9),
-        # Job 79's 01231.mpls: a type of two words, the whole name.
+        # A label that is its type alone, of two words: the whole name.
         "00004.mpls": label("Deleted Scenes", "DeletedScene", 9),
     }
     naming = named(
         "X",
-        [DiscTitle(playlist=f"0000{n}.mpls", seconds=9) for n in (1, 2, 3, 4)],
+        [BlurayPlaylist(f"0000{n}.mpls", 9) for n in (1, 2, 3, 4)],
         found,
     )
     assert stems(naming) == [
@@ -278,7 +277,7 @@ def test_a_name_repeated_on_the_disc_takes_each_disc_titles_number():
     }
     naming = named(
         "SHIELD",
-        [DiscTitle(playlist=f"000{n}.mpls", seconds=n) for n in (14, 15, 16, 17)],
+        [BlurayPlaylist(f"000{n}.mpls", n) for n in (14, 15, 16, 17)],
         found,
     )
     assert naming.conflicts == []
@@ -290,9 +289,9 @@ def test_a_name_repeated_on_the_disc_takes_each_disc_titles_number():
 
 def test_fallback_names_that_meet_are_a_conflict():
     # Two discs of one volume label, each with a disc title 4, filed into one film.
-    first = named("SET", [DiscTitle(disc_title=4)], None)
+    first = named("SET", [DvdTitle(4)], None)
     taken = frozenset(f"{n.folder}/{n.stem}" for n in first.named)
-    second = named("SET", [DiscTitle(disc_title=4)], None, taken)
+    second = named("SET", [DvdTitle(4)], None, taken)
     assert second.conflicts == ["Other/SET_disc_title_4: two extras by one name"]
 
 
@@ -320,5 +319,5 @@ def test_a_fallbacks_tags_have_no_content_type():
 @pytest.mark.parametrize("type_", ["Music", "Extra", "Featurette"])
 def test_extras_music_and_featurettes_file_as_featurettes(type_):
     found = {"00001.mpls": label("A Song", type_, 9)}
-    naming = named("X", [DiscTitle(playlist="00001.mpls", seconds=9)], found)
+    naming = named("X", [BlurayPlaylist("00001.mpls", 9)], found)
     assert naming.named[0].folder == "Featurettes"

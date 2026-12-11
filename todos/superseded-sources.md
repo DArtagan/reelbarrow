@@ -5,7 +5,7 @@
 > Plan the deletion of sources on the share that are fully superseded by what
 > the library already holds: old, duplicate and incomplete rips under `raw/`
 > and `completed/unidentified/` that have no manifest. Read
-> `todos/superseded-sources.md`, then *Any order*, *Confidence* and *The
+> `todos/superseded-sources.md`, then *Any order*, *Confidence*, and *The
 > backlog, roughly* in `docs/design.md`.
 
 ## Why

@@ -215,7 +215,7 @@ could make the analysis hang.
   written to kill a mutant rather than to hold a rule, such as one asserting a
   message's exact text, is worse than the survivor.
 - **`docs/`**, once the regime is running: how to run mutmut, the tiers, the
-  four resolutions and the deselected tests, in a short section of the design's
+  four resolutions, and the deselected tests, in a short section of the design's
   *Testing* or a page of its own, so the rules outlive this spec.
 
 ## The backlog: the first run's survivors

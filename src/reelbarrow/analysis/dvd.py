@@ -27,7 +27,7 @@ SCALE = {25.0: 1.0, 29.97: 1001 / 1000}
 
 # lsdvd's -Oy output, a Python literal in both the devenv's 0.17 and the image's
 # 0.20, which differ only in quoting and commas. It is the only output with each
-# cell's sectors. Its free text, the device path, the label and the IFO's IDs, is
+# cell's sectors. Its free text, the device path, the label, and the IFO's IDs, is
 # copied in unescaped, so those lines are lifted out before the literal is read:
 # a quote in a file name or a label could otherwise end the string early.
 _FREE_TEXT = re.compile(

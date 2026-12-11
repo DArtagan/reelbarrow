@@ -29,7 +29,7 @@ plans from.
   mounting with `closetimeo=0` lifts the second rule is untested; it is a
   deployment change if it does.
 - **The inbox**, in SQLite under `REELBARROW_DATA_DIR`: each plan, its gate,
-  its reasons and its basis. There is no ledger beside it: what was filed is
+  its reasons, and its basis. There is no ledger beside it: what was filed is
   recorded in the library (step 7 of *The service*). A replan replaces the plan it supersedes and keeps the history of
   gates, which is the data the dry run collects.
 - **The basis** as the design defines it: the manifest's content, and the

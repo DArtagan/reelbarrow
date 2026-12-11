@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 
-from reelbarrow.thediscdb import TheDiscDbError, records
+from reelbarrow.thediscdb import Reply, TheDiscDbError
 
 API = "https://thediscdb.com/graphql"
 
@@ -90,20 +90,19 @@ class Replies:
     def get(self, content_hash: str) -> Mapping[str, Any]:
         raise NotImplementedError
 
-    def reply(self, content_hash: str) -> dict:
-        """TheDiscDB's reply for a content hash, trimmed, as a plan's basis
-        and a case's `thediscdb.json` hold it; checked to be one the planner
-        reads, so a reply not understood is TheDiscDB failing, not an
-        answer."""
+    def reply(self, content_hash: str) -> Reply:
+        """TheDiscDB's reply for a content hash, trimmed, checked to be one
+        the planner reads: a reply not understood is TheDiscDB failing, not
+        an answer."""
         content_hash = content_hash.upper()
         try:
-            trimmed = _trim(self.get(content_hash), content_hash)
-            records(trimmed)
+            reply = Reply(content_hash, _trim(self.get(content_hash), content_hash))
+            reply.records()
         except (ValueError, KeyError, TypeError) as error:
             raise TheDiscDbError(
                 f"TheDiscDB's reply for {content_hash} not understood: {error}"
             ) from error
-        return trimmed
+        return reply
 
 
 class Client(Replies):
@@ -147,4 +146,4 @@ class Recorded(Replies):
 
 if __name__ == "__main__":
     (content_hash,) = sys.argv[1:]
-    print(json.dumps({content_hash.upper(): Client().reply(content_hash)}, indent=2))
+    print(json.dumps(Client().reply(content_hash).to_json(), indent=2))

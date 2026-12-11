@@ -9,7 +9,7 @@ after its last notification, so only a reader that comes back later sees it.
 This is the one place that knows ARM's schema. It reads the `job` row and the
 deployment's raw-copy record (*The raw copy's record*), and translates both
 into the manifest's vocabulary: ARM's statuses, its container's paths, its
-local times and HandBrake's title numbers go no further.
+local times, and HandBrake's title numbers go no further.
 
 It writes inside the output directory and nowhere else. It never mounts the
 library; the executor's write rule allows it this one directory.
@@ -216,7 +216,7 @@ def _identity(job: dict) -> dict:
     writers leave no column of their own. ARM's series route sets `year`
     without `year_manual`, so on a job with a manual title a field that differs
     from ARM's lookup is a person's too. And `job_dupe_check`, finding one
-    earlier successful job with the same disc label, copies its title, year
+    earlier successful job with the same disc label, copies its title, year,
     and kind over whatever the lookup found, so on a job with no manual title
     such a field was copied.
     """

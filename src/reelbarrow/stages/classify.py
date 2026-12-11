@@ -40,7 +40,7 @@ RUNTIME_TOLERANCE = 0.03
 # (E44). A forced track between the two goes to review.
 FULL_SUBTITLES = 5.0
 FORCED_ONLY_SUBTITLES = 1.0
-# A feature film runs more than 40 minutes, by the Academy's, the AFI's and
+# A feature film runs more than 40 minutes, by the Academy's, the AFI's, and
 # the BFI's definitions. A copy that long beside the feature could be another
 # cut of it (case 5) or another film (case 6), which only fingerprints tell
 # from an extra; one shorter is neither.

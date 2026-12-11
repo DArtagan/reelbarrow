@@ -1071,7 +1071,7 @@
             "additionalProperties": true,
             "type": "object"
           },
-          "description": "TheDiscDB's, trimmed, by content hash, as a case's `thediscdb.json` holds it and the plan's basis does. Empty: not asked, the disc having no content hash.",
+          "description": "TheDiscDB's reply, trimmed, by content hash: the plan's basis's, in the shape of a case's `thediscdb.json`. Empty: not asked, the disc having no content hash.",
           "title": "Thediscdb",
           "type": "object"
         }
@@ -1504,7 +1504,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "One filing, in its disc's folder beside `disc.json`: what the executor\nwas given and what each operation did. Written once, when the filing has\nfinished or stopped, and never rewritten. With `disc.json` it is what\nundoing a misfile, or making it a regression fixture, reads.\n\nIt holds everything the plan was made from, as it was then, so a misfile\ncan be replayed exactly, as a case in `tests/fixtures/`: the manifest, the\nanalysis of the job's files before they moved, and the providers' replies,\nwhich change over time and can't be asked again as they were. TheDiscDB's\nis the plan's basis's, as planning was given it.",
+  "description": "One filing, in its disc's folder beside `disc.json`: what the executor\nwas given and what each operation did. Written once, when the filing has\nfinished or stopped, and never rewritten. With `disc.json` it is what\nundoing a misfile, or making it a regression fixture, reads.\n\nIt holds everything the plan was made from, as it was then, so a misfile\ncan be replayed exactly, as a case in `tests/fixtures/`: the manifest, the\nanalysis of the job's files before they moved, and the providers' replies,\nwhich change over time and can't be asked again as they were.",
   "properties": {
     "schema": {
       "const": 1,

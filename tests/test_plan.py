@@ -10,6 +10,7 @@ Cases are loaded by `cases.load`; each is named for what it holds:
 import json
 import re
 from datetime import UTC, datetime
+from typing import Literal
 
 import cases
 import pytest
@@ -32,6 +33,7 @@ from reelbarrow.model import (
 from reelbarrow.plan import plan, render
 from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
+from reelbarrow.thediscdb import Reply
 
 FILM_ONLY = "dvd-film-raw-unrecorded"
 COMPLETED = (
@@ -60,7 +62,7 @@ def planned(
     analysis: Analysis | None = None,
     tmdb: dict | None = None,
     library: cases.Library | None = None,
-    thediscdb: dict | None = None,
+    thediscdb: Reply | Literal["case"] | None = "case",
 ) -> Plan:
     from reelbarrow.tmdb.client import Recorded
 
@@ -69,7 +71,7 @@ def planned(
         analysis or case.analysis,
         Recorded(tmdb or case.tmdb_replies),
         library or cases.Library(),
-        thediscdb=case.thediscdb_replies if thediscdb is None else thediscdb,
+        thediscdb=case.thediscdb if thediscdb == "case" else thediscdb,
     )
 
 
@@ -202,7 +204,7 @@ def test_the_rendered_plan_shows_each_tag_and_flag(case):
 
 
 def with_subtitles(case: cases.Case, *tracks: Subtitle | None) -> Analysis:
-    """Job 34's analysis, its feature's subtitles as given; None: not
+    """The case's analysis, its feature's subtitles as given; None: not
     counted."""
     completed = case.analysis.completed
     (feature,) = completed.files
@@ -254,7 +256,7 @@ def test_a_forced_only_track_is_left_as_it_is_beside_a_full_one(case):
     assert [(f.track, f.forced) for f in subtitle_flags(made)] == [(2, False)]
 
 
-# Over job 34's feature, 124.799 minutes long.
+# Over the case's feature, 124.799 minutes long.
 @pytest.mark.parametrize(
     ("events", "gate", "cleared"),
     [
@@ -460,8 +462,12 @@ def test_a_failed_job_is_reviewed(case):
 
 
 def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
-    # Each with its video's MD5, which job 34's fixture, captured before the
-    # rule that reads it, lacks.
+    """A title beside the feature is an extra by elimination, and is named
+    by its disc title, which its raw MKV gives it. With no MKV its source,
+    it has no disc title and so no name, and the whole plan goes to review:
+    one failed check holds every operation, the completed folder's deletion
+    too. Each title is given its video's MD5, which classify reads and this
+    fixture, captured before that rule, lacks."""
     feature = case.analysis.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
@@ -530,8 +536,8 @@ def test_a_recorded_raw_copy_is_not_planned_yet(case):
 
 
 def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):
-    """Job 58's manifest: the raw copy's folder in the library is named by
-    the disc's CRC64, so without it nothing of the raw copy is planned."""
+    """The raw copy's folder in the library is named by the disc's CRC64,
+    so without it nothing of the raw copy is planned."""
     disc = case.manifest.disc.model_copy(update={"crc64": None})
     made = planned(case, manifest=case.manifest.model_copy(update={"disc": disc}))
     assert failed(made) == ["disc identity"]
@@ -568,7 +574,8 @@ def disc_folder(made: Plan) -> str:
 
 
 def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
-    # Job 34: MKVs alone, ripped before ARM recorded the hash.
+    # The case's raw copy is MKVs alone, ripped before ARM recorded the
+    # hash.
     made = planned(case)
     assert disc_folder(made) == DISC
     assert "CRC64 ef68a3c769a42a4f" in next(
@@ -577,7 +584,7 @@ def test_a_dvd_with_no_content_hash_is_filed_under_its_crc64(case):
 
 
 # TheDiscDB's reply for a disc it doesn't know.
-UNKNOWN = {HASH: {"data": {"mediaItems": {"nodes": []}}}}
+UNKNOWN = Reply(HASH, {"data": {"mediaItems": {"nodes": []}}})
 
 
 def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
@@ -586,7 +593,7 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
         made = planned(case, manifest=manifest, analysis=analysis, thediscdb=UNKNOWN)
         assert made.gate is Gate.AUTOMATIC, render(made)
         # TheDiscDB's answer is in the basis, as asked.
-        assert made.basis.thediscdb == UNKNOWN
+        assert made.basis.thediscdb == UNKNOWN.to_json()
         assert disc_folder(made) == HASHED
         disc_json = next(
             op.content
@@ -603,7 +610,7 @@ def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
     """Not asked is no answer: filing without it could name extras a later
     answer would have bettered."""
     manifest, analysis = with_hash(case, recorded=HASH)
-    made = planned(case, manifest=manifest, analysis=analysis, thediscdb={})
+    made = planned(case, manifest=manifest, analysis=analysis, thediscdb=None)
     assert failed(made) == ["thediscdb"]
     assert "thediscdb" not in made.to_json()["basis"]
 
@@ -611,7 +618,7 @@ def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
 def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):
     made = planned(case)
     assert made.basis.thediscdb == {}
-    # Left out of the JSON, so job 34's plan reads as before TheDiscDB.
+    # Left out of the JSON, so the case's plan reads as before TheDiscDB.
     assert "thediscdb" not in made.to_json()["basis"]
 
 
@@ -704,7 +711,8 @@ def test_pairing_allows_a_quarter_second():
 
 
 def test_pairing_allows_the_stub_chapter_handbrake_drops():
-    # Job 34's: 1.03 s before the end, and the transcode has one fewer.
+    # As the case's MKV has one, 1.03 s before the end, and its transcode
+    # one chapter fewer.
     assert pairing(video(100.0, 0, 50.0, 98.97), video(100.0, 0, 50.0))[0]
     assert not pairing(video(100.0, 0, 50.0, 98.4), video(100.0, 0, 50.0))[0]
     assert not pairing(video(100.0, 0, 50.0), video(100.0, 0, 50.0, 98.97))[0]

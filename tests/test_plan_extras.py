@@ -6,18 +6,19 @@ Cases are loaded by `cases.load`; each is named for what it holds:
 - `dvd-film-extra-raw-unrecorded`: a DVD film from before the raw copy's
   record, its feature and one extra, each paired with the MKV written while
   the job ran; no content hash, so TheDiscDB isn't asked, and the extra takes
-  the fallback name from its MKV (*The Great Race*, job 29)
+  the fallback name from its MKV
 - `bluray-film-extras-labelled`: a Blu-ray film whose titles were compared,
   its feature and eight extras named by TheDiscDB's labels, four of them by
   the one clip each playlist plays, its featurette play-all skipped for its
   labelled parts and its menu loop as short and unlabelled, its backup
-  recorded and moved whole (*Downton Abbey* (2019), job 79, re-encoded)
+  recorded and moved whole
 """
 
 import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Literal
 
 import cases
 import pytest
@@ -40,6 +41,7 @@ from reelbarrow.model import (
 )
 from reelbarrow.plan import plan, render
 from reelbarrow.sidecars import MAGIC, Sources
+from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
 GREAT_RACE = "dvd-film-extra-raw-unrecorded"
@@ -69,15 +71,17 @@ def planned(
     *,
     manifest: Manifest | None = None,
     analysis: Analysis | None = None,
-    thediscdb: dict | None = None,
+    thediscdb: Reply | Literal["case"] | None = "case",
     library=None,
 ) -> Plan:
+    """The case planned, with what is given in place of its own; TheDiscDB's
+    reply its own unless given, and None: not asked."""
     return plan(
         manifest or case.manifest,
         analysis or case.analysis,
         case.tmdb,
         library or cases.Library(),
-        thediscdb=case.thediscdb_replies if thediscdb is None else thediscdb,
+        thediscdb=case.thediscdb if thediscdb == "case" else thediscdb,
     )
 
 
@@ -222,7 +226,7 @@ def test_a_title_as_long_as_a_film_is_reviewed():
 
 
 def abbey_files(case: cases.Case) -> dict[str, File]:
-    """Job 79's transcodes, by file name."""
+    """The labelled Blu-ray film's transcodes, by file name."""
     return {PurePosixPath(f.path).name: f for f in case.analysis.completed.files}
 
 
@@ -488,13 +492,19 @@ def test_a_backup_that_couldnt_be_read_is_reviewed_saying_why():
     )
 
 
-def with_label(case: cases.Case, source: str, item: dict | None) -> dict:
-    reply = json.loads(json.dumps(case.thediscdb_replies))
-    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+def body(case: cases.Case) -> dict:
+    """A copy of the case's reply's body, to change."""
+    assert case.thediscdb is not None
+    return json.loads(json.dumps(case.thediscdb.body))
+
+
+def with_label(case: cases.Case, source: str, item: dict | None) -> Reply:
+    changed = body(case)
+    (node,) = changed["data"]["mediaItems"]["nodes"]
     for title in node["releases"][0]["discs"][0]["titles"]:
         if title["sourceFile"] == source:
             title["item"] = item
-    return reply
+    return Reply(HASH, changed)
 
 
 @pytest.mark.parametrize(
@@ -520,7 +530,7 @@ def test_twins_labelled_differently_give_no_label():
         case, "00612.mpls", {"title": "Downton Abbey (2019)", "type": "MainMovie"}
     )
     # 00800.mpls itself listed, as something else: its own entry wins.
-    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+    (node,) = reply.body["data"]["mediaItems"]["nodes"]
     titles = node["releases"][0]["discs"][0]["titles"]
     titles.append(
         {
@@ -535,16 +545,16 @@ def test_twins_labelled_differently_give_no_label():
 
 def test_release_records_of_another_film_are_reviewed():
     case = cases.load(DOWNTON)
-    reply = json.loads(json.dumps(case.thediscdb_replies))
-    (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]
+    changed = body(case)
+    (node,) = changed["data"]["mediaItems"]["nodes"]
     node["externalids"]["tmdb"] = "1"
-    made = planned(case, thediscdb=reply)
+    made = planned(case, thediscdb=Reply(HASH, changed))
     assert failed(made) == ["labels"]
 
 
 def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
     case = cases.load(DOWNTON)
-    unknown = {HASH: {"data": {"mediaItems": {"nodes": []}}}}
+    unknown = Reply(HASH, {"data": {"mediaItems": {"nodes": []}}})
     made = planned(case, thediscdb=unknown)
     assert made.gate is Gate.AUTOMATIC, render(made)
     extras = [t for _, t in renames(made) if "/Other/" in t]
@@ -561,7 +571,7 @@ def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
 
 
 def test_theDiscDB_not_asked_is_reviewed():
-    made = planned(cases.load(DOWNTON), thediscdb={})
+    made = planned(cases.load(DOWNTON), thediscdb=None)
     assert failed(made) == ["thediscdb"]
 
 
@@ -648,7 +658,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
         case.analysis,
         tmdb,
         ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb_replies,
+        thediscdb=case.thediscdb,
     )
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
@@ -713,7 +723,7 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
         case.analysis,
         tmdb,
         ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb_replies,
+        thediscdb=case.thediscdb,
     )
     (root / ABBEY_RAW / "arm-job.json").write_text("{}")
     report = Executor(

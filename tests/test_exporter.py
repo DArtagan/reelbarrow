@@ -384,7 +384,8 @@ def test_arm_path_maps_arms_folder_to_the_share():
 
 
 def test_a_job_from_before_arms_mount_moved_is_found_on_the_share():
-    # Job 3's own path: the same folder of the share, mounted elsewhere then.
+    # A path ARM recorded under its old mount: the same folder of the share,
+    # mounted elsewhere then.
     built = one({"job_id": 3, "path": "/root/media/completed/movies/Le Mans (1971)"})
     assert built["completed"]["folder"]["path"] == (
         "import/automatic-ripping-machine/completed/movies/Le Mans (1971)"
