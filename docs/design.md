@@ -1735,6 +1735,15 @@ Whisper change is measured too.
 plans everything and executes nothing; its plans are compared row by row with the
 fixtures table.
 
+The share as the dry run planned it is kept: the snapshot
+`rpool/storage/media@reelbarrow-corpus-2026-12-11` is held by the tag
+`reelbarrow-corpus` (`zfs holds` lists it). sanoid prunes only its own
+`autosnap_` snapshots, and the hold refuses a `zfs destroy`, so the snapshot
+outlives the two-year monthlies. It holds every job's files as they were
+before filing moved, edited, or deleted any of them. A rule that needs a
+measurement no recorded case has is developed against a read-only clone of
+it. It costs only the space of what has since been deleted or rewritten.
+
 **4. Production feeds the eval set.** Every reviewer correction in the web UI is
 a gate catch, logged with its evidence and turned into an eval sample. Every
 misfile found later becomes an eval sample **and** a layer-1 regression fixture,
