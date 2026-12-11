@@ -24,18 +24,13 @@ An MKV-only rip keeps no sizes, and has no content hash.
 
 import hashlib
 import struct
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from reelbarrow.analysis import udf
+from reelbarrow.analysis.bluray import PACKET, Clip
 from reelbarrow.analysis.tools import AnalysisError
 
-# A Blu-ray clip's .m2ts holds 192-byte source packets.
-PACKET = 192
-# Where a .clpi's ClipInfo records its source packet count: the 4-byte
-# number_of_source_packets, after the header, ClipInfo's length and its
-# fields before (ARM's patch reads it at the same offset).
-_PACKETS_AT = 56
 _DVD_SUFFIXES = (".VOB", ".IFO", ".BUP")
 
 
@@ -49,22 +44,9 @@ def from_sizes(sizes: Mapping[str, int]) -> str:
     return hashlib.md5(data).hexdigest().upper()
 
 
-def bluray(root: Path) -> str:
-    """A raw Blu-ray copy's hash, given the directory holding its BDMV/."""
-    clipinf = root / "BDMV" / "CLIPINF"
-    if not clipinf.is_dir():
-        raise AnalysisError(f"{root} has no BDMV/CLIPINF directory")
-    sizes = {}
-    for path in clipinf.iterdir():
-        if path.suffix.lower() != ".clpi":
-            continue
-        with open(path, "rb") as clip:
-            header = clip.read(_PACKETS_AT + 4)
-        if len(header) < _PACKETS_AT + 4 or header[:4] != b"HDMV":
-            raise AnalysisError(f"{path.name} is not clip information")
-        (packets,) = struct.unpack_from(">I", header, _PACKETS_AT)
-        sizes[f"{path.stem}.m2ts"] = PACKET * packets
-    return from_sizes(sizes)
+def bluray(clips: Iterable[Clip]) -> str:
+    """A Blu-ray backup's hash, from its clips' packet counts."""
+    return from_sizes({f"{clip.name}.m2ts": PACKET * clip.packets for clip in clips})
 
 
 def dvd_sizes(sizes: Mapping[str, int]) -> str:

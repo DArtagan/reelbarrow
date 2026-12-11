@@ -122,33 +122,6 @@
       "title": "Claim",
       "type": "object"
     },
-    "Clip": {
-      "description": "One play item of a Blu-ray playlist: a clip between two times.",
-      "properties": {
-        "clip": {
-          "description": "Its number, which names its `.m2ts`.",
-          "title": "Clip",
-          "type": "string"
-        },
-        "start": {
-          "description": "Its in time, in the clip's 45 kHz ticks.",
-          "title": "Start",
-          "type": "integer"
-        },
-        "end": {
-          "description": "Its out time, in the clip's 45 kHz ticks.",
-          "title": "End",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "clip",
-        "start",
-        "end"
-      ],
-      "title": "Clip",
-      "type": "object"
-    },
     "Completed": {
       "properties": {
         "folder": {
@@ -812,45 +785,71 @@
       "title": "Plan",
       "type": "object"
     },
-    "Playlist": {
-      "description": "A Blu-ray backup's playlist, a disc title, as `analysis.bluray` reads\nit: what it plays, and how long its transcode comes out.",
+    "PlayItem": {
+      "description": "One stretch of a clip a Blu-ray playlist plays.",
       "properties": {
-        "playlist": {
-          "description": "Its file name in `BDMV/PLAYLIST/`.",
-          "title": "Playlist",
+        "clip": {
+          "description": "The clip's number, which names its `.m2ts`.",
+          "title": "Clip",
           "type": "string"
         },
-        "seconds": {
-          "description": "Its length, its play items' summed.",
-          "title": "Seconds",
+        "start": {
+          "description": "Its in time, in the clip's 45 kHz ticks.",
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "description": "Its out time, in the clip's 45 kHz ticks.",
+          "title": "End",
+          "type": "integer"
+        },
+        "whole": {
+          "description": "It plays the clip from its first frame to its last, as its `.clpi` times them: a clip TheDiscDB labels is that extra only where it is played whole.",
+          "title": "Whole",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clip",
+        "start",
+        "end",
+        "whole"
+      ],
+      "title": "PlayItem",
+      "type": "object"
+    },
+    "Playlist": {
+      "description": "A Blu-ray backup's playlist, a disc title: what it plays, and how\nlong its transcode comes out.",
+      "properties": {
+        "name": {
+          "description": "Its file name in `BDMV/PLAYLIST/`.",
+          "title": "Name",
+          "type": "string"
+        },
+        "duration": {
+          "description": "Seconds, its play items' summed.",
+          "title": "Duration",
           "type": "number"
         },
-        "handbrake_seconds": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The length HandBrake's transcode of it comes out at (`Playlist.handbrake_duration`). Null: a clip it plays has no `.clpi`, so it can't be predicted.",
-          "title": "Handbrake Seconds"
+        "handbrake_duration": {
+          "description": "Seconds HandBrake's transcode of it comes out at (`analysis.bluray.Backup.handbrake_duration`).",
+          "title": "Handbrake Duration",
+          "type": "number"
         },
-        "clips": {
+        "items": {
           "description": "Its play items, in play order.",
           "items": {
-            "$ref": "#/$defs/Clip"
+            "$ref": "#/$defs/PlayItem"
           },
-          "title": "Clips",
+          "title": "Items",
           "type": "array"
         }
       },
       "required": [
-        "playlist",
-        "seconds",
-        "handbrake_seconds",
-        "clips"
+        "name",
+        "duration",
+        "handbrake_duration",
+        "items"
       ],
       "title": "Playlist",
       "type": "object"
@@ -897,7 +896,7 @@
       "type": "object"
     },
     "RawDisc": {
-      "description": "The disc a raw folder holds, as its structure identifies it.",
+      "description": "The disc a raw folder holds, as its structure identifies it: read,\nor why not.",
       "properties": {
         "content_hash": {
           "anyOf": [
@@ -910,21 +909,8 @@
             }
           ],
           "default": null,
-          "description": "TheDiscDB's content hash, 32 uppercase hex digits. Null: not computed, and `error` says why.",
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits. Null: the disc couldn't be read, and `error` says why.",
           "title": "Content Hash"
-        },
-        "error": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Why the content hash couldn't be computed.",
-          "title": "Error"
         },
         "playlists": {
           "anyOf": [
@@ -939,10 +925,10 @@
             }
           ],
           "default": null,
-          "description": "A Blu-ray backup's playlists, in name order. Null: not a Blu-ray backup, or not read, and `playlists_error` says why.",
+          "description": "A Blu-ray backup's playlists, in name order. Null: not a Blu-ray backup, or not read.",
           "title": "Playlists"
         },
-        "playlists_error": {
+        "error": {
           "anyOf": [
             {
               "type": "string"
@@ -952,8 +938,8 @@
             }
           ],
           "default": null,
-          "description": "Why a Blu-ray backup's playlists weren't read.",
-          "title": "Playlists Error"
+          "description": "Why the disc couldn't be read.",
+          "title": "Error"
         }
       },
       "title": "RawDisc",

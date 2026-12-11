@@ -439,6 +439,55 @@ def test_the_feature_takes_the_label_of_the_playlist_that_plays_the_same():
     assert "for 00612.mpls, which plays as 00800.mpls does" in labels
 
 
+def with_disc(case: cases.Case, **update) -> Analysis:
+    (raw,) = case.analysis.raw
+    assert raw.disc is not None
+    disc = raw.disc.model_copy(update=update)
+    return case.analysis.model_copy(
+        update={"raw": [raw.model_copy(update={"disc": disc})]}
+    )
+
+
+def test_a_playlist_playing_part_of_a_labelled_clip_isnt_that_extra():
+    """TheDiscDB lists the series recap by its clip, `00357.m2ts`, and
+    `01234.mpls` plays it whole. A playlist playing a stretch of a clip, as
+    a menu loop does, plays something else: it takes the fallback name."""
+    case = cases.load(DOWNTON)
+    (raw,) = case.analysis.raw
+    assert raw.disc is not None
+    playlists = [
+        p.model_copy(
+            update={"items": [i.model_copy(update={"whole": False}) for i in p.items]}
+        )
+        if p.name == "01234.mpls"
+        else p
+        for p in raw.disc.playlists or []
+    ]
+    made = planned(case, analysis=with_disc(case, playlists=playlists))
+    assert made.gate is Gate.AUTOMATIC, render(made)
+    assert (
+        f"{ABBEY_COMPLETED}/extras/title_83.mkv",
+        f"{ABBEY}/Other/DOWNTON_ABBEY_playlist_01234.mkv",
+    ) in renames(made)
+
+
+def test_a_backup_that_couldnt_be_read_is_reviewed_saying_why():
+    case = cases.load(DOWNTON)
+    analysis = with_disc(
+        case,
+        content_hash=None,
+        playlists=None,
+        error="01226.mpls plays clip 00351, which has no .clpi",
+    )
+    made = planned(case, analysis=analysis)
+    assert made.gate is Gate.REVIEW
+    assert any(
+        "not read: 01226.mpls plays clip 00351" in c.detail
+        for c in made.checks
+        if not c.passed
+    )
+
+
 def with_label(case: cases.Case, source: str, item: dict | None) -> dict:
     reply = json.loads(json.dumps(case.thediscdb_replies))
     (node,) = reply[HASH]["data"]["mediaItems"]["nodes"]

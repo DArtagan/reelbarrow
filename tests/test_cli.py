@@ -5,12 +5,14 @@ import json
 import os
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
 
 from reelbarrow import cli, fanart, plex, sidecars
 from reelbarrow.analysis.probe import probe
+from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import client as tmdb
 
 ARM = "import/automatic-ripping-machine"
@@ -177,6 +179,44 @@ def test_plan_prints_each_plan_for_a_person(share, monkeypatch, capsys):
     code, out, _ = run(monkeypatch, capsys, "plan")
     assert code == 0
     assert "arm 34-178993082181: automatic" in out
+    assert "arm 35-1: running, not planned yet" in out
+
+
+# A content hash recorded as ripped: the gatherer asks TheDiscDB about it.
+HASH = "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+UNKNOWN = {"data": {"mediaItems": {"nodes": []}}}
+
+
+def hashed(share: Path) -> None:
+    path = share / ARM / "manifests" / "manifest-arm-34-178993082181.json"
+    manifest = json.loads(json.dumps(MANIFEST))
+    manifest["disc"]["thediscdb_content_hash"] = HASH
+    path.write_text(json.dumps(manifest))
+
+
+def test_plan_asks_theDiscDB_and_keeps_its_reply_in_the_basis(
+    share, monkeypatch, capsys
+):
+    hashed(share)
+    monkeypatch.setattr(
+        thediscdb, "Client", lambda: thediscdb.Recorded({HASH: UNKNOWN})
+    )
+    code, out, _ = run(monkeypatch, capsys, "plan", "--json")
+    (plan,) = json.loads(out)
+    assert code == 0
+    assert plan["basis"]["thediscdb"] == {HASH: UNKNOWN}
+
+
+def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
+    share, monkeypatch, capsys
+):
+    """Not an answer, so nothing is planned from it; the other manifests
+    are planned, and the run fails."""
+    hashed(share)
+    monkeypatch.setattr(thediscdb, "Client", lambda: thediscdb.Recorded({}))
+    code, out, err = run(monkeypatch, capsys, "plan")
+    assert code == 1
+    assert f"arm 34-178993082181: no recorded reply for {HASH}" in err
     assert "arm 35-1: running, not planned yet" in out
 
 

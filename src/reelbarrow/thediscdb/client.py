@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 
-from reelbarrow.thediscdb import ReleaseRecord, TheDiscDbError, records
+from reelbarrow.thediscdb import TheDiscDbError, records
 
 API = "https://thediscdb.com/graphql"
 
@@ -85,29 +85,29 @@ def _trim(reply: Mapping[str, Any], content_hash: str) -> dict:
 
 
 class Replies:
-    """TheDiscDB's replies, by content hash, parsed one way."""
-
-    def __init__(self) -> None:
-        self.recorded: dict[str, dict] = {}
+    """TheDiscDB's replies, by content hash, trimmed one way."""
 
     def get(self, content_hash: str) -> Mapping[str, Any]:
         raise NotImplementedError
 
-    def disc(self, content_hash: str) -> list[ReleaseRecord]:
+    def reply(self, content_hash: str) -> dict:
+        """TheDiscDB's reply for a content hash, trimmed, as a plan's basis
+        and a case's `thediscdb.json` hold it; checked to be one the planner
+        reads, so a reply not understood is TheDiscDB failing, not an
+        answer."""
         content_hash = content_hash.upper()
         try:
-            reply = _trim(self.get(content_hash), content_hash)
-            self.recorded[content_hash] = reply
-            return records(reply)
+            trimmed = _trim(self.get(content_hash), content_hash)
+            records(trimmed)
         except (ValueError, KeyError, TypeError) as error:
             raise TheDiscDbError(
                 f"TheDiscDB's reply for {content_hash} not understood: {error}"
             ) from error
+        return trimmed
 
 
 class Client(Replies):
     def __init__(self, transport: httpx.BaseTransport | None = None) -> None:
-        super().__init__()
         self._http = httpx.Client(
             headers={"Content-Type": "application/json"},
             timeout=90.0,
@@ -137,7 +137,6 @@ class Recorded(Replies):
     """Replays a recording; a hash it doesn't hold is a test's mistake."""
 
     def __init__(self, replies: Mapping[str, dict]) -> None:
-        super().__init__()
         self._replies = dict(replies)
 
     def get(self, content_hash: str) -> Mapping[str, Any]:
@@ -148,6 +147,4 @@ class Recorded(Replies):
 
 if __name__ == "__main__":
     (content_hash,) = sys.argv[1:]
-    client = Client()
-    client.disc(content_hash)
-    print(json.dumps(client.recorded, indent=2))
+    print(json.dumps({content_hash.upper(): Client().reply(content_hash)}, indent=2))

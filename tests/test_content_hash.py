@@ -3,7 +3,7 @@ import struct
 
 import pytest
 
-from reelbarrow.analysis import content_hash, udf
+from reelbarrow.analysis import bluray, content_hash, udf
 from reelbarrow.analysis.tools import AnalysisError
 
 # The synthetic image's VIDEO_TS (tests/fixtures/dvd/make.sh): its IFOs and
@@ -109,41 +109,32 @@ def test_an_image_without_a_dvd_is_an_error(tmp_path):
 
 
 def _clpi(packets: int) -> bytes:
-    """Clip information as far as its source packet count."""
-    header = bytearray(b"HDMV0200" + bytes(52))
+    """Clip information as far as a backup is read, its EP map empty."""
+    header = bytearray(b"HDMV0200" + bytes(88))
+    struct.pack_into(">III", header, 8, 64, 0, 96)
     struct.pack_into(">I", header, 56, packets)
-    return bytes(header)
+    # One ATC sequence, of one STC sequence: one time base.
+    header[64 + 5] = header[64 + 10] = 1
+    return bytes(header) + bytes(4)
 
 
-def _backup(root, clips: dict[str, int], streams: dict[str, int]):
+def _clips(root, clips: dict[str, int]):
     (root / "BDMV/CLIPINF").mkdir(parents=True)
-    (root / "BDMV/STREAM").mkdir(parents=True)
     for clip, packets in clips.items():
         (root / f"BDMV/CLIPINF/{clip}.clpi").write_bytes(_clpi(packets))
-    for clip, size in streams.items():
-        (root / f"BDMV/STREAM/{clip}.m2ts").write_bytes(bytes(size))
-    return root
+    return bluray.clips(root).values()
 
 
 def test_a_bluray_from_its_clip_information(tmp_path):
+    """Each clip's `.m2ts` from its packet count, so a partial backup, its
+    streams missing or cut short, is known as its whole disc."""
     clips = {"00000": 32, "00001": 8, "00010": 1}
-    root = _backup(tmp_path / "whole", clips, {k: 192 * v for k, v in clips.items()})
     from_files = content_hash.from_sizes(
         {f"{k}.m2ts": 192 * v for k, v in clips.items()}
     )
-    assert content_hash.bluray(root) == from_files
+    assert content_hash.bluray(_clips(tmp_path, clips)) == from_files
 
 
-def test_a_partial_bluray_is_its_whole_discs(tmp_path):
-    clips = {"00000": 32, "00001": 8, "00010": 1}
-    whole = _backup(tmp_path / "whole", clips, {k: 192 * v for k, v in clips.items()})
-    # One clip missing and one cut short, as a backup that died mid-copy.
-    partial = _backup(tmp_path / "partial", clips, {"00000": 192 * 5})
-    assert content_hash.bluray(partial) == content_hash.bluray(whole)
-
-
-def test_a_bluray_whose_clip_information_isnt_is_an_error(tmp_path):
-    root = _backup(tmp_path / "bad", {}, {})
-    (root / "BDMV/CLIPINF/00000.clpi").write_bytes(b"not clip information")
-    with pytest.raises(AnalysisError, match="not clip information"):
-        content_hash.bluray(root)
+def test_a_bluray_with_no_clips_is_an_error():
+    with pytest.raises(AnalysisError, match="no media files"):
+        content_hash.bluray([])

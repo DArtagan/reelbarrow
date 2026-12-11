@@ -20,6 +20,12 @@ class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class ServiceError(Exception):
+    """An outside service could not be asked, or gave a reply that isn't
+    understood: no answer, which is never taken for one (*A service that
+    doesn't answer is not an answer*, in the design)."""
+
+
 class Gate(StrEnum):
     # Every check passed: it files without a person.
     AUTOMATIC = "automatic"
@@ -78,15 +84,15 @@ class DiscTitle:
     Its number is the disc's own where known, `disc_title` or `playlist`, else
     `extracted`, the MKV MakeMKV made of it. `seconds` is its length as
     TheDiscDB counts it (a DVD's whole IFO seconds, or a Blu-ray playlist's),
-    and `clips` a Blu-ray playlist's clips, which find an entry TheDiscDB
-    lists by clip.
+    and `whole_clip` the one clip a Blu-ray playlist plays, where it plays it
+    whole and nothing else: that clip's TheDiscDB entry is the playlist's.
     """
 
     disc_title: int | None = None
     playlist: str | None = None
     extracted: str | None = None
     seconds: float | None = None
-    clips: tuple[str, ...] = ()
+    whole_clip: str | None = None
 
     @property
     def number(self) -> str:

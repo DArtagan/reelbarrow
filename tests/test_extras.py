@@ -10,16 +10,22 @@ and named for the case it holds:
 """
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
-from reelbarrow.analysis.dvd import Title
-from reelbarrow.analysis.segments import Segment
-from reelbarrow.extras import Extra, dvd_seconds, extra_tags, name_extras
+from reelbarrow.extras import Extra, extra_tags, name_extras
 from reelbarrow.model import DiscTitle
 from reelbarrow.stages.join import label_for
-from reelbarrow.thediscdb import Entry, Label, ReleaseRecord, agreed
+from reelbarrow.thediscdb import (
+    Entry,
+    Label,
+    ReleaseRecord,
+    TheDiscDbError,
+    agreed,
+    records,
+)
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import Movie
 
@@ -39,8 +45,16 @@ def replies(*names: str) -> thediscdb.Recorded:
     return thediscdb.Recorded(recorded)
 
 
+def found(name: str, content_hash: str) -> list[ReleaseRecord]:
+    return records(replies(name).reply(content_hash))
+
+
 def labels(name: str, content_hash: str) -> dict[str, Label]:
-    return agreed(replies(name).disc(content_hash))
+    return agreed(found(name, content_hash))
+
+
+def label(name: str, type_: str, seconds: int) -> Label:
+    return Label(name=name, type=type_, duration=timedelta(seconds=seconds))
 
 
 def stems(naming) -> list[tuple[str, str]]:
@@ -51,7 +65,7 @@ def stems(naming) -> list[tuple[str, str]]:
 
 
 def test_a_reply_gives_each_release_records_entries():
-    (record,) = replies("dredd-bluray").disc(DREDD)
+    (record,) = found("dredd-bluray", DREDD)
     assert (record.film, record.year, record.tmdb, record.imdb) == (
         "Dredd",
         2012,
@@ -60,24 +74,32 @@ def test_a_reply_gives_each_release_records_entries():
     )
     assert record.release == "2013-blu-ray"
     first = record.entries[0]
-    assert (first.source, first.seconds, first.type) == ("00452.mpls", 867, "Extra")
+    assert (first.source, first.duration, first.type) == (
+        "00452.mpls",
+        timedelta(minutes=14, seconds=27),
+        "Extra",
+    )
     assert first.name == "Mega-City Master - 35 Years of Judge Dredd"
 
 
 def test_a_hash_is_asked_for_in_uppercase():
-    assert replies("dredd-bluray").disc(DREDD.lower())
+    assert records(replies("dredd-bluray").reply(DREDD.lower()))
 
 
 def test_an_unknown_disc_has_no_records():
-    client = replies("unknown")
-    assert client.disc(UNKNOWN) == []
-    # The reply is kept, for the plan's basis.
-    assert UNKNOWN in client.recorded
+    assert found("unknown", UNKNOWN) == []
+
+
+def test_a_reply_not_understood_is_theDiscDB_failing():
+    """Not an answer: a disc it doesn't know is one, and gives no labels."""
+    client = thediscdb.Recorded({UNKNOWN: {"data": {"mediaItems": None}}})
+    with pytest.raises(TheDiscDbError, match="not understood"):
+        client.reply(UNKNOWN)
 
 
 def test_a_hash_held_by_two_releases_gives_both_records():
-    found = replies("pacific-rim-two-releases").disc(PACIFIC_RIM)
-    assert sorted(r.release for r in found) == ["2013-3d-blu-ray-mx", "2014-blu-ray"]
+    releases = found("pacific-rim-two-releases", PACIFIC_RIM)
+    assert sorted(r.release for r in releases) == ["2013-3d-blu-ray-mx", "2014-blu-ray"]
 
 
 def record(
@@ -91,7 +113,7 @@ def record(
         tmdb=None,
         imdb=None,
         entries=[
-            Entry(source=s, seconds=n, name=name, type=type_)
+            Entry(source=s, duration=timedelta(seconds=n), name=name, type=type_)
             for s, n, name, type_ in entries
         ],
     )
@@ -111,9 +133,9 @@ def test_only_entries_the_records_do_not_disagree_on_are_labelled():
         ("00003.m2ts", 154, None, None),
     )
     assert agreed([one, other]) == {
-        "00100.mpls": Label(name="Film", type="MainMovie", seconds=100),
+        "00100.mpls": label("Film", "MainMovie", 100),
         # Labelled by one record only: it stands.
-        "00003.m2ts": Label(name="Seventh Son", type="Trailer", seconds=154),
+        "00003.m2ts": label("Seventh Son", "Trailer", 154),
     }
 
 
@@ -138,7 +160,7 @@ def named(volume_label, titles, labels=None, taken=frozenset()):
 
 
 def dredd(playlist: str, seconds: float, clip: str) -> DiscTitle:
-    return DiscTitle(playlist=playlist, seconds=seconds, clips=(clip,))
+    return DiscTitle(playlist=playlist, seconds=seconds, whole_clip=clip)
 
 
 def test_extras_theDiscDB_labels_take_their_names_and_extra_types():
@@ -163,17 +185,17 @@ def test_extras_theDiscDB_labels_take_their_names_and_extra_types():
 
 
 def test_an_entry_listed_by_its_clip_is_found_through_its_playlist():
-    by_clip = {"00086.m2ts": Label(name="You Look Familiar", type="Extra", seconds=250)}
+    by_clip = {"00086.m2ts": label("You Look Familiar", "Extra", 250)}
     naming = named(
         "X",
-        [DiscTitle(playlist="00120.mpls", seconds=250.4, clips=("00086",))],
+        [DiscTitle(playlist="00120.mpls", seconds=250.4, whole_clip="00086")],
         by_clip,
     )
     assert stems(naming) == [("Featurettes", "You Look Familiar")]
-    # A playlist of several clips isn't that clip.
+    # A playlist that plays several clips, or part of one, isn't that clip.
     naming = named(
         "X",
-        [DiscTitle(playlist="00120.mpls", seconds=250.4, clips=("00086", "00087"))],
+        [DiscTitle(playlist="00120.mpls", seconds=250.4)],
         by_clip,
     )
     assert stems(naming) == [("Other", "X_playlist_00120")]
@@ -209,22 +231,6 @@ def test_a_dvd_disc_title_by_its_number():
     ]
 
 
-def test_dvd_lengths_are_counted_as_theDiscDB_counts_them():
-    # The Princess Bride's disc title 3: its IFO's cells, scaled to playback as
-    # `dvd.structure` gives them, are 151 whole IFO seconds, TheDiscDB's 2:31,
-    # where the disc title plays 153.45 s.
-    cells = (36.2, 40.5, 38.9, 37.7)
-    title = Title(
-        disc_title=3,
-        vts=1,
-        fps=29.97,
-        duration=sum(cells) * 1.001,
-        chapters=tuple(c * 1.001 for c in cells),
-        cells=tuple(Segment(1, 0, 1, c * 1.001) for c in cells),
-    )
-    assert dvd_seconds(title) == 36 + 40 + 38 + 37
-
-
 def test_fallback_names_by_each_numbering():
     naming = named(
         "THE_GREAT_RACE",
@@ -244,13 +250,11 @@ def test_fallback_names_by_each_numbering():
 
 def test_theDiscDBs_names_are_folded_and_type_words_dropped():
     found = {
-        "00001.mpls": Label(
-            name="Sneak Peek: Part 2 — Trailer", type="Trailer", seconds=9
-        ),
-        "00002.mpls": Label(name="Trailer", type="Trailer", seconds=9),
-        "00003.mpls": Label(name="Making-of Featurette", type="Featurette", seconds=9),
+        "00001.mpls": label("Sneak Peek: Part 2 — Trailer", "Trailer", 9),
+        "00002.mpls": label("Trailer", "Trailer", 9),
+        "00003.mpls": label("Making-of Featurette", "Featurette", 9),
         # Job 79's 01231.mpls: a type of two words, the whole name.
-        "00004.mpls": Label(name="Deleted Scenes", type="DeletedScene", seconds=9),
+        "00004.mpls": label("Deleted Scenes", "DeletedScene", 9),
     }
     naming = named(
         "X",
@@ -269,7 +273,7 @@ def test_theDiscDBs_names_are_folded_and_type_words_dropped():
 def test_a_name_repeated_on_the_disc_takes_each_disc_titles_number():
     # The Shield's 2018 set: four playlists of one disc, one name.
     found = {
-        f"000{n}.mpls": Label(name="Deleted Scene 01", type="DeletedScene", seconds=n)
+        f"000{n}.mpls": label("Deleted Scene 01", "DeletedScene", n)
         for n in (14, 15, 16, 17)
     }
     naming = named(
@@ -315,6 +319,6 @@ def test_a_fallbacks_tags_have_no_content_type():
 
 @pytest.mark.parametrize("type_", ["Music", "Extra", "Featurette"])
 def test_extras_music_and_featurettes_file_as_featurettes(type_):
-    found = {"00001.mpls": Label(name="A Song", type=type_, seconds=9)}
+    found = {"00001.mpls": label("A Song", type_, 9)}
     naming = named("X", [DiscTitle(playlist="00001.mpls", seconds=9)], found)
     assert naming.named[0].folder == "Featurettes"

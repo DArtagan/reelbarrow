@@ -789,7 +789,7 @@ reaches that chapter, at the keyframe before its mark. A stub chapter 0.25 s
 from the end is common, so a Blu-ray transcode is up to a second short. Taken
 from the playlist and its clip's keyframes, the length is predictable within
 two frames (E35), and that, not a tolerance, is what pairs a Blu-ray without a
-title map. `reelbarrow.analysis.bluray.Playlist.handbrake_duration` makes the
+title map. `reelbarrow.analysis.bluray.Backup.handbrake_duration` makes the
 prediction from the playlist and the entry points in each clip's `.clpi` EP map, the
 I-picture times libbluray finds a mark by, so it needs no video read (E36).
 
@@ -1120,7 +1120,6 @@ the specs bring them:
 | a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
 | related copies, choose | manifest-loop: *The Polar Express*'s raw in job 24's folder, the Rescuers' five copies |
 | needs, `Measure` | manifest-loop: the first pairing by fingerprint |
-| corroborate, name | manifest-loop: the first film with extras on a disc TheDiscDB knows, *Downton Abbey* (2019), job 79, outside the fixtures table, none of whose discs TheDiscDB knows; name, beside it, as `reelbarrow.extras` became a second namer, and *The Great Race*, job 29, the fallback's first |
 | the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |
@@ -1670,7 +1669,7 @@ from the share, so a fixture is that command's output.
   modification time and a video's length and chapter starts, and grows a field
   when a rule first reads one: video MD5s, fingerprints, Blu-ray hashes, a DVD
   image's `lsdvd -c -d -v -Oy` output, a Blu-ray's playlists and clips' entry
-  points as `bluray.playlists` and `bluray.clips` read them. TMDB's replies keep
+  points as `bluray.Backup.from_folder` reads them. TMDB's replies keep
   only the fields identify reads.
 - **Run in the pod, only results copied out.** Media streamed through
   `kubectl exec` ran at 17.6 MB/s (E25) and truncated two fingerprints (E30).
@@ -1902,8 +1901,22 @@ movies/Dredd (2012) {tmdb-49049}/
 **From a TheDiscDB label** where [TheDiscDB](https://thediscdb.com) knows
 the disc by its content hash (*Disc identity*) and one of its entries
 matches the extra's disc title in number and in length within a second:
-a DVD's `disc_title`, a Blu-ray's playlist, or a clip that playlist alone
-plays, by which TheDiscDB often lists an entry instead. A Blu-ray playlist
+a DVD's `disc_title`, a Blu-ray's playlist, or a clip that playlist plays
+whole and alone, by which TheDiscDB often lists an entry instead. Whole is
+to the tick, the play item's in and out times its clip's presentation
+start and end in its `.clpi`: a play item can play any stretch of a clip,
+as a menu loop plays a long one five seconds at a time, and one playing
+part of a labelled clip isn't that extra. Of the 98,493 play items on the
+share's 93 Blu-ray backups, 88,698 play their clip whole, and 157 of its
+3,337 one-clip playlists play part of theirs (2026-12-10). The length
+check is no stand-in for that: on the 38 Blu-rays TheDiscDB knew, every
+one-clip playlist of a labelled clip was within its second, whole or not.
+The length is checked for what it does catch, a label that isn't of what
+plays: on our 47 Blu-rays TheDiscDB knows, the 20 of its 219 labelled
+playlist entries whose length disagreed with the playlist's were every
+one a menu loop labelled for one pass of it, a play-all labelled for less
+than it plays, or a feature, *The Dark Knight Rises*'s, 13 minutes longer
+than its label's (2026-12-11), each better under the fallback name. A Blu-ray playlist
 TheDiscDB doesn't list takes the label of one it lists that plays the same
 clips between the same times, where every such one agrees: two such
 playlists are one disc title (Will, 2026-12-07). Job 79's `00800.mpls` and
@@ -2204,6 +2217,7 @@ All read-only against the cluster and the share. Artefacts in
 | E55 | 12-08 | `reelbarrow analyse` of jobs 4, 15, 31, 38 and 41 in the pod (0.8.0), checked against a fresh listing of `completed/`, `transcode/` and `raw/` there (35,154 entries) and ffprobe's durations; every manifest's state and named folders against the listing; then the branch's `reelbarrow plan --json` over every manifest, as a zipapp in the pod's `/tmp`, checksummed there and after the copy | 113 manifests: 77 succeeded, 35 failed, 1 running (113). Of the failed, 12 name a completed folder that is there and empty, and plan automatic, each deleting it; 10 name no folder and plan automatic with nothing to do; 26's folder is gone, so review; 31, 38 and 99 name one holding files, 38's job 50's, and with the recorded raw backups of 7, 8, 23, 82 and 100–102 plan for review. 112 plans: 27 automatic, the five films of first-filing's run among them, 85 review. Every top-level folder of ARM's last changed during exactly one job's run, and no two runs overlapped. Job 113's completed folder was there and empty while it ran |
 | E56 | 12-08 | the branch's `reelbarrow analyse` of jobs 29 and 79 in the pod (0.8.0, as a zipapp checksummed there and after the copy), checked against a fresh listing of their folders (724 entries) and ffprobe's durations; TMDB's, fanart.tv's and TheDiscDB's replies recorded there; then the branch's `reelbarrow plan --json` over every manifest | both analyses match the listing in every entry, size and time, and every duration; job 79's 92 playlists equal the local capture's. TheDiscDB's reply for job 79's disc is as on 12-07. 112 plans: 31 automatic, 81 review, against E55's 27 and 85; job 34's plan identical. New automatic: 29 and 79, as the agreed example; 43, *Meat Loaf: Three Bats Live*, a DVD's concert and one 7.2-minute extra by the fallback; 78, *Downton Abbey: A New Era*, a Blu-ray TheDiscDB doesn't know, its two extras by the fallback. Of the review plans, 25 and 28 now fail on classify's elimination, their titles not compared, and 35 on its 155.9-minute second cut; series' plans, reviewed on their kind, also fail pairing, each copy now paired. Job 110's (*Cowboy Bebop* D2) fail it rightly: jobs 109 and 110 were both given `completed/movies/Cowboy Bebop (1998-1999)`, ARM's log for D2 has each of its nine moves `already exists.  Not moving.`, and the folder holds D1's transcodes, each within 0.041 s of D1's playlist, where D2's lie unmoved in `transcode/movies/Perfect-Cowboy (2014)_179643815517/`, each within 0.019 s of the playlist its manifest names. Its manifest names transcodes at paths holding another job's files: pairing by predicted length is what caught it |
 | E54 | 12-03 | `analysis.content_hash` in the reelbarrow pod over the same 246 copies; ISO 9660 against UDF sizes and each IFO's own length on five images | all 87 backups and the folder as E51; 133 of 158 images as E50; 5 differ by reading UDF, whose sizes are the IFOs' own; 18 Blu-ray images and 2 not images say why |
+| E57 | 12-11 | `bluray.Backup.from_folder` over every Blu-ray backup on the share, in the reelbarrow pod as a zipapp checksummed there and after the copy; TheDiscDB's data repository at `9586ddb` against our 47 Blu-rays it knows; job 79's manifest from the branch's exporter over a copy of ARM's `arm.db` (checksummed in the sidecar and after the copy), and the branch's `reelbarrow analyse` of it in the pod, checked against a fresh listing (723 entries) and ffprobe's durations | all 93 backups read whole, every clip a playlist plays with its `.clpi`; 88,698 of 98,493 play items play their clip whole, and 157 of 3,337 one-clip playlists play part of theirs. Of 219 labelled playlist entries, 199 agree in length within a second; the 20 that don't are menu loops labelled for one pass, play-alls labelled for less than they play, and two features, *The Dark Knight Rises*'s 13 minutes longer and *Scott Pilgrim*'s 4K 6 s shorter than labelled. Job 79's re-encode finished on 12-10 with nine transcodes; its manifest equals the fixture's, its analysis the fixture's in every entry, size, time, duration and MD5, and its 92 playlists in every length and play item. TheDiscDB's reply is unchanged. The deployed exporter, 0.8.0, refuses the manifest, `short_and_unlabelled` being the branch's |
 
 ---
 

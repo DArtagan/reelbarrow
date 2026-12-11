@@ -40,9 +40,13 @@ HANDBRAKE_LAST_CHAPTER = 1.5
 # A Blu-ray transcode against the length HandBrake's is predicted at from its
 # playlist (*Confidence*): within two frames on 22 transcodes (E35).
 BLURAY_PAIRING_TOLERANCE = 0.15
-# TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's 00452.mpls
-# plays 867.909 s and is 0:14:27 there. So a disc title agrees when its length,
-# cut the same way, is within a second.
+# An entry matching a disc title by number is its label only where its length
+# agrees too: on our 47 Blu-rays TheDiscDB knows, every playlist entry that
+# didn't, 20 of 219, labelled something other than what plays, a menu loop's
+# one pass, a play-all's parts, a feature 13 minutes shorter (*Extras*, in the
+# design). TheDiscDB keeps whole seconds, cut rather than rounded: Dredd's
+# 00452.mpls plays 867.909 s and is 0:14:27 there. So a disc title agrees when
+# its length, cut the same way, is within a second.
 LABEL_LENGTH_TOLERANCE = 1
 # What a Blu-ray backup's folder holds at its top (*What a raw folder holds*):
 # the disc's structure, the AACS data MakeMKV moved aside, and the raw copy's
@@ -335,9 +339,9 @@ def _backup(job: Manifest, analysis: Analysis, check: Checks) -> RawCopy | None:
     why = (f"; besides them {', '.join(unknown)}" if unknown else "") + (
         ""
         if playlists is not None
-        else f"; playlists not read: {folder.disc.playlists_error}"
-        if folder.disc is not None and folder.disc.playlists_error
-        else "; playlists not read"
+        else f"; not read: {folder.disc.error}"
+        if folder.disc is not None and folder.disc.error
+        else "; not read"
     )
     if not check(
         Rule.RAW_FOLDER,
@@ -445,7 +449,7 @@ def _pair_playlists(
     assert job.titles is not None
     assert raw.folder.disc is not None
     assert raw.folder.disc.playlists is not None
-    playlists = {p.playlist.lower(): p for p in raw.folder.disc.playlists}
+    playlists = {p.name.lower(): p for p in raw.folder.disc.playlists}
     by_transcode: dict[str, list[Title]] = {}
     for title in job.titles:
         if title.transcode is not None:
@@ -479,7 +483,7 @@ def _pair_playlists(
         (title,) = titles
         playlist = playlists.get(number.lower())
         video = copy.transcode.video
-        if playlist is None or playlist.handbrake_seconds is None or video is None:
+        if playlist is None or video is None:
             paired_all = False
             check(
                 Rule.PAIRING,
@@ -488,21 +492,19 @@ def _pair_playlists(
                 + (
                     "no such playlist in the backup"
                     if playlist is None
-                    else "its transcode's length can't be predicted"
-                    if playlist.handbrake_seconds is None
                     else "not measured"
                 ),
             )
             out.append(copy)
             continue
-        apart = abs(video.duration - playlist.handbrake_seconds)
+        apart = abs(video.duration - playlist.handbrake_duration)
         paired = apart <= BLURAY_PAIRING_TOLERANCE
         paired_all = paired_all and paired
         check(
             Rule.PAIRING,
             paired,
             f"{copy.name} is {title.playlist}'s transcode: {video.duration:.3f} s "
-            f"against {playlist.handbrake_seconds:.3f} s predicted, "
+            f"against {playlist.handbrake_duration:.3f} s predicted, "
             f"{apart:.3f} s apart",
         )
         out.append(
@@ -510,8 +512,8 @@ def _pair_playlists(
                 copy,
                 title=DiscTitle(
                     playlist=title.playlist,
-                    seconds=playlist.seconds,
-                    clips=tuple(clip.clip for clip in playlist.clips),
+                    seconds=playlist.duration,
+                    whole_clip=_whole_clip(playlist),
                 ),
             )
             if paired
@@ -576,6 +578,15 @@ def _labelled(
     return out
 
 
+def _whole_clip(playlist: Playlist) -> str | None:
+    """The one clip a playlist plays, where it plays all of it and nothing
+    else: TheDiscDB lists many an extra by its clip, and a playlist playing
+    part of that clip, as a menu loop does, isn't that extra."""
+    if len(playlist.items) == 1 and playlist.items[0].whole:
+        return playlist.items[0].clip
+    return None
+
+
 def twins(title: DiscTitle, playlists: list[Playlist]) -> tuple[str, ...]:
     """The other playlists that play exactly what a Blu-ray disc title does,
     the same clips between the same times. They are one disc title where a
@@ -585,15 +596,12 @@ def twins(title: DiscTitle, playlists: list[Playlist]) -> tuple[str, ...]:
     order."""
     if title.playlist is None:
         return ()
-    by_name = {p.playlist.lower(): p for p in playlists}
+    by_name = {p.name.lower(): p for p in playlists}
     own = by_name.get(title.playlist.lower())
     if own is None:
         return ()
-    plays = [(c.clip, c.start, c.end) for c in own.clips]
     return tuple(
-        p.playlist.lower()
-        for p in playlists
-        if p is not own and [(c.clip, c.start, c.end) for c in p.clips] == plays
+        p.name.lower() for p in playlists if p is not own and p.items == own.items
     )
 
 
@@ -602,7 +610,8 @@ def _listed(
 ) -> tuple[str, Label] | None:
     """The entry listing a disc title by number, and its label: a DVD title
     number; else a Blu-ray playlist, its own entry or, where it has none, a
-    playlist that plays the same, if they agree; else the one clip it plays."""
+    playlist that plays the same, if they agree; else the one clip it plays
+    whole."""
     if title.disc_title is not None:
         # TheDiscDB numbers a DVD's titles `01`, `02`.
         by_number = {int(s): (s, label) for s, label in labels.items() if s.isdigit()}
@@ -610,7 +619,8 @@ def _listed(
     if title.playlist is None:
         return None
     # The playlist's own entry first: a clip it plays may also be listed, as
-    # something else. A playlist of several clips is none of them.
+    # something else. A playlist playing several clips, or part of one, is
+    # none of them.
     own = title.playlist.lower()
     if own in labels:
         return own, labels[own]
@@ -620,8 +630,8 @@ def _listed(
         return twin, listed[twin]
     if listed:
         return None
-    if len(title.clips) == 1:
-        clip = f"{title.clips[0]}.m2ts".lower()
+    if title.whole_clip is not None:
+        clip = f"{title.whole_clip}.m2ts".lower()
         if clip in labels:
             return clip, labels[clip]
     return None
@@ -635,7 +645,8 @@ def label_for(
     found = _listed(title, labels, twins)
     if found is None or title.seconds is None:
         return None
-    if abs(found[1].seconds - math.floor(title.seconds)) > LABEL_LENGTH_TOLERANCE:
+    listed = found[1].duration.total_seconds()
+    if abs(listed - math.floor(title.seconds)) > LABEL_LENGTH_TOLERANCE:
         return None
     return found
 

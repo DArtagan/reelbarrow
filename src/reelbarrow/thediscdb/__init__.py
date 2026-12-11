@@ -12,12 +12,15 @@ fallback for the rest."*).
 """
 
 from collections.abc import Mapping
+from datetime import timedelta
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from reelbarrow.model import ServiceError
 
-class TheDiscDbError(Exception):
+
+class TheDiscDbError(ServiceError):
     """TheDiscDB could not be asked, or gave a reply that isn't understood."""
 
 
@@ -39,8 +42,8 @@ class Entry(Model):
     """
 
     source: str
-    # Whole seconds: TheDiscDB keeps `H:MM:SS`.
-    seconds: int
+    # Whole seconds, cut: TheDiscDB keeps `H:MM:SS`.
+    duration: timedelta
     # Null: nobody labelled it.
     name: str | None
     type: str | None
@@ -65,12 +68,7 @@ class Label(Model):
 
     name: str
     type: str
-    seconds: int
-
-
-def _seconds(duration: str) -> int:
-    hours, minutes, seconds = (int(part) for part in duration.split(":"))
-    return hours * 3600 + minutes * 60 + seconds
+    duration: timedelta
 
 
 def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
@@ -91,7 +89,7 @@ def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
                     entries.append(
                         Entry(
                             source=source.lower(),
-                            seconds=_seconds(entry["duration"]),
+                            duration=entry["duration"],
                             name=labelled.title,
                             type=labelled.type,
                         )
@@ -115,16 +113,16 @@ def agreed(found: list[ReleaseRecord]) -> dict[str, Label]:
     labelling it gives the same name, type and length; a disagreement
     leaves it out, and reelbarrow's naming gives that extra its fallback
     name."""
-    labels: dict[str, set[tuple[str, str, int]]] = {}
+    labels: dict[str, set[Label]] = {}
     for record in found:
         for entry in record.entries:
             if entry.name and entry.type:
                 labels.setdefault(entry.source, set()).add(
-                    (entry.name, entry.type, entry.seconds)
+                    Label(name=entry.name, type=entry.type, duration=entry.duration)
                 )
     return {
-        source: Label(name=name, type=type_, seconds=seconds)
+        source: label
         for source, values in labels.items()
         if len(values) == 1
-        for name, type_, seconds in values
+        for label in values
     }

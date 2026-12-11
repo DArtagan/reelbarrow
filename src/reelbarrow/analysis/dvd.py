@@ -14,6 +14,7 @@ MKVs ripped from it. Corrected, ffprobe's durations for those MKVs agree within
 """
 
 import ast
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,15 @@ class Title:
             starts.append(elapsed)
             elapsed += length
         return tuple(starts)
+
+    @property
+    def thediscdb_seconds(self) -> int:
+        """Its length as MakeMKV, and so TheDiscDB, gives it: each cell's
+        whole seconds of the IFO's clock, summed (E33). On The Princess
+        Bride's image it gives TheDiscDB's lengths exactly, the feature's 23 s
+        short of what plays."""
+        scale = SCALE[self.fps]
+        return sum(math.floor(cell.seconds / scale + 1e-9) for cell in self.cells)
 
 
 @dataclass(frozen=True, slots=True)

@@ -5,7 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from reelbarrow.analyse import Analysis, RawDisc, analyse
+from reelbarrow.analyse import Analysis, RawDisc
+from reelbarrow.analyse.measure import analyse
 from reelbarrow.intake import RawFound, RawIndex
 from reelbarrow.manifest import Manifest
 

@@ -13,13 +13,10 @@ one disc at once, since a name repeated on the disc and two names that meet
 are only seen together.
 """
 
-import math
 import re
 from dataclasses import dataclass
 
 from reelbarrow import names
-from reelbarrow.analysis.dvd import SCALE
-from reelbarrow.analysis.dvd import Title as DvdTitle
 from reelbarrow.model import DiscTitle, TargetTags
 from reelbarrow.thediscdb import Label
 from reelbarrow.tmdb import Movie
@@ -87,15 +84,6 @@ class Naming:
     named: list[Named]
     # Why the plan goes to review, if it does; the names are given regardless.
     conflicts: list[str]
-
-
-def dvd_seconds(title: DvdTitle) -> int:
-    """A DVD disc title's length as MakeMKV, and so TheDiscDB, gives it: each
-    cell's whole seconds of the IFO's clock, summed (E33). On The Princess
-    Bride's image it gives TheDiscDB's lengths exactly, the feature's 23 s
-    short of what plays."""
-    scale = SCALE[title.fps]
-    return sum(math.floor(cell.seconds / scale + 1e-9) for cell in title.cells)
 
 
 def _without_type_word(name: str) -> str:

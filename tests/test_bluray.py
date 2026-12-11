@@ -117,7 +117,7 @@ def test_every_playlist_of_a_copy(disc):
     (root / "BDMV/PLAYLIST/00000.mpls").write_bytes(PLAY_ALL)
     (root / "BDMV/PLAYLIST/00001.mpls").write_bytes(mpls([("00001", 0, TICKS)], []))
     (root / "BDMV/PLAYLIST/notes.txt").write_bytes(b"not a playlist")
-    assert [p.playlist for p in bluray.playlists(root)] == ["00000.mpls", "00001.mpls"]
+    assert [p.name for p in bluray.playlists(root)] == ["00000.mpls", "00001.mpls"]
 
 
 def test_no_playlists_is_refused(tmp_path):
@@ -125,10 +125,12 @@ def test_no_playlists_is_refused(tmp_path):
         bluray.playlists(tmp_path)
 
 
-def clpi(*streams, video_type=1):
-    """Clip information whose CPI holds an EP map: each stream as (PID, type,
-    entry points in 45 kHz ticks). An entry point is split as the format does,
-    bits 32-19 of its 90 kHz time in a coarse entry and 19-9 in a fine one."""
+def clpi(*streams, packets=8, span=(0, TICKS), sequences=1, time_bases=1):
+    """Clip information as far as a backup is read: its source packet count,
+    its one STC sequence's presentation start and end, and a CPI holding an
+    EP map, each stream as (PID, type, entry points in 45 kHz ticks). An
+    entry point is split as the format does, bits 32-19 of its 90 kHz time
+    in a coarse entry and 19-9 in a fine one."""
     entries, tables = b"", []
     for pid, kind, points in streams:
         coarse, fine = [], []
@@ -152,19 +154,27 @@ def clpi(*streams, video_type=1):
         entries += struct.pack(">I", offset + len(body))
         body += table
     ep_map = bytes([0, len(tables)]) + entries + body
-    cpi = struct.pack(">IH", 2 + len(ep_map), 1) + ep_map
-    cpi_at = 40
-    header = b"HDMV0200" + struct.pack(">IIIII", 0, 0, cpi_at, 0, 0)
-    return header.ljust(cpi_at, b"\0") + cpi
+    cpi = struct.pack(">IH", 2 + len(ep_map), 1) + ep_map if streams else bytes(4)
+    # The ClipInfo, as far as its packet count at 56; then the SequenceInfo:
+    # its length, a reserved byte, its ATC sequences, the first's SPN, its STC
+    # sequences, and the first's PID, SPN and presentation start and end.
+    sequences_at, cpi_at = 64, 96
+    header = b"HDMV0200" + struct.pack(">III", sequences_at, 0, cpi_at)
+    header = header.ljust(56, b"\0") + struct.pack(">I", packets)
+    sequence = struct.pack(
+        ">IBBIBBHIII", 0, 0, sequences, 0, time_bases, 0, 0x1001, 0, *span
+    )
+    return (header.ljust(sequences_at, b"\0") + sequence).ljust(cpi_at, b"\0") + cpi
 
 
 # Entry points that cross coarse entries: 2**18 ticks apart in the coarse bits.
 POINTS = (0, 256 * 10, 3 * 2**18 + 512, 2**20 + 256, 2**31 + 2**18)
 
 
-def test_a_clips_entry_points():
-    assert bluray.parse_clpi("00349", clpi((0x1011, 1, POINTS))) == bluray.Clip(
-        "00349", POINTS
+def test_a_clips_information():
+    data = clpi((0x1011, 1, POINTS), packets=9000, span=(TICKS, 5 * TICKS))
+    assert bluray.parse_clpi("00349", data) == bluray.Clip(
+        "00349", 9000, (TICKS, 5 * TICKS), POINTS
     )
 
 
@@ -174,9 +184,13 @@ def test_the_video_stream_is_read_whatever_comes_first():
 
 
 def test_a_clip_without_a_cpi_has_no_entry_points():
-    header = b"HDMV0200" + struct.pack(">IIIII", 0, 0, 40, 0, 0)
-    data = header.ljust(40, b"\0") + struct.pack(">I", 0)
-    assert bluray.parse_clpi("00001", data) == bluray.Clip("00001", ())
+    assert bluray.parse_clpi("00001", clpi()).entry_points == ()
+
+
+def test_a_clip_of_two_time_bases_is_refused():
+    """No one pair of times spans it; none of our backups' clips has two."""
+    with pytest.raises(AnalysisError, match="more than one time base"):
+        bluray.parse_clpi("00001", clpi((0x1011, 1, POINTS), time_bases=2))
 
 
 def test_not_clip_information():
@@ -186,7 +200,7 @@ def test_not_clip_information():
 
 def test_truncated_clip_information():
     with pytest.raises(AnalysisError, match="not clip information this reads"):
-        bluray.parse_clpi("00001", clpi((0x1011, 1, POINTS))[:60])
+        bluray.parse_clpi("00001", clpi((0x1011, 1, POINTS))[:100])
 
 
 def test_every_clip_of_a_copy(disc):
@@ -201,47 +215,95 @@ def test_no_clips_is_refused(tmp_path):
 
 
 # A featurette of 442 s on clip 00349 from 11.651 s, its keyframes about a
-# second apart, and a 4.5 s clip of black after it, as on job 79.
+# second apart, and a 4.5 s title card on clip 00351 after it, as on job 79.
 START = int(11.651 * TICKS)
 FEATURETTE = Segment("00349", START, START + 442 * TICKS, 442.0)
-SPACER = Segment("00351", START, START + int(4.5 * TICKS), 4.5)
+CARD = Segment("00351", START, START + int(4.5 * TICKS), 4.5)
 CLIPS = {
-    "00349": bluray.Clip("00349", tuple(START + k * TICKS for k in range(443))),
-    "00351": bluray.Clip("00351", (START, START + 2 * TICKS, START + int(3.9 * TICKS))),
+    "00349": bluray.Clip(
+        "00349",
+        1,
+        (FEATURETTE.start, FEATURETTE.end),
+        tuple(START + k * TICKS for k in range(443)),
+    ),
+    "00351": bluray.Clip(
+        "00351",
+        1,
+        (CARD.start, CARD.end),
+        (START, START + 2 * TICKS, START + int(3.9 * TICKS)),
+    ),
 }
 
 
+def backup(*playlists, clips=CLIPS):
+    return bluray.Backup(clips=clips, playlists=playlists)
+
+
 def stub(at):
-    """A chapter `at` seconds before the end of the spacer."""
-    return (1, SPACER.end - int(at * TICKS))
+    """A chapter `at` seconds before the end of the title card."""
+    return (1, CARD.end - int(at * TICKS))
 
 
 def test_a_playlist_without_a_late_chapter_comes_out_whole():
     playlist = bluray.Playlist("01223.mpls", (FEATURETTE,), ((0, START),))
-    assert playlist.handbrake_duration(CLIPS) == 442.0
+    assert backup(playlist).handbrake_duration(playlist) == 442.0
 
 
 def test_a_stub_chapter_cuts_the_encode_at_the_keyframe_before_it():
     playlist = bluray.Playlist(
-        "01227.mpls", (FEATURETTE, SPACER), ((0, START), stub(0.25))
+        "01227.mpls", (FEATURETTE, CARD), ((0, START), stub(0.25))
     )
-    assert playlist.handbrake_duration(CLIPS) == pytest.approx(442 + 3.9, abs=1e-4)
+    assert backup(playlist).handbrake_duration(playlist) == pytest.approx(
+        442 + 3.9, abs=1e-4
+    )
 
 
 def test_a_chapter_counts_as_late_within_a_second_and_a_half():
-    late = bluray.Playlist("x.mpls", (FEATURETTE, SPACER), ((0, START), stub(1.49)))
-    on_time = bluray.Playlist("x.mpls", (FEATURETTE, SPACER), ((0, START), stub(1.5)))
-    assert late.handbrake_duration(CLIPS) == pytest.approx(442 + 2, abs=1e-4)
-    assert on_time.handbrake_duration(CLIPS) == pytest.approx(446.5)
+    late = bluray.Playlist("x.mpls", (FEATURETTE, CARD), ((0, START), stub(1.49)))
+    on_time = bluray.Playlist("y.mpls", (FEATURETTE, CARD), ((0, START), stub(1.5)))
+    disc = backup(late, on_time)
+    assert disc.handbrake_duration(late) == pytest.approx(442 + 2, abs=1e-4)
+    assert disc.handbrake_duration(on_time) == pytest.approx(446.5)
 
 
 def test_a_mark_before_any_entry_point_cuts_at_its_item():
-    clips = {**CLIPS, "00351": bluray.Clip("00351", ())}
-    playlist = bluray.Playlist("x.mpls", (FEATURETTE, SPACER), ((0, START), stub(0.25)))
-    assert playlist.handbrake_duration(clips) == pytest.approx(442.0)
+    clips = {**CLIPS, "00351": bluray.Clip("00351", 1, (CARD.start, CARD.end), ())}
+    playlist = bluray.Playlist("x.mpls", (FEATURETTE, CARD), ((0, START), stub(0.25)))
+    assert backup(playlist, clips=clips).handbrake_duration(playlist) == pytest.approx(
+        442.0
+    )
 
 
-def test_a_clip_without_its_information_is_refused():
-    playlist = bluray.Playlist("x.mpls", (FEATURETTE, SPACER), ((0, START), stub(0.25)))
-    with pytest.raises(AnalysisError, match=r"no \.clpi"):
-        playlist.handbrake_duration({"00349": CLIPS["00349"]})
+def test_a_backup_playing_a_clip_without_its_information_is_refused():
+    playlist = bluray.Playlist("x.mpls", (FEATURETTE, CARD), ((0, START), stub(0.25)))
+    with pytest.raises(AnalysisError, match=r"00351, which has no \.clpi"):
+        backup(playlist, clips={"00349": CLIPS["00349"]})
+
+
+def test_a_play_item_plays_its_clip_whole_only_to_the_tick():
+    """One a frame short is a menu transition's; a stretch of it, a menu
+    loop's."""
+    disc = backup()
+    assert disc.plays_whole(FEATURETTE)
+    frame_short = Segment("00349", START, FEATURETTE.end - 1876, 441.96)
+    assert not disc.plays_whole(frame_short)
+    assert not disc.plays_whole(Segment("00349", START, START + 5 * TICKS, 5.0))
+
+
+def test_a_backup_from_its_folder(disc):
+    root = disc()
+    (root / "BDMV/PLAYLIST/00000.mpls").write_bytes(
+        mpls([("00000", TICKS, 3 * TICKS)], [(1, 0, TICKS)])
+    )
+    (root / "BDMV/PLAYLIST/00001.mpls").write_bytes(
+        mpls([("00000", TICKS, 2 * TICKS)], [])
+    )
+    (root / "BDMV/CLIPINF/00000.clpi").write_bytes(
+        clpi((0x1011, 1, (TICKS,)), packets=32, span=(TICKS, 3 * TICKS))
+    )
+    found = bluray.Backup.from_folder(root)
+    assert list(found.clips) == ["00000"]
+    whole, part = found.playlists
+    assert found.plays_whole(whole.items[0])
+    assert not found.plays_whole(part.items[0])
+    assert found.handbrake_duration(whole) == 2.0

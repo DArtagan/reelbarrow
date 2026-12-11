@@ -26,6 +26,9 @@ REFUSED = {
     "reelbarrow.plex": "Plex's client",
     "reelbarrow.sidecars": "fetches artwork",
     "reelbarrow.library": "the library on the share",
+    # Measuring the share, the gatherer's: the planner reads its document.
+    "reelbarrow.analyse.measure": "measures the share",
+    "reelbarrow.analysis": "the analysis tools",
     # The service interfaces: the gatherer asks, and the planner reads answers.
     "reelbarrow.interfaces": "the service interfaces",
     # What writes, and what runs it.

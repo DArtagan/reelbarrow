@@ -223,6 +223,15 @@ record, the exported manifest, the branch's analysis (checksummed in the
 pod and after the copy), and the fresh listing it was checked against: each
 of the nine files' size, ffprobe's duration, and an MD5.
 
+Recaptured on 2026-12-11 for pull request 49's review (E57), in
+`captures/manifest-loop/review-49/`. The deployed exporter, 0.8.0, refuses
+the re-encode's manifest for `short_and_unlabelled`, which only the branch
+has, so the share's still says `running`. The manifest was exported by the
+branch from a copy of `arm.db`, and equals the fixture's. The analysis,
+taken by the branch in the pod, records whether each play item plays its
+clip whole. Every one of the five clip-labelled featurettes does, so the
+plan is unchanged.
+
 **Job 113, *Spider-Man: Into the Spider-Verse***, a 4K Blu-ray, content hash
 `28C540AEFE3D3B24F603953ED981A8EC` recorded as ripped, was running on
 2026-12-07. TheDiscDB's one release record labels `00249.mpls` `MainMovie`

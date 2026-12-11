@@ -59,8 +59,8 @@ def corroborate(
             str(copy.title.disc_title).zfill(2),
         ):
             entry = f"{copy.label_entry}, which plays as {copy.title.playlist} does"
-            if len(copy.title.clips) == 1 and copy.label_entry == (
-                f"{copy.title.clips[0]}.m2ts".lower()
+            if copy.title.whole_clip is not None and copy.label_entry == (
+                f"{copy.title.whole_clip}.m2ts".lower()
             ):
                 entry = f"{copy.label_entry}, the one clip {copy.title.playlist} plays"
         else:
