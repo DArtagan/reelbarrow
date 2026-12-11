@@ -581,32 +581,27 @@ class Executor:
             steps.append(step("sidecars", Outcome.FAILED, str(error)))
             return report(Result.NOT_RENDERED)
 
-        operations = [
-            Step(
+        def done(op: Operation, outcome: Outcome, detail: str = "") -> Step:
+            return Step(
                 step=op.op,
                 subject=_subject(op),
-                outcome=Outcome.NOT_RUN,
-                detail=op.reason,
+                outcome=outcome,
+                detail=f"{op.reason}: {detail}" if detail else op.reason,
             )
-            for op in plan.operations
-        ]
 
         started = self.clock()
         failed = False
+        operations: list[Step] = []
         for index, op in enumerate(plan.operations):
             outcome, detail = self._apply(op, rendered.get(index))
-            planned = operations[index]
-            operations[index] = planned.model_copy(
-                update={
-                    "outcome": outcome,
-                    "detail": f"{planned.detail}: {detail}"
-                    if detail
-                    else planned.detail,
-                }
-            )
+            operations.append(done(op, outcome, detail))
             if outcome is Outcome.FAILED:
                 failed = True
                 break
+        # An operation stopped before is in the record too, as not run.
+        operations += [
+            done(op, Outcome.NOT_RUN) for op in plan.operations[len(operations) :]
+        ]
         steps += operations
 
         # Folders deleted, and nothing filed: no record, and nothing to scan.

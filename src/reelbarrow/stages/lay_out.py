@@ -29,7 +29,7 @@ from reelbarrow.disc_record import (
 # need: the one interface this stage imports, which
 # `tests/test_planner_imports.py` names.
 from reelbarrow.interfaces import Library
-from reelbarrow.manifest import Manifest, RawForm
+from reelbarrow.manifest import Disc, Manifest, RawForm
 from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
@@ -282,7 +282,7 @@ def _operations(
                 source=job.source, id=job.id, manifest_sha256=manifest_sha256
             ),
             films=[Film(tmdb_id=movie.id, imdb_id=movie.imdb_id)],
-            disc=identity.disc,
+            disc=_disc(job, identity),
             raw=filed_raw,
             titles=titles,
         )
@@ -434,3 +434,14 @@ def _deepest_first(folder: Folder) -> list[str]:
         (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
     )
     return [*under, folder.path]
+
+
+def _disc(job: Manifest, identity: DiscIdentity) -> Disc:
+    """The disc as `disc.json` records it: the manifest's, with the content
+    hash it is filed under, which the raw copy may have given where the
+    manifest recorded none. Built, not copied, so it is validated."""
+    recorded = job.disc or Disc()
+    fields = recorded.model_dump(exclude_unset=True)
+    if identity.content_hash:
+        fields["thediscdb_content_hash"] = identity.content_hash
+    return Disc.model_validate(fields)

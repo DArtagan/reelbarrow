@@ -553,9 +553,14 @@ HASHED = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{thediscdb-{HASH}}}"
 
 
 def with_hash(case, *, recorded=None, computed=None, error=None):
-    """The case with a content hash as ripped, and one from its raw copy."""
-    disc = case.manifest.disc.model_copy(update={"thediscdb_content_hash": recorded})
-    manifest = case.manifest.model_copy(update={"disc": disc})
+    """The case with a content hash as ripped, and one from its raw copy.
+    The manifest is built as the exporter writes one, so a hash not recorded
+    is left out, never null."""
+    built = case.manifest.to_json()
+    built["disc"].pop("thediscdb_content_hash", None)
+    if recorded is not None:
+        built["disc"]["thediscdb_content_hash"] = recorded
+    manifest = Manifest.model_validate(built)
     raw_disc = (
         UnreadDisc(error=error)
         if error is not None

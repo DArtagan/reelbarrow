@@ -126,21 +126,24 @@ class DiscIdentity:
     one ripped to MKVs alone before the producer recorded the hash.
     """
 
-    # The manifest's disc, with the content hash it is filed under.
-    disc: Disc
+    # TheDiscDB's content hash it is filed under, as ripped or from the raw
+    # copy; None for a DVD known by its CRC64 alone.
+    content_hash: str | None
+    # ARM's CRC64 for a DVD, kept beside the content hash as its own record.
+    crc64: str | None
     # How it was decided, for a person.
     detail: str
 
     def __post_init__(self) -> None:
-        if not self.disc.thediscdb_content_hash and not self.disc.crc64:
+        if not self.content_hash and not self.crc64:
             raise ValueError("a disc is identified by its content hash or CRC64")
 
     @property
     def folder_id(self) -> str:
         """The id in braces that ends its folder's name in `raw/`."""
-        if self.disc.thediscdb_content_hash:
-            return f"thediscdb-{self.disc.thediscdb_content_hash}"
-        return f"dvd-{self.disc.crc64}"
+        if self.content_hash:
+            return f"thediscdb-{self.content_hash}"
+        return f"dvd-{self.crc64}"
 
 
 @dataclass(frozen=True)
@@ -213,11 +216,7 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
     copies, paired = check.take(_pair(job, raw, copies))
 
     records: list[ReleaseRecord] = []
-    content_hash = (
-        identity.disc.thediscdb_content_hash
-        if isinstance(identity, DiscIdentity)
-        else None
-    )
+    content_hash = identity.content_hash if isinstance(identity, DiscIdentity) else None
     if content_hash:
         records = check.take(_thediscdb(content_hash, reply))
         copies = _labelled(copies, thediscdb.agreed(records))
@@ -722,11 +721,12 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
             else "from the raw copy"
         )
         return DiscIdentity(
-            disc.model_copy(update={"thediscdb_content_hash": content_hash}),
-            f"TheDiscDB content hash {content_hash}, {source}",
+            content_hash, disc.crc64, f"TheDiscDB content hash {content_hash}, {source}"
         )
     if disc.type == "dvd" and disc.crc64:
-        return DiscIdentity(disc, f"a DVD with no content hash, CRC64 {disc.crc64}")
+        return DiscIdentity(
+            None, disc.crc64, f"a DVD with no content hash, CRC64 {disc.crc64}"
+        )
     unhashed = [
         f"{folder.path}: {folder.disc.error}"
         for folder in analysis.raw
@@ -744,7 +744,7 @@ def content_hash(job: Manifest, analysis: Analysis) -> str | None:
     asks TheDiscDB about before planning."""
     identity = disc_identity(job, analysis)
     if isinstance(identity, DiscIdentity):
-        return identity.disc.thediscdb_content_hash
+        return identity.content_hash
     return None
 
 
