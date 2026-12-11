@@ -73,6 +73,23 @@ and manifest-loop reads it.
   keep `E1`'s transcode and drop those of `E2`–`E4`, which is what job 87
   recorded for the same disc. Placing a part by fingerprint within the 1 s a
   chapter join allows is unmeasured; measure it on job 36 first.
+- **What manifest-loop built instead, for now** (Will, 2026-12-11: *"keep
+  it simple with the overlap plan for now"*). Classify passes a raw copy
+  that keeps the disc's structure, whose titles weren't compared, where no
+  two transcoded titles play any of the same clip (`analysis.segments`):
+  then none can be a whole and its part, and there is nothing to decide.
+  Where two overlap, the plan goes to review. That is the case the port
+  replaces: it decides which side to keep, where the overlap check can only
+  say there is a choice. Weighed on 2026-12-11. The port is about 1,100
+  lines in the deployment's `arm-duplicate-titles.py`:
+  - about 300 are the decision;
+  - the rest compare frames (SSIM, stills) by reading clips through
+    ffmpeg, which is measurement and belongs in the gatherer;
+  - its TheDiscDB-label paths and its unskip pass come with it.
+
+  A port is also a second copy of the deployment's rule, which can drift
+  from it; its tests are the guard. The overlap check stays as the port's
+  case of no wholes found.
 - **A DVD whole's `start` is in playback seconds** (Will, 2026-10-28: the
   deployment scales, not the reader). lsdvd's unscaled lengths would place
   parts 0.1% early on NTSC. Job 87, the first record with a DVD whole, ran

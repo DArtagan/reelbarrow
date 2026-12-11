@@ -102,12 +102,18 @@ worktree, in this order. The first two change nothing a plan says.
    content hash, and the library's entry for a work by TMDB id (*Related
    copies*, in the design); choose, by *Confidence*'s best copy and which
    raw survives. The cases:
-   - *The Polar Express*, job 25. Its complete backup is in job 24's
-     misnamed folder, and its 0.4 GB `raw/The-Polar-Express` is a leftover.
-     It pairs by structure (`analysis.bluray.Backup.handbrake_duration`,
-     E36). TheDiscDB doesn't know the disc, so its extras are named by
-     playlist (`LOGICAL_VOLUME_ID_playlist_00019.mkv`).
-   - Job 24 itself.
+   - *The Polar Express*, job 25. Its manifest records its complete
+     backup, in the folder job 24's misidentification named, so no related
+     copy is needed to find it. It pairs by the manifest's titles and
+     HandBrake's predicted length (E36), on the video stream's length
+     (below). TheDiscDB doesn't know the disc, so its extras are named by
+     playlist (`LOGICAL_VOLUME_ID_playlist_00019.mkv`). What kept it from
+     automatic, and the three rules that pass it, are under *Decisions*;
+     the example to agree is below.
+   - Job 24 itself, which plans automatic with nothing to do: it failed
+     and named no folder.
+   - The 0.4 GB partial `raw/The-Polar-Express` is job 26's, not 25's,
+     and goes to [superseded-sources](superseded-sources.md) (below).
    - *The Rescuers*: jobs 5, 7, 8, and 23, which sit beside job 27.
    - Tweety job 33, byte-identical to job 22.
 
@@ -156,6 +162,58 @@ worktree, in this order. The first two change nothing a plan says.
   - Liveness of the exporter (`exporter.json`'s `passed_at`) was
     considered and isn't read: the manifest's own state is enough.
 
+- **A backup recorded afterwards is whole when `sizes` passed and `hashes`
+  didn't fail** (Will, 2026-12-11: *"sounds good"*), pull request 5. Jobs
+  7, 8, 23, 25, and 27's records were written after their jobs, so
+  MakeMKV's hash check ran but its result was kept nowhere, and it can't
+  be run again: it checks the disc's AACS content hash table against what
+  was read, and the backup is decrypted. What `sizes` misses is a clip
+  whose length is right but whose bytes were misread; with every kept
+  title transcoded and paired at its playlist's length, a misread would
+  most likely be in a clip nothing transcoded. A backup that never
+  finished has `sizes` `not_run`, and a failed job goes to review on its
+  state, so 7, 8, and 23 stay review. Choose ranks a copy with `hashes`
+  `passed` above one with `not_run`, and `disc.json` keeps the manifest's
+  checks as they are, so a later re-rip can be preferred once replacing a
+  library copy is built.
+- **A Blu-ray transcode pairs by its video stream's length** (Will,
+  2026-12-11: *"proceed with moving blu-rays to pairing on video
+  length"*), pull request 5. HandBrake's prediction is where its video
+  stops (E35), and a Matroska file's length is its longest stream's.
+  `title_26.mkv`'s audio runs 0.25 s past its video: the file is 0.201 s
+  past the prediction, its video 0.048 s short of it. Of the 113 Blu-ray
+  transcodes 25 manifests pair, measured in the pod on 2026-12-11
+  (`captures/manifest-loop/related/pairing-survey.jsonl`), it is the only
+  one whose file and video differ by more than 0.1 s, so no other title's
+  outcome changes. `reelbarrow analyse` records each transcode's video
+  length beside `duration`, which stays: DVD pairing (whose tolerance was
+  measured on file lengths), the runtime check, the subtitle rate, and the
+  reasons read it. Job 79's analysis is recaptured with it; the DVD
+  fixtures don't need it.
+- **Related copies are compared only with the library** (Will,
+  2026-12-11). A plan is still one manifest and the library as it stands;
+  no plan reads another job's folders. A copy whose equal is filed, or
+  worse than what is filed, is a leftover. One whose equal is in another
+  job not yet filed plans as it does today, and a later run of
+  `reelbarrow file`, which plans every manifest afresh, reaches it once
+  the other is filed. Nothing here replans a stored plan: that is
+  [plan-inbox](plan-inbox.md)'s. The shuffled-order test files every
+  manifest in a shuffled order, runs again until a run changes nothing,
+  and compares the libraries.
+- **Polar Express's partial goes to superseded-sources** (Will,
+  2026-12-11). `raw/The-Polar-Express` was written 14:04:40–14:05:40 on
+  2026-09-04, during job 26's run, whose manifest names no raw folder, so
+  no plan here sees it. Finding it would take intake finding whole folders
+  by when they were written, a failed job's missing folder not blocking
+  its plan, and a failed job's raw copy as a leftover, each reaching past
+  this one folder.
+- **Wholes and parts from the disc's structure, by overlap alone** (Will,
+  2026-12-11: *"keep it simple with the overlap plan for now"*), pull
+  request 5. Where a Blu-ray backup's titles weren't compared, classify
+  passes it when no two transcoded titles play any of the same clip
+  (`analysis.segments`), and sends it to review otherwise. Job 25's four
+  share none, and job 27's five share none. Porting `_arm_duplicates` stays
+  in [hard-movie-cases](hard-movie-cases.md), with the weighing of the two.
 - **Checks keep `rule`, `passed` and `detail`** (Will, 2026-12-07). The
   design's richer check, adding the copies it concerns and the evidence it
   read, unlocks nothing before [review-ui](review-ui.md), which is to add the
@@ -280,6 +338,70 @@ movies/Downton Abbey (2019) {tmdb-N}/
 
 The names are what `reelbarrow.extras` gives today, run on the recorded
 reply.
+
+## The example, to agree before building pull request 5
+
+*The Polar Express*, job 25, filed against an empty library. Its plan, as
+`reelbarrow plan` would print it, cut to what differs from job 79's (the
+artwork and each extra's edit as the Great Race's):
+
+```
+arm 25-178850716455: automatic
+  ok   runtime: 1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv
+       7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min
+       (-91.2%) within 3% of TMDB's 100 min
+  ok   extras: title_18.mkv 7.1 min, title_25.mkv 13.5 min, title_26.mkv 8.8 min:
+       extras, as no two titles' video is identical, no two titles play the
+       same clip, and none is as long as a film's 40 min
+  ok   disc identity: TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1,
+       from the raw copy
+  ok   thediscdb: TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1
+  ok   raw copy: import/…/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-
+       of-the-Logical-i-Ranch, a Blu-ray backup, recorded: sizes passed, hashes
+       not_run, the hash check's result not kept
+  ok   pairing: title_26.mkv is 00027.mpls's transcode: its video 528.012 s
+       against 528.060 s predicted, 0.048 s apart
+  ok   name: extras: title_18.mkv as Other/LOGICAL_VOLUME_ID_playlist_00019.mkv,
+       by its disc title's number; title_25.mkv as …_playlist_00026.mkv;
+       title_26.mkv as …_playlist_00027.mkv
+```
+
+The library it leaves:
+
+```
+movies/The Polar Express (2004) {tmdb-5255}/
+  The Polar Express (2004).mkv
+  movie.nfo · poster.jpg · …
+  Other/
+    LOGICAL_VOLUME_ID_playlist_00019.mkv   7.1 min
+    LOGICAL_VOLUME_ID_playlist_00026.mkv   13.5 min, plays 00004–00010.mpls in turn
+    LOGICAL_VOLUME_ID_playlist_00027.mkv   8.8 min, plays 00014–00018.mpls in turn
+                                           each tagged as the Great Race's extra:
+                                           70 COLLECTION, the film's ids;
+                                           50 MOVIE, TITLE its file's name
+  raw/
+    .ignore · .nomedia
+    LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/
+      BDMV/ · CERTIFICATE/ · MAKEMKV/ · disc.json
+```
+
+`disc.json`'s `raw`, the manifest's checks as they are, `titles_compared`
+left out as the manifest leaves it:
+
+```json
+"raw": {"form": "bluray-backup",
+        "check": {"sizes": "passed", "hashes": "not_run"},
+        "problems": []}
+```
+
+Its `titles` are the manifest's four, each transcode at its filed path
+(`../../Other/LOGICAL_VOLUME_ID_playlist_00019.mkv`). The job's completed
+folder, its raw folder, and the raw folder's `arm-job.json` are leftovers.
+
+Two of the extras are play-alls of the short featurettes ARM didn't
+transcode (each 1–3 minutes, under ARM's minimum length), so the play-all is the only
+copy of them, and it is kept whole. Their names are the fallback's: nothing
+names them better until a person or a case photo does.
 
 ## Bindings from the design that are easy to miss
 
