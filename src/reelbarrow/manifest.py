@@ -184,8 +184,13 @@ class Check(Model):
     )
 
     @property
-    def whole(self) -> bool:
-        return self.sizes is self.hashes is CheckState.PASSED
+    def whole_enough(self) -> bool:
+        """Whole as far as can still be known: `sizes` passed, and `hashes`
+        didn't fail. A record written after its job has `hashes` `not_run`
+        for good, as MakeMKV's result wasn't kept and the backup, decrypted,
+        can't be checked against the disc's hash table again. A backup that
+        never finished has `sizes` `not_run` too, so it isn't."""
+        return self.sizes is CheckState.PASSED and self.hashes is not CheckState.FAILED
 
 
 class Raw(Model):

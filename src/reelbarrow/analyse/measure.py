@@ -33,7 +33,7 @@ from reelbarrow.analyse import (
     Video,
 )
 from reelbarrow.analysis import bluray, content_hash, video
-from reelbarrow.analysis.probe import probe, subtitle_events
+from reelbarrow.analysis.probe import Probe, probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
@@ -123,10 +123,24 @@ def _video(path: Path, transcode: bool) -> Video:
         ]
     return Video(
         duration=measured.duration,
+        video_duration=_video_duration(measured) if transcode else None,
         chapters=[chapter.start for chapter in measured.chapters],
         subtitles=subtitles,
         md5=video.md5(path) if transcode else None,
     )
+
+
+def _video_duration(measured: Probe) -> float:
+    """The one video stream's own length. Cover art, which ffprobe shows as
+    a video stream, is left out by its disposition, as `video.md5` leaves it
+    out by `0:V`."""
+    streams = [s for s in measured.of_type("video") if not s.attached_pic]
+    if len(streams) != 1:
+        raise AnalysisError(f"{len(streams)} video streams, not one")
+    (stream,) = streams
+    if stream.duration is None:
+        raise AnalysisError("ffprobe gives the video stream no duration")
+    return stream.duration
 
 
 def disc(video_root: Path, measured: Folder) -> RawDisc | None:

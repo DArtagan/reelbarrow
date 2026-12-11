@@ -111,7 +111,14 @@ worktree, in this order. The first two change nothing a plan says.
      automatic, and the three rules that pass it, are under *Decisions*;
      the example to agree is below.
    - Job 24 itself, which plans automatic with nothing to do: it failed
-     and named no folder.
+     and named no folder. Jobs 24 and 26 were both abandoned by hand in
+     ARM's UI, as its `notifications` table records (in
+     `captures/manifest-loop/corpus-e90c378/arm.db`). Job 24 was abandoned
+     at 07:31:49, during the manual wait, before any rip; the disc went in
+     again 55 s later as job 25. Job 26 was given a placeholder title by
+     hand 24 s in, and abandoned 112 s later, mid-backup. Its "Error while
+     running MakeMKV" is that abandon. Neither says anything about job
+     25's copy.
    - The 0.4 GB partial `raw/The-Polar-Express` is job 26's, not 25's,
      and goes to [superseded-sources](superseded-sources.md) (below).
    - *The Rescuers*: jobs 5, 7, 8, and 23, which sit beside job 27.
@@ -178,7 +185,14 @@ worktree, in this order. The first two change nothing a plan says.
   library copy is built.
 - **A Blu-ray transcode pairs by its video stream's length** (Will,
   2026-12-11: *"proceed with moving blu-rays to pairing on video
-  length"*), pull request 5. HandBrake's prediction is where its video
+  length"*), pull request 5, with job 25 as its case (Will, 2026-12-11:
+  *"that fully clears Job 25 to stand-in as a case for doing
+  video-length comparison"*). It isn't a fluke of the September encode:
+  `00027.mpls` encoded three times on 2026-12-11 by ARM's image
+  (`automatic-ripping-machine:2.25.0`, HandBrake 1.11.2) with its preset
+  and arguments ran its audio 0.268–0.296 s past its video, each video
+  within 0.06 s of the prediction and the three video streams
+  byte-identical (`captures/manifest-loop/related/reencode-00027/`). HandBrake's prediction is where its video
   stops (E35), and a Matroska file's length is its longest stream's.
   `title_26.mkv`'s audio runs 0.25 s past its video: the file is 0.201 s
   past the prediction, its video 0.048 s short of it. Of the 113 Blu-ray

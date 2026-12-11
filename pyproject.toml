@@ -40,8 +40,9 @@ addopts = "-n auto"
 [tool.codespell]
 # Locks and binary fixtures; the changelog is release-please's. A fixture's
 # analysis, and its plan's basis, are what was on the share, a disc's file
-# names and its tracks' language codes as they were, not prose.
-skip = "uv.lock,devenv.lock,CHANGELOG.md,*.BUP,*.IFO,*.iso,*.fp,tests/fixtures/*/analysis.json,tests/fixtures/*/plan.json"
+# names and its tracks' language codes as they were, not prose. A recorded
+# TMDB reply is the service's text as it came, cast names among it.
+skip = "uv.lock,devenv.lock,CHANGELOG.md,*.BUP,*.IFO,*.iso,*.fp,tests/fixtures/*/analysis.json,tests/fixtures/*/plan.json,tests/fixtures/*/tmdb.json"
 
 [tool.deptry]
 # deptry finds a first-party package at the root, not under src/.

@@ -185,6 +185,34 @@ def test_a_file_is_a_measured_video_an_unmeasured_one_or_no_video():
         File(path="a/film.mkv", mtime=when, size=1)
 
 
+def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, ffmpeg):
+    """A Matroska file is as long as its longest stream: audio running past
+    the video, as on job 25's `title_26.mkv`, makes the file longer than its
+    video, and a Blu-ray transcode is paired by the video's."""
+    root = tmp_path / "video"
+    (root / COMPLETED).mkdir(parents=True)
+    ffmpeg(
+        f"video/{COMPLETED}/Film (1969).mkv",
+        *("-f", "lavfi", "-i", "testsrc=d=5:s=64x48:r=10"),
+        *("-f", "lavfi", "-i", "sine=d=6"),
+        *("-map", "0", "-map", "1", "-c:v", "ffv1", "-c:a", "flac"),
+    )
+
+    document = analyse(job(), root, RawIndex(root, f"{ARM}/raw"))
+
+    (film,) = document.completed.files
+    assert isinstance(film.video, Video)
+    assert film.video.duration == pytest.approx(6.0, abs=0.01)
+    assert film.video.video_duration == pytest.approx(5.0, abs=0.11)
+
+
+def test_a_raw_copys_video_length_isnt_taken(share):
+    document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
+    (copy,) = document.raw[0].files
+    assert isinstance(copy.video, Video)
+    assert copy.video.video_duration is None
+
+
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
     (tmp_path / "full.srt").write_text(
         "".join(f"{n + 1}\n00:00:0{n},000 --> 00:00:0{n},500\nl\n\n" for n in range(9))

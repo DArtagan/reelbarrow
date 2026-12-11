@@ -109,10 +109,21 @@ class BlurayPlaylist:
     # that clip's TheDiscDB entry is its; None where it plays several clips,
     # or part of one.
     whole_clip: str | None = None
+    # What it plays: each play item's clip, and its in and out times in the
+    # clip's 45 kHz ticks. Empty: not known.
+    plays: tuple[tuple[str, int, int], ...] = ()
 
     @property
     def name(self) -> str:
         return f"playlist_{PurePosixPath(self.filename).stem}"
+
+    def shares_with(self, other: "BlurayPlaylist") -> bool:
+        """Whether the two play any of the same stretch of any clip."""
+        return any(
+            clip == theirs and max(start, their_start) < min(end, their_end)
+            for clip, start, end in self.plays
+            for theirs, their_start, their_end in other.plays
+        )
 
 
 @dataclass(frozen=True)

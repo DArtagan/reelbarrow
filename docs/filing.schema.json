@@ -1419,6 +1419,19 @@
           "title": "Duration",
           "type": "number"
         },
+        "video_duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds, the video stream's own, which the container's is longer than where audio runs past it. A Blu-ray transcode is paired by it, as HandBrake's predicted length is where its video stops. Null: not measured, as a raw copy's isn't.",
+          "title": "Video Duration"
+        },
         "chapters": {
           "description": "Each chapter's start, in seconds. Empty: none listed.",
           "items": {

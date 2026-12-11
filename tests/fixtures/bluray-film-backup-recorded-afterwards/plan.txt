@@ -1,0 +1,121 @@
+arm 25-178850716455: automatic
+  ok   state: the job succeeded
+  ok   recorded paths: every path the manifest records is on the share
+  ok   completed folder: 4 videos
+  ok   kind: ARM says movie
+  ok   identified: IMDb tt0338348, by lookup
+  ok   tmdb: tt0338348 is TMDB 5255
+  ok   tmdb record: 'The Polar Express', 2004, 100 min
+  ok   runtime: 1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv 7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%) within 3% of TMDB's 100 min
+  ok   extras: title_18.mkv 7.1 min, title_25.mkv 13.5 min, title_26.mkv 8.8 min: extras, as no two titles' video is identical, no two titles play the same clip, and none is as long as a film's 40 min
+  ok   matroska: The-Polar-Express (2004).mkv is Matroska, so it can carry its identity
+  ok   matroska: every extra is Matroska
+  ok   subtitles: The-Polar-Express (2004).mkv: 4 subtitle tracks, none forced
+  ok   subtitles: title_18.mkv: 5 subtitle tracks, none forced
+  ok   subtitles: title_25.mkv: 5 subtitle tracks, none forced
+  ok   subtitles: title_26.mkv: 5 subtitle tracks, none forced
+  ok   disc identity: TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy
+  ok   thediscdb: TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1
+  ok   raw copy: import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch, a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept
+  ok   raw copy: its titles are recorded
+  ok   raw folder: BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 27 playlists
+  ok   pairing: The-Polar-Express (2004).mkv is 00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart
+  ok   pairing: title_18.mkv is 00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart
+  ok   pairing: title_25.mkv is 00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart
+  ok   pairing: title_26.mkv is 00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart
+  ok   name: 'The Polar Express (2004)', from TMDB's 'The Polar Express'
+  ok   name: extras: title_18.mkv as Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number; title_25.mkv as Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number; title_26.mkv as Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number
+  ok   ignore markers: every raw/ filed into has .ignore before anything moves in
+  ok   library: The Polar Express (2004) isn't in the library
+  edit         import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv
+               the feature's identity, inside the file
+               segment title  The Polar Express
+               50 MOVIE
+                 TITLE          The Polar Express
+                 DATE_RELEASED  2004-11-10
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+  edit         import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00019
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00019
+  edit         import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00026
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00026
+  edit         import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00027
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00027
+  make folder  movies/The Polar Express (2004) {tmdb-5255}
+               The Polar Express's folder, TMDB 5255
+  make folder  movies/The Polar Express (2004) {tmdb-5255}/Other
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/The Polar Express (2004) {tmdb-5255}/raw
+               raw copies, one folder for each disc
+  write        movies/The Polar Express (2004) {tmdb-5255}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/The Polar Express (2004) {tmdb-5255}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}
+               disc LOGICAL_VOLUME_ID, TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv
+               the feature: 99.9 min against TMDB's 100 min
+  rename       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv
+               an extra, 7.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv
+               an extra, 13.5 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv
+               an extra, 8.8 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV
+           to  movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/BDMV
+               the disc's backup
+  rename       import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE
+           to  movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/CERTIFICATE
+               the disc's backup: its certificates
+  rename       import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV
+           to  movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/MAKEMKV
+               the disc's backup: what MakeMKV moved aside to decrypt it
+  write        movies/The Polar Express (2004) {tmdb-5255}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/The Polar Express (2004) {tmdb-5255}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/arm-job.json
+               the raw copy's record from before the manifest held it, which disc.json supersedes
+  delete       import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch
+               the job's raw folder, emptied

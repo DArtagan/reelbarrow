@@ -39,6 +39,13 @@ class Subtitle(Model):
 
 class Video(Model):
     duration: float = Field(description="Seconds, the container's.")
+    video_duration: float | None = Field(
+        default=None,
+        description="Seconds, the video stream's own, which the container's "
+        "is longer than where audio runs past it. A Blu-ray transcode is "
+        "paired by it, as HandBrake's predicted length is where its video "
+        "stops. Null: not measured, as a raw copy's isn't.",
+    )
     chapters: list[float] = Field(
         description="Each chapter's start, in seconds. Empty: none listed."
     )

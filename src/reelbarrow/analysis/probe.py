@@ -19,6 +19,8 @@ class Stream:
     # Matroska's track flags (*Subtitle flags*, in the design).
     default: bool
     forced: bool
+    # Cover art, which ffprobe shows as a video stream.
+    attached_pic: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,6 +129,7 @@ def _stream(raw: dict[str, Any]) -> Stream:
         title=tags.get("title"),
         default=bool(disposition.get("default")),
         forced=bool(disposition.get("forced")),
+        attached_pic=bool(disposition.get("attached_pic")),
     )
 
 
