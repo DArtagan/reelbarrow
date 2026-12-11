@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.9.0](https://github.com/DArtagan/reelbarrow/compare/v0.8.0...v0.9.0) (2026-12-11)
+
+
+### Features
+
+* a failed job's empty folders planned as leftovers ([#48](https://github.com/DArtagan/reelbarrow/issues/48)) ([19dd9d2](https://github.com/DArtagan/reelbarrow/commit/19dd9d280c202222705de7939f9508308bc0c708))
+* **analyse:** record a Blu-ray backup's playlists, whether each play item plays its clip whole, and a transcode's video MD5 ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **cli:** ask TheDiscDB before planning, its reply kept in the plan's basis and the filing record ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **manifest:** record a title ARM skipped as short and unlabelled on a disc TheDiscDB knows ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **plan:** corroborate every role against its TheDiscDB label, both ways ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **plan:** file a Blu-ray backup whole into its disc's folder, deleting its superseded arm-job.json ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **plan:** file a film's extras, named by their TheDiscDB labels or by the fallback ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **plan:** pair each transcode with its disc title, a Blu-ray's by its playlist and HandBrake's predicted length ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **plan:** rule out a duplicate by its video MD5, and review titles whose wholes and parts weren't compared ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+
+
+### Documentation
+
+* AGENTS.md's rules for commas and lists, and the prose-clarity spec ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **design:** extras, corroborate and name as stages, and E56–E58 ([55d892f](https://github.com/DArtagan/reelbarrow/commit/55d892f91569668753771f231a8225d7086b4566))
+* **todos:** manifest-loop as six pull requests, extras from Downton Abbey and The Great Race ([#45](https://github.com/DArtagan/reelbarrow/issues/45)) ([2f5cb7e](https://github.com/DArtagan/reelbarrow/commit/2f5cb7e0b27aa73134b6cacaa6651c29be2517b5))
+* **todos:** mutation-testing, a standing regime and the backlog its first runs found ([#43](https://github.com/DArtagan/reelbarrow/issues/43)) ([835f786](https://github.com/DArtagan/reelbarrow/commit/835f786ef97022ba366854165ea69474c83239d0))
+
 ## [0.8.0](https://github.com/DArtagan/reelbarrow/compare/v0.7.1...v0.8.0) (2026-12-07)
 
 
