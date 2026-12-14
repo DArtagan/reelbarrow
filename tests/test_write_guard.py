@@ -40,6 +40,9 @@ WRITERS = {
     # run too, wherever REELBARROW_CASE_DIR is set (Will, 2026-12-14), and
     # never the library.
     "case_dir.py": "REELBARROW_CASE_DIR",
+    # `reelbarrow replay --export`: one case as a fixture, in a folder it
+    # refuses inside the video root (`test_replay.py` holds that).
+    "replay.py": "--export's folder, outside the video root",
     # A file replaced whole, for the two above, in their folders: the runtime
     # guard judges its writes as its caller's, and only they import it.
     "atomic.py": "its caller's folder",

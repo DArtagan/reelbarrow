@@ -1,0 +1,16 @@
+arm 31-178986306879: review
+  FAIL state               the job failed
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0097351, by lookup
+  ok   tmdb                tt0097351 is TMDB 2323
+  ok   tmdb record         'Field of Dreams', 1989, 105 min
+  FAIL runtime             0 of no titles within 3% of TMDB's 105 min
+  ok   disc identity       a DVD with no content hash, CRC64 478da2dd54fab4f4
+  import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879
+    FAIL completed folder  0 videos
+  import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879
+    ok   raw copy          written while the job ran
+    ok   raw folder        1 MKVs
+  import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879/A1_t00.mkv
+    FAIL pairing           no transcode of it

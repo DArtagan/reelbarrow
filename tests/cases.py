@@ -1,42 +1,36 @@
 """The planner's cases: a job as intake sees it on the share, from its fixture.
 
-A case is a folder in `fixtures/`, named for the case, holding what the
-planner reads of one job (*Testing*, layer 1, in the design):
+A case is a folder in `fixtures/`, named for the situation it holds, with
+two files (*Testing*, layer 1, in the design):
 
-- `analysis.json`, `reelbarrow analyse`'s document of the job, captured in the
-  pod and checked against a fresh listing there;
-- `tmdb.json`, TMDB's replies to what identify and the sidecars ask, as
-  `python -m reelbarrow.tmdb.client <imdb_id>` records them. A case whose
-  plan needs no identity, a failed job's empty folders, has none, so any
-  question put to TMDB fails it;
-- `fanart.json`, fanart.tv's replies for the artwork, as `python -m
-  reelbarrow.fanart <tmdb_id>` records them;
-- `thediscdb.json`, TheDiscDB's reply for the disc's content hash, as
-  `python -m reelbarrow.thediscdb.client <content hash>` records it, where
-  the disc has one;
-- `manifest.json`, the job's manifest, unless `fixtures/manifests/` holds it
-  already for the exporter's tests, which is then the one copy;
-- `plan.json` and `plan.txt`, where a case has them, its whole plan against
-  an empty library, as JSON and as `plan.render` gives it, which the planner
-  must make byte for byte.
+- `reelbarrow.json`, the job's case (`reelbarrow.executor.Case`) as
+  `reelbarrow replay --export` writes it: the manifest, `reelbarrow
+  analyse`'s document of the job, the replies the planner was given, and
+  the plan it made against an empty library. What the sidecars ask is in
+  its `sidecar_replies`, so a test can carry the plan out. A case whose
+  plan needs no identity, a failed job's empty folders, has no TMDB
+  replies, so any question put to TMDB fails it;
+- `plan.txt`, that plan as `plan.render` gives it.
+
+`test_replay.py` plans each case again through replay, which must make the
+same plan, and checks `plan.txt` byte for byte.
 
 The library is given by each test, since a case is planned against more than
 one state of it. `Case.build` lays the job's files out on a synthetic share
 for the executor to carry its plan out on.
 """
 
-import json
 import os
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from reelbarrow import executor
+from reelbarrow import executor, replay
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.library import film_folders
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Basis, FilmFolders, PathState, Plan
-from reelbarrow.plan import plan
+from reelbarrow.model import FilmFolders, PathState, Plan
+from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
@@ -107,37 +101,45 @@ class Case:
             os.utime(root / entry.path, ns=(ns, ns))
 
 
-def _manifest(folder: Path, source: str, id: str) -> Manifest:
-    own = folder / "manifest.json"
-    if own.exists():
-        return Manifest.model_validate_json(own.read_bytes())
-    for frozen in sorted((FIXTURES / "manifests").glob("*/manifest.json")):
-        manifest = Manifest.model_validate_json(frozen.read_bytes())
-        if (manifest.source, manifest.id) == (source, id):
-            return manifest
-    raise LookupError(f"no manifest for {source} {id}")
-
-
 def _ns(when: datetime) -> int:
     # Exact, where a float timestamp would round the microseconds.
     delta = when - datetime.fromtimestamp(0, when.tzinfo)
     return (delta.days * 86_400 + delta.seconds) * 10**9 + delta.microseconds * 1000
 
 
+def names() -> list[str]:
+    """The name of every fixture folder holding a case file, sorted: the
+    names `recorded` and `load` take, and a test parametrizes by."""
+    return sorted(
+        folder.name
+        for folder in FIXTURES.iterdir()
+        if (folder / FIXTURE_FILE).is_file()
+    )
+
+
+def recorded(name: str, fixtures: Path = FIXTURES) -> executor.Case:
+    """The case file of the fixture `name`, as `replay --export` wrote it:
+    the manifest, analysis, replies, and plan, for a test that needs the
+    recorded plan. `fixtures` is the folder the fixture is in."""
+    return executor.Case.read((fixtures / name / FIXTURE_FILE).read_bytes())
+
+
 def load(name: str, fixtures: Path = FIXTURES) -> Case:
-    folder = fixtures / name
-    analysis = Analysis.model_validate_json((folder / "analysis.json").read_bytes())
-    replies = {
-        name: json.loads(path.read_text()) if path.exists() else {}
-        for name in ("tmdb", "fanart", "thediscdb")
-        for path in [folder / f"{name}.json"]
-    }
+    """The fixture `name` as a test plans and carries it out: the job's
+    inputs, with the library left to the test.
+
+    TMDB's replies are the planner's and the sidecars' together, since one
+    client answers both. fanart.tv's are the sidecars'. `fixtures` is the
+    folder the fixture is in.
+    """
+    given = recorded(name, fixtures)
+    sidecars = given.sidecar_replies
     return Case(
-        manifest=_manifest(folder, analysis.source, analysis.id),
-        analysis=analysis,
-        tmdb_replies=replies["tmdb"],
-        fanart_replies=replies["fanart"],
-        thediscdb_replies=replies["thediscdb"],
+        manifest=given.manifest,
+        analysis=given.analysis,
+        tmdb_replies=given.replies.tmdb | (sidecars.tmdb if sidecars else {}),
+        fanart_replies=sidecars.fanart if sidecars else {},
+        thediscdb_replies=given.replies.thediscdb,
     )
 
 
@@ -161,31 +163,9 @@ class Library:
         return PathState(path=path, present=False)
 
 
-@dataclass
-class Answered:
-    """A library answering as a plan's basis recorded: its folders for the
-    film, and each path's state. A question the basis doesn't hold is a
-    test's mistake."""
-
-    basis: Basis
-
-    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        answers = self.basis.library.films if self.basis.library else []
-        (answer,) = [a for a in answers if (a.name, a.tmdb_id) == (name, tmdb_id)]
-        return answer
-
-    def stat(self, path: str) -> PathState:
-        (state,) = [state for state in self.basis.paths if state.path == path]
-        return state
-
-
 def replanned(case: executor.Case) -> Plan:
-    """A case planned again from its evidence alone."""
-    replies = case.replies.thediscdb
-    return plan(
-        case.manifest,
-        case.analysis,
-        Recorded(case.replies.tmdb),
-        Answered(case.plan.basis),
-        thediscdb=Reply(*next(iter(replies.items()))) if replies else None,
-    )
+    """`case` planned again from its recorded inputs alone, by
+    `replay.replan`. A question the case can't answer raises
+    `replay.Unanswerable`."""
+    made, _ = replay.replan(case)
+    return made

@@ -33,13 +33,9 @@ from reelbarrow.plan import plan
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.tmdb.client import Recorded
 
-# Every case whose job intake would find on the share: each one with an
-# analysis. Each case's own tests say what its plan is.
-CASES = sorted(
-    folder.name
-    for folder in cases.FIXTURES.iterdir()
-    if (folder / "analysis.json").is_file()
-)
+# Every case whose job intake would find on the share: each fixture with a
+# `reelbarrow.json`. Each case's own tests say what its plan is.
+CASES = cases.names()
 # The fixtures table's films that file, and the failed job whose folder goes.
 FILED = {
     "dvd-film-raw-unrecorded",

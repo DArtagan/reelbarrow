@@ -1561,6 +1561,11 @@ changes nothing on the share. It needs fanart.tv's key as well as
 TMDB's token, so a film is never filed without the artwork only fanart.tv
 has (Will, 2026-11-10). When live, it also needs Plex's URL, token, and
 paths.
+`reelbarrow replay [path]` plans cases again, from their recorded inputs
+alone, on the code it runs, and reports what changed against each case's
+recorded plan or a baseline's. It asks no provider and reads nothing on the
+share. [`replay.md`](replay.md) describes it, and how a corpus of cases is
+captured and used.
 
 **Plans, their basis, and the inbox** (Will, 2026-11-09). A plan is what steps
 1–6 make of one manifest: every operation with its reasons, and the gate's
@@ -1802,16 +1807,16 @@ A fixture is named for the situation it holds, not for the job or file it was ta
 from. Filing empties the folders it came from, and a job number tells a reader of
 the tests nothing. Where it came from is in the commit that added it.
 
-**The planner's fixtures, case by case.** A case is a folder under
-`tests/fixtures/<case>/` holding what the planner reads of one job, and
-`tests/cases.py` loads it as intake would see the job on the share:
-`reelbarrow analyse`'s document of the job, TMDB's replies as `python -m
-reelbarrow.tmdb.client <imdb_id>` records them, TheDiscDB's reply for the
-disc as `python -m reelbarrow.thediscdb.client <content hash>` records it,
-and the job's manifest, unless
-`tests/fixtures/manifests/` holds it already for the exporter's tests, which
-is then the one copy. The planner reads the same document from a fixture as
-from the share, so a fixture is that command's output.
+**The planner's fixtures, case by case.** A fixture is a folder under
+`tests/fixtures/<situation>/` holding one job's case, `reelbarrow.json`, as
+`reelbarrow replay --export` writes it. It holds the job's manifest,
+`reelbarrow analyse`'s document of the job, the replies the planner was given
+(TMDB's as `python -m reelbarrow.tmdb.client <imdb_id>` records them, and
+TheDiscDB's as `python -m reelbarrow.thediscdb.client <content hash>` does),
+and the plan, with its plan as a person reads it in `plan.txt`.
+`tests/cases.py` loads it as intake would see the job on the share. The
+planner reads the same document from a fixture as from the share, so a
+fixture is the analyse command's output.
 
 - **Captured with the rule that reads it, never ahead of it** (Will,
   2026-11-09). A capture made before its rules has to guess at what they need
@@ -1875,6 +1880,14 @@ outlives the two-year monthlies. It holds every job's files as they were
 before filing moved, edited, or deleted any of them. A rule that needs a
 measurement no recorded case has is developed against a read-only clone of
 it. It costs only the space of what has since been deleted or rewritten.
+
+**Replay, over the cases.** Each planner fixture is a case,
+`tests/fixtures/<situation>/reelbarrow.json`, with its plan as `plan.render`
+prints it in `plan.txt`. `reelbarrow replay` plans it again from what it
+recorded, and the tests require every fixture `same` and each `plan.txt` byte
+for byte. The corpus the case folder keeps is replayed the same way, against
+a baseline made at a branch's merge base, so a rule's change shows as the
+cases it changes ([`replay.md`](replay.md)).
 
 **4. Production feeds the eval set.** Every reviewer correction in the web UI is
 a gate catch, logged with its evidence and turned into an eval sample. Every

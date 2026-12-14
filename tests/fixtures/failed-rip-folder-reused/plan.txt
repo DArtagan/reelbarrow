@@ -1,0 +1,8 @@
+arm 38-179003926579: review
+  FAIL state               the job failed
+  ok   recorded paths      every path the manifest records is on the share
+  FAIL kind                ARM says series
+  ok   disc identity       a DVD with no content hash, CRC64 b14a9a4ccf918dae
+  FAIL raw copy            no MKV was written while the job ran
+  import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)
+    ok   completed folder  6 videos

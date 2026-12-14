@@ -95,6 +95,45 @@ def main() -> None:
         "--json", action="store_true", help="each plan and its report as JSON"
     )
 
+    replay_command = commands.add_parser(
+        "replay",
+        help="plan cases again from their recorded inputs on this code, and "
+        "report what changed; asks no provider, and reads and writes nothing on "
+        "the share",
+    )
+    replay_command.add_argument(
+        "path",
+        type=Path,
+        nargs="*",
+        help="a case file, or a folder searched for them (default: "
+        "REELBARROW_CASE_DIR)",
+    )
+    replay_command.add_argument(
+        "--baseline",
+        type=Path,
+        metavar="FILE",
+        help="compare with the plans of an earlier `replay --json` run of the "
+        "same cases, matched by hash, rather than each case's recorded plan",
+    )
+    replay_command.add_argument(
+        "--json", action="store_true", help="the whole comparison, as JSON"
+    )
+    replay_command.add_argument(
+        "--all", action="store_true", help="list the cases that came out same too"
+    )
+    replay_command.add_argument(
+        "--brief",
+        action="store_true",
+        help="count many operations added or removed, without listing them",
+    )
+    replay_command.add_argument(
+        "--export",
+        type=Path,
+        metavar="DIR",
+        help="write the one case given as a fixture in DIR, outside the video "
+        "root: reelbarrow.json and plan.txt",
+    )
+
     args = parser.parse_args()
     if args.command == "serve":
         import uvicorn
@@ -130,6 +169,68 @@ def main() -> None:
         raise SystemExit(_plan(args.path, args.json))
     elif args.command == "file":
         raise SystemExit(_file(args.path, args.json))
+    elif args.command == "replay":
+        raise SystemExit(_replay(args))
+
+
+def _replay(args: argparse.Namespace) -> int:
+    """Run `reelbarrow replay` and return its exit status:
+
+    - 2 where the arguments can't be used: no path and no
+      `REELBARROW_CASE_DIR`, `--export` given other than one case, or a
+      baseline that can't be read;
+    - 1 where the run fails (`replay.failed`), or the export can't be
+      written;
+    - 0 otherwise.
+    """
+    from pydantic import ValidationError
+
+    from reelbarrow import replay
+    from reelbarrow.config import Settings
+    from reelbarrow.executor import Case
+
+    settings = Settings()
+    paths = args.path
+    if not paths:
+        if settings.case_dir is None:
+            return _missing("REELBARROW_CASE_DIR")
+        paths = [settings.case_dir]
+    files = replay.case_files(paths)
+    if args.export is not None:
+        if len(files) != 1:
+            print(
+                f"reelbarrow: --export takes one case, and {len(files)} were given",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            case = Case.read(files[0].read_bytes())
+            written = replay.export(case, args.export, settings.video_root)
+        except (OSError, ValidationError, replay.Refused) as error:
+            print(f"reelbarrow: {error}", file=sys.stderr)
+            return 1
+        for path in written:
+            print(path)
+        return 0
+    baseline = None
+    if args.baseline is not None:
+        try:
+            baseline = json.loads(args.baseline.read_text())
+        except (OSError, ValueError) as error:
+            print(f"reelbarrow: the baseline: {error}", file=sys.stderr)
+            return 2
+    document = replay.replay(
+        files,
+        replay.Code.running(),
+        baseline=baseline,
+        baseline_file=args.baseline,
+        movies=settings.movies,
+    )
+    if args.json:
+        print(json.dumps(document, indent=2, ensure_ascii=False))
+    else:
+        print(replay.render(document, everything=args.all, brief=args.brief))
+    return 1 if replay.failed(document) else 0
 
 
 def _analyse(path: Path) -> int:

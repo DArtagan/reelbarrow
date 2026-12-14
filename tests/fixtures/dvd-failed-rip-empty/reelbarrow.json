@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "15-178822337980",
+  "version": "0.9.0",
+  "planned": "2026-11-10T11:59:00Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "15-178822337980",
+    "state": "failed",
+    "start_time": "2026-09-01T00:42:59.943876Z",
+    "finish_time": "2026-09-01T00:53:10.844786Z",
+    "errors": "Error while running MakeMKV",
+    "disc": {
+      "type": "dvd",
+      "label": "HALLELUJAH_TRAIL",
+      "crc64": "c664091933fa7782"
+    },
+    "identity": {
+      "title": {
+        "value": "The-Hallelujah-Trail",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1965",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0059250",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)"
+      }
+    }
+  },
+  "analysis": {
+    "schema": 1,
+    "source": "arm",
+    "id": "15-178822337980",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)",
+      "mtime": "2026-09-01T00:53:05.883615Z",
+      "folders": [],
+      "files": []
+    },
+    "raw": [],
+    "missing": []
+  },
+  "replies": {
+    "tmdb": {},
+    "thediscdb": {}
+  },
+  "plan": {
+    "schema": 1,
+    "source": "arm",
+    "id": "15-178822337980",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job failed, and left no file"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "leftovers",
+        "path": null,
+        "passed": true,
+        "detail": "empty: import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)"
+      }
+    ],
+    "operations": [
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)",
+        "reason": "the failed job's folder, empty"
+      }
+    ],
+    "basis": {
+      "manifest_sha256": "34a7fdabe930fcb44167161aca4840ab87f89cda5c86c1bf4bb644ef790124bc",
+      "paths": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-01T00:53:05.883615Z"
+        }
+      ]
+    }
+  }
+}

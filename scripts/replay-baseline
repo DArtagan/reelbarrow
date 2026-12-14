@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Makes a replay baseline: the corpus replayed on reelbarrow as it was at a
+# commit, as `reelbarrow replay --json`, for a branch's replay to be compared
+# with (`--baseline`). See docs/replay.md.
+#
+# The commit's src/reelbarrow is taken with `git archive`, built into a
+# zipapp in a temporary folder, and run by this environment's Python, so the
+# checkout is never switched. A commit whose locked dependencies differ from
+# this checkout's stops the script, since its code would run on packages it
+# wasn't locked to.
+#
+# The baseline is written to `<corpus's parent>/replays/<corpus>/<commit>.json`,
+# named by the short commit and never `main`, which moves. Its `version` and
+# `commit` are the commit's: a zipapp has no checkout to read, and the
+# installed package's version is this checkout's.
+#
+# Usage: scripts/replay-baseline <commit> <corpus folder>
+#   e.g. scripts/replay-baseline "$(git merge-base HEAD origin/main)" \
+#          ../../captures/corpus-2026-12-14
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+  echo "usage: $0 <commit> <corpus folder>" >&2
+  exit 2
+fi
+corpus=${2%/}
+if [[ ! -d $corpus ]]; then
+  echo "$0: $corpus is not a folder" >&2
+  exit 2
+fi
+commit=$(git rev-parse --short=7 --verify "$1^{commit}")
+root=$(git rev-parse --show-toplevel)
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# The dependencies the commit locked, against this checkout's, which this
+# environment was built from; reelbarrow's own version is left out.
+locked() {
+  uv export --frozen --no-dev --no-emit-project --no-hashes \
+    --project "$1" --quiet | grep -v '^ *#'
+}
+mkdir -p "$work/then"
+git archive "$commit" pyproject.toml uv.lock | tar -x -C "$work/then"
+if ! diff <(locked "$work/then") <(locked "$root") >"$work/dependencies.diff"; then
+  echo "$0: $commit's locked dependencies differ from this environment's:" >&2
+  cat "$work/dependencies.diff" >&2
+  exit 1
+fi
+
+mkdir -p "$work/app"
+git archive "$commit" src/reelbarrow | tar -x -C "$work/app" --strip-components=1
+if [[ ! -f $work/app/reelbarrow/replay.py ]]; then
+  echo "$0: $commit has no reelbarrow replay" >&2
+  exit 1
+fi
+printf 'from reelbarrow.cli import main\n\nmain()\n' >"$work/app/__main__.py"
+python -m zipapp "$work/app" --output "$work/reelbarrow.pyz"
+
+version=$(python -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' \
+  "$work/then/pyproject.toml")
+out="$(dirname "$corpus")/replays/$(basename "$corpus")"
+mkdir -p "$out"
+
+# Exit status 1 is a run that found a case gone to automatic or failed: still
+# a baseline, which says so in its counts. Anything higher is replay failing.
+status=0
+python -I "$work/reelbarrow.pyz" replay "$corpus" --json >"$work/baseline.json" || status=$?
+if [[ $status -gt 1 ]]; then
+  echo "$0: replay at $commit exited $status" >&2
+  exit "$status"
+fi
+jq --arg version "$version" --arg commit "$commit" \
+  '.version = $version | .commit = $commit' "$work/baseline.json" >"$out/$commit.json"
+jq -r --arg file "$out/$commit.json" \
+  '"\($file): \(.cases | length) cases, \(.counts | to_entries | map("\(.key) \(.value)") | join(", "))"' \
+  "$out/$commit.json"

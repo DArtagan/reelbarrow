@@ -1,0 +1,6 @@
+arm 15-178822337980: automatic
+  ok   state           the job failed, and left no file
+  ok   recorded paths  every path the manifest records is on the share
+  ok   leftovers       empty: import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)
+  delete       import/automatic-ripping-machine/completed/movies/The-Hallelujah-Trail (1965)
+               the failed job's folder, empty
