@@ -474,17 +474,14 @@ class SidecarReplies(Model):
     fanart: dict[str, dict] = Field(default_factory=dict)
 
 
-def case_hash(
-    manifest: Manifest, analysis: Analysis, replies: Replies, basis: Basis
-) -> str:
-    """SHA-256 of a plan's evidence as canonical JSON: the unit, its
-    manifest and analysis, the replies the planner was given, and the plan's
-    basis, which holds the rest of it (the library's answer, and every
-    path's state). Planning the same evidence again gives the same hash."""
+def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
+    """SHA-256 of a plan's evidence as canonical JSON: the analysis, the
+    replies the planner was given, and the plan's basis, which holds the
+    rest of it (the manifest's own hash, the library's answer, and every
+    path's state). Each input is counted once: the manifest is the basis's
+    `manifest_sha256`, and the unit's `source` and `id` are the analysis's.
+    Planning the same evidence again gives the same hash."""
     evidence = {
-        "source": manifest.source,
-        "id": manifest.id,
-        "manifest": manifest.to_json(),
         "analysis": analysis.to_json(),
         "replies": replies.model_dump(mode="json"),
         "basis": basis.model_dump(mode="json"),
@@ -579,7 +576,7 @@ class Case(Model):
         """Its name's hash (`case_hash`): of its evidence, never of the
         outcome, so a case carried out keeps the name it was planned under,
         and any case's name is computed again from its own contents."""
-        return case_hash(self.manifest, self.analysis, self.replies, self.plan.basis)
+        return case_hash(self.analysis, self.replies, self.plan.basis)
 
     @classmethod
     def read(cls, data: bytes | str) -> "Case":

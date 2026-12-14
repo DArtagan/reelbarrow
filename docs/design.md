@@ -1489,10 +1489,11 @@ The pipeline, per ARM job (and later per backlog folder):
      images, and fanart.tv's art). A reply is the evidence's or the
      outcome's, never both.
 
-   Its hash is SHA-256, as canonical JSON, of `source`, `id`, `manifest`,
-   `analysis`, `replies`, and the plan's basis (`executor.case_hash`):
-   every answer the planner had, so planning the same evidence again names
-   the same file. The outcome isn't hashed, so a case keeps its name once
+   Its hash is SHA-256, as canonical JSON, of `analysis`, `replies`, and
+   the plan's basis (`executor.case_hash`): every answer the planner had,
+   each counted once, so planning the same evidence again names the same
+   file. The manifest is in it as the basis's `manifest_sha256`, and the
+   unit's `source` and `id` as the analysis's (Will, 2026-12-14). The outcome isn't hashed, so a case keeps its name once
    carried out, and any case's name is computed again from its own
    contents. Its format is
    [`case.schema.json`](case.schema.json), generated from

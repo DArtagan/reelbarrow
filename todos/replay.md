@@ -160,11 +160,21 @@ is one more. Decided with Will on 2026-12-13:
   chosen, for review and for replay. `sidecar_replies` would then be
   empty, and the case's fields need no migration either way.
 
-**The hash** is SHA-256, as canonical JSON, of `source`, `id`,
-`manifest`, `analysis`, `replies`, and the plan's `basis`: the evidence.
-The basis is evidence, so the hash covers every answer the planner had. A
-file appearing at a target path, with the library's answer unchanged,
-changes the plan and so must change the name. The hash is never of
+**The hash** is SHA-256, as canonical JSON, of `analysis`, `replies`, and
+the plan's `basis`: the evidence, each input counted once. The basis is
+evidence, so the hash covers every answer the planner had. A file
+appearing at a target path, with the library's answer unchanged, changes
+the plan and so must change the name.
+
+- **Not the basis alone.** The basis holds what the executor asks again,
+  not every input that changes a plan. TMDB correcting a runtime, a
+  TheDiscDB release added, or a measurement corrected in the analysis each
+  change a plan with the basis as it was, and two plans under one name
+  would lose the second, since a case is written "unless that file is
+  there".
+- **No `manifest`, `source`, or `id`** (Will, 2026-12-14). The manifest
+  is in the basis as `manifest_sha256`, the SHA-256 of its canonical JSON,
+  and `source` and `id` are the analysis's. The hash is never of
 `planned`, `version`, or the outcome, so planning the same evidence again
 names the same file, a case keeps its name once it is carried out, and any
 case's name can be computed again from its own contents. The name is the
