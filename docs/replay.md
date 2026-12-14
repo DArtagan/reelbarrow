@@ -248,9 +248,10 @@ reelbarrow runs, for replaying on a development machine.
    comm -23 /tmp/expected /tmp/found
    ```
 
-   Each job printed has no case. A manifest left unplanned (unreadable, or
-   a service that didn't answer) writes none, so plan it again to see why.
-   Settle each one before relying on the corpus.
+   Each job printed has no case. A manifest left unplanned writes none:
+   one that can't be read, one whose files the share refuses to measure,
+   or one whose service didn't answer. Plan it again to see why. Settle
+   each one before relying on the corpus.
 7. **Replay it**, with `reelbarrow replay captures/corpus-<date>`.
    `failed` must be 0. On the version that wrote the cases, every case is
    `same`.
@@ -436,3 +437,66 @@ it.
    judged.
 3. **For a release pull request, do nothing here.** CI's replay of the
    fixtures is its check.
+
+## Why it is built this way
+
+Will, 2026-12-11: *"having this giant corpus of test cases to do dry-run
+tests against gives us so much data to refine with. It's useful for
+developing new features, improving old cases, and for regression
+testing."* The decisions below were his, and each was reached after
+something else was tried or drafted. They are recorded so they aren't
+taken again.
+
+- **reelbarrow stays a command.** Will, 2026-12-11: *"it would be nice to
+  keep reelbarrow capable of being a simple CLI command, one that can be
+  arbitrarily filed off and doesn't have the feel of a "service" with an
+  explicit data directory."* So the case folder is the one fixed folder,
+  and only when it is set. Three places for cases were dropped:
+  - the service's inbox, which made the corpus depend on the service;
+  - beside its manifest, which made reelbarrow a second writer in the
+    exporter's folder;
+  - beside the job's files in `import/`, which a delete-only plan deletes,
+    or which `rmdir` then refuses.
+- **The case asks the library one question.** Will, 2026-12-13: *"I am not
+  putting a list of my whole movie (and soon tv) library into every single
+  plan. That's an infinitely growing cycle and makes one thing dependent
+  on others."* Keeping only the folder names that matched, with the
+  planner still matching, was dropped too. Replay would hand back the short
+  list, and a rule that matched more widely would plan against it silently,
+  never `unanswerable`.
+- **The case folder is written wherever it is set**, the video root
+  included. Will, 2026-12-14: *"If someone has taken the time to specify
+  where they want Case files written, it's hardly our place to disagree."*
+  Setting it is the one way to keep a deletion's case (Will, 2026-12-11).
+  It was drafted as `REELBARROW_RECORD_DIR`, and "record" is taken several
+  times over.
+- **A case is named by its evidence, not by anything in its plan.** The
+  plan once named where its case went, and that repeated what its
+  operations said. A plan holding the name would change with how the
+  evidence serializes, though no decision did. Replay takes a file's name
+  as the case's identity and never computes it again, since a field added
+  to the analysis would change it for a case written before.
+- **Lowercase base32, not base58**: the share is SMB's, which takes two
+  names differing only in case for one.
+- **A check's `path` is only a share path.** A general reference such as
+  `source: "tmdb:535544"` was dropped (2026-12-13): it is a small language
+  inside a string, and writers drift apart in it. Something judged that has
+  no share path gets a field of its own, such as `disc_title`, when the
+  rule that needs it is built.
+- **An older document is rewritten, not upgraded**, while there is only
+  one. Monte Carlo's 0.7.1 filing record was rewritten as today's case on
+  2026-12-14. Will, 2026-12-13: *"why would we care what the past had, if
+  the present matches?"*
+- **A baseline, beside the recorded plans.** The recorded plan shows every
+  change since capture. A branch's own change is lost among everything
+  merged since, so a baseline at its merge base shows the branch alone. It
+  is compared with, never filtered by.
+- **Every `gate to automatic` is checked.** Will, 2026-12-13: *"It is also
+  potentially exactly what we're building for."*
+- **A pull request gives only counts.** Will, 2026-12-13: *"I'd rather not
+  too much of my families media choices be publicly published."*
+- **A release depends only on CI.** Will, 2026-12-13: *"Ideally the
+  release PRs only have CI checks and don't depend on my local
+  environment."*
+- **A worktree reaches `captures/` by path**, with no link into each
+  worktree (Will, 2026-12-13).

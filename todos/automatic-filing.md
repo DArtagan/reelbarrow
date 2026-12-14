@@ -31,8 +31,11 @@ was filed by first-filing, one deliberate run (E49); this files the other two.
 
 ## The switch, in the deployment repository
 
-First, [replay](replay.md)'s pre-filing corpus must be captured, since
-filing empties the folders it is planned from.
+The pre-filing corpus is captured (E61, `captures/corpus-2026-12-14/`),
+since filing empties the folders it is planned from. It holds a case for
+every finished manifest but job 119, whose raw folder the share refuses to
+read. The deployment sets `REELBARROW_CASE_DIR` to `/data/cases`, so the
+case folder carries the corpus on from there.
 
 Then confirm in the inbox that only *The Great Race* and *The Polar
 Express* are automatic, and every other plan review or hold.
@@ -49,9 +52,8 @@ automatic plans and check each one, not to expect two. Among them are
 failed jobs' plans that only delete their empty folders (E55); the first
 live run of those goes in three steps (Will, 2026-12-08): a dry run, then
 one representative unit, then the whole set. Then set `REELBARROW_DRY_RUN` to `"false"`, drop `readOnly` from the
-video mount, and set `REELBARROW_CASE_DIR` to `/data/cases` unless it
-is set already, in one commit. Without it, a deletion keeps no case
-([replay](replay.md)).
+video mount, in one commit. `REELBARROW_CASE_DIR` must still be set:
+without it, a deletion keeps no case (*The case folder*, in the design).
 
 ## Done when
 
@@ -61,6 +63,10 @@ Measured on the share and in Plex:
 - Each `raw/` holds the right disc, with `disc.json`.
 - `completed/movies/` holds nothing for those jobs, and *The Polar Express*'
   0.4 GB partial raw, `raw/The-Polar-Express`, is gone.
-- Each one's filing record, beside its `disc.json`, matches the share.
+- Each one's case, `reelbarrow-<hash>.json` in its film's folder, matches
+  the share, and the case folder's copy is the same bytes.
+- A failed job's empty folders, deleted live, leave their case in
+  `/data/cases`, carried out, and nothing new on the share. This is the
+  check replay's spec couldn't make while dry run was on.
 - A plan whose basis was changed between planning and execution, in a test,
   was replanned and not executed.
