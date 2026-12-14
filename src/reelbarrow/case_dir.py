@@ -19,15 +19,12 @@ plan has another name.
 """
 
 import os
-import uuid
 from pathlib import Path
 
 from pydantic import ValidationError
 
+from reelbarrow.atomic import write_atomically
 from reelbarrow.executor import Case, case_name
-
-# A temporary file's prefix: hidden, and not a case's name.
-TEMP_PREFIX = ".reelbarrow-writing-"
 
 
 class SharedName(Exception):
@@ -76,22 +73,6 @@ def keep(folder: Path, case: Case) -> bool:
 
 
 def _write(target: Path, content: bytes) -> None:
-    """A temporary file in the same folder, renamed over the case's name, so
-    a reader sees the old file or the new one, never part, and an
-    interruption leaves the plan as it was."""
+    """Atomically, so an interruption leaves the plan's file as it was."""
     os.makedirs(target.parent, exist_ok=True)
-    temp = target.parent / f"{TEMP_PREFIX}{uuid.uuid4().hex}"
-    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
-    try:
-        view = memoryview(content)
-        while view:
-            view = view[os.write(fd, view) :]
-        os.fsync(fd)
-        os.close(fd)
-        fd = -1
-        os.replace(temp, target)
-    except BaseException:
-        if fd >= 0:
-            os.close(fd)
-        os.unlink(temp)
-        raise
+    write_atomically(target.parent, target.name, content)

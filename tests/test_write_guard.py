@@ -40,7 +40,12 @@ WRITERS = {
     # run too, wherever REELBARROW_CASE_DIR is set (Will, 2026-12-14), and
     # never the library.
     "case_dir.py": "REELBARROW_CASE_DIR",
+    # A file replaced whole, for the two above, in their folders: the runtime
+    # guard judges its writes as its caller's, and only they import it.
+    "atomic.py": "its caller's folder",
 }
+# Who may use atomic.py's writes.
+ATOMIC_CALLERS = frozenset({"exporter.py", "case_dir.py"})
 # Single calls elsewhere, each landing outside the video root.
 EXCEPTIONS = {
     # The schema files in docs/, by a developer's `python -m`.
@@ -357,6 +362,23 @@ def test_the_scan_finds_each_process_started(source, found):
     assert processes(source) == found
 
 
+def test_only_the_named_writers_use_atomic_writes():
+    importers = set()
+    for path in modules():
+        module = path.relative_to(SOURCE).as_posix()
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                named = [f"{node.module}.{alias.name}" for alias in node.names]
+                named.append(node.module or "")
+            elif isinstance(node, ast.Import):
+                named = [alias.name for alias in node.names]
+            else:
+                continue
+            if "reelbarrow.atomic" in named:
+                importers.add(module)
+    assert importers == ATOMIC_CALLERS
+
+
 def test_every_exception_is_still_needed():
     found = {
         (path.relative_to(SOURCE).as_posix(), call)
@@ -503,16 +525,24 @@ def test_the_case_folder_is_written_wherever_it_is_set_and_nowhere_else(tmp_path
 
 
 def test_the_exporter_writes_in_its_own_folder_and_nowhere_else(tmp_path):
-    from reelbarrow.exporter import write_atomically
+    """Through `atomic.py`, whose writes are judged as the exporter's."""
+    from zoneinfo import ZoneInfo
+
+    from reelbarrow.exporter import ArmPaths, Exporter
 
     root = tmp_path / "video"
     out = root / "import" / "manifests"
     out.mkdir(parents=True)
+    paths = ArmPaths.parse(["/root/video=import/automatic-ripping-machine"])
+    zone = ZoneInfo("Etc/UTC")
     made = share_guard.guard(root)
     made.allow("exporter.py", out)
     try:
-        write_atomically(out, "manifest-arm-1-1.json", json.dumps({}).encode())
-        write_atomically(root, "manifest-arm-1-1.json", json.dumps({}).encode())
+        for folder in (out, root):
+            exporter = Exporter(
+                db=tmp_path / "arm.db", out=folder, root=paths, zone=zone
+            )
+            exporter._write_if_changed("manifest-arm-1-1.json", json.dumps({}).encode())
     finally:
         violations = share_guard.release(made)
     assert violations

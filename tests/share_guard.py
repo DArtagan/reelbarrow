@@ -30,6 +30,9 @@ import reelbarrow
 
 SOURCE = Path(reelbarrow.__file__).resolve().parent
 EXECUTOR = SOURCE / "executor.py"
+# A helper whose writes are its caller's: `atomic.py` writes for the modules
+# given a folder of their own, and is judged as the one that called it.
+HELPERS = frozenset({SOURCE / "atomic.py"})
 
 # The tools a module other than the executor may run: the analysis's
 # measures, which read the files they are given. ffmpeg also writes, so its
@@ -155,11 +158,12 @@ def _paths(event: str, args: tuple) -> list[object]:
 
 
 def _writer() -> Path | None:
-    """The source file of reelbarrow's innermost frame on the stack."""
+    """The source file of reelbarrow's innermost frame on the stack, a
+    helper's caller standing for it."""
     frame = sys._getframe(2)
     while frame is not None:
         filename = Path(frame.f_code.co_filename)
-        if filename.is_relative_to(SOURCE):
+        if filename.is_relative_to(SOURCE) and filename not in HELPERS:
             return filename
         frame = frame.f_back
     return None

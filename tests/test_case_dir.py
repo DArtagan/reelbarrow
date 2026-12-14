@@ -9,7 +9,8 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow.case_dir import TEMP_PREFIX, SharedName, keep, path
+from reelbarrow.atomic import TEMP_PREFIX
+from reelbarrow.case_dir import SharedName, keep, path
 from reelbarrow.executor import Case, Executor, Outcome, Result, Writer, case_name
 from reelbarrow.fanart import Recorded as Fanart
 from reelbarrow.library import ShareLibrary
@@ -161,7 +162,7 @@ def test_an_interrupted_rewrite_leaves_the_plan_as_it_was(root, tmp_path, monkey
     def interrupted(*args):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr("reelbarrow.case_dir.os.replace", interrupted)
+    monkeypatch.setattr("reelbarrow.atomic.os.replace", interrupted)
     with pytest.raises(KeyboardInterrupt):
         keep(folder, report.case)
     assert kept.read_bytes() == before

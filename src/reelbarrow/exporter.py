@@ -17,11 +17,9 @@ library; the executor's write rule allows it this one directory.
 
 import json
 import logging
-import os
 import posixpath
 import sqlite3
 import time
-import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -32,16 +30,13 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 from reelbarrow import manifest
+from reelbarrow.atomic import remove_stale_temporaries, write_atomically
 from reelbarrow.manifest import IdentityReason, Manifest, ShareRef, State
 
 log = logging.getLogger(__name__)
 
 SOURCE = "arm"
 LIVENESS = "exporter.json"
-# Hidden, and not matching the manifests' glob, so a scanner never picks up a
-# file that is still being written.
-TEMP_PREFIX = ".reelbarrow-"
-TEMP_SUFFIX = ".tmp"
 
 RAW_COPY_TABLE = "reelbarrow_raw_copy"
 RAW_COPY_SCHEMA = 1
@@ -336,34 +331,6 @@ def encode(document: dict[str, Any]) -> bytes:
     # No NaN or infinity: JSON has neither, and json.dumps would write them.
     text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False)
     return (text + "\n").encode()
-
-
-def write_atomically(out: Path, name: str, content: bytes) -> None:
-    """Replace `out/name` with `content` so that a reader sees the old file or
-    the new one, never part of either.
-
-    The temporary file is created with mode 0666 less the umask, as an ordinary
-    file would be, rather than tempfile's 0600, which a reader running as
-    another user couldn't open.
-    """
-    temp = out / f"{TEMP_PREFIX}{name}.{uuid.uuid4().hex}{TEMP_SUFFIX}"
-    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
-    try:
-        with os.fdopen(fd, "wb") as file:
-            file.write(content)
-            file.flush()
-            os.fsync(file.fileno())
-        os.replace(temp, out / name)
-    except BaseException:
-        temp.unlink(missing_ok=True)
-        raise
-
-
-def remove_stale_temporaries(out: Path) -> None:
-    """Remove temporary files a killed exporter left behind. Only this
-    module's own, by their prefix and suffix."""
-    for temp in out.glob(f"{TEMP_PREFIX}*{TEMP_SUFFIX}"):
-        temp.unlink(missing_ok=True)
 
 
 @dataclass
