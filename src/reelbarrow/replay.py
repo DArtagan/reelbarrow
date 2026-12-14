@@ -1,27 +1,37 @@
 """Replay: cases planned again on today's code, from their recorded inputs
 alone, and compared with the plan each recorded or with a baseline's.
 
-A case is planned again exactly as the gatherer planned it, with each
-question the planner asks answered from the case (`replan`):
+`reelbarrow replay` (`cli._replay`) uses it in four steps:
 
-- TMDB and TheDiscDB answer from the case's replies;
-- the library answers which of its folders hold the film from the basis's
-  `library.films`, and a path's state from the basis's `paths`. A path
-  inside a folder recorded absent is absent, as is a path in a folder for
-  the film where the recorded answer held none.
+    files = case_files([Path("cases")])         # the case files to replay
+    document = replay(files, Code.running())     # what `--json` writes
+    print(render(document))                      # the report
+    status = 1 if failed(document) else 0
 
-A question the case can't answer fails it as `unanswerable`, naming what
-was asked: a rule reading something no case recorded shows up that way,
-never as a guess. Replay asks no provider and reads and writes nothing on
-the share. `--export` writes one case as a fixture, outside the video root
-(`export`), the one write it makes.
+`export(case, folder, video_root)` writes one case as a test fixture. It is
+the one write replay makes, and it refuses a folder inside the video root.
 
-The comparison (`compare`) is of two plans as JSON: checks matched by rule
-and path, operations by the fields that name what each acts on, and the
-basis by path. `same` is decided only by the two being equal as canonical
-JSON; matching explains a difference and can't make one. Each case is in
-one class (`Verdict`), and the report (`render`) is a view of the
-structured comparison `--json` writes whole.
+A case is planned again exactly as the gatherer planned it (`replan`).
+Each question the planner asks is answered from the case:
+
+- TMDB and TheDiscDB answer from the case's replies (`RecordedTmdb`).
+- The library answers from the plan's basis (`RecordedLibrary`). It says
+  which of its folders hold the film from `library.films`, and a path's
+  state from `paths`. A path inside a folder recorded absent is absent.
+  So is a path in a folder for the film where the library answered none.
+
+A question the case can't answer raises `Unanswerable`, and replay reports
+the case failed, naming what was asked. A rule that reads something no case
+recorded shows up that way, never as a guess. Replay asks no provider and
+reads and writes nothing on the share.
+
+Two plans are compared as JSON (`compared`): checks are matched by rule and
+path (`compare_checks`), operations by what each acts on
+(`compare_operations`), and the basis by path (`compare_basis`). Only the
+two plans being equal as canonical JSON makes a case `same`: matching
+explains a difference and can't hide one. Each case is in one class
+(`Verdict`). The report (`render`) is a view of the document `--json`
+writes whole, and reads nothing else.
 """
 
 import json
@@ -55,7 +65,13 @@ MANY = 10
 
 
 class Unanswerable(Exception):
-    """A question the case holds no answer to."""
+    """A question the case holds no answer to, raised by `RecordedTmdb`,
+    `RecordedLibrary`, and `replan`.
+
+    `service` is who was asked (`tmdb`, `thediscdb`, or `library`),
+    `request` is what was asked, and `detail` says it in a sentence. The
+    first two become the failure's `asked` in `--json`.
+    """
 
     def __init__(self, service: str, request: str, detail: str) -> None:
         super().__init__(detail)
@@ -65,8 +81,13 @@ class Unanswerable(Exception):
 
 
 class RecordedTmdb(Recorded):
-    """TMDB, answering from a case's replies alone: a request it doesn't
-    hold is the case's gap, not a test's mistake."""
+    """TMDB for the planner, answering from a case's replies alone.
+
+    Construct it with `case.replies.tmdb`, the replies keyed by request.
+    A request it doesn't hold raises `Unanswerable`, since that is a gap in
+    the case. It is not the `TmdbError` of `Recorded`, which marks a
+    test's mistake.
+    """
 
     def get(self, request: str) -> Mapping[str, Any]:
         if request not in self._replies:
@@ -76,14 +97,20 @@ class RecordedTmdb(Recorded):
         return super().get(request)
 
 
-# How the recorded library answers one path's state: the state and the words
-# for how it was answered, or None where it can't.
+# One of `RecordedLibrary`'s ways to answer a path's state: the state and
+# the words for how it was answered, or None where this way can't.
 type _Answer = tuple[PathState, str] | None
 
 
 class RecordedLibrary:
-    """The library, answering from a plan's basis alone. `answered_by` says
-    how each path's state was answered, for `--json`."""
+    """The library for the planner, answering from a plan's basis alone.
+
+    Construct it with the basis of the plan the case recorded and the film
+    library's folder (`Settings.movies`), whose paths the basis is written
+    in. A question the basis can't answer raises `Unanswerable`. After
+    planning, `answered_by` maps each path whose state was asked to the
+    words for how it was answered, which `--json` reports.
+    """
 
     def __init__(self, basis: Basis, movies: str) -> None:
         self._states = {state.path: state for state in basis.paths}
@@ -92,6 +119,9 @@ class RecordedLibrary:
         self.answered_by: dict[str, str] = {}
 
     def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
+        """The library's recorded answer for this film, by its `Title (Year)`
+        name and TMDB id together. Raises `Unanswerable` if the basis holds
+        no answer for exactly that pair."""
         for answer in self._films:
             if (answer.name, answer.tmdb_id) == (name, tmdb_id):
                 return answer
@@ -103,7 +133,15 @@ class RecordedLibrary:
         )
 
     def stat(self, path: str) -> PathState:
-        """A path's state, by the first of the ways the basis can answer it."""
+        """A path's state, by the first way the basis can answer it:
+
+        - the path's own recorded state;
+        - absent, inside a folder recorded absent;
+        - absent, in a folder for a film the library answered no folders
+          for, since it holds no such folder.
+
+        Raises `Unanswerable` where none can.
+        """
         for way in (self._recorded, self._inside_absent, self._in_film_without_any):
             answer = way(path)
             if answer is not None:
@@ -115,10 +153,12 @@ class RecordedLibrary:
         )
 
     def _recorded(self, path: str) -> _Answer:
+        """The path's own state, as the basis recorded it."""
         state = self._states.get(path)
         return None if state is None else (state, "recorded")
 
     def _inside_absent(self, path: str) -> _Answer:
+        """Absent, where a folder holding the path was recorded absent."""
         for folder in PurePosixPath(path).parents:
             state = self._states.get(str(folder))
             if state is not None and not state.present:
@@ -126,6 +166,8 @@ class RecordedLibrary:
         return None
 
     def _in_film_without_any(self, path: str) -> _Answer:
+        """Absent, where the path's top folder under the film library is
+        one for a film the library answered no folders for."""
         under = PurePosixPath(path)
         if under == self._movies or not under.is_relative_to(self._movies):
             return None
@@ -138,12 +180,19 @@ class RecordedLibrary:
 
 
 def _absent(path: str) -> PathState:
+    """A path's state when it isn't there."""
     return PathState(path=path, present=False)
 
 
 def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
-    """The case planned again from its recorded inputs, as the gatherer
-    planned it, and how each path's state was answered."""
+    """Plan `case` again on today's code, from its recorded inputs alone.
+
+    `movies` is the film library's folder, as `Settings.movies` names it.
+    Returns the plan made and `RecordedLibrary.answered_by`, which maps
+    each path whose state was asked to how it was answered. Raises
+    `Unanswerable` for a question the case can't answer. Whatever else the
+    planner raises is passed on.
+    """
     library = RecordedLibrary(case.plan.basis, movies)
     made = planner.plan(
         case.manifest,
@@ -157,8 +206,12 @@ def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
 
 
 def _thediscdb_reply(case: Case) -> Reply | None:
-    """TheDiscDB's reply for the case's disc, None where it has no content
-    hash to ask by."""
+    """TheDiscDB's reply for the case's disc, as the planner is given it.
+
+    Returns None for a disc with no content hash, since TheDiscDB was
+    never asked about it. Raises `Unanswerable` if the case holds no reply
+    for the hash.
+    """
     asked = content_hash(case.manifest, case.analysis)
     if asked is None:
         return None
@@ -180,13 +233,17 @@ def _thediscdb_reply(case: Case) -> Reply | None:
 
 
 def canonical(document: Any) -> str:
+    """`document` as canonical JSON (sorted keys, no spaces), so two
+    documents are equal exactly when their canonical strings are."""
     return json.dumps(document, sort_keys=True, separators=(",", ":"))
 
 
 def normalised(document: dict) -> dict:
-    """A plan written by other code, as today's reads it, so a field it
-    lacks takes its default and isn't a difference. One today's can't read,
-    such as one naming a retired rule, is compared as written."""
+    """A plan's JSON written by other code (a baseline's), as today's
+    `Plan` writes it. A field the old code didn't write takes its default,
+    so it isn't reported as a difference. A plan today's code can't read,
+    such as one naming a retired rule, is returned unchanged and compared
+    as written."""
     try:
         return Plan.model_validate(document, extra="ignore").to_json()
     except ValidationError:
@@ -194,8 +251,9 @@ def normalised(document: dict) -> dict:
 
 
 class Change(StrEnum):
-    """How one thing (a check, an operation, a path, or an answer) differs
-    between the two plans."""
+    """How one part of a plan differs between the old plan and the new.
+    It is the `change` of each check, operation, and basis path in
+    `--json`, and the basis's `manifest_sha256` and `library`."""
 
     SAME = "same"
     CHANGED = "changed"
@@ -204,7 +262,7 @@ class Change(StrEnum):
 
 
 def _change(old: Any, new: Any) -> Change:
-    """The change from `old` to `new`, either of which may be missing."""
+    """The change from `old` to `new`, where None is a side that lacks it."""
     if old is None:
         return Change.ADDED
     if new is None:
@@ -213,6 +271,9 @@ def _change(old: Any, new: Any) -> Change:
 
 
 def _fields(old: dict, new: dict, skip: Iterable[str] = ()) -> list[str]:
+    """The keys whose values differ between `old` and `new`, sorted, other
+    than those in `skip`. A key one side lacks differs if the other's
+    value isn't None."""
     keys = (old.keys() | new.keys()) - set(skip)
     return sorted(key for key in keys if old.get(key) != new.get(key))
 
@@ -220,8 +281,13 @@ def _fields(old: dict, new: dict, skip: Iterable[str] = ()) -> list[str]:
 def _matched(
     old: Sequence[dict], new: Sequence[dict], key: Callable[[dict], Hashable]
 ) -> dict[int, int]:
-    """Each item of `new` with the item of `old` it matches, by index: the
-    first unmatched one with the same key, so items alike pair in order."""
+    """Pair the items of two lists that `key` makes equal.
+
+    Returns a map from each matched index in `new` to its index in `old`.
+    An item of `new` takes the first unmatched item of `old` with its key,
+    so several items with one key pair in order. Items left out of the map
+    are unmatched.
+    """
     waiting: defaultdict[Hashable, deque[int]] = defaultdict(deque)
     for index, item in enumerate(old):
         waiting[key(item)].append(index)
@@ -239,10 +305,16 @@ def _entry(
     skip: Iterable[str] = (),
     placed: dict | None = None,
 ) -> dict:
-    """One item of either plan, as the comparison reports it: an unmatched
-    one added or removed, a matched one by the fields that differ. `placed`
-    says where an operation stands, before the two sides, as `--json`
-    writes it."""
+    """One entry of a comparison, as `--json` writes it, for a check or an
+    operation.
+
+    Pass both sides for a matched pair: its `change` is `changed` if any
+    field outside `skip` differs, and `same` otherwise. Pass None for the
+    missing side of an unmatched item, which is `added` or `removed`.
+    `matched_by` gives the words for how the pair was matched (None for an
+    unmatched item). `placed` holds an operation's `position` and `moved`,
+    which go before the two sides.
+    """
     if old is None or new is None:
         change, fields = _change(old, new), []
     else:
@@ -259,12 +331,19 @@ def _entry(
 
 
 def _check_key(check: dict) -> tuple:
+    """What a check is matched by: its rule and its path."""
     return check["rule"], check.get("path")
 
 
 def compare_checks(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
-    """Each check of either plan: matched by rule and path, in order where a
-    plan holds two alike, as one written before paths may."""
+    """Compare two plans' `checks`, as JSON, and return one `_entry` for
+    each check of either plan.
+
+    Checks are matched by rule and path. Where a plan holds two with the
+    same rule and path, they pair in order: a plan written before checks
+    had paths can hold several checks of one rule. The new plan's checks
+    come first, in its order, then those only the old plan held.
+    """
     pairs = _matched(old, new, _check_key)
     used = set(pairs.values())
     skip = ("rule", "path")
@@ -281,12 +360,18 @@ def compare_checks(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
 
 
 def _check_matched_by(check: dict) -> str:
+    """The words for how a matched check was matched, for `--json`."""
     return "rule and path" if check.get("path") else "rule"
 
 
 def _identity(op: dict) -> tuple[tuple, str]:
-    """What an operation acts on, as matching knows it, and the words for
-    how it was matched."""
+    """An operation's identity for matching, and the words for it.
+
+    Returns the key two operations are matched by and a description of
+    that key for `--json`'s `matched_by`. A rename is matched by its
+    source, a write by its sidecar and then the artwork's kind or the
+    file's name, and any other operation by its path.
+    """
     kind = op.get("op")
     if kind == "rename":
         return (kind, op.get("source")), "source"
@@ -300,9 +385,16 @@ def _identity(op: dict) -> tuple[tuple, str]:
 
 
 def compare_operations(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
-    """Each operation of either plan, matched by what it acts on; where one
-    of a kind is left unmatched on each side, the two are one changed. Those
-    matched outside the longest run kept in the same order are moved."""
+    """Compare two plans' `operations`, as JSON, and return one `_entry`
+    for each operation of either plan.
+
+    Operations are matched by what each acts on (`_identity`). Where
+    exactly one operation of a kind is left unmatched on each side, the two
+    are matched as one changed. Each entry also has its 1-based `position`
+    in each plan and whether it `moved`: matched, but outside the longest
+    run of operations that kept their order. The new plan's operations come
+    first, in its order, then those only the old plan held.
+    """
     by_identity = _matched(old, new, lambda op: _identity(op)[0])
     pairs = {
         index: (old_index, _identity(new[index])[1])
@@ -317,6 +409,7 @@ def compare_operations(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
     kept = _in_order(sorted((o, n) for n, (o, _) in pairs.items()))
 
     def placed(at_old: int | None, at_new: int | None) -> dict:
+        # An entry's `position` and `moved`, from its 0-based indexes.
         return {
             "position": {
                 "old": None if at_old is None else at_old + 1,
@@ -328,6 +421,7 @@ def compare_operations(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
         }
 
     def from_new(index: int, op: dict) -> dict:
+        # The entry for the new plan's operation at `index`.
         if index not in pairs:
             return _entry(None, op, None, placed=placed(None, index))
         old_index, matched_by = pairs[index]
@@ -346,10 +440,15 @@ def _one_left_of_a_kind(
     used_old: Iterable[int],
     used_new: Iterable[int],
 ) -> dict[int, int]:
-    """Of the operations left unmatched, those that are the only one of
-    their kind on each side, paired by index."""
+    """Pair the operations left unmatched that are the only one of their
+    kind (`op`) left on each side.
+
+    `used_old` and `used_new` are the indexes matched already. Returns a
+    map from each paired index in `new` to its index in `old`.
+    """
 
     def left(ops: Sequence[dict], used: Iterable[int]) -> dict[Any, list[int]]:
+        # The indexes of the operations not yet matched, by kind.
         taken = set(used)
         by_kind: defaultdict[Any, list[int]] = defaultdict(list)
         for index, op in enumerate(ops):
@@ -366,10 +465,13 @@ def _one_left_of_a_kind(
 
 
 def _in_order(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
-    """The longest run of pairs, sorted by their old position, whose new
-    positions also rise: the operations that kept their order. Of runs of
-    one length, the one ending earliest and built of the earliest pairs, so
-    the same two plans always give the same run."""
+    """The matched operations that kept their order.
+
+    `pairs` are `(old index, new index)` pairs, sorted by old index. Returns
+    the longest run of them whose new indexes also rise. Where several runs
+    are longest, it returns the one that ends earliest and is built of the
+    earliest pairs, so the same two plans always give the same run.
+    """
     if not pairs:
         return set()
     length = [1] * len(pairs)
@@ -389,8 +491,14 @@ def _in_order(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
 def compare_basis(
     old: dict, new: dict, answered_by: dict[str, str] | None = None
 ) -> dict:
-    """The two bases: the manifest's hash, the library's answer, and each
-    path by its path."""
+    """Compare two plans' `basis`, as JSON.
+
+    Returns the change to the manifest's hash, the change to the library's
+    answer (`not recorded` if neither plan holds one), and an entry for
+    each path of either basis, matched by path. `answered_by` is
+    `replan`'s, and gives each new path's `answered_by`. A path it doesn't
+    name was answered as `recorded`.
+    """
     answered_by = answered_by or {}
     old_paths = {state["path"]: state for state in old.get("paths", [])}
     new_paths = {state["path"]: state for state in new.get("paths", [])}
@@ -422,7 +530,12 @@ def compare_basis(
 
 
 class Verdict(StrEnum):
-    """Each case's class, tested in this order, so the counts add up."""
+    """A replayed case's class, its `verdict` in `--json`.
+
+    Each case is in exactly one. `failed` is decided first (by `replay_one`,
+    when a case can't be planned again), then the rest in the order
+    `verdict` tests them, so the counts add up to the cases replayed.
+    """
 
     FAILED = "failed"
     TO_AUTOMATIC = "to_automatic"
@@ -432,6 +545,7 @@ class Verdict(StrEnum):
     NEW = "new"
 
 
+# Every class, in the order the report counts them, with its words there.
 COUNTED = {
     Verdict.TO_AUTOMATIC: "gate to automatic",
     Verdict.FROM_AUTOMATIC: "gate from automatic",
@@ -443,6 +557,8 @@ COUNTED = {
 
 
 def verdict(old: dict | None, new: dict) -> Verdict:
+    """The class of a case planned again, from the old plan's JSON and the
+    new's, where `old` is None if a baseline doesn't hold the case."""
     if old is None:
         return Verdict.NEW
     if canonical(old) == canonical(new):
@@ -456,7 +572,12 @@ def verdict(old: dict | None, new: dict) -> Verdict:
 
 
 def case_files(paths: Iterable[Path]) -> list[Path]:
-    """Each path a case file, or a folder searched for them."""
+    """The case files to replay, from the paths given on the command line.
+
+    A file is taken as it is, whatever its name. A folder is searched
+    through for case files: `reelbarrow-<hash>.json`, and a fixture's
+    `reelbarrow.json`. Each folder's are sorted by path.
+    """
     found: list[Path] = []
     for path in paths:
         if path.is_dir():
@@ -471,14 +592,15 @@ def case_files(paths: Iterable[Path]) -> list[Path]:
 
 
 def _time(when: datetime | None) -> str | None:
+    """A time as the report writes it, in UTC to the second."""
     if when is None:
         return None
     return when.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class _Failed(Exception):
-    """A case that couldn't be planned again, with the `error` its result
-    reports."""
+    """A case that couldn't be planned again. Raised inside `replay_one`,
+    which reports `error` (built by `_error`) as the case's failure."""
 
     def __init__(self, error: dict) -> None:
         super().__init__(error["detail"])
@@ -488,8 +610,15 @@ class _Failed(Exception):
 def replay_one(
     file: Path, baseline: dict[str, dict] | None = None, movies: str = "movies"
 ) -> dict:
-    """One case file planned again and compared: with `baseline`, the plans
-    of an earlier run by hash; otherwise the plan it recorded."""
+    """Plan the case in `file` again and compare it, giving one entry of
+    the document's `cases`.
+
+    With no `baseline`, the new plan is compared with the plan the case
+    recorded. Otherwise `baseline` maps each case's hash to its entry from
+    an earlier run, whose new plan is compared with. `movies` is the film
+    library's folder. A case that can't be read or planned again is not
+    raised: it is returned with the verdict `failed` and an `error`.
+    """
     named = CASE_FILE.fullmatch(file.name)
     result: dict[str, Any] = {
         "source": None,
@@ -519,6 +648,8 @@ def replay_one(
 
 
 def _read(file: Path) -> Case:
+    """The case in `file`. Raises `_Failed` if it can't be read or isn't a
+    case."""
     try:
         return Case.read(file.read_bytes())
     except OSError as error:
@@ -528,7 +659,9 @@ def _read(file: Path) -> Case:
 
 
 def _described(case: Case, named: str) -> dict:
-    """What a case says of itself: who wrote it, when, and what it holds."""
+    """What a case says of itself, for its entry: who wrote it and when,
+    whether it was carried out, and how many replies it holds. `named` is
+    the hash the entry is known by."""
     return {
         "source": case.source,
         "id": case.id,
@@ -554,6 +687,8 @@ def _described(case: Case, named: str) -> dict:
 
 
 def _replanned(case: Case, movies: str) -> tuple[Plan, dict[str, str]]:
+    """`replan`, with any failure raised as `_Failed`: `unanswerable` for
+    a question the case can't answer, `planner_error` for anything else."""
     try:
         return replan(case, movies)
     except Unanswerable as error:
@@ -571,8 +706,9 @@ def _replanned(case: Case, movies: str) -> tuple[Plan, dict[str, str]]:
 
 
 def _old_plan(case: Case, named: str, baseline: dict[str, dict] | None) -> dict | None:
-    """The plan compared with: the case's own, or the baseline's for its
-    hash, which is None where the baseline lacks the case."""
+    """The JSON of the plan to compare with: the case's own plan, or with
+    a baseline, that case's new plan there (found by `named`, its hash).
+    Returns None if the baseline doesn't hold the case."""
     if baseline is None:
         return case.plan.to_json()
     planned = baseline.get(named, {}).get("plans", {}).get("new")
@@ -582,8 +718,14 @@ def _old_plan(case: Case, named: str, baseline: dict[str, dict] | None) -> dict 
 def compared(
     old: dict | None, new: dict, answered_by: dict[str, str] | None = None
 ) -> dict:
-    """Two plans compared: the case's class, its gate on each side, and,
-    where there is an old plan, its checks, operations, and basis."""
+    """Compare an old plan's JSON with a new one's, as one case's entry
+    reports it.
+
+    Returns the two plans, the case's `verdict`, and its `gate` on each
+    side. Where there is an old plan, it also returns the comparison of
+    their `checks`, `operations`, and `basis`. `old` is None for a case a
+    baseline doesn't hold. `answered_by` is `replan`'s.
+    """
     differences = (
         {}
         if old is None
@@ -604,7 +746,8 @@ def compared(
 
 
 def _invalid(error: ValidationError) -> str:
-    """A case that isn't one, in a line: how many errors, and the first."""
+    """Why a file isn't a case, in one line: the first validation error,
+    and how many more there are."""
     first = error.errors()[0]
     where = ".".join(str(part) for part in first["loc"]) or "the document"
     count = error.error_count()
@@ -615,19 +758,28 @@ def _invalid(error: ValidationError) -> str:
 def _error(
     kind: str, detail: str, asked: dict | None = None, trace: str | None = None
 ) -> dict:
+    """A failed case's `error`, as `--json` writes it. `kind` is
+    `unreadable`, `unanswerable`, or `planner_error`."""
     return {"kind": kind, "asked": asked, "detail": detail, "traceback": trace}
 
 
 @dataclass(frozen=True)
 class Code:
-    """What replay runs on: reelbarrow's version, and its commit where it
-    runs from a checkout."""
+    """The code a replay runs on, which the report's header names.
+
+    `version` is reelbarrow's version, and `commit` is the short commit of
+    the checkout it runs from (None where it isn't run from a checkout).
+    `Code.running()` gives the code running now. A test passes fixed values,
+    so the report doesn't change with the checkout.
+    """
 
     version: str
     commit: str | None
 
     @classmethod
     def running(cls) -> "Code":
+        """The code running now: the installed package's version, or
+        `unknown`, and the commit of the checkout this module is in."""
         try:
             installed = version("reelbarrow")
         except PackageNotFoundError:
@@ -636,8 +788,12 @@ class Code:
 
 
 def checkout_commit(root: Path) -> str | None:
-    """The commit a checkout at `root` has out, short, read from `.git`
-    without running git; None where `root` is no checkout."""
+    """The short commit checked out at `root`, or None if `root` isn't a
+    checkout.
+
+    It reads `.git` directly, without running git. It follows a
+    worktree's `.git` file, a branch's ref, and `packed-refs`.
+    """
     dot_git = root / ".git"
     try:
         if dot_git.is_file():
@@ -673,8 +829,17 @@ def replay(
     baseline_file: Path | None = None,
     movies: str = "movies",
 ) -> dict:
-    """Every case file planned again and compared: the document `--json`
-    writes, which the report is a view of."""
+    """Plan every case file again and compare each, giving the document
+    `--json` writes and `render` reports.
+
+    `files` are the case files to replay (`case_files`), and `code` is the
+    code they are replayed on. With no `baseline`, each case is compared
+    with the plan it recorded. Otherwise `baseline` is the document of an
+    earlier `replay --json` run, and each case is compared with the plan
+    that run made of it, matched by hash. `baseline_file` is where it was
+    read from, which the document names. `movies` is the film library's
+    folder. A case that fails is reported, and the others are replayed.
+    """
     by_hash = None
     against: Any = "recorded"
     if baseline is not None:
@@ -696,8 +861,9 @@ def replay(
 
 
 def failed(document: dict) -> bool:
-    """Whether a run fails: a new automatic decision, which a person checks,
-    or a case that couldn't be planned again."""
+    """Whether the run in `document` fails, which makes the command exit 1.
+    It fails if any case newly reaches the automatic gate, which a person
+    must check, or any case couldn't be planned again."""
     counts = document["counts"]
     return bool(counts[Verdict.TO_AUTOMATIC] or counts[Verdict.FAILED])
 
@@ -710,8 +876,14 @@ ARROW = " " * (COLUMN - 3) + "→  "
 
 
 def render(document: dict, *, everything: bool = False, brief: bool = False) -> str:
-    """The report: counts, a block for each case that changed, and the
-    failures last."""
+    """The report of a `replay` document, as text.
+
+    It starts with the count of each class. Then there is a block for each
+    case whose plan changed, and the failed cases come last. `everything`
+    (`--all`) adds blocks for the cases that are `same` or `new`. `brief`
+    (`--brief`) counts many operations added or removed without listing
+    them.
+    """
     cases = document["cases"]
     lines = [_header(document, len(cases))]
     shown = [Verdict.TO_AUTOMATIC, Verdict.FROM_AUTOMATIC, Verdict.CHANGED]
@@ -739,6 +911,8 @@ def render(document: dict, *, everything: bool = False, brief: bool = False) -> 
 
 
 def _header(document: dict, count: int) -> str:
+    """The report's first line: how many cases, the code they were
+    replayed on, and what they were compared with."""
     code = f"reelbarrow {document['version']}"
     if document["commit"]:
         code += f" (checkout {document['commit']})"
@@ -754,12 +928,17 @@ def _header(document: dict, count: int) -> str:
 
 
 def _name(case: dict) -> str:
+    """A case's name in the report: its source and id, or its file's name
+    where it couldn't be read."""
     if case["source"] is None:
         return Path(case["file"]).name
     return f"{case['source']} {case['id']}"
 
 
 def _block(case: dict, *, brief: bool) -> list[str]:
+    """A case's lines in the report: a title naming its gates and class,
+    its file, and who wrote it. Unless it is `same` or `new`, they are
+    followed by the checks and operations that changed."""
     gate = case["gate"]
     verdict = Verdict(case["verdict"])
     if verdict is Verdict.NEW:
@@ -789,11 +968,15 @@ def _block(case: dict, *, brief: bool) -> list[str]:
     return lines
 
 
-def _verdict_word(passed: Any) -> str:
+def _passed_word(passed: Any) -> str:
+    """A check's result as the report writes it."""
     return "ok" if passed else "FAIL"
 
 
 def _check_lines(entry: dict) -> list[str]:
+    """One check that isn't the same, from its `compare_checks` entry: an
+    added or removed one in a line, or a changed one's result, detail, and
+    each other field that changed, old → new."""
     change = entry["change"]
     old, new = entry["old"], entry["new"]
     if change in (Change.ADDED, Change.REMOVED):
@@ -804,7 +987,7 @@ def _check_lines(entry: dict) -> list[str]:
     rule = _rule(new)
     lines = []
     if "passed" in entry["fields"]:
-        turned = f"{_verdict_word(old['passed'])} → {_verdict_word(new['passed'])}"
+        turned = f"{_passed_word(old['passed'])} → {_passed_word(new['passed'])}"
         lines.append(f"      {rule:<16}  {turned}")
         lines.append(f"{'':<{COLUMN}}{old['detail']}")
     else:
@@ -820,10 +1003,13 @@ def _check_lines(entry: dict) -> list[str]:
 
 
 def _rule(check: dict) -> str:
+    """A check's rule, as text."""
     return str(check["rule"])
 
 
 def _signature(entries: Sequence[dict]) -> tuple:
+    """How a path's checks changed, without the path: two paths with one
+    signature changed alike, and the report names the second in a line."""
     return tuple(
         (
             _rule(e["new"] or e["old"]),
@@ -837,8 +1023,9 @@ def _signature(entries: Sequence[dict]) -> tuple:
 
 
 def _first(entries: Sequence[dict], path: str) -> tuple[int, int]:
-    """Where a path's group goes, as `plan.grouped` places it: by its first
-    check other than `extra`, which is made for extras alone and would put
+    """A sort key that places a path's group of checks as `plan.grouped`
+    does: by the path's first check other than `extra` in `entries`. An
+    `extra` check is made for extras alone, so placing by it would put
     every extra before the feature."""
     indexes = [
         (i, (e["new"] or e["old"])["rule"])
@@ -850,12 +1037,18 @@ def _first(entries: Sequence[dict], path: str) -> tuple[int, int]:
 
 
 def _checks(entries: Sequence[dict]) -> list[str]:
-    """The checks that changed: those about the whole plan, then a group for
-    each path, and of several paths that changed alike the first in full."""
+    """The report's lines for the checks that changed, from
+    `compare_checks`'s entries.
+
+    Checks about the whole plan come first, then a group for each path.
+    Where several paths' checks changed alike, the first is printed in
+    full and one line names the rest.
+    """
     changed = [e for e in entries if e["change"] != Change.SAME]
     order = {rule.value: place for place, rule in enumerate(Rule)}
 
     def place(entry: dict) -> tuple[int, int]:
+        # A check's place in its group: by rule, a removed one first.
         check = entry["new"] or entry["old"]
         return (order.get(_rule(check), len(order)), entry["change"] != Change.REMOVED)
 
@@ -905,6 +1098,8 @@ _UNKNOWN_KIND = ("?", "?")
 
 
 def _label(op: dict) -> str:
+    """What an operation does, as the report labels it: `write` names the
+    file written, and the two deletes say what they delete."""
     kind = op.get("op", "?")
     if kind == "write":
         return f"write {PurePosixPath(op.get('path', '')).name}"
@@ -914,16 +1109,21 @@ def _label(op: dict) -> str:
 
 
 def _subject_field(op: dict) -> str:
+    """The field naming what an operation acts on, which the report prints
+    beside its label."""
     return "source" if op.get("op") == "rename" else "path"
 
 
 def _value(value: Any) -> str:
+    """A field's value in the report: a string as it is, anything else as
+    JSON on one line."""
     if isinstance(value, str):
         return value
     return json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
 
 
 def _ordinal(n: int) -> str:
+    """`n` as an English ordinal: 1st, 2nd, 11th, 23rd."""  # codespell:ignore nd
     suffix = (
         "th"
         if 10 <= n % 100 <= 20
@@ -933,7 +1133,12 @@ def _ordinal(n: int) -> str:
 
 
 def _counted(entries: Sequence[dict], side: str) -> str:
-    """Operations counted by kind, in `_KIND`'s order, then any unknown."""
+    """Operations counted by kind, as a phrase: `3 edits, 1 rename`.
+
+    `entries` are `compare_operations` entries, and `side` (`old` or `new`)
+    is the side whose operation is counted. Kinds are listed in `_KIND`'s
+    order, then any it doesn't know.
+    """
     kinds = Counter(_KIND.get(e[side].get("op"), _UNKNOWN_KIND) for e in entries)
     order = [*dict.fromkeys(_KIND.values()), _UNKNOWN_KIND]
     return ", ".join(
@@ -946,8 +1151,14 @@ def _counted(entries: Sequence[dict], side: str) -> str:
 def _operations(
     entries: Sequence[dict], basis: dict | None, *, brief: bool
 ) -> list[str]:
-    """The operations that changed: the counts of many added or removed,
-    each changed one, those moved, and the basis."""
+    """The report's lines for the operations that changed, from
+    `compare_operations`'s entries and `compare_basis`'s result.
+
+    More than `MANY` added, or removed, are counted by kind first. Then come
+    the lines for each operation that isn't the same, those moved, and a
+    line for the basis. With `brief`, the operations counted are left out.
+    Returns no lines if nothing changed.
+    """
     removed = [e for e in entries if e["change"] == Change.REMOVED]
     added = [e for e in entries if e["change"] == Change.ADDED]
     old_count = sum(e["old"] is not None for e in entries)
@@ -990,8 +1201,9 @@ def _operations(
 
 
 def _operation_lines(entry: dict) -> list[str]:
-    """One operation that isn't the same: added or removed in a line, or
-    what acts on and each field that changed, old → new."""
+    """One operation that isn't the same, from its `compare_operations`
+    entry: an added or removed one in a line, or a changed one's label,
+    what it acts on, and each field that changed, old → new."""
     change = entry["change"]
     if change in (Change.ADDED, Change.REMOVED):
         op = entry["new"] if change == Change.ADDED else entry["old"]
@@ -1010,8 +1222,8 @@ def _operation_lines(entry: dict) -> list[str]:
 
 
 def _moved_lines(moved: Sequence[dict]) -> list[str]:
-    """The operations moved, each with its old and new place, under one
-    `order` label."""
+    """The report's lines for the operations moved: each with its old and
+    new place, under one `order` label."""
     named = [
         f"{_label(e['new']).split(' ')[0]} {e['new'].get(_subject_field(e['new']))}"
         for e in moved
@@ -1025,6 +1237,9 @@ def _moved_lines(moved: Sequence[dict]) -> list[str]:
 
 
 def _basis_line(basis: dict) -> str:
+    """What changed in the basis, in one line, from `compare_basis`'s
+    result: `the manifest's hash changed; 2 paths added, 1 changed`. Empty
+    if nothing did."""
     parts = []
     if basis["manifest_sha256"] != Change.SAME:
         parts.append("the manifest's hash changed")
@@ -1050,15 +1265,22 @@ def _basis_line(basis: dict) -> str:
 
 
 class Refused(Exception):
-    """An export the write guard's rule refuses: into the video root."""
+    """Raised by `export` for a folder inside the video root, which the
+    write guard's rule forbids it to write in."""
 
 
 def export(case: Case, folder: Path, video_root: Path) -> list[Path]:
-    """One case as a fixture, in `folder`, which must be outside the video
-    root: `reelbarrow.json`, the case without `result`, `started`,
-    `finished`, and `steps`, and `plan.txt`, its plan as `plan.render`
-    prints it. What the sidecars asked stays, so a test can carry the plan
-    out."""
+    """Write `case` as a test fixture in `folder`, made if it doesn't exist.
+
+    It writes two files and returns their paths:
+
+    - `reelbarrow.json`, the case without `result`, `started`, `finished`,
+      and `steps`. Its `sidecar_replies` stay, so a test can carry the plan
+      out.
+    - `plan.txt`, its plan as `plan.render` prints it.
+
+    Raises `Refused` if `folder` is `video_root` or inside it.
+    """
     target = folder.resolve()
     root = video_root.resolve()
     if target == root or target.is_relative_to(root):

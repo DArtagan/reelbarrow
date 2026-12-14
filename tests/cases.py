@@ -108,7 +108,8 @@ def _ns(when: datetime) -> int:
 
 
 def names() -> list[str]:
-    """Every case's name: each fixture with a case file."""
+    """The name of every fixture folder holding a case file, sorted: the
+    names `recorded` and `load` take, and a test parametrizes by."""
     return sorted(
         folder.name
         for folder in FIXTURES.iterdir()
@@ -117,13 +118,20 @@ def names() -> list[str]:
 
 
 def recorded(name: str, fixtures: Path = FIXTURES) -> executor.Case:
-    """A fixture's case file, as written."""
+    """The case file of the fixture `name`, as `replay --export` wrote it:
+    the manifest, analysis, replies, and plan, for a test that needs the
+    recorded plan. `fixtures` is the folder the fixture is in."""
     return executor.Case.read((fixtures / name / FIXTURE_FILE).read_bytes())
 
 
 def load(name: str, fixtures: Path = FIXTURES) -> Case:
-    """A fixture's inputs: TMDB's replies are the planner's and the
-    sidecars' together, as one client answers both."""
+    """The fixture `name` as a test plans and carries it out: the job's
+    inputs, with the library left to the test.
+
+    TMDB's replies are the planner's and the sidecars' together, since one
+    client answers both. fanart.tv's are the sidecars'. `fixtures` is the
+    folder the fixture is in.
+    """
     given = recorded(name, fixtures)
     sidecars = given.sidecar_replies
     return Case(
@@ -156,6 +164,8 @@ class Library:
 
 
 def replanned(case: executor.Case) -> Plan:
-    """A case planned again from its evidence alone, as replay plans it."""
+    """`case` planned again from its recorded inputs alone, by
+    `replay.replan`. A question the case can't answer raises
+    `replay.Unanswerable`."""
     made, _ = replay.replan(case)
     return made

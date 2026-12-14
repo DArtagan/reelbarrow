@@ -174,6 +174,15 @@ def main() -> None:
 
 
 def _replay(args: argparse.Namespace) -> int:
+    """Run `reelbarrow replay` and return its exit status:
+
+    - 2 where the arguments can't be used: no path and no
+      `REELBARROW_CASE_DIR`, `--export` given other than one case, or a
+      baseline that can't be read;
+    - 1 where the run fails (`replay.failed`), or the export can't be
+      written;
+    - 0 otherwise.
+    """
     from pydantic import ValidationError
 
     from reelbarrow import replay
