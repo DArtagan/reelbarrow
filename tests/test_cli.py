@@ -223,6 +223,30 @@ def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
     assert "arm 35-1: running, not planned yet" in out
 
 
+def test_a_unit_the_share_refuses_to_measure_is_left_unplanned(
+    share, monkeypatch, capsys
+):
+    """As SMB refuses a name ending in a space with EIO: that unit says why,
+    the others are planned, and the run fails."""
+    from reelbarrow import intake
+
+    refused = {**MANIFEST, "id": "33-1"}
+    path = share / ARM / "manifests" / "manifest-arm-33-1.json"
+    path.write_text(json.dumps(refused))
+    real = intake.locate
+
+    def locate(job, video_root, raw_index):
+        if job.id == "33-1":
+            raise OSError(5, "Input/output error", f"{video_root}/{ARM}/raw/A-Film ")
+        return real(job, video_root, raw_index)
+
+    monkeypatch.setattr(intake, "locate", locate)
+    code, out, err = run(monkeypatch, capsys, "plan")
+    assert code == 1
+    assert "arm 33-1: unmeasured: [Errno 5] Input/output error" in err
+    assert "arm 34-178993082181: automatic" in out
+
+
 def test_plan_needs_tmdb(share, monkeypatch, capsys):
     monkeypatch.delenv("REELBARROW_TMDB_TOKEN")
     code, _, err = run(monkeypatch, capsys, "plan")
