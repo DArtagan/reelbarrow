@@ -36,6 +36,10 @@ WRITERS = {
     # The manifest exporter: a separate process that never mounts the library
     # and writes only in its own --out (docs/exporter.md).
     "exporter.py": "its --out",
+    # The case folder: reelbarrow's own account of each plan, written in dry
+    # run too, wherever REELBARROW_CASE_DIR is set (Will, 2026-12-14), and
+    # never the library.
+    "case_dir.py": "REELBARROW_CASE_DIR",
 }
 # Single calls elsewhere, each landing outside the video root.
 EXCEPTIONS = {
@@ -476,6 +480,27 @@ def test_the_executor_writes_under_the_root(tmp_path, guarded):
     writer.make_folder("movies")
     writer.write("movies/movie.nfo", b"<movie/>")
     assert (root / "movies" / "movie.nfo").read_bytes() == b"<movie/>"
+
+
+def test_the_case_folder_is_written_wherever_it_is_set_and_nowhere_else(tmp_path):
+    """Under the video root too; a case aimed outside it, by a name that
+    leaves the folder, is caught."""
+    from reelbarrow import case_dir
+
+    root = tmp_path / "video"
+    cases = root / "cases"
+    cases.mkdir(parents=True)
+    made = share_guard.guard(root)
+    made.allow("case_dir.py", cases)
+    kept = case_dir.CaseDir(cases)
+    try:
+        kept._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
+        kept._write(root / "movies" / "reelbarrow-a.json", b"{}")
+    finally:
+        violations = share_guard.release(made)
+    assert (cases / "arm-1" / "reelbarrow-a.json").read_bytes() == b"{}"
+    assert violations
+    assert all(str(cases) not in v for v in violations)
 
 
 def test_the_exporter_writes_in_its_own_folder_and_nowhere_else(tmp_path):

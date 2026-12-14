@@ -1514,6 +1514,34 @@ The pipeline, per ARM job (and later per backlog folder):
    way writes no case; the next plan finds the share part filed and goes
    to review. The executor and the sidecars are `reelbarrow.executor` and
    `reelbarrow.sidecars`.
+
+   **The case folder.** `REELBARROW_CASE_DIR`, unset by default, keeps a
+   case for every plan made, by `plan` or `file`, in dry run too, as
+   `<dir>/<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow
+   replay` plans again. Unset, reelbarrow stays a command with no data
+   directory, and the one case kept is the one filed into the library
+   (Will, 2026-12-11). It is written wherever it is set, the video root
+   included (Will, 2026-12-14), so dry run means no change to the
+   library, not none to the share; `reelbarrow.case_dir` is the one module
+   that writes there, which the write guard holds. In the cluster it is
+   `/data/cases`.
+
+   | the plan | unset | set |
+   |---|---|---|
+   | made, in dry run too | nothing | the case, unless that file is there with the same evidence |
+   | carried out, filed into the library | the case in the film's folder | the same, and the case folder's file rewritten to the same bytes |
+   | carried out, deleting and filing nothing | nothing, and the report's last line says so | the case folder's file rewritten with what was done |
+   | carried out in dry run, every change refused | nothing | nothing: the share didn't change |
+
+   A file already at a case's name is compared, never assumed: the same
+   evidence is the same plan, and nothing is written. Other evidence is two
+   cases sharing a name, so the plan's case isn't written, the unit is left
+   unplanned naming both, and the run fails. A carried-out plan's file is
+   rewritten once, as a temporary file in its folder renamed over it, so an
+   interruption leaves the plan as it was. It is never rewritten twice:
+   carrying a plan out changes the share, so the next plan of its manifest
+   has another name. The rewrite follows any operation attempted, the
+   filing finished or stopped, since either may have changed the share.
 8. **Notify.** Pushover to the brother: filed, or review needed, with a link.
 
 By hand, `reelbarrow analyse <manifest>` prints steps 1 and 2's result for one
@@ -1521,7 +1549,8 @@ manifest as JSON: the document a fixture is (*Testing*, layer 1). `reelbarrow
 plan [path]` prints steps 1–6's plan and gate for each manifest at `path`,
 which is a manifest or a folder of them. By default it plans every manifest in
 `REELBARROW_MANIFEST_DIR`.
-Neither records or changes anything. A rule the planner doesn't have yet
+Neither changes anything on the share; `plan` keeps each plan's case where
+`REELBARROW_CASE_DIR` is set. A rule the planner doesn't have yet
 fails a check, so a situation it can't plan goes to review, never files itself.
 `reelbarrow file [path]` plans the same manifests and hands each automatic
 plan to the executor, which carries out step 7, and prints each review or
@@ -1652,7 +1681,7 @@ read as a test case.
 | a title is a whole of others: a play-all, or a documentary in parts | the manifest's titles were compared and give it `parts`, **or** its raw keeps the disc's structure and ≥2 others each ≥95% inside it, overlapping one another by <5%, play ≥99% of it (*Title identity* 4), **or** its length within 0.5% of the sum of ≥2 others **and** each of those others' audio is found inside it | treat as an ordinary title |
 | … which of a whole and its parts is kept | as the deployment's ARM decides (Will, 2026-10-28): a series keeps the parts, and the whole's transcode is a leftover; a movie disc keeps the whole when each part after the first starts within 1 s of one of its chapters and the parts follow one another, and the parts' transcodes are leftovers; parts that interleave are kept, and the whole's transcode is a leftover | keep both |
 | a file is a duplicate | identical video MD5 to a file being kept | not a duplicate |
-| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the basis one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library: its report is the account (Will, 2026-12-08). A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
+| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the basis one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library (Will, 2026-12-08). Its case goes to the case folder when `REELBARROW_CASE_DIR` is set, the one way to keep it (Will, 2026-12-11); unset, the report is the account, and its last line says no case was kept. A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
 | best copy | rule 1: identical MD5 → the copies are equal, and the one filed stays. Rule 2: same disc identity, one copy incomplete (failed job, a raw copy whose `sizes` didn't pass or whose `hashes` failed, missing files other than titles with a `reason` for having no transcode, decoded length short of its raw title's) → keep the complete one. Rule 3: same disc identity, both complete, one raw copy's `hashes` `passed` and the other's `not_run` → keep the one checked (Will, 2026-12-11) | ask — never choose by size or bitrate |
 | a transcode is raw title X | by the raw's form. **DVD image:** the manifest's `titles` pair them **and** the image's `disc_title` matches the transcode as in *which raw survives*. **DVD MKVs:** the MKV, which is the transcode's source, matches it in length and chapters within 0.25 s, one to one, the MKV allowed one final chapter more where it starts within 1.5 s of its end, which HandBrake drops from an MKV as from a playlist (E38). **Blu-ray:** the manifest's `titles` pair them **and** the transcode's video stream's length is within 0.15 s of the one predicted from the playlist (the video's, not the file's, which is its longest stream's: job 25's `title_26.mkv` runs its audio 0.25 s past its video, E59); without a map, that prediction assigned one to one, playlists that differ only by clips of black silence counting as one. The prediction is HandBrake's (1.10 and 1.11): the playlist's length, except that where a chapter mark starts within 1.5 s of the end, the transcode stops at the keyframe at or before that mark, which the clip's `.clpi` lists (E35) | pair by fingerprint; candidates that share their audio, as featurette variants do, → review |
 | a title is an extra of film X | shorter than the feature, not another cut or another work (fingerprint), from a disc identified as X or as X's bonus disc | review |

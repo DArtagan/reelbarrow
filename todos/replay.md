@@ -268,9 +268,13 @@ It was drafted as `REELBARROW_RECORD_DIR`, and "record" is taken several
 times over: ARM's raw copy's record, TheDiscDB's release records,
 `disc_record`, and the filing record this replaces.
 
-- **Outside the video root**, refused at startup otherwise, both paths
-  resolved. Then it is writable in dry run, and the write guard allows one
-  module to write there, as it allows the exporter its `--out`.
+- **Wherever it is set**, the video root included (Will, 2026-12-14:
+  *"If someone has taken the time to specify where they want Case files
+  written, it's hardly our place to disagree."*). It is written in dry run
+  too, so dry run means no change to the library, not none to the share.
+  The write guard allows one module to write there, as it allows the
+  exporter its `--out`. Refusing it under the video root was drafted and
+  dropped.
 - **In the cluster it is `/data/cases`**, on the `/data` volume the
   deployment already mounts (Will, 2026-12-11). Run from a laptop with it
   unset, reelbarrow writes only what it files.
@@ -902,10 +906,21 @@ and its plans and fixtures regenerated from there.
      bits in lowercase base32 (*Evidence, held once*).
    - **A shared name fails loudly** in the case folder, which pull request
      3 builds (*Where a case is written*).
-3. **The case folder.** `REELBARROW_CASE_DIR`, refused under the video
-   root; a case for every plan made, rewritten once when carried out; the
+3. **The case folder.** `REELBARROW_CASE_DIR`, wherever it is set; a
+   case for every plan made, rewritten once when carried out; the
    report's line when a deletion keeps no case; the write guard's
    exception.
+
+   Built on the `replay` branch. Decided with Will on 2026-12-14:
+
+   - **Written wherever it is set**, the video root included. Refusing it
+     there was dropped (*The case folder*).
+   - **A shared name leaves the unit unplanned**, naming both files, so
+     a plan whose case can't be kept is never carried out.
+   - **The rewrite follows any operation attempted**, the filing finished
+     or stopped: either may have changed the share. A basis changed, a
+     sidecar not rendered, or every change refused in dry run leaves the
+     plan's file as it was.
 4. **Replay.** Planning a case again, matching, the classes, the report,
    `--json`, `--baseline`, and `--export`. The fixtures converted and run
    through it.
@@ -975,8 +990,8 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
   replay against a baseline as the cases it should change, and only those.
 - The fixtures run through replay in CI.
 - `tests/test_write_guard.py` passes. Replay writes nothing under the video
-  root, and the case folder and `--export`'s folder are refused inside
-  it.
+  root, and `--export`'s folder is refused inside it. The case folder is
+  written wherever it is set.
 - The design says what this makes true, in the pull request that builds
   each part: *The service* describes the case and the case folder, the
   *a failed job's folders are leftovers* row says its case goes to the

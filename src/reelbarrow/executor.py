@@ -31,7 +31,9 @@ Carrying out a plan is step 7 of *The service*, in the design:
    report alone says why. A process that dies part way writes none, and the
    next plan, finding the share part filed, goes to review. A plan that
    deletes empty folders and does nothing else, a failed job's, has nothing
-   in the library to keep a case with, and its report is the one account.
+   in the library to keep a case with. The report carries the case either
+   way (`Report.case`), so the case folder keeps it where one is set
+   (`reelbarrow.case_dir`).
 5. Plex scans each film folder touched, since its own change detection can't
    be relied on over CIFS.
 """
@@ -437,6 +439,13 @@ class Report(Model):
     id: str
     result: Result
     steps: list[Step]
+    case: "Case | None" = Field(
+        default=None,
+        exclude=True,
+        description="The case with what carrying the plan out did, where an "
+        "operation was attempted and so the share may have changed: what the "
+        "case folder keeps. None: nothing was attempted, as in dry run.",
+    )
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json")
@@ -482,6 +491,16 @@ class SidecarReplies(Model):
 CASE_HASH_BITS = 60
 
 
+def evidence(analysis: Analysis, replies: Replies, basis: Basis) -> dict:
+    """A plan's evidence, as JSON: what its case's hash is of, and what two
+    cases under one name are compared by."""
+    return {
+        "analysis": analysis.to_json(),
+        "replies": replies.model_dump(mode="json"),
+        "basis": basis.model_dump(mode="json"),
+    }
+
+
 def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
     """A plan's evidence, as its case's name gives it: the first 60 bits of
     the SHA-256 of its canonical JSON, as 12 characters of lowercase
@@ -494,13 +513,11 @@ def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
     once: the manifest is the basis's `manifest_sha256`, and the unit's
     `source` and `id` are the analysis's. Planning the same evidence again
     gives the same hash."""
-    evidence = {
-        "analysis": analysis.to_json(),
-        "replies": replies.model_dump(mode="json"),
-        "basis": basis.model_dump(mode="json"),
-    }
     canonical = json.dumps(
-        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        evidence(analysis, replies, basis),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
     )
     digest = hashlib.sha256(canonical.encode()).digest()
     # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so the
@@ -596,6 +613,9 @@ class Case(Model):
         and any case's name is computed again from its own contents."""
         return case_hash(self.analysis, self.replies, self.plan.basis)
 
+    def evidence(self) -> dict:
+        return evidence(self.analysis, self.replies, self.plan.basis)
+
     @classmethod
     def read(cls, data: bytes | str) -> "Case":
         """A case as written by any reelbarrow of its `schema`: fields this
@@ -632,6 +652,10 @@ def planned_case(
         ),
         plan=plan,
     )
+
+
+# A report carries the case it carried out, which is defined after it.
+Report.model_rebuild()
 
 
 def case_name(hash: str) -> str:
@@ -747,8 +771,10 @@ class Executor:
 
         steps: list[Step] = []
 
-        def report(result: Result) -> Report:
-            return Report(source=plan.source, id=plan.id, result=result, steps=steps)
+        def report(result: Result, case: Case | None = None) -> Report:
+            return Report(
+                source=plan.source, id=plan.id, result=result, steps=steps, case=case
+            )
 
         def step(name: str, outcome: Outcome, detail: str) -> Step:
             return Step(step=name, path=None, outcome=outcome, detail=detail)
@@ -797,11 +823,37 @@ class Executor:
         ]
         steps += operations
 
-        # Folders deleted, and nothing filed: no case, and nothing to scan.
+        # Kept where anything was attempted, which may have changed the
+        # share: in dry run every change is refused, and nothing is.
+        attempted = any(s.outcome in (Outcome.DONE, Outcome.FAILED) for s in operations)
+        case = (
+            planned.model_copy(
+                update={
+                    # What the sidecars asked beyond the plan's evidence.
+                    "sidecar_replies": SidecarReplies(
+                        tmdb={
+                            request: reply
+                            for request, reply in sorted(sources.tmdb.recorded.items())
+                            if request not in planned.replies.tmdb
+                        },
+                        fanart=dict(sorted(sources.fanart.recorded.items())),
+                    ),
+                    "result": Result.INCOMPLETE if failed else Result.FILED,
+                    "started": started,
+                    "finished": self.clock(),
+                    "steps": operations,
+                }
+            )
+            if attempted
+            else None
+        )
+
+        # Folders deleted, and nothing filed: no case in the library, and
+        # nothing to scan.
         if folder is None:
             if failed:
-                return report(Result.INCOMPLETE)
-            return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
+                return report(Result.INCOMPLETE, case)
+            return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED, case)
 
         # Stopped before the film's folder was made: nothing is in the
         # library, so there is no history of a filing to keep there.
@@ -820,33 +872,23 @@ class Executor:
                     detail="the case: nothing was filed",
                 )
             )
-            return report(Result.INCOMPLETE)
+            return report(Result.INCOMPLETE, case)
 
-        case = planned.model_copy(
-            update={
-                # What the sidecars asked beyond the plan's evidence.
-                "sidecar_replies": SidecarReplies(
-                    tmdb={
-                        request: reply
-                        for request, reply in sorted(sources.tmdb.recorded.items())
-                        if request not in planned.replies.tmdb
-                    },
-                    fanart=dict(sorted(sources.fanart.recorded.items())),
-                ),
-                "result": Result.INCOMPLETE if failed else Result.FILED,
-                "started": started,
-                "finished": self.clock(),
-                "steps": operations,
-            }
-        )
-        steps.append(self._case(path, case))
+        if case is None:
+            # Dry run: the case it would write, so the step reports it
+            # refused, as every change is.
+            steps.append(
+                Step(step="case", path=path, outcome=Outcome.REFUSED, detail="the case")
+            )
+        else:
+            steps.append(self._case(path, case))
         if failed:
-            return report(Result.INCOMPLETE)
+            return report(Result.INCOMPLETE, case)
 
         steps += [
             self._scan(touched) for touched in touched_folders(plan, self.libraries)
         ]
-        return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
+        return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED, case)
 
     def _case(self, path: str, case: Case) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:

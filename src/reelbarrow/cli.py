@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from reelbarrow.config import Settings
-    from reelbarrow.executor import Case
+    from reelbarrow.executor import Case, Report
     from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
     from reelbarrow.model import Plan
 
@@ -69,7 +69,8 @@ def main() -> None:
 
     plan_command = commands.add_parser(
         "plan",
-        help="plan and gate manifests, printing each plan; records and changes nothing",
+        help="plan and gate manifests, printing each plan; changes nothing on the "
+        "library, and keeps each plan's case where REELBARROW_CASE_DIR is set",
     )
     plan_command.add_argument(
         "path",
@@ -249,6 +250,23 @@ def _planned(
         yield Planned(case, unit_tmdb)
 
 
+def _kept(
+    settings: "Settings", planned: Planned | Unplanned | Running
+) -> Planned | Unplanned | Running:
+    """Keep a plan made in the case folder, where one is set. A file of
+    other evidence at its case's name leaves the unit unplanned, naming both,
+    so no case is lost unseen and none is carried out unkept."""
+    from reelbarrow.case_dir import CaseDir, SharedName
+
+    if settings.case_dir is None or not isinstance(planned, Planned):
+        return planned
+    try:
+        CaseDir(settings.case_dir).planned(planned.case)
+    except SharedName as error:
+        return Unplanned(f"{planned.case.source} {planned.case.id}", str(error))
+    return planned
+
+
 def _not_planned(outcome: Unplanned | Running, as_json: bool) -> bool:
     """Say why a manifest has no plan; True where that is a failure."""
     if isinstance(outcome, Running):
@@ -271,7 +289,8 @@ def _plan(path: Path | None, as_json: bool) -> int:
     token = settings.tmdb_token.get_secret_value()
     failed = False
     plans = []
-    for outcome in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+    for made in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+        outcome = _kept(settings, made)
         if not isinstance(outcome, Planned):
             failed = _not_planned(outcome, as_json) or failed
         elif as_json:
@@ -338,30 +357,81 @@ def _file(path: Path | None, as_json: bool) -> int:
         )
     failed = False
     documents = []
-    for outcome in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+    for planned in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+        outcome = _kept(settings, planned)
         if not isinstance(outcome, Planned):
             failed = _not_planned(outcome, as_json) or failed
             continue
         made = outcome.plan
         report = None
+        kept = None
         if made.gate is Gate.AUTOMATIC:
             sources = sidecars.Sources(
                 tmdb=outcome.tmdb, fanart=fanart.Client(fanart_key), images=images
             )
             report = carrying_out.carry_out(outcome.case, sources)
             failed = failed or not report.succeeded
+            kept, error = _carried_out(settings, report)
+            if error is not None:
+                print(f"{made.source} {made.id}: {error}", file=sys.stderr)
+                failed = True
         if as_json:
             documents.append(
                 {
                     "plan": made.to_json(),
                     "report": report.to_json() if report is not None else None,
+                    "case_kept": kept,
                 }
             )
         elif report is None:
             print(plan.render(made))
             print(f"  left for {made.gate}\n")
         else:
-            print(executor.render_report(report) + "\n")
+            text = executor.render_report(report)
+            line = _no_case_kept(settings, made, report)
+            print(text + (f"\n  {line}" if line else "") + "\n")
     if as_json:
         print(json.dumps(documents, indent=2, ensure_ascii=False))
     return 1 if failed else 0
+
+
+def _carried_out(
+    settings: "Settings", report: "Report"
+) -> tuple[str | None, str | None]:
+    """Rewrite the case folder's file with what carrying the plan out did,
+    where it changed the share and a case folder is set: its path, or why it
+    couldn't be kept."""
+    from reelbarrow.case_dir import CaseDir, SharedName
+
+    if settings.case_dir is None or report.case is None:
+        return None, None
+    try:
+        return str(CaseDir(settings.case_dir).carried_out(report.case)), None
+    except (SharedName, OSError) as error:
+        return None, f"its case isn't kept: {error}"
+
+
+def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str | None:
+    """A report's last line, where its plan deletes and files nothing and no
+    case folder is set: setting one is the one way to keep a deletion's
+    case."""
+    from reelbarrow.executor import Outcome, Result, case_folder
+    from reelbarrow.model import DeleteFolder
+
+    if settings.case_dir is not None or case_folder(made, [settings.movies]):
+        return None
+    if report.result in (Result.BASIS_CHANGED, Result.NOT_RENDERED):
+        return None
+    unset = "(REELBARROW_CASE_DIR unset)"
+    if settings.dry_run:
+        count = sum(isinstance(op, DeleteFolder) for op in made.operations)
+        return f"would delete {_folders(count)}; no case would be kept {unset}"
+    count = sum(
+        step.step == "delete_folder" and step.outcome is Outcome.DONE
+        for step in report.steps
+    )
+    return f"deleted {_folders(count)}; no case kept {unset}"
+
+
+def _folders(count: int) -> str:
+    return f"{count} folder" + ("" if count == 1 else "s")
