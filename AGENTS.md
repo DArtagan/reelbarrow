@@ -82,6 +82,8 @@ pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 When a spec is done, whatever it leaves permanently true goes into `docs/`. The
 spec is deleted in the same pull request, and a line is added to
 [`docs/project_log.md`](docs/project_log.md). A retired slug is never reused.
+The pull request that deletes it is titled `docs(todos): retire <slug> spec`,
+since a squash's title is its line in the changelog.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/);
 Review comments on a pull request are answered by a reply on each thread,
