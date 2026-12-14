@@ -30,11 +30,19 @@ be measured from its files.
   `raw/` folders get it first, ahead of anything else here.
 - **Plans of conformance only**: the folder renamed to carry `{tmdb-N}`, the
   flat `raw/` split into `raw/<VOLUME LABEL> {thediscdb-<content hash>}/` with
-  `disc.json` where the disc's identity can be measured (the library's
-  4 Blu-ray backups, 96 images and 1 `VIDEO_TS` folder can be, E54, in
-  `captures/extras/rb-hash2.jsonl`; its 11 Blu-ray images of UDF 2.50
-  alone can't yet, and *I Love Lucy - Disc 3* is no disc image), sidecars and ignore markers written, names
-  folded to ASCII. No media is replaced or deleted here.
+  `disc.json` where the disc's identity can be measured, sidecars and ignore
+  markers written, and names folded to ASCII. No media is replaced or
+  deleted here.
+- **The library's raw copies and their content hashes** (E54, in
+  `captures/extras/rb-hash2.jsonl`). Its 4 Blu-ray backups, 96 DVD images,
+  and 1 `VIDEO_TS` folder can be hashed. Its 11 Blu-ray images can't yet:
+  they hold UDF 2.50 alone, whose directory is in a metadata partition that
+  `analysis.udf` doesn't read (*The Dark Knight*, the Ghost in the Shell
+  discs). *I Love Lucy - Disc 3* has no file system at its start, so it is
+  no disc image as made. Reading UDF 2.50 is this spec's to add, if these
+  are to get disc folders. Of the library's images, only *Fellowship of the
+  Ring*'s discs 1 and 2 are in TheDiscDB, so most of its extras take the
+  fallback (*Disc identity*, in the design).
 - **Embedded tags** on each entry's transcodes, through the `tag` operation
   (*Sidecars and embedded metadata*), since the 2024 entries were
   filed before reelbarrow tagged anything (Will, 2026-11-11, moving tagging
