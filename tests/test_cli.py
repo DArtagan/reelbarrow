@@ -364,3 +364,172 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     # have moved and its film is in the library, so its plan is for review.
     code, out, _ = run(monkeypatch, capsys, "file")
     assert "arm 34-178993082181: review" in out
+
+
+# REELBARROW_CASE_DIR: a case for every plan made, in dry run too.
+
+EMPTIED = f"{ARM}/completed/movies/A-Failure (1970)"
+
+
+def failed(share: Path) -> None:
+    """A failed job whose completed folder is empty: its plan deletes the
+    folder and files nothing."""
+    manifest = {
+        **MANIFEST,
+        "id": "36-1",
+        "state": "failed",
+        "errors": "MakeMKV failed",
+        # Its own disc and day, so no raw copy of the share's is its.
+        "start_time": (START + timedelta(days=1)).isoformat(),
+        "finish_time": (FINISH + timedelta(days=1)).isoformat(),
+        "disc": {"type": "dvd", "label": "A_FAILURE", "crc64": "0123456789abcdef"},
+        "completed": {"folder": {"path": EMPTIED}},
+    }
+    (share / EMPTIED).mkdir(parents=True)
+    path = share / ARM / "manifests" / "manifest-arm-36-1.json"
+    path.write_text(json.dumps(manifest))
+
+
+def kept(folder: Path) -> list[Path]:
+    return sorted(folder.rglob("reelbarrow-*.json"))
+
+
+def live(monkeypatch) -> None:
+    monkeypatch.setenv("REELBARROW_DRY_RUN", "false")
+    monkeypatch.setenv("REELBARROW_PLEX_URL", "http://plex:32400")
+    monkeypatch.setenv("REELBARROW_PLEX_TOKEN", "not-a-real-token")
+    monkeypatch.setenv("REELBARROW_PLEX_PATHS", '{"movies": "/data/movies"}')
+
+
+def test_plan_keeps_a_case_for_each_plan_and_none_again(
+    share, tmp_path, monkeypatch, capsys
+):
+    """In dry run, and a second run with nothing changed writes none."""
+    failed(share)
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    before = listing(share)
+    code, _, _ = run(monkeypatch, capsys, "plan")
+    assert code == 0
+    found = kept(cases)
+    assert [p.parent.name for p in found] == ["arm-34-178993082181", "arm-36-1"]
+    for path in found:
+        case = Case.read(path.read_bytes())
+        assert path.name == case_name(case.hash)
+        assert case.result is None
+    times = [p.stat().st_mtime_ns for p in found]
+
+    code, _, _ = run(monkeypatch, capsys, "plan")
+    assert code == 0
+    assert kept(cases) == found
+    assert [p.stat().st_mtime_ns for p in found] == times
+    assert listing(share) == before
+
+
+def test_the_case_folder_may_be_under_the_video_root(
+    share, guarded, monkeypatch, capsys
+):
+    """Where it is set, it is written, in dry run too, by the case folder's
+    module alone: the library isn't."""
+    cases = share / "reelbarrow-cases"
+    for made in guarded.guards:
+        made.allow("case_dir.py", cases)
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    code, _, _ = run(monkeypatch, capsys, "file")
+    assert code == 0
+    (path,) = kept(cases)
+    assert Case.read(path.read_bytes()).result is None
+    assert kept(share / "movies") == []
+
+
+def test_a_name_shared_with_other_evidence_fails_the_run(
+    share, tmp_path, monkeypatch, capsys
+):
+    """The first case kept as it was, the unit unplanned, and both files
+    named. The other manifests are planned and kept regardless, and the run
+    fails."""
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    run(monkeypatch, capsys, "plan")
+    (path,) = kept(cases)
+    failed(share)
+    other = json.loads(path.read_text())
+    other["replies"]["tmdb"]["movie/1"] = {}
+    path.write_text(json.dumps(other))
+
+    before = listing(share)
+    code, out, err = run(monkeypatch, capsys, "file")
+    assert code == 1
+    assert f"arm 34-178993082181: {path} holds" in err
+    assert "isn't written" in err
+    assert json.loads(path.read_text()) == other
+    # The failed job's plan, refused in dry run, and its case kept.
+    assert "arm 36-1: dry_run" in out
+    assert [p.parent.name for p in kept(cases)] == [
+        "arm-34-178993082181",
+        "arm-36-1",
+    ]
+    assert listing(share) == before
+
+
+def test_a_deletion_with_the_case_folder_set_keeps_its_case_there(
+    share, tmp_path, monkeypatch, capsys
+):
+    """A failed job's empty folder, deleted live: its case, rewritten with
+    what was done, and nothing new on the share."""
+    failed(share)
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    live(monkeypatch)
+    monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded({}))
+    run(
+        monkeypatch,
+        capsys,
+        "file",
+        str(share / ARM / "manifests" / "manifest-arm-36-1.json"),
+    )
+    (path,) = kept(cases)
+    case = Case.read(path.read_bytes())
+    assert case.result == "filed"
+    assert case.steps is not None
+    assert [(s.step, s.outcome) for s in case.steps] == [("delete_folder", "done")]
+    assert not (share / EMPTIED).exists()
+    assert kept(share) == []
+
+
+def test_a_deletion_with_no_case_folder_says_no_case_was_kept(
+    share, monkeypatch, capsys
+):
+    failed(share)
+    monkeypatch.delenv("REELBARROW_CASE_DIR", raising=False)
+    manifest = str(share / ARM / "manifests" / "manifest-arm-36-1.json")
+    code, out, _ = run(monkeypatch, capsys, "file", manifest)
+    assert code == 0
+    assert out.rstrip().endswith(
+        "would delete 1 folder; no case would be kept (REELBARROW_CASE_DIR unset)"
+    )
+
+    live(monkeypatch)
+    code, out, _ = run(monkeypatch, capsys, "file", manifest)
+    assert code == 0
+    assert out.rstrip().endswith(
+        "deleted 1 folder; no case kept (REELBARROW_CASE_DIR unset)"
+    )
+    assert not (share / EMPTIED).exists()
+    assert kept(share) == []
+
+
+def test_a_filing_keeps_the_same_bytes_in_the_library_and_the_case_folder(
+    share, tmp_path, monkeypatch, capsys
+):
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    live(monkeypatch)
+    monkeypatch.setattr(plex.Plex, "scan", lambda self, folder: "scanned")
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    (library,) = kept(share)
+    (folder,) = kept(cases)
+    assert library.name == folder.name
+    assert library.read_bytes() == folder.read_bytes()
+    assert Case.read(folder.read_bytes()).result == "filed"

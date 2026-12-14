@@ -268,9 +268,13 @@ It was drafted as `REELBARROW_RECORD_DIR`, and "record" is taken several
 times over: ARM's raw copy's record, TheDiscDB's release records,
 `disc_record`, and the filing record this replaces.
 
-- **Outside the video root**, refused at startup otherwise, both paths
-  resolved. Then it is writable in dry run, and the write guard allows one
-  module to write there, as it allows the exporter its `--out`.
+- **Wherever it is set**, the video root included (Will, 2026-12-14:
+  *"If someone has taken the time to specify where they want Case files
+  written, it's hardly our place to disagree."*). It is written in dry run
+  too, so dry run means no change to the library, not none to the share.
+  The write guard allows one module to write there, as it allows the
+  exporter its `--out`. Refusing it under the video root was drafted and
+  dropped.
 - **In the cluster it is `/data/cases`**, on the `/data` volume the
   deployment already mounts (Will, 2026-12-11). Run from a laptop with it
   unset, reelbarrow writes only what it files.
@@ -423,7 +427,7 @@ the planner matched itself. Will agreed this on 2026-12-13.
 
 ## Monte Carlo, brought to the present
 
-Monte Carlo's library file is
+Done on 2026-12-14 (below). Monte Carlo's library file was
 `movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/filing-arm-34-178993082181.json`.
 Its plan names the folder `[dvd-…]`, as 0.7.1 did. The folder was renamed
 by hand to braces after #40, unrecorded (`raw/`'s time is 03:36 on 12-01,
@@ -439,16 +443,43 @@ the case to match today's schema/spec/order"*):
 - **its steps** follow today's operations' order, each with today's
   operation's `path` and `reason`, its recorded outcome, and what its
   detail said was done;
-- **`planned`** is the filing's `started`, and `version` is today's;
+- **`planned`** is the filing's `started`, and `version` is 0.10.0, the
+  first release that reads the format, unreleased when the case was
+  placed. Were that release numbered otherwise, the field is corrected;
+  the name doesn't change, since the hash is never of `version`;
 - it is named `reelbarrow-<hash>.json`.
 
 The migration isn't recorded anywhere. Will, 2026-12-13: *"why would we
 care what the past had, if the present matches?"*
 `captures/replay/filing-34.json` is replaced by the same rewritten case,
-so no document in the old shape is left (*Versions*).
+so no document in the old shape is left in the library or the corpus
+(*Versions*). The 0.7.1 file is kept as
+`captures/replay/filing-34.0.7.1.json` until Will says it can go.
 
-The pod mounts the share read-only in dry run, so the branch makes the new
-file and checks it against today's plan, and Will puts it in place.
+**Placed on 2026-12-14**, after #56 merged and before 0.10.0 was
+released. The case is
+`movies/Monte Carlo or Bust! (1969) {tmdb-38792}/reelbarrow-aiunsasalzap.json`,
+27,357 bytes, sha256
+`0f0fc28e033d2c8dd7e30c0804c9d68aae716aed88abe369ef6051dfdcfed4fa`. Its
+plan is today's plan of its evidence, which a script checked, as it
+checked that its contents hash to its name.
+`captures/replay/reelbarrow-aiunsasalzap.json` is the same bytes.
+
+- **How:** a one-off pod in `apps`, on the deployed 0.9.0 image with the
+  Deployment's uid and security context, mounted `video-reelbarrow-pvc`
+  writable. The Deployment, its read-only mount, and dry run were left as
+  they were, and the pod was deleted after.
+- **What it did**, each step checked before the next: the new case's
+  sha256; the old record's, against the 0.7.1 capture (`a2863b62…`);
+  nothing at the new name or the temporary one; written under the
+  temporary name without replacing anything, and read back; renamed into
+  place and read back; the old record deleted.
+- **Read afterwards from the deployed pod:** the film's folder holds the
+  case beside `movie.nfo`, and the disc's folder only `B1_t00.mkv` and
+  `disc.json`.
+- **Found on the way:** a write to `/video` itself is refused (the
+  share's root belongs to another user, by its permissions). A write in
+  the film's folder works.
 
 ## Replay
 
@@ -861,10 +892,39 @@ and its plans and fixtures regenerated from there.
    (*Evidence, held once*). Readers ignore unknown fields. "Situation" for
    the design's kinds. Monte Carlo's rewritten case prepared for Will, and
    `captures/replay/filing-34.json` replaced by it.
-3. **The case folder.** `REELBARROW_CASE_DIR`, refused under the video
-   root; a case for every plan made, rewritten once when carried out; the
+
+   Done, #56, and Monte Carlo's case placed on 2026-12-14 (*Monte Carlo,
+   brought to the present*). Decided with Will on 2026-12-13 and 14,
+   beyond the passages they rewrote:
+
+   - **The case keeps the planner's replies apart from the sidecars'**
+     (*Evidence, held once*): `replies` and the outcome's
+     `sidecar_replies`.
+   - **The case goes in the film's folder, and the plan has no field for
+     it** (*Where a case is written*).
+   - **The hash is of `analysis`, `replies`, and the basis**, its name 60
+     bits in lowercase base32 (*Evidence, held once*).
+   - **A shared name fails loudly** in the case folder, which pull request
+     3 builds (*Where a case is written*).
+3. **The case folder.** `REELBARROW_CASE_DIR`, wherever it is set; a
+   case for every plan made, rewritten once when carried out; the
    report's line when a deletion keeps no case; the write guard's
    exception.
+
+   Built on the `replay` branch. Decided with Will on 2026-12-14:
+
+   - **Written wherever it is set**, the video root included. Refusing it
+     there was dropped (*The case folder*).
+   - **A shared name leaves the unit unplanned**, naming both files, so
+     a plan whose case can't be kept is never carried out. Will: *"planning
+     cannot continue. If there are other plans (e.g. `reelbarrow plan
+     /some-directory`) that could be written, that's fine - those can
+     continue. But the original one under planning cannot and the CLI
+     should return a non-zero exit code."*
+   - **The rewrite follows any operation attempted**, the filing finished
+     or stopped: either may have changed the share. A basis changed, a
+     sidecar not rendered, or every change refused in dry run leaves the
+     plan's file as it was.
 4. **Replay.** Planning a case again, matching, the classes, the report,
    `--json`, `--baseline`, and `--export`. The fixtures converted and run
    through it.
@@ -901,10 +961,10 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
   K8up Schedule, so restic backs it up. That was read from the manifests.
   Whether restic's snapshots hold it is unchecked, and is checked before
   the switch, since a deletion's case has no other copy.
-- Monte Carlo's rewritten case goes into its film's folder, and its filing
-  record is deleted from the disc's folder, by a one-off pod that mounts
-  `video-reelbarrow-pvc` writable (agreed with Will on 2026-12-13, once
-  this is released).
+- Monte Carlo's rewritten case is in its film's folder, and its filing
+  record is deleted from the disc's folder: done on 2026-12-14 by a
+  one-off pod, with no change to the deployment repository (*Monte Carlo,
+  brought to the present*).
 
 ## Done when
 
@@ -923,6 +983,7 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
   changed writes none.
 - Monte Carlo's film folder holds `reelbarrow-<hash>.json`, equal to
   today's plan of its inputs, and its disc's folder no `filing-*.json`.
+  Met on 2026-12-14, read from the deployed pod.
 - `reelbarrow replay` of Monte Carlo's rewritten case reports `same`, and
   of a fixture's case with a rule changed on purpose reports in *The
   report*'s format.
@@ -933,8 +994,8 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
   replay against a baseline as the cases it should change, and only those.
 - The fixtures run through replay in CI.
 - `tests/test_write_guard.py` passes. Replay writes nothing under the video
-  root, and the case folder and `--export`'s folder are refused inside
-  it.
+  root, and `--export`'s folder is refused inside it. The case folder is
+  written wherever it is set.
 - The design says what this makes true, in the pull request that builds
   each part: *The service* describes the case and the case folder, the
   *a failed job's folders are leftovers* row says its case goes to the

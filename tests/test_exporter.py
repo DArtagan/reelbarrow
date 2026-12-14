@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 import arm_db
 import pytest
 
-from reelbarrow import cli, exporter
+from reelbarrow import atomic, cli, exporter
 from reelbarrow.exporter import ArmPaths, Exporter, SerialiseError, build, connect
 
 # The deployment's: ARM's share was /root/media until 2026-04-20.
@@ -572,7 +572,7 @@ def test_replacement_is_atomic(db, export, out, monkeypatch):
             seen.append(src)
         real_replace(src, dst)
 
-    monkeypatch.setattr(exporter.os, "replace", replace)
+    monkeypatch.setattr(atomic.os, "replace", replace)
     arm_db.execute(db, "UPDATE job SET status = 'success'")
     export.run_pass()
 
@@ -591,7 +591,7 @@ def test_a_failed_write_is_retried_next_pass(db, export, out, monkeypatch):
     def fail(src, dst):
         raise OSError("disk full")
 
-    monkeypatch.setattr(exporter.os, "replace", fail)
+    monkeypatch.setattr(atomic.os, "replace", fail)
     assert not export.run_pass()
     # Neither a temporary file nor the liveness file.
     assert list(out.iterdir()) == []

@@ -42,14 +42,16 @@ def fingerprints() -> dict[str, Fingerprint]:
 @pytest.fixture
 def guarded():
     """Guards a video root for the test: anything reelbarrow changes under it,
-    other than through the executor, fails the test (`share_guard`)."""
-    guards = []
+    other than through the executor, fails the test (`share_guard`). Its
+    `guards` are the ones made, for a test to allow a module a folder."""
+    guards: list[share_guard.Guard] = []
 
     def guard(root: Path) -> share_guard.Guard:
         made = share_guard.guard(root)
         guards.append(made)
         return made
 
+    guard.guards = guards  # ty: ignore[missing-attribute]
     yield guard
     violations = [v for made in guards for v in share_guard.release(made)]
     assert not violations, "written under the video root: " + "; ".join(violations)

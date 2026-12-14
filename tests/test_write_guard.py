@@ -36,7 +36,16 @@ WRITERS = {
     # The manifest exporter: a separate process that never mounts the library
     # and writes only in its own --out (docs/exporter.md).
     "exporter.py": "its --out",
+    # The case folder: reelbarrow's own account of each plan, written in dry
+    # run too, wherever REELBARROW_CASE_DIR is set (Will, 2026-12-14), and
+    # never the library.
+    "case_dir.py": "REELBARROW_CASE_DIR",
+    # A file replaced whole, for the two above, in their folders: the runtime
+    # guard judges its writes as its caller's, and only they import it.
+    "atomic.py": "its caller's folder",
 }
+# Who may use atomic.py's writes.
+ATOMIC_CALLERS = frozenset({"exporter.py", "case_dir.py"})
 # Single calls elsewhere, each landing outside the video root.
 EXCEPTIONS = {
     # The schema files in docs/, by a developer's `python -m`.
@@ -353,6 +362,23 @@ def test_the_scan_finds_each_process_started(source, found):
     assert processes(source) == found
 
 
+def test_only_the_named_writers_use_atomic_writes():
+    importers = set()
+    for path in modules():
+        module = path.relative_to(SOURCE).as_posix()
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                named = [f"{node.module}.{alias.name}" for alias in node.names]
+                named.append(node.module or "")
+            elif isinstance(node, ast.Import):
+                named = [alias.name for alias in node.names]
+            else:
+                continue
+            if "reelbarrow.atomic" in named:
+                importers.add(module)
+    assert importers == ATOMIC_CALLERS
+
+
 def test_every_exception_is_still_needed():
     found = {
         (path.relative_to(SOURCE).as_posix(), call)
@@ -478,17 +504,45 @@ def test_the_executor_writes_under_the_root(tmp_path, guarded):
     assert (root / "movies" / "movie.nfo").read_bytes() == b"<movie/>"
 
 
+def test_the_case_folder_is_written_wherever_it_is_set_and_nowhere_else(tmp_path):
+    """Under the video root too; a case aimed outside it, by a name that
+    leaves the folder, is caught."""
+    from reelbarrow import case_dir
+
+    root = tmp_path / "video"
+    cases = root / "cases"
+    cases.mkdir(parents=True)
+    made = share_guard.guard(root)
+    made.allow("case_dir.py", cases)
+    try:
+        case_dir._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
+        case_dir._write(root / "movies" / "reelbarrow-a.json", b"{}")
+    finally:
+        violations = share_guard.release(made)
+    assert (cases / "arm-1" / "reelbarrow-a.json").read_bytes() == b"{}"
+    assert violations
+    assert all(str(cases) not in v for v in violations)
+
+
 def test_the_exporter_writes_in_its_own_folder_and_nowhere_else(tmp_path):
-    from reelbarrow.exporter import write_atomically
+    """Through `atomic.py`, whose writes are judged as the exporter's."""
+    from zoneinfo import ZoneInfo
+
+    from reelbarrow.exporter import ArmPaths, Exporter
 
     root = tmp_path / "video"
     out = root / "import" / "manifests"
     out.mkdir(parents=True)
+    paths = ArmPaths.parse(["/root/video=import/automatic-ripping-machine"])
+    zone = ZoneInfo("Etc/UTC")
     made = share_guard.guard(root)
     made.allow("exporter.py", out)
     try:
-        write_atomically(out, "manifest-arm-1-1.json", json.dumps({}).encode())
-        write_atomically(root, "manifest-arm-1-1.json", json.dumps({}).encode())
+        for folder in (out, root):
+            exporter = Exporter(
+                db=tmp_path / "arm.db", out=folder, root=paths, zone=zone
+            )
+            exporter._write_if_changed("manifest-arm-1-1.json", json.dumps({}).encode())
     finally:
         violations = share_guard.release(made)
     assert violations

@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     # The service's own state, never the library's history: what was filed,
     # and how, is recorded in the library beside each disc.
     data_dir: Path = Path("/data")
+    # Where a case is kept for every plan made, in dry run too, as
+    # `<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow replay`
+    # plans again. Unset, the one case kept is the one filed into the
+    # library. Written wherever it is set, the video root included.
+    case_dir: Path | None = None
 
     # The share's paths, from video_root, as a manifest's are. Where ARM puts
     # its raw copies: intake looks here for a job's when its manifest records
@@ -44,7 +49,12 @@ class Settings(BaseSettings):
     plex_paths: Annotated[dict[str, str], NoDecode] = {}
 
     @field_validator(
-        "tmdb_token", "fanart_key", "plex_token", "plex_url", mode="before"
+        "tmdb_token",
+        "fanart_key",
+        "plex_token",
+        "plex_url",
+        "case_dir",
+        mode="before",
     )
     @classmethod
     def _empty_is_unset(cls, value: object) -> object:
