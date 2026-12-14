@@ -28,7 +28,16 @@ VIDEO_ROOT=/path/to/video docker compose up -d
 `VIDEO_ROOT` holds ARM's output and the `movies/` and `shows/` libraries, on one
 filesystem. The web UI is on port 8000. `TMDB_TOKEN`, TMDB's API Read Access
 Token, is what identifies films, and `FANART_KEY`, fanart.tv's personal API
-key, is what filing fetches artwork with:
+key, is what filing fetches artwork with.
+
+Planning also asks [TheDiscDB](https://thediscdb.com) what each disc's titles
+are, to name a film's extras. It needs no key, but it needs to reach
+`thediscdb.com`, and it sends only the disc's content hash. A manifest whose
+TMDB or TheDiscDB doesn't answer is left unplanned, with the reason, and the
+command exits 1; the next run plans it again. A disc TheDiscDB doesn't know is
+an answer, and its extras take fallback names.
+
+Then:
 
 ```bash
 docker compose exec reelbarrow reelbarrow plan    # every manifest's plan

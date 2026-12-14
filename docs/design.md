@@ -671,7 +671,9 @@ review:
   each `.clpi`'s packet count, 192 bytes a packet, so a partial backup gives
   its whole disc's; a DVD image's from its own directory, UDF first as
   players and libdvdread read it, ISO 9660 for an image without UDF; a
-  `VIDEO_TS` folder's from its files.
+  `VIDEO_TS` folder's from its files. MakeMKV writes an image's directory
+  first, so a partial image also gives its whole disc's hash (shown on a
+  synthetic image cut short, not yet on a real one).
 
 **ARM's CRC64 stands in only for a DVD with neither**, one ripped to MKVs
 alone before ARM recorded the hash: its `VIDEO_TS` sizes weren't kept, and
@@ -1725,7 +1727,9 @@ the tests nothing. Where it came from is in the commit that added it.
 `tests/fixtures/<case>/` holding what the planner reads of one job, and
 `tests/cases.py` loads it as intake would see the job on the share:
 `reelbarrow analyse`'s document of the job, TMDB's replies as `python -m
-reelbarrow.tmdb.client <imdb_id>` records them, and the job's manifest, unless
+reelbarrow.tmdb.client <imdb_id>` records them, TheDiscDB's reply for the
+disc as `python -m reelbarrow.thediscdb.client <content hash>` records it,
+and the job's manifest, unless
 `tests/fixtures/manifests/` holds it already for the exporter's tests, which
 is then the one copy. The planner reads the same document from a fixture as
 from the share, so a fixture is that command's output.
@@ -2071,9 +2075,14 @@ name from a wrong match is a misfile, and the fallback is always safe.
   keep it unfolded. **An extra type's word at its end is dropped**, the folder
   saying it (Will: *"stripping the category from the filename is okay
   because the file has been placed into its category directory"*);
-  Jellyfin cuts ` Trailer` itself. A name that is nothing but the word
-  keeps it. **A name repeated on the disc** takes each disc title's number:
-  `Deleted Scene 01 (playlist_00014).mkv`.
+  Jellyfin cuts ` Trailer` itself (`CleanStrings` in its
+  `NamingOptions`), so dropping the word first has both servers show one
+  name. A name that is nothing but the word keeps it. 2,030 of TheDiscDB's
+  33,740 extras' names end in such a word, 1,321 of them in *Trailer*
+  (E50). **A name repeated on the disc** takes each disc title's number:
+  `Deleted Scene 01 (playlist_00014).mkv`. 202 of TheDiscDB's 4,296 discs
+  with extras repeat a name, over 1,442 entries (*Deleted Scene*,
+  *Warning*, *Previews*).
 
 **Otherwise, the fallback**, in `Other/`: the disc's volume label and the
 disc title's number, named for its numbering (Will, 2026-12-01 and 12-03):
