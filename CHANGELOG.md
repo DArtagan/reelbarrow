@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.1](https://github.com/DArtagan/reelbarrow/compare/v0.10.0...v0.10.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **plan:** send a plan to review when the share won't say whether a recorded folder is there ([260746b](https://github.com/DArtagan/reelbarrow/commit/260746b6188a0785e79e26da841fb00a42860b3b))
+
+
+### Documentation
+
+* **todos:** retire replay spec ([260746b](https://github.com/DArtagan/reelbarrow/commit/260746b6188a0785e79e26da841fb00a42860b3b))
+
 ## [0.10.0](https://github.com/DArtagan/reelbarrow/compare/v0.9.0...v0.10.0) (2026-12-14)
 
 
