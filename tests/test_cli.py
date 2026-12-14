@@ -223,6 +223,71 @@ def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
     assert "arm 35-1: running, not planned yet" in out
 
 
+def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
+    share, monkeypatch, capsys
+):
+    """Job 119's: a failed job whose manifest records a raw folder named
+    with a trailing space, which SMB answers with EIO. Not a leftover to
+    delete, since it may hold files: review."""
+    failed = {
+        **MANIFEST,
+        "id": "33-1",
+        "state": "failed",
+        "completed": None,
+        "raw": {
+            "form": "mkv-titles",
+            "folder": {"path": f"{ARM}/raw/A-Film "},
+            "check": {"sizes": "passed", "hashes": "passed"},
+            "problems": [],
+        },
+    }
+    path = share / ARM / "manifests" / "manifest-arm-33-1.json"
+    path.write_text(json.dumps(failed))
+    real = Path.is_dir
+
+    def is_dir(self, **kwargs):
+        if self.name.endswith(" "):
+            raise OSError(5, "Input/output error", str(self))
+        return real(self, **kwargs)
+
+    monkeypatch.setattr(Path, "is_dir", is_dir)
+    code, out, _ = run(monkeypatch, capsys, "plan", "--json")
+    plans = {plan["id"]: plan for plan in json.loads(out)}
+    assert code == 0
+    assert plans["33-1"]["gate"] == "review"
+    assert plans["33-1"]["operations"] == []
+    (recorded,) = [c for c in plans["33-1"]["checks"] if c["rule"] == "recorded paths"]
+    assert recorded["detail"] == (
+        f"the share won't say whether these are there: {ARM}/raw/A-Film "
+    )
+    assert plans["34-178993082181"]["gate"] == "automatic"
+
+
+def test_a_unit_the_share_refuses_to_measure_is_left_unplanned(
+    share, monkeypatch, capsys
+):
+    """A refusal part way through measuring, which the analysis doesn't
+    record: that unit says why, the others are planned, and the run
+    fails."""
+    from reelbarrow import intake
+
+    refused = {**MANIFEST, "id": "33-1"}
+    path = share / ARM / "manifests" / "manifest-arm-33-1.json"
+    path.write_text(json.dumps(refused))
+    real = intake.locate
+
+    def locate(job, video_root, raw_index):
+        if job.id == "33-1":
+            raise OSError(5, "Input/output error", f"{video_root}/{ARM}/raw/A-Film ")
+        return real(job, video_root, raw_index)
+
+    monkeypatch.setattr(intake, "locate", locate)
+    code, out, err = run(monkeypatch, capsys, "plan")
+    assert code == 1
+    assert "arm 33-1: unmeasured: [Errno 5] Input/output error" in err
+    assert "arm 34-178993082181: automatic" in out
+
+
 def test_plan_needs_tmdb(share, monkeypatch, capsys):
     monkeypatch.delenv("REELBARROW_TMDB_TOKEN")
     code, _, err = run(monkeypatch, capsys, "plan")

@@ -290,13 +290,22 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
 
 
 def _recorded_paths(analysis: Analysis) -> list[Check]:
+    """Whether every path the manifest records is on the share. One the
+    share won't say the state of fails it too: it may hold files."""
+    problems = []
+    if analysis.missing:
+        problems.append(f"not on the share: {', '.join(analysis.missing)}")
+    if analysis.unreadable:
+        problems.append(
+            "the share won't say whether these are there: "
+            + ", ".join(analysis.unreadable)
+        )
     return [
         Check(
             rule=Rule.RECORDED_PATHS,
-            passed=not analysis.missing,
-            detail="every path the manifest records is on the share"
-            if not analysis.missing
-            else f"not on the share: {', '.join(analysis.missing)}",
+            passed=not problems,
+            detail="; ".join(problems)
+            or "every path the manifest records is on the share",
         )
     ]
 

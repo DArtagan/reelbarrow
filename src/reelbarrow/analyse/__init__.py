@@ -187,6 +187,15 @@ class Analysis(Model):
     missing: list[str] = Field(
         description="Paths the manifest records that aren't on the share."
     )
+    # Left out where empty, so an analysis written before the field, and
+    # its case's hash, are as they were.
+    unreadable: list[str] = Field(
+        default=[],
+        exclude_if=lambda paths: not paths,
+        description="Paths the manifest records whose state the share refuses "
+        "to tell, such as a name ending in a space over SMB. Neither there nor "
+        "missing, so the plan goes to review.",
+    )
 
     model_config = ConfigDict(extra="ignore", frozen=True, populate_by_name=True)
 

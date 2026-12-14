@@ -51,6 +51,8 @@ class Location:
     raw: tuple[RawFound, ...]
     # Paths the manifest records that aren't on the share.
     missing: tuple[str, ...]
+    # Paths the manifest records whose state the share refuses to tell.
+    unreadable: tuple[str, ...] = ()
 
 
 def read(path: Path) -> Manifest:
@@ -101,25 +103,43 @@ class RawIndex:
 
 def locate(job: Manifest, video_root: Path, raw_index: RawIndex) -> Location:
     missing: list[str] = []
+    unreadable: list[str] = []
+
+    def is_folder(ref: ShareRef) -> bool:
+        """Whether a recorded folder is there. One whose state the share
+        refuses to tell is neither: SMB answers a name ending in a space
+        with EIO, whether or not it exists (job 119's raw folder)."""
+        try:
+            return ref.resolve(video_root).is_dir()
+        except OSError:
+            unreadable.append(ref.path)
+            return False
+
     completed = None
     if job.completed is not None:
         completed = job.completed.folder.path
-        if not job.completed.folder.resolve(video_root).is_dir():
-            missing.append(completed)
+        if not is_folder(job.completed.folder):
+            if completed not in unreadable:
+                missing.append(completed)
             completed = None
     raw: list[RawFound] = []
     if job.raw is not None:
         path = job.raw.folder.path
-        if job.raw.folder.resolve(video_root).is_dir():
+        if is_folder(job.raw.folder):
             raw.append(RawFound(path, FoundBy.RECORDED))
-        else:
+        elif path not in unreadable:
             missing.append(path)
     elif job.start_time is not None and job.finish_time is not None:
         raw.extend(
             RawFound(path, FoundBy.WRITTEN_DURING_RUN)
             for path in raw_index.written_between(job.start_time, job.finish_time)
         )
-    return Location(completed=completed, raw=tuple(raw), missing=tuple(missing))
+    return Location(
+        completed=completed,
+        raw=tuple(raw),
+        missing=tuple(missing),
+        unreadable=tuple(unreadable),
+    )
 
 
 def walk(video_root: Path, folder: str) -> Iterator[tuple[str, os.stat_result, bool]]:

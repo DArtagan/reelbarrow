@@ -32,6 +32,10 @@ Each question the planner asks is answered from the case:
   naming what was asked. That is how a rule wanting new input shows up,
   and it is reported, never guessed.
 
+The basis keeps the library's question with its answer, not a list of
+the folders that matched. A shorter list handed back would let a rule that
+matched more widely plan against it silently, never `unanswerable`.
+
 An answer is replayed as recorded, so a change to how a client answers
 (TMDB's trimming, or `library.holds_film`) is tested in that client's own
 unit tests, not here.
@@ -42,7 +46,10 @@ unit tests, not here.
   captured it. That shows everything changed since capture, including every
   pull request merged since.
 - **With `--baseline <file>`, the plans of an earlier `replay --json` run**
-  of the same cases, matched by each case's hash. Made at a branch's merge
+  of the same cases, matched by each case's hash, which is read from its
+  file's name and never computed again: the hash serializes the evidence
+  through today's models, so a field added to the analysis would change it
+  for a case written before. Made at a branch's merge
   base, it shows only what the branch changes. A baseline is compared with,
   never filtered by: where main changed a detail from A to B and the branch
   to C, the report shows B → C.
@@ -248,9 +255,10 @@ reelbarrow runs, for replaying on a development machine.
    comm -23 /tmp/expected /tmp/found
    ```
 
-   Each job printed has no case. A manifest left unplanned (unreadable, or
-   a service that didn't answer) writes none, so plan it again to see why.
-   Settle each one before relying on the corpus.
+   Each job printed has no case. A manifest left unplanned writes none:
+   one that can't be read, one the share refused part way through measuring,
+   or one whose service didn't answer. Plan it again to see why. Settle
+   each one before relying on the corpus.
 7. **Replay it**, with `reelbarrow replay captures/corpus-<date>`.
    `failed` must be 0. On the version that wrote the cases, every case is
    `same`.

@@ -292,8 +292,12 @@ def _planned(
     TheDiscDB about its disc; the planner then runs on those.
 
     A job still running is left until it ends. A manifest that can't be read
-    is left unplanned, as is one whose service doesn't answer: what a plan is
-    made from is never a guess. The other manifests are planned regardless.
+    is left unplanned, as are one whose files the share refuses to measure
+    and one whose service doesn't answer: what a plan is made from is never a
+    guess. The other manifests are planned regardless. A refusal is an
+    `OSError` the analysis doesn't record: a recorded folder the share won't
+    say the state of is recorded (`Analysis.unreadable`) and sent to review,
+    but one refused part way through a walk is not.
     `tmdb` makes a client for each manifest, so what one records is its own
     replies."""
     from datetime import UTC, datetime
@@ -320,7 +324,11 @@ def _planned(
             yield Running(f"{job.source} {job.id}")
             continue
         unit_tmdb = tmdb()
-        analysis = analyse(job, settings.video_root, index)
+        try:
+            analysis = analyse(job, settings.video_root, index)
+        except OSError as error:
+            yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
+            continue
         disc_content_hash = content_hash(job, analysis)
         try:
             reply = (
