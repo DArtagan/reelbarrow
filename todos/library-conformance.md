@@ -4,7 +4,7 @@
 
 > Run reelbarrow over what is already in the library, most of it filed by hand
 > years ago, and bring each entry to the conventions of *Target layout*. Read
-> `todos/library-conformance.md`, then *The library's conventions*, *Case 9*,
+> `todos/library-conformance.md`, then *The library's conventions*, *Situation 9*,
 > *Target layout* and *Any order* in `docs/design.md`. Nothing here has been
 > designed beyond this spec's outline; settle the open questions with Will
 > before building.
@@ -55,7 +55,7 @@ be measured from its files.
   2024 extra's file name may be all that's known of it, so where TheDiscDB
   has nothing the name is kept rather than replaced by the fallback
   name, unless the disc's number can be measured. A better copy
-  arriving is *Case 9*'s fold, through an ordinary manifest.
+  arriving is *Situation 9*'s fold, through an ordinary manifest.
 - **The same gate.** A plan files automatically only when its identity meets
   the bar in *Confidence*; anything else is review. A misfiled entry is a bug.
 
@@ -84,7 +84,7 @@ in `/video/movies`. The scripts and results are in
   NFO's ID. 78 within ±3%, 4 within 10% (*Attack the Block*, *On Any
   Sunday*, *Sinbad*, *Sintel*), 7 beyond, 5 with no runtime in the NFO, 12
   with no transcode to measure. Of the 7 beyond, the three *Lord of the Rings*
-  films are each split across two files (case 4), *Guns, Germs and Steel* is a
+  films are each split across two files (situation 4), *Guns, Germs and Steel* is a
   three-part series, *Animusic 2* and *Phil Collins* are a performance and a
   concert, and *X-Men: First Class* is 15% long, unexplained.
 - **What an entry records.** 103 of 105 have an NFO with an IMDb or TMDB ID;

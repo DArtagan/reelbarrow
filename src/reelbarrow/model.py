@@ -296,22 +296,16 @@ class LibraryAnswers(Model):
 
 
 class Basis(Model):
-    """What the plan was made from: if any of it differs when the plan is
-    carried out, nothing is done and the manifest is planned again."""
+    """The part of a plan's evidence the share can change before the plan is
+    carried out, which the executor asks again: if any of it differs, nothing
+    is done and the manifest is planned again. The rest of the evidence,
+    the providers' replies, is the case's (`executor.Case`), so each fact is
+    held once."""
 
     manifest_sha256: str
     paths: list[PathState] = Field(
         description="Every path it reads, and every library path it writes, "
         "renames onto or deletes, absent ones included."
-    )
-    thediscdb: dict[str, dict] = Field(
-        default_factory=dict,
-        # Left out where nothing was asked, so a plan of a disc without a
-        # content hash reads as it did before TheDiscDB was asked at all.
-        exclude_if=lambda replies: not replies,
-        description="TheDiscDB's reply for the disc, trimmed, by content "
-        "hash, as its client records it. Left out: not asked, the disc having "
-        "no content hash.",
     )
     library: LibraryAnswers | None = Field(
         default=None,
@@ -329,13 +323,14 @@ class Plan(Model):
     gate: Gate
     checks: list[Check]
     operations: list[Operation]
-    record: str | None = Field(
+    case: str | None = Field(
         default=None,
-        description="Where the executor writes the filing's record: what it "
-        "was given and what each operation did. Null: the plan files nothing "
-        "into the library, so there is nowhere to keep a record. Such a plan "
-        "may only delete empty folders, and the executor's report is all "
-        "that is kept of it.",
+        description="The disc's folder, where the executor writes the case, "
+        "`reelbarrow-<hash>.json`: what the plan was made from, the plan, and "
+        "what each operation did. The file's name is the case's hash, which "
+        "only its writer can compute. Null: the plan files nothing into the "
+        "library, so the library has nowhere to keep a case. Such a plan may "
+        "only delete empty folders.",
     )
     basis: Basis
 

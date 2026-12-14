@@ -58,7 +58,7 @@ def test_a_failed_jobs_empty_folder_is_deleted_automatically():
     assert made.operations == [
         DeleteFolder(path=COMPLETED, reason="the failed job's folder, empty")
     ]
-    assert made.record is None
+    assert made.case is None
     assert [c.rule for c in made.checks] == [
         Rule.STATE,
         Rule.RECORDED_PATHS,
@@ -172,7 +172,7 @@ def carry_out(root: Path, *, dry_run: bool):
         clock=lambda: NOW,
     )
     sources = Sources(tmdb=Recorded({}), fanart=Fanart({}), images=NoImages())
-    return executor.carry_out(made, case.manifest, case.analysis, sources)
+    return executor.carry_out(case.planned(made), sources)
 
 
 def test_the_empty_folder_is_deleted_and_the_report_is_the_account(root):

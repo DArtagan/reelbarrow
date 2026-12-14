@@ -40,7 +40,7 @@ from reelbarrow.analyse import (
     UnreadDisc,
 )
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import Executor, FilingRecord, Result, Writer
+from reelbarrow.executor import Case, Executor, Result, Writer, case_name
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
@@ -256,11 +256,11 @@ def test_an_extra_whose_mkv_isnt_its_source_is_reviewed_and_nothing_filed():
     assert not any(
         RACE_RAW in op.source for op in made.operations if isinstance(op, Rename)
     )
-    assert record_less(made)
+    assert case_less(made)
 
 
-def record_less(made: Plan) -> bool:
-    return made.record is None and not any(
+def case_less(made: Plan) -> bool:
+    return made.case is None and not any(
         isinstance(op, DeleteFolder) and op.path.startswith(RACE_RAW)
         for op in made.operations
     )
@@ -476,8 +476,8 @@ def test_downton_abbey_files_its_extras_by_theDiscDBs_labels():
     assert stamp.path == f"{ABBEY_RAW}/arm-job.json"
     deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
     assert deleted == [f"{ABBEY_COMPLETED}/extras", ABBEY_COMPLETED, ABBEY_RAW]
-    # TheDiscDB's reply is in the basis, as it was asked.
-    assert list(made.basis.thediscdb) == [HASH]
+    # TheDiscDB's reply is the case's, never the basis's.
+    assert "thediscdb" not in made.to_json()["basis"]
 
 
 # The Polar Express: a backup recorded afterwards, its titles not compared.
@@ -891,15 +891,15 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     )
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
+    # What the planner was given; the sidecars ask the same client more.
+    given = case.planned(made, dict(tmdb.recorded))
     report = Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        made,
-        case.manifest,
-        case.analysis,
+        given,
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
@@ -912,16 +912,22 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     # Nothing of the job's is left in import/.
     assert not [p for p in after if p.startswith("import/")]
     assert len(edited) == len(case.analysis.completed.files)
-    assert made.record is not None
-    disc = Path(made.record).parent
+    assert made.case is not None
+    disc = Path(made.case)
     record = DiscRecord.model_validate_json((root / disc / "disc.json").read_bytes())
     for title in record.titles:
         if title.transcode is not None:
             assert (root / disc / title.transcode.path).is_file()
         if title.extracted is not None:
             assert (root / disc / title.extracted.path).is_file()
-    filed = FilingRecord.model_validate_json((root / made.record).read_bytes())
+    (written,) = (root / disc).glob("reelbarrow-*.json")
+    filed = Case.read(written.read_bytes())
     assert filed.replies.thediscdb == case.thediscdb_replies
+    # Named for what the plan was made from, and holding the sidecars'
+    # replies besides.
+    assert written.name == case_name(given.hash)
+    assert filed.replies.tmdb.items() > given.replies.tmdb.items()
+    assert filed.plan == made
     backups = {DOWNTON: (ABBEY_RAW, ABBEY_DISC), POLAR: (EXPRESS_RAW, EXPRESS_DISC)}
     if name in backups:
         raw, disc_folder = backups[name]
@@ -968,11 +974,62 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        made,
-        case.manifest,
-        case.analysis,
+        case.planned(made, dict(tmdb.recorded)),
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
     )
     assert report.result is Result.BASIS_CHANGED
+
+
+@pytest.mark.parametrize("name", [GREAT_RACE, DOWNTON, POLAR])
+def test_a_case_written_by_filing_plans_again_to_its_plan(
+    name, tmp_path, guarded, edited
+):
+    """A case is the plan's whole evidence: the planner, given only what
+    the case holds, makes the plan that was carried out. The library
+    answers from the basis, and TMDB and TheDiscDB from the replies."""
+    case = cases.load(name)
+    root = tmp_path / "video"
+    case.build(root)
+    (root / "movies").mkdir()
+    guarded(root)
+    tmdb = Recorded(case.tmdb_replies)
+    made = plan(
+        case.manifest,
+        case.analysis,
+        tmdb,
+        ShareLibrary(root, "movies"),
+        thediscdb=case.thediscdb,
+    )
+    Executor(
+        writer=Writer(root, dry_run=False),
+        libraries=["movies"],
+        plex=None,
+        clock=lambda: NOW,
+    ).carry_out(
+        case.planned(made, dict(tmdb.recorded)),
+        Sources(
+            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
+        ),
+    )
+    assert made.case is not None
+    (written,) = (root / made.case).glob("reelbarrow-*.json")
+    assert cases.replanned(Case.read(written.read_bytes())) == made
+
+
+def test_a_case_plans_again_with_the_library_answering_as_it_did():
+    """The library held a folder of the film under another name: the case
+    keeps that answer, and planning it again fails the check as before."""
+    case = cases.load(DOWNTON)
+    other = "Downton Abbey (2019) {edition-theatrical}"
+    library = cases.Library(folders=[other])
+    made = plan(
+        case.manifest, case.analysis, case.tmdb, library, thediscdb=case.thediscdb
+    )
+    assert failed(made) == ["library"]
+    assert check_of(made, "library").detail.endswith(f"movies/{other}")
+    again = cases.replanned(case.planned(made))
+    assert again == made
+    assert again.basis.library is not None
+    assert again.basis.library.films[0].folders == [f"movies/{other}"]

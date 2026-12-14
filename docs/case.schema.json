@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/filing.schema.json",
+  "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
   "$defs": {
     "Analysis": {
       "properties": {
@@ -58,7 +58,7 @@
     },
     "Basis": {
       "additionalProperties": false,
-      "description": "What the plan was made from: if any of it differs when the plan is\ncarried out, nothing is done and the manifest is planned again.",
+      "description": "The part of a plan's evidence the share can change before the plan is\ncarried out, which the executor asks again: if any of it differs, nothing\nis done and the manifest is planned again. The rest of the evidence,\nthe providers' replies, is the case's (`executor.Case`), so each fact is\nheld once.",
       "properties": {
         "manifest_sha256": {
           "title": "Manifest Sha256",
@@ -71,15 +71,6 @@
           },
           "title": "Paths",
           "type": "array"
-        },
-        "thediscdb": {
-          "additionalProperties": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "description": "TheDiscDB's reply for the disc, trimmed, by content hash, as its client records it. Left out: not asked, the disc having no content hash.",
-          "title": "Thediscdb",
-          "type": "object"
         },
         "library": {
           "anyOf": [
@@ -870,7 +861,7 @@
           "title": "Operations",
           "type": "array"
         },
-        "record": {
+        "case": {
           "anyOf": [
             {
               "type": "string"
@@ -880,8 +871,8 @@
             }
           ],
           "default": null,
-          "description": "Where the executor writes the filing's record: what it was given and what each operation did. Null: the plan files nothing into the library, so there is nowhere to keep a record. Such a plan may only delete empty folders, and the executor's report is all that is kept of it.",
-          "title": "Record"
+          "description": "The disc's folder, where the executor writes the case, `reelbarrow-<hash>.json`: what the plan was made from, the plan, and what each operation did. The file's name is the case's hash, which only its writer can compute. Null: the plan files nothing into the library, so the library has nowhere to keep a case. Such a plan may only delete empty folders.",
+          "title": "Case"
         },
         "basis": {
           "$ref": "#/$defs/Basis"
@@ -1122,6 +1113,7 @@
     },
     "Replies": {
       "additionalProperties": false,
+      "description": "The providers' replies, trimmed, by service and then by request, as\nthe unit's clients recorded them. A need answered later is one more\nentry of this kind.",
       "properties": {
         "tmdb": {
           "additionalProperties": {
@@ -1136,6 +1128,7 @@
             "additionalProperties": true,
             "type": "object"
           },
+          "description": "Asked only by the sidecars, so empty until the plan is carried out.",
           "title": "Fanart",
           "type": "object"
         },
@@ -1144,15 +1137,11 @@
             "additionalProperties": true,
             "type": "object"
           },
-          "description": "TheDiscDB's reply, trimmed, by content hash: the plan's basis's, in the shape of a case's `thediscdb.json`. Empty: not asked, the disc having no content hash.",
+          "description": "TheDiscDB's reply for the disc, by content hash. Empty: not asked, the disc having no content hash.",
           "title": "Thediscdb",
           "type": "object"
         }
       },
-      "required": [
-        "tmdb",
-        "fanart"
-      ],
       "title": "Replies",
       "type": "object"
     },
@@ -1235,7 +1224,7 @@
               "type": "null"
             }
           ],
-          "description": "What it acted on: an operation's `path`, or a rename's `source`, so a step lines up with its operation and the checks about that path; the record's file; the folder Plex scans. Null: about the plan as a whole, as the basis is.",
+          "description": "What it acted on: an operation's `path`, or a rename's `source`, so a step lines up with its operation and the checks about that path; the case's file; the folder Plex scans. Null: about the plan as a whole, as the basis is.",
           "title": "Path"
         },
         "outcome": {
@@ -1647,10 +1636,11 @@
     }
   },
   "additionalProperties": false,
-  "description": "One filing, in its disc's folder beside `disc.json`: what the executor\nwas given and what each operation did. Written once, when the filing has\nfinished or stopped, and never rewritten. With `disc.json` it is what\nundoing a misfile, or making it a regression fixture, reads.\n\nIt holds everything the plan was made from, as it was then, so a misfile\ncan be replayed exactly, as a case in `tests/fixtures/`: the manifest, the\nanalysis of the job's files before they moved, and the providers' replies,\nwhich change over time and can't be asked again as they were.",
+  "description": "Everything about one unit of work, in one file: what the planner was\ngiven, the plan it made, and, once the plan is carried out, what that\ndid. Its file is `reelbarrow-<hash>.json` (`case_hash`).\n\nThe planner is a pure function of its evidence, so a case can be planned\nagain exactly, and a misfile turned into a regression fixture: the\nmanifest, the analysis of the job's files before they moved, the\nproviders' replies, which change over time and can't be asked again as\nthey were, and the plan, whose basis holds the library's answer and the\npaths' states. Each fact is held once.\n\nWritten in the disc's folder, beside `disc.json`, when a plan carried out\nhas filed into the library, whether the filing finished or stopped.\nWith `disc.json` it is what undoing a misfile reads.",
   "properties": {
     "schema": {
       "const": 1,
+      "default": 1,
       "title": "Schema",
       "type": "integer"
     },
@@ -1662,32 +1652,19 @@
       "title": "Id",
       "type": "string"
     },
-    "result": {
-      "enum": [
-        "filed",
-        "incomplete"
-      ],
-      "title": "Result",
-      "type": "string"
-    },
-    "started": {
-      "format": "date-time",
-      "title": "Started",
-      "type": "string"
-    },
-    "finished": {
-      "format": "date-time",
-      "title": "Finished",
-      "type": "string"
-    },
     "version": {
-      "description": "reelbarrow's, that filed it.",
+      "description": "reelbarrow's, that planned it.",
       "title": "Version",
+      "type": "string"
+    },
+    "planned": {
+      "format": "date-time",
+      "title": "Planned",
       "type": "string"
     },
     "manifest": {
       "$ref": "#/$defs/Manifest",
-      "description": "As it was when it was filed."
+      "description": "As it was when it was planned."
     },
     "analysis": {
       "$ref": "#/$defs/Analysis",
@@ -1695,34 +1672,80 @@
     },
     "replies": {
       "$ref": "#/$defs/Replies",
-      "description": "TMDB's, fanart.tv's and TheDiscDB's, trimmed, as a case's `tmdb.json`, `fanart.json` and `thediscdb.json` hold them."
+      "description": "TMDB's, fanart.tv's and TheDiscDB's, trimmed, as the unit's clients recorded them, filing's sidecars' included."
     },
     "plan": {
       "$ref": "#/$defs/Plan"
     },
+    "result": {
+      "anyOf": [
+        {
+          "enum": [
+            "filed",
+            "incomplete"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Result"
+    },
+    "started": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started"
+    },
+    "finished": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished"
+    },
     "steps": {
-      "description": "Each operation, in the plan's order.",
-      "items": {
-        "$ref": "#/$defs/Step"
-      },
-      "title": "Steps",
-      "type": "array"
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Each operation, in the plan's order. Left out, with `result`, `started`, and `finished`: the plan wasn't carried out.",
+      "title": "Steps"
     }
   },
   "required": [
-    "schema",
     "source",
     "id",
-    "result",
-    "started",
-    "finished",
     "version",
+    "planned",
     "manifest",
     "analysis",
     "replies",
-    "plan",
-    "steps"
+    "plan"
   ],
-  "title": "reelbarrow filing record",
+  "title": "reelbarrow case",
   "type": "object"
 }

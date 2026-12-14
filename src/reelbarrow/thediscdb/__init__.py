@@ -112,7 +112,7 @@ def records(reply: Mapping[str, Any]) -> list[ReleaseRecord]:
 @dataclass(frozen=True)
 class Reply:
     """TheDiscDB's reply for one content hash, trimmed, as its client gives
-    it and a plan's basis keeps it: `body` in TheDiscDB's own shape, so a
+    it and a case keeps it: `body` in TheDiscDB's own shape, so a
     recording replays exactly what was parsed."""
 
     content_hash: str
@@ -125,7 +125,7 @@ class Reply:
         return records(self.body)
 
     def to_json(self) -> dict[str, dict]:
-        """As a plan's basis and a filing record hold it, by content hash."""
+        """As a case's `replies` hold it, by content hash."""
         return {self.content_hash: self.body}
 
 

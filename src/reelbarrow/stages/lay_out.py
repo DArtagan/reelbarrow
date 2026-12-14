@@ -8,7 +8,7 @@ It returns four things:
   renames, the sidecars, and the leftovers;
 - each operation's target as it stands in the library, which the plan's basis
   records;
-- the path the filing's record is written to;
+- the disc's folder, where the executor writes the case;
 - the library's answer to which of its folders hold the film, which the
   basis records too, so the executor can ask again.
 """
@@ -70,8 +70,8 @@ IGNORE_MARKERS = (".ignore", ".nomedia")
 @dataclass(frozen=True)
 class Layout:
     operations: list[Operation]
-    # Where the executor writes the filing's record; None: nowhere.
-    record: str | None
+    # The disc's folder, where the executor writes the case; None: nowhere.
+    case: str | None
     # Every library path the operations write, as the library has it now.
     paths: list[PathState]
     # What the library answered.
@@ -91,7 +91,7 @@ def lay_out(
     paired with its disc title and placed; otherwise it is left where it
     is, and the checks that failed say why."""
     check = Checks()
-    operations, targets, record = _operations(
+    operations, targets, case = _operations(
         job, movie, placed, joined, manifest_sha256, movies
     )
     for raw, marked in ignore_markers(operations).items():
@@ -122,7 +122,7 @@ def lay_out(
     return Step(
         Layout(
             operations=operations,
-            record=record,
+            case=case,
             paths=states,
             library=LibraryAnswers(films=[answer]),
         ),
@@ -132,8 +132,8 @@ def lay_out(
 
 def lay_out_leftovers(leftovers: Leftovers) -> Layout:
     """A failed job's empty folders, each deleted, deepest first. There is
-    nothing filed, so no library path and no place for a record: the report
-    is the account."""
+    nothing filed, so no library path and no place in the library for a
+    case."""
     operations: list[Operation] = [
         DeleteFolder(
             path=path,
@@ -144,7 +144,7 @@ def lay_out_leftovers(leftovers: Leftovers) -> Layout:
         for folder in leftovers.folders
         for path in _deepest_first(folder)
     ]
-    return Layout(operations=operations, record=None, paths=[])
+    return Layout(operations=operations, case=None, paths=[])
 
 
 def ignore_markers(operations: list[Operation]) -> dict[str, bool]:
@@ -177,18 +177,18 @@ def _operations(
     movies: str,
 ) -> tuple[list[Operation], list[str], str | None]:
     """The operations, in the order the executor carries them out; their
-    target paths; and where the filing's record goes.
+    target paths; and the disc's folder, where the case goes.
 
     Each copy is edited where ARM left it, before anything moves: an edit
     that fails or is interrupted can leave the file's own metadata damaged,
     never its streams, and there it stops the filing with the library
     untouched and the damage out of Plex's sight. Every folder is made before
     anything moves, so once anything has, the disc's folder is there for the
-    record of what was done."""
+    case, the account of what was done."""
     assert job.disc is not None
     folder = f"{movies}/{placed.film} {{tmdb-{movie.id}}}"
     placements = placed.placements
-    filing_record = None
+    case_folder = None
     edits: list[Operation] = [
         Edit(
             path=p.copy.transcode.path,
@@ -259,7 +259,7 @@ def _operations(
         label = names.component(job.disc.label or "DISC")
         raw_folder = f"{folder}/raw"
         disc = f"{raw_folder}/{label} {{{identity.folder_id}}}"
-        filing_record = f"{disc}/{record_name(job.source, job.id)}"
+        case_folder = disc
         folders += [
             MakeFolder(path=raw_folder, reason="raw copies, one folder for each disc"),
             # Before anything is moved in: Jellyfin keeps what it has indexed,
@@ -314,9 +314,7 @@ def _operations(
             else []
         )
     ]
-    if filing_record is not None:
-        targets.append(filing_record)
-    return operations, targets, filing_record
+    return operations, targets, case_folder
 
 
 def _why(placement: Placement, movie: Movie) -> str:
@@ -404,12 +402,6 @@ def _backup(
         job.raw.model_dump(mode="json", exclude_unset=True, exclude={"folder", "image"})
     )
     return moves, titles, filed_raw, stamps
-
-
-def record_name(source: str, id: str) -> str:
-    """The filing record's name: one a unit, so several units filed into one
-    disc's folder never meet."""
-    return f"filing-{source}-{id}.json"
 
 
 def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:

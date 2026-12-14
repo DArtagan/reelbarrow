@@ -140,7 +140,7 @@ is one more. Decided with Will on 2026-12-13:
 - **`replies` keeps its shape**, by service and then by request. A need
   answered later (a fingerprint, a transcript, a model's answer) is one
   more entry of that kind. Nothing more general is built until the first
-  need is (*Introduced when a case needs it*, in the design).
+  need is (*Introduced when a situation needs it*, in the design).
 
 **The hash** is SHA-256, as canonical JSON, of `source`, `id`,
 `manifest`, `analysis`, the replies recorded by the time the plan was made,

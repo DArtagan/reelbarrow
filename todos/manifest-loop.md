@@ -228,7 +228,7 @@ worktree, in this order. The first two change nothing a plan says.
   manifest's disc is in the library on 2026-12-11: every manifest's disc
   identity was compared with the content hashes of the library's 101
   discs (E50, E54), and none matched. By TMDB id, only *Shrek the Third*
-  (jobs 28, 44, and 105) is filed, which is case 9's fold. Every group of
+  (jobs 28, 44, and 105) is filed, which is situation 9's fold. Every group of
   manifests sharing a disc is unfiled, and none of them can file yet:
   *Le Mans* (1, 3, 61), *Tweety* D2 (22, 33), *The Rescuers* (7, 8, 23,
   27), *Shrek the Third* (28, 44), *Field of Dreams* (30, 31, 60), and
@@ -259,7 +259,7 @@ worktree, in this order. The first two change nothing a plan says.
   copies when its page needs to point at a file. Rule names as a fixed set
   costs nothing and changes no plan's JSON.
 - **A service that doesn't answer is held by plan-inbox, not here** (Will,
-  2026-12-07), as *Introduced when a case needs it* in the design has it.
+  2026-12-07), as *Introduced when a situation needs it* in the design has it.
   Until then `reelbarrow plan` reports a service that failed and plans
   nothing for that unit, as it does for TMDB, and `name_extras` keeps taking
   `None` for no reply.

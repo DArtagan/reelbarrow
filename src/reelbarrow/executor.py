@@ -12,29 +12,32 @@ mounts the library, writes only in its own output directory.
 Carrying out a plan is step 7 of *The service*, in the design:
 
 1. The plan's basis is compared with the share. If anything differs, nothing
-   is done, and the manifest is planned again. The basis holds the filing
-   record's path, absent, so a unit already filed is never filed again. The
-   library is asked again which of its folders hold the film, so one of
-   the film's appearing since planning, under any name, is seen.
+   is done, and the manifest is planned again. A unit already filed is never
+   filed again: its film's folder is in the library, and its files have left
+   `import/`. The library is asked again which of its folders hold the film,
+   so one of the film's appearing since planning, under any name, is seen.
 2. Every sidecar is rendered, so a provider that can't be reached stops the
    filing before anything has moved.
 3. The operations, in the plan's order: the feature's edit, folders,
    renames, sidecars, then leftovers. If one fails, the rest aren't
    attempted, and nothing is undone automatically: the report says what was
    done and what wasn't, so a person can resolve it.
-4. The filing's record, the same account, is written into the disc's folder
-   beside `disc.json` (`FilingRecord`), whether the filing finished or
-   stopped, once that folder has been made. It is the library's own history
-   of the filing, kept with the film and in the share's snapshots. A filing
-   that stops before the folder is made has put nothing in the library, and
-   its report alone says why. A process that dies part way writes none, and
-   the next plan, finding the share part filed, goes to review. A plan that
+4. The case (`Case`), what the plan was made from with the same account,
+   is written into the disc's folder beside `disc.json` as
+   `reelbarrow-<hash>.json`, whether the filing finished or stopped, once
+   that folder has been made. It is the library's own history of the
+   filing, kept with the film and in the share's snapshots. A filing that
+   stops before the folder is made has put nothing in the library, and its
+   report alone says why. A process that dies part way writes none, and the
+   next plan, finding the share part filed, goes to review. A plan that
    deletes empty folders and does nothing else, a failed job's, has nothing
-   in the library to keep a record with, and its report is the one account.
+   in the library to keep a case with, and its report is the one account.
 5. Plex scans each film folder touched, since its own change detection can't
    be relied on over CIFS.
 """
 
+import hashlib
+import json
 import os
 import stat
 import subprocess
@@ -44,9 +47,16 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_serializer
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    model_validator,
+)
 
 from reelbarrow.analyse import Analysis
 from reelbarrow.analysis.probe import Probe, probe
@@ -414,7 +424,7 @@ class Step(Model):
     path: str | None = Field(
         description="What it acted on: an operation's `path`, or a rename's "
         "`source`, so a step lines up with its operation and the checks "
-        "about that path; the record's file; the folder Plex scans. Null: "
+        "about that path; the case's file; the folder Plex scans. Null: "
         "about the plan as a whole, as the basis is."
     )
     outcome: Outcome
@@ -438,69 +448,174 @@ class Report(Model):
 
 
 class Replies(Model):
-    tmdb: dict[str, dict]
-    fanart: dict[str, dict]
+    """The providers' replies, trimmed, by service and then by request, as
+    the unit's clients recorded them. A need answered later is one more
+    entry of this kind."""
+
+    tmdb: dict[str, dict] = Field(default_factory=dict)
+    fanart: dict[str, dict] = Field(
+        default_factory=dict,
+        description="Asked only by the sidecars, so empty until the plan is "
+        "carried out.",
+    )
     thediscdb: dict[str, dict] = Field(
         default_factory=dict,
-        description="TheDiscDB's reply, trimmed, by content hash: the plan's "
-        "basis's, in the shape of a case's `thediscdb.json`. Empty: not asked, "
-        "the disc having no content hash.",
+        description="TheDiscDB's reply for the disc, by content hash. Empty: "
+        "not asked, the disc having no content hash.",
     )
 
 
-class FilingRecord(Model):
-    """One filing, in its disc's folder beside `disc.json`: what the executor
-    was given and what each operation did. Written once, when the filing has
-    finished or stopped, and never rewritten. With `disc.json` it is what
-    undoing a misfile, or making it a regression fixture, reads.
+def case_hash(
+    manifest: Manifest, analysis: Analysis, replies: Replies, basis: Basis
+) -> str:
+    """SHA-256 of a plan's evidence as canonical JSON: the unit, its
+    manifest and analysis, the replies recorded by the time the plan was
+    made, and the plan's basis, which holds the rest of what the planner was
+    given (the library's answer, and every path's state). Planning the same
+    evidence again gives the same hash."""
+    evidence = {
+        "source": manifest.source,
+        "id": manifest.id,
+        "manifest": manifest.to_json(),
+        "analysis": analysis.to_json(),
+        "replies": replies.model_dump(mode="json"),
+        "basis": basis.model_dump(mode="json"),
+    }
+    canonical = json.dumps(
+        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
 
-    It holds everything the plan was made from, as it was then, so a misfile
-    can be replayed exactly, as a case in `tests/fixtures/`: the manifest, the
-    analysis of the job's files before they moved, and the providers' replies,
-    which change over time and can't be asked again as they were."""
+
+class Case(Model):
+    """Everything about one unit of work, in one file: what the planner was
+    given, the plan it made, and, once the plan is carried out, what that
+    did. Its file is `reelbarrow-<hash>.json` (`case_hash`).
+
+    The planner is a pure function of its evidence, so a case can be planned
+    again exactly, and a misfile turned into a regression fixture: the
+    manifest, the analysis of the job's files before they moved, the
+    providers' replies, which change over time and can't be asked again as
+    they were, and the plan, whose basis holds the library's answer and the
+    paths' states. Each fact is held once.
+
+    Written in the disc's folder, beside `disc.json`, when a plan carried out
+    has filed into the library, whether the filing finished or stopped.
+    With `disc.json` it is what undoing a misfile reads."""
 
     model_config = ConfigDict(
         extra="forbid",
         frozen=True,
         populate_by_name=True,
-        title="reelbarrow filing record",
+        title="reelbarrow case",
     )
 
-    schema_: Literal[1] = Field(alias="schema")
+    schema_: Literal[1] = Field(alias="schema", default=1)
     source: str
     id: str
-    result: Literal[Result.FILED, Result.INCOMPLETE]
-    started: AwareDatetime
-    finished: AwareDatetime
-    version: str = Field(description="reelbarrow's, that filed it.")
-    manifest: Manifest = Field(description="As it was when it was filed.")
+    version: str = Field(description="reelbarrow's, that planned it.")
+    planned: AwareDatetime
+    manifest: Manifest = Field(description="As it was when it was planned.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
     replies: Replies = Field(
-        description="TMDB's, fanart.tv's and TheDiscDB's, trimmed, as a case's "
-        "`tmdb.json`, `fanart.json` and `thediscdb.json` hold them."
+        description="TMDB's, fanart.tv's and TheDiscDB's, trimmed, as the "
+        "unit's clients recorded them, filing's sidecars' included."
     )
     plan: Plan
-    steps: list[Step] = Field(description="Each operation, in the plan's order.")
+    # What carrying the plan out did. Left out: not carried out.
+    result: Literal[Result.FILED, Result.INCOMPLETE] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    started: AwareDatetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    finished: AwareDatetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    steps: list[Step] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Each operation, in the plan's order. Left out, with "
+        "`result`, `started`, and `finished`: the plan wasn't carried out.",
+    )
+
+    @model_validator(mode="after")
+    def _carried_out_whole(self) -> Self:
+        outcome = (self.result, self.started, self.finished, self.steps)
+        if any(part is None for part in outcome) and any(
+            part is not None for part in outcome
+        ):
+            raise ValueError("result, started, finished, and steps go together")
+        for given in (self.manifest, self.analysis, self.plan):
+            if (given.source, given.id) != (self.source, self.id):
+                raise ValueError(f"{given.id}'s {type(given).__name__}")
+        return self
 
     @field_serializer("manifest")
     def _manifest(self, manifest: Manifest) -> dict:
         # Its own form, which leaves out what was never recorded.
         return manifest.to_json()
 
+    @property
+    def hash(self) -> str:
+        """Its name's hash (`case_hash`), computable only before the plan
+        is carried out: the sidecars' replies are added then, and aren't
+        hashed, so a carried-out case keeps the name it was planned under."""
+        if self.result is not None:
+            raise ValueError("a carried-out case's hash is its file's name")
+        return case_hash(self.manifest, self.analysis, self.replies, self.plan.basis)
+
+    @classmethod
+    def read(cls, data: bytes | str) -> "Case":
+        """A case as written by any reelbarrow of its `schema`: fields this
+        one doesn't know are ignored, so a newer writer's case loads."""
+        return cls.model_validate_json(data, extra="ignore")
+
     def to_bytes(self) -> bytes:
-        return (self.model_dump_json(by_alias=True, indent=2) + "\n").encode()
+        return (
+            self.model_dump_json(by_alias=True, indent=2, ensure_ascii=False) + "\n"
+        ).encode()
 
 
-FILING_SCHEMA_FILE = Path(__file__).parents[2] / "docs" / "filing.schema.json"
+def planned_case(
+    plan: Plan,
+    manifest: Manifest,
+    analysis: Analysis,
+    tmdb: dict[str, dict],
+    thediscdb: dict[str, dict],
+    planned: datetime,
+) -> Case:
+    """A plan made, as its case. `tmdb` and `thediscdb` are the replies the
+    planner was given, as recorded when the plan was made: a copy, so what
+    the sidecars ask the same client later isn't among them."""
+    return Case(
+        source=plan.source,
+        id=plan.id,
+        version=version("reelbarrow"),
+        planned=planned,
+        manifest=manifest,
+        analysis=analysis,
+        replies=Replies(
+            tmdb=dict(sorted(tmdb.items())), thediscdb=dict(sorted(thediscdb.items()))
+        ),
+        plan=plan,
+    )
 
 
-def filing_schema() -> dict:
-    """The filing record's JSON Schema, as `docs/filing.schema.json` holds it:
-    `python -m reelbarrow.executor` writes it."""
-    document = FilingRecord.model_json_schema(by_alias=True, mode="validation")
+def case_name(hash: str) -> str:
+    return f"reelbarrow-{hash}.json"
+
+
+CASE_SCHEMA_FILE = Path(__file__).parents[2] / "docs" / "case.schema.json"
+
+
+def case_schema() -> dict:
+    """The case's JSON Schema, as `docs/case.schema.json` holds it: what a
+    writer may produce, strictly. `python -m reelbarrow.executor` writes it."""
+    document = Case.model_json_schema(by_alias=True, mode="validation")
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/filing.schema.json",
+        "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
         **document,
     }
 
@@ -551,22 +666,20 @@ class Executor:
         self.plex = plex
         self.clock = clock
 
-    def carry_out(
-        self, plan: Plan, manifest: Manifest, analysis: Analysis, sources: Sources
-    ) -> Report:
-        """`sources` are the unit's own: what they recorded while it was
-        planned and filed goes into its record."""
+    def carry_out(self, planned: Case, sources: Sources) -> Report:
+        """Carry out a plan made, given as its case (`planned_case`).
+        `sources` are the unit's own: what they recorded while it was planned
+        and filed goes into the case written."""
+        plan, manifest = planned.plan, planned.manifest
+        if planned.result is not None:
+            raise ValueError(f"{plan.source} {plan.id} was carried out already")
         if plan.gate is not Gate.AUTOMATIC:
             raise ValueError(f"{plan.source} {plan.id} is for {plan.gate}")
-        for given in (manifest, analysis):
-            if (given.source, given.id) != (plan.source, plan.id):
-                raise ValueError(
-                    f"{given.id}'s {type(given).__name__}, not {plan.id}'s"
-                )
-        if plan.record is None and not all(
+        if plan.case is None and not all(
             isinstance(op, DeleteFolder) for op in plan.operations
         ):
-            raise ValueError(f"{plan.id}'s plan has no place for its record")
+            raise ValueError(f"{plan.id}'s plan has no place for its case")
+        hash = planned.hash
 
         steps: list[Step] = []
 
@@ -614,73 +727,73 @@ class Executor:
             if outcome is Outcome.FAILED:
                 failed = True
                 break
-        # An operation stopped before is in the record too, as not run.
+        # An operation stopped before is in the case too, as not run.
         operations += [
             done(op, Outcome.NOT_RUN) for op in plan.operations[len(operations) :]
         ]
         steps += operations
 
-        # Folders deleted, and nothing filed: no record, and nothing to scan.
-        if plan.record is None:
+        # Folders deleted, and nothing filed: no case, and nothing to scan.
+        if plan.case is None:
             if failed:
                 return report(Result.INCOMPLETE)
             return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
 
-        # Stopped before the record's folder was made: nothing is in the
+        # Stopped before the case's folder was made: nothing is in the
         # library, so there is no history of a filing to keep there.
-        folder = str(PurePosixPath(plan.record).parent)
+        path = f"{plan.case}/{case_name(hash)}"
         unmade = [
             step.outcome is not Outcome.DONE
             for op, step in zip(plan.operations, operations, strict=True)
-            if isinstance(op, MakeFolder) and op.path == folder
+            if isinstance(op, MakeFolder) and op.path == plan.case
         ]
         if failed and any(unmade):
             steps.append(
                 Step(
-                    step="record",
-                    path=plan.record,
+                    step="case",
+                    path=path,
                     outcome=Outcome.NOT_RUN,
-                    detail="the filing's record: nothing was filed",
+                    detail="the case: nothing was filed",
                 )
             )
             return report(Result.INCOMPLETE)
 
-        record = FilingRecord(
-            schema=1,
-            source=plan.source,
-            id=plan.id,
-            result=Result.INCOMPLETE if failed else Result.FILED,
-            started=started,
-            finished=self.clock(),
-            version=version("reelbarrow"),
-            manifest=manifest,
-            analysis=analysis,
-            replies=Replies(
-                tmdb=dict(sorted(sources.tmdb.recorded.items())),
-                fanart=dict(sorted(sources.fanart.recorded.items())),
-                thediscdb=plan.basis.thediscdb,
-            ),
-            plan=plan,
-            steps=operations,
+        case = planned.model_copy(
+            update={
+                # The planner's replies, and what the sidecars asked besides.
+                "replies": Replies(
+                    tmdb=dict(
+                        sorted((planned.replies.tmdb | sources.tmdb.recorded).items())
+                    ),
+                    fanart=dict(sorted(sources.fanart.recorded.items())),
+                    thediscdb=planned.replies.thediscdb,
+                ),
+                "result": Result.INCOMPLETE if failed else Result.FILED,
+                "started": started,
+                "finished": self.clock(),
+                "steps": operations,
+            }
         )
-        steps.append(self._record(plan.record, record))
+        steps.append(self._case(path, case))
         if failed:
             return report(Result.INCOMPLETE)
 
         steps += [self._scan(folder) for folder in self._touched(plan)]
         return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
 
-    def _record(self, path: str, record: FilingRecord) -> Step:
+    def _case(self, path: str, case: Case) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:
-            return Step(step="record", path=path, outcome=outcome, detail=detail)
+            return Step(step="case", path=path, outcome=outcome, detail=detail)
 
         try:
-            self.writer.write(path, record.to_bytes())
+            # Validated whole, as a reader would, before it is written.
+            content = Case.model_validate(case.model_dump(by_alias=True)).to_bytes()
+            self.writer.write(path, content)
         except Refused:
-            return step(Outcome.REFUSED, "the filing's record")
+            return step(Outcome.REFUSED, "the case")
         except (WriterError, OSError, ValueError) as error:
-            return step(Outcome.FAILED, f"the filing's record: {error}")
-        return step(Outcome.DONE, f"the filing's record, as {record.result}")
+            return step(Outcome.FAILED, f"the case: {error}")
+        return step(Outcome.DONE, f"the case, as {case.result}")
 
     def _apply(self, op: Operation, rendered: Rendered | None) -> tuple[Outcome, str]:
         detail = rendered.detail if rendered is not None else ""
@@ -746,7 +859,5 @@ def render_report(report: Report) -> str:
 
 
 if __name__ == "__main__":
-    import json
-
-    FILING_SCHEMA_FILE.write_text(json.dumps(filing_schema(), indent=2) + "\n")
-    print("docs/filing.schema.json")
+    CASE_SCHEMA_FILE.write_text(json.dumps(case_schema(), indent=2) + "\n")
+    print("docs/case.schema.json")
