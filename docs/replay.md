@@ -180,65 +180,259 @@ name the library's every film. A worktree reaches them by path, as
 
 ### Capturing
 
-1. **A corpus folder is never edited.** Older cases are read through their
-   upgrades, never rewritten.
-2. **Checksum twice**: in the pod, and after the copy. `SHA256SUMS` stays
-   with the folder.
-3. **Pull `/data/cases` into a new corpus** when a new kind of situation
-   has been ripped, or the newest pull is old. The case folder only grows,
-   so a new pull holds an older pull's cases. Check that by hash, then
-   delete the older pull. The pre-filing corpus is kept for good.
-4. **Count each pull against the manifest directory.** A finished job with
-   no case means something wasn't recorded.
+A **corpus** is a dated copy of a case folder, taken from wherever
+reelbarrow runs, for replaying on a development machine.
+
+**Principles**
+
+- **A corpus is never edited.** It is evidence of what was planned. A case
+  of an older `schema` is read through its upgrade, never rewritten.
+- **It is checksummed twice**: where the cases are, and again after the
+  copy. The list, `SHA256SUMS`, stays with the corpus, so a corpus can be
+  checked again at any time.
+- **It is counted against the manifests.** A finished job with no case means
+  a plan wasn't recorded, and replay can't show what it can't read.
+- **A newer pull replaces an older one.** A case folder only grows, so a
+  new pull holds every case an older pull of the same folder held. A
+  corpus captured anywhere else is in no later pull, and is kept for good.
+  A one-off run, with `REELBARROW_CASE_DIR` pointed at a temporary folder,
+  makes one.
+
+**When**
+
+- Before a change of what reelbarrow does to the share, such as turning dry
+  run off: the cases planned before it are the record of the share as it
+  was.
+- When a kind of situation has been ripped that no corpus holds.
+- When the newest corpus is older than the work it would measure.
+
+**Steps**
+
+1. **Find the cases.** They are in the folder `REELBARROW_CASE_DIR` names
+   where reelbarrow runs. If it isn't set, there is nothing to pull. Set it
+   and let the service plan, or make a one-off corpus: run `reelbarrow plan`
+   there with `REELBARROW_CASE_DIR` set to an empty temporary folder. In
+   dry run, `plan` changes nothing in the library and writes only cases.
+2. **Checksum them where they are**, and keep the list:
+
+   ```bash
+   cd "$REELBARROW_CASE_DIR"
+   find . -name 'reelbarrow-*.json' -print0 | sort -z | xargs -0 sha256sum > /tmp/SHA256SUMS
+   ```
+
+   The list goes outside the case folder, which holds only cases.
+3. **Copy the folder and its list** into `captures/corpus-<date>/`, with
+   the date in UTC (`date -u +%F`). Any copying tool will do.
+4. **Check the copy:**
+
+   ```bash
+   cd captures/corpus-<date>
+   sha256sum --check --quiet SHA256SUMS
+   find . -name 'reelbarrow-*.json' | wc -l; wc -l < SHA256SUMS
+   ```
+
+   The check prints nothing, and the two counts are equal. A file that
+   fails the check was rewritten during the copy, when its plan was carried
+   out, so take the pull again. A case the list doesn't name was written
+   after the checksums, so delete it from the copy: the next pull has it.
+5. **Say where it came from** in `SOURCE`, one line: the machine and
+   folder, the time of the checksums, and the reelbarrow version running
+   there. For example: `media-server:/data/cases, 2026-12-14T03:00Z,
+   reelbarrow 0.10.0`.
+6. **Count it against the manifests.** Every manifest whose job isn't
+   still running should have a folder of cases:
+
+   ```bash
+   jq -r 'select(.state != "running") | "\(.source)-\(.id)"' "$REELBARROW_MANIFEST_DIR"/manifest-*.json | sort > /tmp/expected
+   find captures/corpus-<date> -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort > /tmp/found
+   comm -23 /tmp/expected /tmp/found
+   ```
+
+   Each job printed has no case. A manifest left unplanned (unreadable, or
+   a service that didn't answer) writes none, so plan it again to see why.
+   Settle each one before relying on the corpus.
+7. **Replay it**, with `reelbarrow replay captures/corpus-<date>`.
+   `failed` must be 0. On the version that wrote the cases, every case is
+   `same`.
+8. **Retire the older pull** of the same case folder, once every case it
+   holds is in the new one. A case keeps its name when it is rewritten, so
+   names are compared, not bytes:
+
+   ```bash
+   names() { find "$1" -name 'reelbarrow-*.json' -printf '%f\n' | sort; }
+   comm -23 <(names captures/corpus-<older>) <(names captures/corpus-<date>)
+   ```
+
+   If nothing is printed, delete the older corpus and its `replays/`
+   folder. A corpus captured outside the case folder is never retired.
 
 ### Baselines
 
-5. **A baseline is named by the code that made it**: a tag or a short
-   commit, never `main` or `latest`, which move.
-6. **It is made at the branch's merge base**, not main's tip, so only the
-   branch's changes show. It is made again after a rebase:
+A **baseline** is a corpus replayed on older code, kept as `replay --json`
+writes it. Replaying against it shows only what has changed in the code
+since then.
+
+**Principles**
+
+- **A baseline is named by the code that made it**: a short commit, or a
+  release's tag. Never `main` or `latest`, which move.
+- **A branch's baseline is made at its merge base** with main, not at
+  main's tip. Then the comparison shows the branch's changes and nothing
+  merged to main since the branch began.
+- **A baseline belongs to one corpus**, and lives beside it in
+  `captures/replays/<corpus>/`.
+- **A release's baseline is kept**, since what each later change did is
+  measured from it. A merge base's is deleted once its branch merges.
+
+**When**
+
+- When starting work on a branch that could change a plan.
+- After rebasing that branch, since its merge base moves.
+- When a release is tagged.
+
+**Steps**
+
+1. **Pick the corpus**: the newest under `captures/`, unless the work is
+   about one an older corpus holds.
+2. **Find the merge base:**
 
    ```bash
-   scripts/replay-baseline "$(git merge-base HEAD origin/main)" ../../captures/corpus-2026-12-14
-   reelbarrow replay ../../captures/corpus-2026-12-14 \
-     --baseline ../../captures/replays/corpus-2026-12-14/<commit>.json
+   git fetch origin
+   base=$(git rev-parse --short=7 "$(git merge-base HEAD origin/main)")
    ```
 
-   The script takes `src/reelbarrow` at the commit with `git archive`,
-   builds it into a zipapp in a temporary folder, and runs it on the
-   current environment's Python. It writes
-   `captures/replays/<corpus>/<commit>.json`, beside the corpus. A commit
-   whose locked dependencies differ from the environment's stops the
-   script, which says so. A commit from before replay existed can't make a
-   baseline.
-7. **A release's baseline is kept**, since what that release changed is
-   measured from it. A merge base's is deleted once its branch merges.
+3. **Reuse or make the baseline.** If
+   `captures/replays/<corpus>/$base.json` exists, it is the baseline.
+   Otherwise make it:
+
+   ```bash
+   scripts/replay-baseline "$base" captures/corpus-<date>
+   ```
+
+   The script builds `src/reelbarrow` at that commit into a zipapp, in a
+   temporary folder, and runs it on this environment's Python. The checkout
+   isn't switched. It prints the baseline's path and its counts. It stops
+   in two cases:
+
+   - *the locked dependencies differ*: the commit locked other packages
+     than this checkout. Check the commit out in a folder of its own
+     (`git worktree add <folder> "$base"`), and run its copy of the script
+     there, in an environment built from its own lock: `uv run --locked
+     scripts/replay-baseline "$base" <corpus>`.
+   - *no reelbarrow replay*: the commit is older than replay. No baseline
+     can be made from it, so compare with the recorded plans instead.
+
+4. **Replay against it:**
+
+   ```bash
+   reelbarrow replay captures/corpus-<date> --baseline captures/replays/corpus-<date>/$base.json
+   ```
+
+5. **After a rebase**, make the new merge base's baseline, and delete the
+   old one unless it is a release's.
+6. **After the branch merges**, delete its merge base's baseline unless it
+   is a release's.
+7. **When a release is tagged**, make its baseline from the tag and name it
+   for the tag, as `captures/replays/<corpus>/v<version>.json`. The script
+   names its output by short commit, so rename the file afterwards. Keep
+   it.
 
 ### Developing and merging
 
-8. **Every `gate to automatic` is checked**, whatever the gate's rules say.
-   Will, 2026-12-13: *"It is also potentially exactly what we're building
-   for"*. It is either a rule's goal or a misfile, and only a check tells which.
-   Check each against its case first: the plan's evidence, its TMDB match,
-   runtimes, pairing, and labels usually settle it. Go to the media (on
-   the share or the held snapshot) only when they can't.
-9. **Each newly handled situation is exported as a fixture**, named for the
-   situation, in the same pull request.
-10. **A pull request gives only the corpus's date, the baseline's commit,
-    and the counts.** No job ids and no titles. Will, 2026-12-13: *"I'd
-    rather not too much of my families media choices be publicly
-    published."* The case-by-case account is given in the session, before
-    Will approves the merge.
-11. **An `unanswerable` case means a rule reads something no case
-    recorded.** The new input is captured with the rule that reads it, and
-    old jobs are measured from a read-only clone of the held snapshot
-    (*Testing*, layer 3, in the design).
+Replay measures a change to the planner against every job a corpus holds,
+before anything is filed by it.
+
+**Principles**
+
+- **Every `gate to automatic` is checked by a person**, whatever the gate's
+  rules say. A case newly filing itself is either the goal of a rule or a
+  misfile, and only a check tells which. A misfile is a bug, fixed by a
+  rule and a regression fixture, never accepted.
+- **Every other change is expected**, or it is a bug. A change shows in
+  cases it shouldn't when a rule reaches further than meant.
+- **Each newly handled situation becomes a fixture**, in the same pull
+  request, so CI holds it from then on.
+- **A corpus stays private.** It names every film in someone's library,
+  and the repository is public. A pull request gives only the corpus's
+  date, the baseline's commit, and the counts, never a job's id or title.
+  The case-by-case account goes to the reviewer privately.
+- **`unanswerable` means a rule reads something no case recorded.** The new
+  input is recorded from then on, by the change that adds the rule.
+
+**When**
+
+- Each time a change to the planner is to be measured, while developing.
+- Again before asking for review, on the branch as it is to merge.
+
+**Steps**
+
+1. **Make or reuse the baseline**, and replay against it (*Baselines*).
+   Keep the run, with `--json`, to compare later runs with.
+2. **Read each block** in the report. Every check and operation changed
+   should follow from the change. Treat one that doesn't as a bug.
+3. **Check each `gate to automatic` against its case**: the plan's
+   evidence, its TMDB match, the runtimes, the pairing, and the labels
+   usually settle it. Go to the media only when they can't. Write down
+   each conclusion for the reviewer.
+4. **Confirm each `gate from automatic`.** Each one is a filing a person
+   now does by hand.
+5. **Settle each failure:**
+
+   - *unreadable*: the file isn't a case, or a newer reelbarrow wrote it in
+     a `schema` this one can't read.
+   - *planner_error*: a bug in the planner. Its traceback is in `--json`.
+   - *unanswerable*: the rule reads something no case recorded. Record
+     that input in the case, from the change that adds the rule. Older
+     jobs can only be measured from a copy of the media as it was then,
+     where one is kept (*Testing*, layer 3, in the design).
+
+6. **Export a fixture** for each newly handled situation, from a case
+   that shows it:
+
+   ```bash
+   reelbarrow replay <case file> --export tests/fixtures/<situation>
+   ```
+
+   Name it for the situation, not the job. Commit its `reelbarrow.json`
+   and `plan.txt`. A fixture is published with the repository, so choose a
+   case whose title can be.
+7. **Write the pull request's account**: the corpus's date, the
+   baseline's commit, and the counts of each class. Give the reviewer the
+   case-by-case account, with each check of step 3, privately.
 
 ### Health
 
-12. **When a feature pull request is ready to merge**, the newest corpus is
-    replayed without a baseline. `failed` must be 0, or explained in the
-    session. That is also how a schema upgrade is proven: every older case
-    still loads. A release pull request depends only on CI (Will,
-    2026-12-13: *"Ideally the release PRs only have CI checks and don't
-    depend on my local environment."*). The fixtures' replay is CI's part.
+A corpus is only useful while today's code can still read and plan all of
+it.
+
+**Principles**
+
+- **Every case in a corpus loads and plans again.** A change that leaves a
+  case unreadable, or unanswerable, makes a hole in what replay can
+  measure.
+- **An upgrade is proven on the corpus.** When a document's `schema` is
+  raised, every older case must still load through its upgrade.
+- **A release depends only on CI**, never on someone's local corpus. CI
+  replays the fixtures, so that is the part of this that a release needs.
+
+**When**
+
+- When a feature pull request is ready to merge.
+- When a document's `schema` is raised.
+- After capturing a new corpus (*Capturing*, step 7).
+
+**Steps**
+
+1. **Replay the newest corpus against its recorded plans**, without a
+   baseline:
+
+   ```bash
+   reelbarrow replay captures/corpus-<date>
+   ```
+
+2. **Make `failed` 0**, or explain each failure to the reviewer before the
+   merge. Changed plans are expected here: they are everything merged since
+   the cases were written, and *Developing and merging* is where they are
+   judged.
+3. **For a release pull request, do nothing here.** CI's replay of the
+   fixtures is its check.
