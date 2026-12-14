@@ -475,14 +475,16 @@ class SidecarReplies(Model):
     fanart: dict[str, dict] = Field(default_factory=dict)
 
 
-# The bits of a case's SHA-256 its name keeps: enough that two cases
-# sharing a name is about 1 in 36 million among a million of them.
-CASE_HASH_BITS = 64
+# The bits of a case's SHA-256 its name keeps: 12 characters of base32,
+# 5 bits each. Two of 100,000 cases share a name about 1 in 230 million
+# times, so a name can be compared across a whole corpus, not only within
+# one job's cases.
+CASE_HASH_BITS = 60
 
 
 def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
-    """A plan's evidence, as its case's name gives it: the first 64 bits of
-    the SHA-256 of its canonical JSON, as 13 characters of lowercase
+    """A plan's evidence, as its case's name gives it: the first 60 bits of
+    the SHA-256 of its canonical JSON, as 12 characters of lowercase
     base32. Lowercase alone, since the share is SMB's, which takes two
     names differing only in case for one.
 
@@ -500,8 +502,12 @@ def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
     canonical = json.dumps(
         evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
-    kept = hashlib.sha256(canonical.encode()).digest()[: CASE_HASH_BITS // 8]
-    return base64.b32encode(kept).decode().rstrip("=").lower()
+    digest = hashlib.sha256(canonical.encode()).digest()
+    # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so the
+    # first 10 bytes give 16, and the first 12 of those are the first 60
+    # bits.
+    characters = CASE_HASH_BITS // 5
+    return base64.b32encode(digest[:10]).decode()[:characters].lower()
 
 
 class Case(Model):

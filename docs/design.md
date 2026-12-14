@@ -1494,9 +1494,12 @@ The pipeline, per ARM job (and later per backlog folder):
    each counted once, so planning the same evidence again names the same
    file. The manifest is in it as the basis's `manifest_sha256`, and the
    unit's `source` and `id` as the analysis's (Will, 2026-12-14). The name
-   keeps the hash's first 64 bits, as 13 characters of lowercase base32.
-   It is lowercase alone because the share is SMB's, which takes two names
-   differing only in case for one. The outcome isn't hashed, so a case keeps its name once
+   keeps the hash's first 60 bits, as 12 characters of lowercase base32:
+   two of 100,000 cases share a name about 1 in 230 million times, so a
+   name can be matched across every job's cases. It is lowercase alone
+   because the share is SMB's, which takes two names differing only in
+   case for one. A shared name is never silent: the writer refuses to
+   write over a file, so the filing stops and says so. The outcome isn't hashed, so a case keeps its name once
    carried out, and any case's name is computed again from its own
    contents. Its format is
    [`case.schema.json`](case.schema.json), generated from

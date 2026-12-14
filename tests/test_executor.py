@@ -11,6 +11,7 @@ edit, so the writer's edit is a stand-in here (`edited`); `test_edit` and
 `test_cli` edit real MKVs.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -338,10 +339,10 @@ def test_the_case_says_what_was_filed_from_what(root, case):
     assert record.steps is not None
     assert len(record.steps) == len(made.operations)
     assert {s.outcome for s in record.steps} <= {Outcome.DONE, Outcome.SKIPPED}
-    # Named for the evidence the plan was made from: 64 bits of its SHA-256,
+    # Named for the evidence the plan was made from: 60 bits of its SHA-256,
     # in lowercase base32, so a share that ignores case keeps names apart.
     assert path.name == case_name(given.hash)
-    assert re.fullmatch(r"reelbarrow-[a-z2-7]{13}\.json", path.name)
+    assert re.fullmatch(r"reelbarrow-[a-z2-7]{12}\.json", path.name)
     step = next(s for s in report.steps if s.step == "case")
     assert (step.outcome, step.path) == (Outcome.DONE, f"{FOLDER}/{path.name}")
 
@@ -420,6 +421,29 @@ def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
     document["sidecar_replies"]["tmdb"]["movie/38792"] = {}
     with pytest.raises(ValueError, match="the plan's evidence"):
         Case.read(json.dumps(document))
+
+
+def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
+    """Each character is 5 bits of the digest, in order: the name is the
+    digest's prefix, so two names agree only as far as two digests do."""
+    case = cases.load("dvd-film-raw-unrecorded")
+    made = plan(case.manifest, case.analysis, case.tmdb, cases.Library(), "movies")
+    given = case.planned(made)
+    evidence = {
+        "analysis": given.analysis.to_json(),
+        "replies": given.replies.model_dump(mode="json"),
+        "basis": given.plan.basis.model_dump(mode="json"),
+    }
+    canonical = json.dumps(
+        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    digest = int.from_bytes(hashlib.sha256(canonical.encode()).digest())
+    alphabet = "abcdefghijklmnopqrstuvwxyz234567"
+    first_60 = digest >> (256 - 60)
+    expected = "".join(
+        alphabet[(first_60 >> (5 * (11 - place))) & 0b11111] for place in range(12)
+    )
+    assert given.hash == expected
 
 
 def test_the_case_schema_file_is_current():

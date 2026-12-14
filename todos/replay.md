@@ -179,13 +179,24 @@ the plan and so must change the name.
 names the same file, a case keeps its name once it is carried out, and any
 case's name can be computed again from its own contents.
 
-**The name** keeps the first 64 bits of the SHA-256, as 13 characters of
-lowercase base32: `reelbarrow-aiuntaebalzaf.json` (Will, 2026-12-14). The
-full 64 hex digits made an 80-character name that no one reads. 64 bits
-keep two of a million cases apart but for about 1 in 36 million.
-Base58, 11 characters, was considered and dropped: it uses both cases, and
-the share is SMB's, which takes two names differing only in case for one,
-so two hashes could meet in one name and the second case be refused.
+**The name** keeps the first 60 bits of the SHA-256, as 12 characters of
+lowercase base32: `reelbarrow-aiunsasalzap.json` (Will, 2026-12-14). The
+full 64 hex digits made an 80-character name that no one reads.
+
+- **60 bits, so a name can be compared across a corpus.** Two of 100,000
+  cases, a generous lifetime's, share a name about 1 in 230 million times.
+  Replay matches a baseline's cases by hash across a whole corpus, and a
+  corpus pull is checked against an older one by hash, so the name must
+  hold apart cases of every job, not only one job's. 40 bits would do
+  within a job (1 in 220 across 100,000). 60 fills 12 characters at 5 bits
+  each, where 64 needs a 13th carrying 4.
+- **Lowercase base32, not base58.** Base58, 11 characters, uses both
+  cases, and the share is SMB's, which takes two names differing only in
+  case for one. Two hashes could then meet in one name, and the second
+  case be refused.
+- **A shared name is never silent**, whatever the length. In the library,
+  the writer refuses to write over a file, so the filing stops and says
+  so. In the case folder, see *Where a case is written*.
 
 ### "Case" and "situation"
 
@@ -200,11 +211,17 @@ that way on 2026-12-13.
 
 | the plan | `REELBARROW_CASE_DIR` unset | set |
 |---|---|---|
-| made, by `plan` or `file`, in dry run too | nothing | `<dir>/<source>-<id>/reelbarrow-<hash>.json`, unless that file is there |
+| made, by `plan` or `file`, in dry run too | nothing | `<dir>/<source>-<id>/reelbarrow-<hash>.json`, unless that file is there with the same evidence |
 | carried out, and filed into the library | the case in the film's folder, `reelbarrow-<hash>.json` | the same, and the case folder's file rewritten to the same bytes |
 | carried out, deleting and filing nothing | nothing, and the report's last line says so | the case folder's file rewritten with what was done |
 | carried out in dry run, every change refused | nothing | nothing: the share didn't change |
 
+- **A file already there is compared, never assumed** (Will, 2026-12-14).
+  Its evidence equal to the new plan's: the plan is the same, and nothing
+  is written. Its evidence different: two cases share a name, which the
+  hash's 60 bits make about 1 in 230 million across 100,000 cases. The
+  plan's case isn't written, and the run reports the two files and fails,
+  so no case is lost unseen.
 - **Rewritten once, atomically.** Carrying a plan out changes the share, so
   the analysis changes, and the next plan of that manifest has a different
   hash. A file therefore goes from planned to carried out at most once. The
