@@ -1748,7 +1748,8 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "description": "What the sidecars asked while the plan was carried out. Left out: not carried out. A fixture keeps them without the rest of the outcome, so a test can carry its plan out."
     }
   },
   "required": [

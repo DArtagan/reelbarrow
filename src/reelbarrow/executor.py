@@ -537,24 +537,25 @@ class Case(Model):
         "the rest of the outcome: the plan wasn't carried out.",
     )
     sidecar_replies: SidecarReplies | None = Field(
-        default=None, exclude_if=lambda value: value is None
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="What the sidecars asked while the plan was carried out. "
+        "Left out: not carried out. A fixture keeps them without the rest of "
+        "the outcome, so a test can carry its plan out.",
     )
 
     @model_validator(mode="after")
     def _carried_out_whole(self) -> Self:
-        outcome = (
-            self.result,
-            self.started,
-            self.finished,
-            self.steps,
-            self.sidecar_replies,
-        )
+        outcome = (self.result, self.started, self.finished, self.steps)
         if any(part is None for part in outcome) and any(
             part is not None for part in outcome
         ):
-            raise ValueError(
-                "result, started, finished, steps, and sidecar_replies go together"
-            )
+            raise ValueError("result, started, finished, and steps go together")
+        # A fixture keeps what the sidecars asked, so its plan can be carried
+        # out in a test, without the rest of an outcome; a case carried out
+        # always has them.
+        if self.result is not None and self.sidecar_replies is None:
+            raise ValueError("a case carried out keeps its sidecar_replies")
         asked_twice = self.sidecar_replies and (
             self.sidecar_replies.tmdb.keys() & self.replies.tmdb.keys()
         )

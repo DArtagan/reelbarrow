@@ -1,0 +1,4932 @@
+{
+  "schema": 1,
+  "source": "arm",
+  "id": "25-178850716455",
+  "version": "0.9.0",
+  "planned": "2026-11-10T11:59:00Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "25-178850716455",
+    "state": "succeeded",
+    "start_time": "2026-09-04T07:32:44.574504Z",
+    "finish_time": "2026-09-04T11:59:14.982642Z",
+    "errors": null,
+    "disc": {
+      "type": "bluray",
+      "label": "LOGICAL_VOLUME_ID",
+      "crc64": null
+    },
+    "identity": {
+      "title": {
+        "value": "The-Polar-Express",
+        "reason": "set_by_person"
+      },
+      "year": {
+        "value": "2004",
+        "reason": "set_by_person"
+      },
+      "imdb_id": {
+        "value": "tt0338348",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)"
+      }
+    },
+    "raw": {
+      "form": "bluray-backup",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "not_run"
+      },
+      "problems": []
+    },
+    "titles": [
+      {
+        "playlist": "00000.mpls",
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv"
+        },
+        "reason": null
+      },
+      {
+        "playlist": "00019.mpls",
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv"
+        },
+        "reason": null
+      },
+      {
+        "playlist": "00026.mpls",
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv"
+        },
+        "reason": null
+      },
+      {
+        "playlist": "00027.mpls",
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 1,
+    "source": "arm",
+    "id": "25-178850716455",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)",
+      "mtime": "2026-09-04T17:41:02.205950Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras",
+          "mtime": "2026-09-04T11:59:14.704499Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+          "mtime": "2026-09-04T11:39:36.715077Z",
+          "size": 1349025833,
+          "video": {
+            "duration": 5996.199,
+            "video_duration": 5996.199,
+            "chapters": [
+              0.0,
+              307.474,
+              586.92,
+              916.416,
+              1099.765,
+              1388.22,
+              1687.519,
+              2023.688,
+              2125.29,
+              2497.328,
+              2685.016,
+              2826.157,
+              2958.622,
+              3205.869,
+              3438.435,
+              3668.999,
+              3955.785,
+              4195.191,
+              4376.205,
+              4588.25,
+              4777.94,
+              4911.407,
+              5230.058,
+              5481.142
+            ],
+            "subtitles": [
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 1610
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 1872
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "fre",
+                "default": false,
+                "forced": false,
+                "events": 1406
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "spa",
+                "default": false,
+                "forced": false,
+                "events": 1560
+              }
+            ],
+            "md5": "1017aac371f5392ac205dca859d3b6af"
+          }
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+          "mtime": "2026-09-04T11:43:48.679044Z",
+          "size": 51997225,
+          "video": {
+            "duration": 424.023,
+            "video_duration": 424.023,
+            "chapters": [],
+            "subtitles": [
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "ass",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "fre",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "spa",
+                "default": false,
+                "forced": false,
+                "events": 0
+              }
+            ],
+            "md5": "8603becb2b992b5bc0a72c974abfa5be"
+          }
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+          "mtime": "2026-09-04T11:53:04.167289Z",
+          "size": 117714868,
+          "video": {
+            "duration": 812.625,
+            "video_duration": 812.625,
+            "chapters": [
+              0.067,
+              125.025,
+              263.777,
+              386.566,
+              530.21,
+              633.913
+            ],
+            "subtitles": [
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "ass",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "fre",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "spa",
+                "default": false,
+                "forced": false,
+                "events": 0
+              }
+            ],
+            "md5": "d66fd4d6521f318a4611f4d10f1034e8"
+          }
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+          "mtime": "2026-09-04T11:59:14.704950Z",
+          "size": 61404235,
+          "video": {
+            "duration": 528.261,
+            "video_duration": 528.012,
+            "chapters": [
+              0.067,
+              60.579,
+              189.708,
+              361.313,
+              444.996
+            ],
+            "subtitles": [
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "ass",
+                "language": "eng",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "fre",
+                "default": false,
+                "forced": false,
+                "events": 0
+              },
+              {
+                "codec": "hdmv_pgs_subtitle",
+                "language": "spa",
+                "default": false,
+                "forced": false,
+                "events": 0
+              }
+            ],
+            "md5": "ad149fa6411be95a3cb86ec84491107e"
+          }
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
+        "mtime": "2026-10-28T23:23:15.935763Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV",
+            "mtime": "2026-09-04T07:43:08.296928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE",
+            "mtime": "2026-09-04T07:43:08.202928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV",
+            "mtime": "2026-09-04T07:43:20.700932Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/AUXDATA",
+            "mtime": "2026-09-04T07:43:08.232928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP",
+            "mtime": "2026-09-04T07:43:18.131931Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BDJO",
+            "mtime": "2026-09-04T07:43:08.214928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF",
+            "mtime": "2026-09-04T07:43:09.295928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/JAR",
+            "mtime": "2026-09-04T07:43:08.209928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META",
+            "mtime": "2026-09-04T07:43:08.229928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST",
+            "mtime": "2026-09-04T07:43:08.735928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM",
+            "mtime": "2026-09-04T07:48:17.027039Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/BDJO",
+            "mtime": "2026-09-04T07:43:08.197928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF",
+            "mtime": "2026-09-04T07:43:18.967932Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST",
+            "mtime": "2026-09-04T07:43:18.565931Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/DL",
+            "mtime": "2026-09-04T07:43:08.229928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/ES",
+            "mtime": "2026-09-04T07:43:08.226928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/TN",
+            "mtime": "2026-09-04T07:43:08.222928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE/BACKUP",
+            "mtime": "2026-09-04T07:43:08.202928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS",
+            "mtime": "2026-09-04T07:43:09.460928Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP",
+            "mtime": "2026-09-04T08:03:33.810371Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE",
+            "mtime": "2026-09-04T07:43:19.102931Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/arm-job.json",
+            "mtime": "2026-10-28T23:23:15.935369Z",
+            "size": 499,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/MovieObject.bdmv",
+            "mtime": "2026-09-04T07:43:08.305498Z",
+            "size": 58818,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/index.bdmv",
+            "mtime": "2026-09-04T07:43:08.295406Z",
+            "size": 432,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/MovieObject.bdmv",
+            "mtime": "2026-09-04T07:43:18.137586Z",
+            "size": 58818,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/index.bdmv",
+            "mtime": "2026-09-04T07:43:18.128007Z",
+            "size": 432,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00000.clpi",
+            "mtime": "2026-09-04T07:43:18.587032Z",
+            "size": 53052,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00001.clpi",
+            "mtime": "2026-09-04T07:43:18.600657Z",
+            "size": 292,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00002.clpi",
+            "mtime": "2026-09-04T07:43:18.637650Z",
+            "size": 444,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00003.clpi",
+            "mtime": "2026-09-04T07:43:18.671113Z",
+            "size": 632,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00004.clpi",
+            "mtime": "2026-09-04T07:43:18.685643Z",
+            "size": 2840,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00005.clpi",
+            "mtime": "2026-09-04T07:43:18.702121Z",
+            "size": 1660,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00007.clpi",
+            "mtime": "2026-09-04T07:43:18.721286Z",
+            "size": 1776,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00008.clpi",
+            "mtime": "2026-09-04T07:43:18.739712Z",
+            "size": 1624,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00009.clpi",
+            "mtime": "2026-09-04T07:43:18.758362Z",
+            "size": 1812,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00010.clpi",
+            "mtime": "2026-09-04T07:43:18.775178Z",
+            "size": 1440,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00011.clpi",
+            "mtime": "2026-09-04T07:43:18.783138Z",
+            "size": 2160,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00012.clpi",
+            "mtime": "2026-09-04T07:43:18.795258Z",
+            "size": 3600,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00013.clpi",
+            "mtime": "2026-09-04T07:43:18.813716Z",
+            "size": 2984,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00015.clpi",
+            "mtime": "2026-09-04T07:43:18.819974Z",
+            "size": 1036,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00016.clpi",
+            "mtime": "2026-09-04T07:43:18.833802Z",
+            "size": 1696,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00017.clpi",
+            "mtime": "2026-09-04T07:43:18.845664Z",
+            "size": 2108,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00018.clpi",
+            "mtime": "2026-09-04T07:43:18.863961Z",
+            "size": 1264,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00019.clpi",
+            "mtime": "2026-09-04T07:43:18.880643Z",
+            "size": 1248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00020.clpi",
+            "mtime": "2026-09-04T07:43:18.894053Z",
+            "size": 4504,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00021.clpi",
+            "mtime": "2026-09-04T07:43:18.899385Z",
+            "size": 3072,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00022.clpi",
+            "mtime": "2026-09-04T07:43:18.914171Z",
+            "size": 2008,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00023.clpi",
+            "mtime": "2026-09-04T07:43:18.930247Z",
+            "size": 1036,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00024.clpi",
+            "mtime": "2026-09-04T07:43:18.944250Z",
+            "size": 748,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00025.clpi",
+            "mtime": "2026-09-04T07:43:18.949609Z",
+            "size": 460,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00026.clpi",
+            "mtime": "2026-09-04T07:43:18.964379Z",
+            "size": 428,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00027.clpi",
+            "mtime": "2026-09-04T07:43:18.655414Z",
+            "size": 292,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00028.clpi",
+            "mtime": "2026-09-04T07:43:18.980352Z",
+            "size": 376,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00000.mpls",
+            "mtime": "2026-09-04T07:43:18.155662Z",
+            "size": 626,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00001.mpls",
+            "mtime": "2026-09-04T07:43:18.192099Z",
+            "size": 290,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00002.mpls",
+            "mtime": "2026-09-04T07:43:18.222351Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00003.mpls",
+            "mtime": "2026-09-04T07:43:18.235075Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00004.mpls",
+            "mtime": "2026-09-04T07:43:18.249126Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00006.mpls",
+            "mtime": "2026-09-04T07:43:18.261921Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00007.mpls",
+            "mtime": "2026-09-04T07:43:18.276108Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00008.mpls",
+            "mtime": "2026-09-04T07:43:18.289643Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00009.mpls",
+            "mtime": "2026-09-04T07:43:18.306222Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00010.mpls",
+            "mtime": "2026-09-04T07:43:18.321764Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00011.mpls",
+            "mtime": "2026-09-04T07:43:18.339448Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00012.mpls",
+            "mtime": "2026-09-04T07:43:18.354787Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00014.mpls",
+            "mtime": "2026-09-04T07:43:18.369598Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00015.mpls",
+            "mtime": "2026-09-04T07:43:18.381918Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00016.mpls",
+            "mtime": "2026-09-04T07:43:18.396579Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00017.mpls",
+            "mtime": "2026-09-04T07:43:18.409639Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00018.mpls",
+            "mtime": "2026-09-04T07:43:18.426726Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00019.mpls",
+            "mtime": "2026-09-04T07:43:18.436732Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00020.mpls",
+            "mtime": "2026-09-04T07:43:18.454419Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00021.mpls",
+            "mtime": "2026-09-04T07:43:18.461422Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00022.mpls",
+            "mtime": "2026-09-04T07:43:18.476886Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00023.mpls",
+            "mtime": "2026-09-04T07:43:18.502312Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00024.mpls",
+            "mtime": "2026-09-04T07:43:18.517069Z",
+            "size": 184,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00025.mpls",
+            "mtime": "2026-09-04T07:43:18.523912Z",
+            "size": 168,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00026.mpls",
+            "mtime": "2026-09-04T07:43:18.563229Z",
+            "size": 1048,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00027.mpls",
+            "mtime": "2026-09-04T07:43:18.580533Z",
+            "size": 888,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00028.mpls",
+            "mtime": "2026-09-04T07:43:18.540247Z",
+            "size": 168,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00000.clpi",
+            "mtime": "2026-09-04T07:43:08.766416Z",
+            "size": 53052,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00001.clpi",
+            "mtime": "2026-09-04T07:43:08.780580Z",
+            "size": 292,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00002.clpi",
+            "mtime": "2026-09-04T07:43:08.798052Z",
+            "size": 444,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00003.clpi",
+            "mtime": "2026-09-04T07:43:08.817830Z",
+            "size": 632,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00004.clpi",
+            "mtime": "2026-09-04T07:43:08.829609Z",
+            "size": 2840,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00005.clpi",
+            "mtime": "2026-09-04T07:43:08.843112Z",
+            "size": 1660,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00007.clpi",
+            "mtime": "2026-09-04T07:43:08.859778Z",
+            "size": 1776,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00008.clpi",
+            "mtime": "2026-09-04T07:43:08.876033Z",
+            "size": 1624,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00009.clpi",
+            "mtime": "2026-09-04T07:43:08.891039Z",
+            "size": 1812,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00010.clpi",
+            "mtime": "2026-09-04T07:43:08.909471Z",
+            "size": 1440,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00011.clpi",
+            "mtime": "2026-09-04T07:43:08.923555Z",
+            "size": 2160,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00012.clpi",
+            "mtime": "2026-09-04T07:43:08.952177Z",
+            "size": 3600,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00013.clpi",
+            "mtime": "2026-09-04T07:43:08.973957Z",
+            "size": 2984,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00015.clpi",
+            "mtime": "2026-09-04T07:43:09.028905Z",
+            "size": 1036,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00016.clpi",
+            "mtime": "2026-09-04T07:43:09.061000Z",
+            "size": 1696,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00017.clpi",
+            "mtime": "2026-09-04T07:43:09.089869Z",
+            "size": 2108,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00018.clpi",
+            "mtime": "2026-09-04T07:43:09.110711Z",
+            "size": 1264,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00019.clpi",
+            "mtime": "2026-09-04T07:43:09.125340Z",
+            "size": 1248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00020.clpi",
+            "mtime": "2026-09-04T07:43:09.135388Z",
+            "size": 4504,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00021.clpi",
+            "mtime": "2026-09-04T07:43:09.175666Z",
+            "size": 3072,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00022.clpi",
+            "mtime": "2026-09-04T07:43:09.212565Z",
+            "size": 2008,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00023.clpi",
+            "mtime": "2026-09-04T07:43:09.250509Z",
+            "size": 1036,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00024.clpi",
+            "mtime": "2026-09-04T07:43:09.256615Z",
+            "size": 748,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00025.clpi",
+            "mtime": "2026-09-04T07:43:09.270593Z",
+            "size": 460,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00026.clpi",
+            "mtime": "2026-09-04T07:43:09.293944Z",
+            "size": 428,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00027.clpi",
+            "mtime": "2026-09-04T07:43:08.813140Z",
+            "size": 292,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00028.clpi",
+            "mtime": "2026-09-04T07:43:09.306048Z",
+            "size": 376,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00000.mpls",
+            "mtime": "2026-09-04T07:43:08.348814Z",
+            "size": 626,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00001.mpls",
+            "mtime": "2026-09-04T07:43:08.356528Z",
+            "size": 290,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00002.mpls",
+            "mtime": "2026-09-04T07:43:08.368951Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00003.mpls",
+            "mtime": "2026-09-04T07:43:08.376910Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00004.mpls",
+            "mtime": "2026-09-04T07:43:08.394287Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00006.mpls",
+            "mtime": "2026-09-04T07:43:08.409580Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00007.mpls",
+            "mtime": "2026-09-04T07:43:08.421608Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00008.mpls",
+            "mtime": "2026-09-04T07:43:08.436953Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00009.mpls",
+            "mtime": "2026-09-04T07:43:08.454413Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00010.mpls",
+            "mtime": "2026-09-04T07:43:08.469924Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00011.mpls",
+            "mtime": "2026-09-04T07:43:08.484524Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00012.mpls",
+            "mtime": "2026-09-04T07:43:08.497715Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00014.mpls",
+            "mtime": "2026-09-04T07:43:08.514678Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00015.mpls",
+            "mtime": "2026-09-04T07:43:08.543498Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00016.mpls",
+            "mtime": "2026-09-04T07:43:08.568567Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00017.mpls",
+            "mtime": "2026-09-04T07:43:08.583414Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00018.mpls",
+            "mtime": "2026-09-04T07:43:08.602294Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00019.mpls",
+            "mtime": "2026-09-04T07:43:08.608469Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00020.mpls",
+            "mtime": "2026-09-04T07:43:08.619933Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00021.mpls",
+            "mtime": "2026-09-04T07:43:08.634020Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00022.mpls",
+            "mtime": "2026-09-04T07:43:08.650104Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00023.mpls",
+            "mtime": "2026-09-04T07:43:08.666727Z",
+            "size": 248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00024.mpls",
+            "mtime": "2026-09-04T07:43:08.682678Z",
+            "size": 184,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00025.mpls",
+            "mtime": "2026-09-04T07:43:08.699025Z",
+            "size": 168,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00026.mpls",
+            "mtime": "2026-09-04T07:43:08.731911Z",
+            "size": 1048,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00027.mpls",
+            "mtime": "2026-09-04T07:43:08.749327Z",
+            "size": 888,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00028.mpls",
+            "mtime": "2026-09-04T07:43:08.715449Z",
+            "size": 168,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00000.m2ts",
+            "mtime": "2026-09-04T08:03:34.787783Z",
+            "size": 11397666816,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00001.m2ts",
+            "mtime": "2026-09-04T07:43:20.695442Z",
+            "size": 9904128,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00002.m2ts",
+            "mtime": "2026-09-04T07:43:21.547078Z",
+            "size": 190464,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00003.m2ts",
+            "mtime": "2026-09-04T07:43:23.330818Z",
+            "size": 15624192,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00004.m2ts",
+            "mtime": "2026-09-04T07:43:47.941630Z",
+            "size": 238503936,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00005.m2ts",
+            "mtime": "2026-09-04T07:44:50.243624Z",
+            "size": 118996992,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00007.m2ts",
+            "mtime": "2026-09-04T07:44:38.084042Z",
+            "size": 86040576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00008.m2ts",
+            "mtime": "2026-09-04T07:44:29.252522Z",
+            "size": 76597248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00009.m2ts",
+            "mtime": "2026-09-04T07:44:21.412961Z",
+            "size": 89653248,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00010.m2ts",
+            "mtime": "2026-09-04T07:44:12.197135Z",
+            "size": 64641024,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00011.m2ts",
+            "mtime": "2026-09-04T07:44:05.317345Z",
+            "size": 169900032,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00012.m2ts",
+            "mtime": "2026-09-04T07:45:22.210358Z",
+            "size": 311574528,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00013.m2ts",
+            "mtime": "2026-09-04T07:45:47.425386Z",
+            "size": 249735168,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00015.m2ts",
+            "mtime": "2026-09-04T07:46:39.235050Z",
+            "size": 57348096,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00016.m2ts",
+            "mtime": "2026-09-04T07:46:32.895798Z",
+            "size": 122621952,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00017.m2ts",
+            "mtime": "2026-09-04T07:46:20.384379Z",
+            "size": 162969600,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00018.m2ts",
+            "mtime": "2026-09-04T07:46:03.940806Z",
+            "size": 79312896,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00019.m2ts",
+            "mtime": "2026-09-04T07:45:55.489166Z",
+            "size": 79343616,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00020.m2ts",
+            "mtime": "2026-09-04T07:48:17.535886Z",
+            "size": 401215488,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00021.m2ts",
+            "mtime": "2026-09-04T07:47:06.206539Z",
+            "size": 259608576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00022.m2ts",
+            "mtime": "2026-09-04T07:47:21.853920Z",
+            "size": 150798336,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00023.m2ts",
+            "mtime": "2026-09-04T07:47:28.509527Z",
+            "size": 59283456,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00024.m2ts",
+            "mtime": "2026-09-04T07:47:31.168474Z",
+            "size": 30504960,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00025.m2ts",
+            "mtime": "2026-09-04T07:47:32.514376Z",
+            "size": 10752000,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00026.m2ts",
+            "mtime": "2026-09-04T07:47:33.489488Z",
+            "size": 6844416,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00027.m2ts",
+            "mtime": "2026-09-04T07:43:21.381420Z",
+            "size": 3237888,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00028.m2ts",
+            "mtime": "2026-09-04T07:47:33.799929Z",
+            "size": 1873920,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/discattd.dat",
+            "mtime": "2026-09-04T07:43:09.254825Z",
+            "size": 270,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/CPSUnit00001.cci",
+            "mtime": "2026-09-04T07:43:09.456657Z",
+            "size": 2048,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/Content000.cer",
+            "mtime": "2026-09-04T07:43:09.413661Z",
+            "size": 336,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/ContentHash000.tbl",
+            "mtime": "2026-09-04T07:43:09.441745Z",
+            "size": 580232,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/ContentRevocation.lst",
+            "mtime": "2026-09-04T07:43:09.367709Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/MKB_RO.inf",
+            "mtime": "2026-09-04T07:43:09.325356Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/MKB_RW.inf",
+            "mtime": "2026-09-04T07:43:09.342667Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/Unit_Key_RO.inf",
+            "mtime": "2026-09-04T07:43:09.390734Z",
+            "size": 65536,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/mcmf.xml",
+            "mtime": "2026-09-04T07:43:09.472748Z",
+            "size": 4923,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/CPSUnit00001.cci",
+            "mtime": "2026-09-04T07:43:19.099648Z",
+            "size": 2048,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/Content000.cer",
+            "mtime": "2026-09-04T07:43:19.069562Z",
+            "size": 336,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/ContentHash000.tbl",
+            "mtime": "2026-09-04T07:43:19.082560Z",
+            "size": 580232,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/ContentRevocation.lst",
+            "mtime": "2026-09-04T07:43:19.036961Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/MKB_RO.inf",
+            "mtime": "2026-09-04T07:43:18.999769Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/MKB_RW.inf",
+            "mtime": "2026-09-04T07:43:19.011201Z",
+            "size": 1048576,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/Unit_Key_RO.inf",
+            "mtime": "2026-09-04T07:43:19.056181Z",
+            "size": 65536,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/mcmf.xml",
+            "mtime": "2026-09-04T07:43:19.115022Z",
+            "size": 4923,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00000.cmap",
+            "mtime": "2026-09-04T08:03:34.819722Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00001.cmap",
+            "mtime": "2026-09-04T07:43:21.734442Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00002.cmap",
+            "mtime": "2026-09-04T07:43:22.566398Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00003.cmap",
+            "mtime": "2026-09-04T07:43:24.358355Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00004.cmap",
+            "mtime": "2026-09-04T07:43:47.941946Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00005.cmap",
+            "mtime": "2026-09-04T07:44:50.243222Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00007.cmap",
+            "mtime": "2026-09-04T07:44:38.083646Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00008.cmap",
+            "mtime": "2026-09-04T07:44:29.252098Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00009.cmap",
+            "mtime": "2026-09-04T07:44:21.412506Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00010.cmap",
+            "mtime": "2026-09-04T07:44:12.196632Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00011.cmap",
+            "mtime": "2026-09-04T07:44:05.316901Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00012.cmap",
+            "mtime": "2026-09-04T07:45:22.209971Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00013.cmap",
+            "mtime": "2026-09-04T07:45:47.425002Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00015.cmap",
+            "mtime": "2026-09-04T07:46:39.231045Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00016.cmap",
+            "mtime": "2026-09-04T07:46:32.895338Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00017.cmap",
+            "mtime": "2026-09-04T07:46:20.383833Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00018.cmap",
+            "mtime": "2026-09-04T07:46:03.940411Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00019.cmap",
+            "mtime": "2026-09-04T07:45:55.488732Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00020.cmap",
+            "mtime": "2026-09-04T07:48:17.536232Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00021.cmap",
+            "mtime": "2026-09-04T07:47:06.206055Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00022.cmap",
+            "mtime": "2026-09-04T07:47:21.853491Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00023.cmap",
+            "mtime": "2026-09-04T07:47:28.513385Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00024.cmap",
+            "mtime": "2026-09-04T07:47:32.189676Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00025.cmap",
+            "mtime": "2026-09-04T07:47:33.537707Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00026.cmap",
+            "mtime": "2026-09-04T07:47:34.493784Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00027.cmap",
+            "mtime": "2026-09-04T07:43:22.406852Z",
+            "size": 16,
+            "video": null
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00028.cmap",
+            "mtime": "2026-09-04T07:47:34.813852Z",
+            "size": 16,
+            "video": null
+          }
+        ],
+        "found": "recorded",
+        "disc": {
+          "kind": "bluray",
+          "content_hash": "99A2FE4CD098CF02A7368BB007F882B1",
+          "playlists": [
+            {
+              "name": "00000.mpls",
+              "duration": 5996.5322,
+              "handbrake_duration": 5996.151644,
+              "items": [
+                {
+                  "clip": "00000",
+                  "start": 524280,
+                  "end": 270368229,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00001.mpls",
+              "duration": 0.041689,
+              "handbrake_duration": 0.0,
+              "items": [
+                {
+                  "clip": "00002",
+                  "start": 524280,
+                  "end": 526156,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00002.mpls",
+              "duration": 23.273244,
+              "handbrake_duration": 22.812622,
+              "items": [
+                {
+                  "clip": "00003",
+                  "start": 524280,
+                  "end": 1571576,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00003.mpls",
+              "duration": 251.251,
+              "handbrake_duration": 250.811911,
+              "items": [
+                {
+                  "clip": "00004",
+                  "start": 524280,
+                  "end": 11830575,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00004.mpls",
+              "duration": 124.958156,
+              "handbrake_duration": 124.490133,
+              "items": [
+                {
+                  "clip": "00005",
+                  "start": 524280,
+                  "end": 6147397,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00006.mpls",
+              "duration": 138.7386,
+              "handbrake_duration": 138.200356,
+              "items": [
+                {
+                  "clip": "00007",
+                  "start": 524280,
+                  "end": 6767517,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00007.mpls",
+              "duration": 122.789333,
+              "handbrake_duration": 122.186133,
+              "items": [
+                {
+                  "clip": "00008",
+                  "start": 524280,
+                  "end": 6049800,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00008.mpls",
+              "duration": 143.643489,
+              "handbrake_duration": 143.206578,
+              "items": [
+                {
+                  "clip": "00009",
+                  "start": 524280,
+                  "end": 6988237,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00009.mpls",
+              "duration": 103.7036,
+              "handbrake_duration": 103.168178,
+              "items": [
+                {
+                  "clip": "00010",
+                  "start": 524280,
+                  "end": 5190942,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00010.mpls",
+              "duration": 179.012156,
+              "handbrake_duration": 178.745067,
+              "items": [
+                {
+                  "clip": "00011",
+                  "start": 524280,
+                  "end": 8579827,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00011.mpls",
+              "duration": 328.328,
+              "handbrake_duration": 327.890667,
+              "items": [
+                {
+                  "clip": "00012",
+                  "start": 524280,
+                  "end": 15299040,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00012.mpls",
+              "duration": 264.264,
+              "handbrake_duration": 263.828089,
+              "items": [
+                {
+                  "clip": "00013",
+                  "start": 524280,
+                  "end": 12416160,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00014.mpls",
+              "duration": 60.493756,
+              "handbrake_duration": 60.126044,
+              "items": [
+                {
+                  "clip": "00015",
+                  "start": 524280,
+                  "end": 3246499,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00015.mpls",
+              "duration": 129.129,
+              "handbrake_duration": 128.694222,
+              "items": [
+                {
+                  "clip": "00016",
+                  "start": 524280,
+                  "end": 6335085,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00016.mpls",
+              "duration": 171.604756,
+              "handbrake_duration": 171.235733,
+              "items": [
+                {
+                  "clip": "00017",
+                  "start": 524280,
+                  "end": 8246494,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00017.mpls",
+              "duration": 83.6836,
+              "handbrake_duration": 83.148978,
+              "items": [
+                {
+                  "clip": "00018",
+                  "start": 524280,
+                  "end": 4290042,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00018.mpls",
+              "duration": 83.783689,
+              "handbrake_duration": 83.148978,
+              "items": [
+                {
+                  "clip": "00019",
+                  "start": 524280,
+                  "end": 4294546,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00019.mpls",
+              "duration": 424.424,
+              "handbrake_duration": 423.987378,
+              "items": [
+                {
+                  "clip": "00020",
+                  "start": 524280,
+                  "end": 19623360,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00020.mpls",
+              "duration": 273.273,
+              "handbrake_duration": 272.8336,
+              "items": [
+                {
+                  "clip": "00021",
+                  "start": 524280,
+                  "end": 12821565,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00021.mpls",
+              "duration": 164.164,
+              "handbrake_duration": 163.7264,
+              "items": [
+                {
+                  "clip": "00022",
+                  "start": 524280,
+                  "end": 7911660,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00022.mpls",
+              "duration": 62.495756,
+              "handbrake_duration": 62.128533,
+              "items": [
+                {
+                  "clip": "00023",
+                  "start": 524280,
+                  "end": 3336589,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00023.mpls",
+              "duration": 32.198822,
+              "handbrake_duration": 31.596267,
+              "items": [
+                {
+                  "clip": "00024",
+                  "start": 524280,
+                  "end": 1973227,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00024.mpls",
+              "duration": 11.928578,
+              "handbrake_duration": 11.5088,
+              "items": [
+                {
+                  "clip": "00025",
+                  "start": 524280,
+                  "end": 1061066,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00025.mpls",
+              "duration": 11.970289,
+              "handbrake_duration": 11.719289,
+              "items": [
+                {
+                  "clip": "00026",
+                  "start": 524280,
+                  "end": 1062943,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00026.mpls",
+              "duration": 812.845333,
+              "handbrake_duration": 812.578244,
+              "items": [
+                {
+                  "clip": "00005",
+                  "start": 524280,
+                  "end": 6147397,
+                  "whole": true
+                },
+                {
+                  "clip": "00007",
+                  "start": 524280,
+                  "end": 6767517,
+                  "whole": true
+                },
+                {
+                  "clip": "00008",
+                  "start": 524280,
+                  "end": 6049800,
+                  "whole": true
+                },
+                {
+                  "clip": "00009",
+                  "start": 524280,
+                  "end": 6988237,
+                  "whole": true
+                },
+                {
+                  "clip": "00010",
+                  "start": 524280,
+                  "end": 5190942,
+                  "whole": true
+                },
+                {
+                  "clip": "00011",
+                  "start": 524280,
+                  "end": 8579827,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00027.mpls",
+              "duration": 528.6948,
+              "handbrake_duration": 528.060089,
+              "items": [
+                {
+                  "clip": "00015",
+                  "start": 524280,
+                  "end": 3246499,
+                  "whole": true
+                },
+                {
+                  "clip": "00016",
+                  "start": 524280,
+                  "end": 6335085,
+                  "whole": true
+                },
+                {
+                  "clip": "00017",
+                  "start": 524280,
+                  "end": 8246494,
+                  "whole": true
+                },
+                {
+                  "clip": "00018",
+                  "start": 524280,
+                  "end": 4290042,
+                  "whole": true
+                },
+                {
+                  "clip": "00019",
+                  "start": 524280,
+                  "end": 4294546,
+                  "whole": true
+                }
+              ]
+            },
+            {
+              "name": "00028.mpls",
+              "duration": 6.006,
+              "handbrake_duration": 5.501333,
+              "items": [
+                {
+                  "clip": "00028",
+                  "start": 524280,
+                  "end": 794550,
+                  "whole": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "missing": []
+  },
+  "replies": {
+    "tmdb": {
+      "find/tt0338348": {
+        "movie_results": [
+          {
+            "id": 5255
+          }
+        ]
+      },
+      "movie/5255": {
+        "id": 5255,
+        "title": "The Polar Express",
+        "release_date": "2004-11-10",
+        "runtime": 100,
+        "imdb_id": "tt0338348",
+        "original_title": "The Polar Express",
+        "overview": "When a doubting young boy takes an extraordinary train ride to the North Pole, he embarks on a journey of self-discovery that shows him that the wonder of life never fades for those who believe.",
+        "tagline": "A journey like you’ve never imagined.",
+        "genres": [
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "Animation"
+          },
+          {
+            "name": "Family"
+          },
+          {
+            "name": "Fantasy"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Golden Mean"
+          },
+          {
+            "name": "Playtone"
+          },
+          {
+            "name": "ImageMovers"
+          },
+          {
+            "name": "Castle Rock Entertainment"
+          },
+          {
+            "name": "Shangri-La Entertainment"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    "thediscdb": {
+      "99A2FE4CD098CF02A7368BB007F882B1": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    }
+  },
+  "plan": {
+    "schema": 1,
+    "source": "arm",
+    "id": "25-178850716455",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)",
+        "passed": true,
+        "detail": "4 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0338348, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0338348 is TMDB 5255"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'The Polar Express', 2004, 100 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv 7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%) within 3% of TMDB's 100 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "4 titles, no two of which play the same clip"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "passed": true,
+        "detail": "7.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "passed": true,
+        "detail": "13.5 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "passed": true,
+        "detail": "8.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "passed": true,
+        "detail": "4 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "passed": true,
+        "detail": "5 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "passed": true,
+        "detail": "5 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "passed": true,
+        "detail": "5 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
+        "passed": true,
+        "detail": "a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
+        "passed": true,
+        "detail": "BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 27 playlists"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "passed": true,
+        "detail": "00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "passed": true,
+        "detail": "00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "passed": true,
+        "detail": "00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "passed": true,
+        "detail": "00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'The Polar Express (2004)', from TMDB's 'The Polar Express'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "passed": true,
+        "detail": "The Polar Express (2004).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "passed": true,
+        "detail": "Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "passed": true,
+        "detail": "Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "passed": true,
+        "detail": "Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw",
+        "passed": true,
+        "detail": ".ignore written before anything moves in"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "The Polar Express (2004) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "The Polar Express",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "The Polar Express",
+              "DATE_RELEASED": "2004-11-10",
+              "IMDB": "tt0338348",
+              "TMDB": "movie/5255"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "LOGICAL_VOLUME_ID_playlist_00019",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Polar Express",
+              "IMDB": "tt0338348",
+              "TMDB": "movie/5255"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "LOGICAL_VOLUME_ID_playlist_00019"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "LOGICAL_VOLUME_ID_playlist_00026",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Polar Express",
+              "IMDB": "tt0338348",
+              "TMDB": "movie/5255"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "LOGICAL_VOLUME_ID_playlist_00026"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "LOGICAL_VOLUME_ID_playlist_00027",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Polar Express",
+              "IMDB": "tt0338348",
+              "TMDB": "movie/5255"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "LOGICAL_VOLUME_ID_playlist_00027"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}",
+        "reason": "The Polar Express's folder, TMDB 5255"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/Other",
+        "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw",
+        "reason": "raw copies, one folder for each disc"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.ignore",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.nomedia",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}",
+        "reason": "disc LOGICAL_VOLUME_ID, TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv",
+        "reason": "the feature: 99.9 min against TMDB's 100 min"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv",
+        "reason": "an extra, 7.1 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv",
+        "reason": "an extra, 13.5 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv",
+        "reason": "an extra, 8.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/BDMV",
+        "reason": "the disc's backup"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/CERTIFICATE",
+        "reason": "the disc's backup: its certificates"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV",
+        "target": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/MAKEMKV",
+        "reason": "the disc's backup: what MakeMKV moved aside to decrypt it"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 5255,
+          "imdb_id": "tt0338348"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 5255,
+          "kind": "disc"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "25-178850716455",
+            "manifest_sha256": "a50f73a925224a6499b62072f7518e6618652bab537d97b56df05809b8b0fdf6"
+          },
+          "films": [
+            {
+              "tmdb_id": 5255,
+              "imdb_id": "tt0338348"
+            }
+          ],
+          "disc": {
+            "type": "bluray",
+            "label": "LOGICAL_VOLUME_ID",
+            "crc64": null,
+            "thediscdb_content_hash": "99A2FE4CD098CF02A7368BB007F882B1"
+          },
+          "raw": {
+            "form": "bluray-backup",
+            "check": {
+              "sizes": "passed",
+              "hashes": "not_run"
+            },
+            "problems": []
+          },
+          "titles": [
+            {
+              "playlist": "00000.mpls",
+              "transcode": {
+                "path": "../../The Polar Express (2004).mkv"
+              },
+              "reason": null
+            },
+            {
+              "playlist": "00019.mpls",
+              "transcode": {
+                "path": "../../Other/LOGICAL_VOLUME_ID_playlist_00019.mkv"
+              },
+              "reason": null
+            },
+            {
+              "playlist": "00026.mpls",
+              "transcode": {
+                "path": "../../Other/LOGICAL_VOLUME_ID_playlist_00026.mkv"
+              },
+              "reason": null
+            },
+            {
+              "playlist": "00027.mpls",
+              "transcode": {
+                "path": "../../Other/LOGICAL_VOLUME_ID_playlist_00027.mkv"
+              },
+              "reason": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/arm-job.json",
+        "reason": "the raw copy's record from before the manifest held it, which disc.json supersedes"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
+        "reason": "the job's raw folder, emptied"
+      }
+    ],
+    "basis": {
+      "manifest_sha256": "a50f73a925224a6499b62072f7518e6618652bab537d97b56df05809b8b0fdf6",
+      "paths": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T17:41:02.205950Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T11:59:14.704499Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+          "present": true,
+          "size": 1349025833,
+          "mtime": "2026-09-04T11:39:36.715077Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+          "present": true,
+          "size": 51997225,
+          "mtime": "2026-09-04T11:43:48.679044Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+          "present": true,
+          "size": 117714868,
+          "mtime": "2026-09-04T11:53:04.167289Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+          "present": true,
+          "size": 61404235,
+          "mtime": "2026-09-04T11:59:14.704950Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
+          "present": true,
+          "size": null,
+          "mtime": "2026-10-28T23:23:15.935763Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.296928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.202928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:20.700932Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/AUXDATA",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.232928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:18.131931Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BDJO",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.214928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:09.295928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/JAR",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.209928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.229928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.735928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:48:17.027039Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/BDJO",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.197928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:18.967932Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:18.565931Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/DL",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.229928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/ES",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.226928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/META/TN",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.222928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/CERTIFICATE/BACKUP",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:08.202928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:09.460928Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T08:03:33.810371Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE",
+          "present": true,
+          "size": null,
+          "mtime": "2026-09-04T07:43:19.102931Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/arm-job.json",
+          "present": true,
+          "size": 499,
+          "mtime": "2026-10-28T23:23:15.935369Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/MovieObject.bdmv",
+          "present": true,
+          "size": 58818,
+          "mtime": "2026-09-04T07:43:08.305498Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/index.bdmv",
+          "present": true,
+          "size": 432,
+          "mtime": "2026-09-04T07:43:08.295406Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/MovieObject.bdmv",
+          "present": true,
+          "size": 58818,
+          "mtime": "2026-09-04T07:43:18.137586Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/index.bdmv",
+          "present": true,
+          "size": 432,
+          "mtime": "2026-09-04T07:43:18.128007Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00000.clpi",
+          "present": true,
+          "size": 53052,
+          "mtime": "2026-09-04T07:43:18.587032Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00001.clpi",
+          "present": true,
+          "size": 292,
+          "mtime": "2026-09-04T07:43:18.600657Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00002.clpi",
+          "present": true,
+          "size": 444,
+          "mtime": "2026-09-04T07:43:18.637650Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00003.clpi",
+          "present": true,
+          "size": 632,
+          "mtime": "2026-09-04T07:43:18.671113Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00004.clpi",
+          "present": true,
+          "size": 2840,
+          "mtime": "2026-09-04T07:43:18.685643Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00005.clpi",
+          "present": true,
+          "size": 1660,
+          "mtime": "2026-09-04T07:43:18.702121Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00007.clpi",
+          "present": true,
+          "size": 1776,
+          "mtime": "2026-09-04T07:43:18.721286Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00008.clpi",
+          "present": true,
+          "size": 1624,
+          "mtime": "2026-09-04T07:43:18.739712Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00009.clpi",
+          "present": true,
+          "size": 1812,
+          "mtime": "2026-09-04T07:43:18.758362Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00010.clpi",
+          "present": true,
+          "size": 1440,
+          "mtime": "2026-09-04T07:43:18.775178Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00011.clpi",
+          "present": true,
+          "size": 2160,
+          "mtime": "2026-09-04T07:43:18.783138Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00012.clpi",
+          "present": true,
+          "size": 3600,
+          "mtime": "2026-09-04T07:43:18.795258Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00013.clpi",
+          "present": true,
+          "size": 2984,
+          "mtime": "2026-09-04T07:43:18.813716Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00015.clpi",
+          "present": true,
+          "size": 1036,
+          "mtime": "2026-09-04T07:43:18.819974Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00016.clpi",
+          "present": true,
+          "size": 1696,
+          "mtime": "2026-09-04T07:43:18.833802Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00017.clpi",
+          "present": true,
+          "size": 2108,
+          "mtime": "2026-09-04T07:43:18.845664Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00018.clpi",
+          "present": true,
+          "size": 1264,
+          "mtime": "2026-09-04T07:43:18.863961Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00019.clpi",
+          "present": true,
+          "size": 1248,
+          "mtime": "2026-09-04T07:43:18.880643Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00020.clpi",
+          "present": true,
+          "size": 4504,
+          "mtime": "2026-09-04T07:43:18.894053Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00021.clpi",
+          "present": true,
+          "size": 3072,
+          "mtime": "2026-09-04T07:43:18.899385Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00022.clpi",
+          "present": true,
+          "size": 2008,
+          "mtime": "2026-09-04T07:43:18.914171Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00023.clpi",
+          "present": true,
+          "size": 1036,
+          "mtime": "2026-09-04T07:43:18.930247Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00024.clpi",
+          "present": true,
+          "size": 748,
+          "mtime": "2026-09-04T07:43:18.944250Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00025.clpi",
+          "present": true,
+          "size": 460,
+          "mtime": "2026-09-04T07:43:18.949609Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00026.clpi",
+          "present": true,
+          "size": 428,
+          "mtime": "2026-09-04T07:43:18.964379Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00027.clpi",
+          "present": true,
+          "size": 292,
+          "mtime": "2026-09-04T07:43:18.655414Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/CLIPINF/00028.clpi",
+          "present": true,
+          "size": 376,
+          "mtime": "2026-09-04T07:43:18.980352Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00000.mpls",
+          "present": true,
+          "size": 626,
+          "mtime": "2026-09-04T07:43:18.155662Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00001.mpls",
+          "present": true,
+          "size": 290,
+          "mtime": "2026-09-04T07:43:18.192099Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00002.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.222351Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00003.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.235075Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00004.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.249126Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00006.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.261921Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00007.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.276108Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00008.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.289643Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00009.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.306222Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00010.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.321764Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00011.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.339448Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00012.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.354787Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00014.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.369598Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00015.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.381918Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00016.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.396579Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00017.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.409639Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00018.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.426726Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00019.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.436732Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00020.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.454419Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00021.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.461422Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00022.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.476886Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00023.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:18.502312Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00024.mpls",
+          "present": true,
+          "size": 184,
+          "mtime": "2026-09-04T07:43:18.517069Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00025.mpls",
+          "present": true,
+          "size": 168,
+          "mtime": "2026-09-04T07:43:18.523912Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00026.mpls",
+          "present": true,
+          "size": 1048,
+          "mtime": "2026-09-04T07:43:18.563229Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00027.mpls",
+          "present": true,
+          "size": 888,
+          "mtime": "2026-09-04T07:43:18.580533Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/BACKUP/PLAYLIST/00028.mpls",
+          "present": true,
+          "size": 168,
+          "mtime": "2026-09-04T07:43:18.540247Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00000.clpi",
+          "present": true,
+          "size": 53052,
+          "mtime": "2026-09-04T07:43:08.766416Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00001.clpi",
+          "present": true,
+          "size": 292,
+          "mtime": "2026-09-04T07:43:08.780580Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00002.clpi",
+          "present": true,
+          "size": 444,
+          "mtime": "2026-09-04T07:43:08.798052Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00003.clpi",
+          "present": true,
+          "size": 632,
+          "mtime": "2026-09-04T07:43:08.817830Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00004.clpi",
+          "present": true,
+          "size": 2840,
+          "mtime": "2026-09-04T07:43:08.829609Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00005.clpi",
+          "present": true,
+          "size": 1660,
+          "mtime": "2026-09-04T07:43:08.843112Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00007.clpi",
+          "present": true,
+          "size": 1776,
+          "mtime": "2026-09-04T07:43:08.859778Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00008.clpi",
+          "present": true,
+          "size": 1624,
+          "mtime": "2026-09-04T07:43:08.876033Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00009.clpi",
+          "present": true,
+          "size": 1812,
+          "mtime": "2026-09-04T07:43:08.891039Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00010.clpi",
+          "present": true,
+          "size": 1440,
+          "mtime": "2026-09-04T07:43:08.909471Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00011.clpi",
+          "present": true,
+          "size": 2160,
+          "mtime": "2026-09-04T07:43:08.923555Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00012.clpi",
+          "present": true,
+          "size": 3600,
+          "mtime": "2026-09-04T07:43:08.952177Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00013.clpi",
+          "present": true,
+          "size": 2984,
+          "mtime": "2026-09-04T07:43:08.973957Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00015.clpi",
+          "present": true,
+          "size": 1036,
+          "mtime": "2026-09-04T07:43:09.028905Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00016.clpi",
+          "present": true,
+          "size": 1696,
+          "mtime": "2026-09-04T07:43:09.061000Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00017.clpi",
+          "present": true,
+          "size": 2108,
+          "mtime": "2026-09-04T07:43:09.089869Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00018.clpi",
+          "present": true,
+          "size": 1264,
+          "mtime": "2026-09-04T07:43:09.110711Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00019.clpi",
+          "present": true,
+          "size": 1248,
+          "mtime": "2026-09-04T07:43:09.125340Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00020.clpi",
+          "present": true,
+          "size": 4504,
+          "mtime": "2026-09-04T07:43:09.135388Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00021.clpi",
+          "present": true,
+          "size": 3072,
+          "mtime": "2026-09-04T07:43:09.175666Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00022.clpi",
+          "present": true,
+          "size": 2008,
+          "mtime": "2026-09-04T07:43:09.212565Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00023.clpi",
+          "present": true,
+          "size": 1036,
+          "mtime": "2026-09-04T07:43:09.250509Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00024.clpi",
+          "present": true,
+          "size": 748,
+          "mtime": "2026-09-04T07:43:09.256615Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00025.clpi",
+          "present": true,
+          "size": 460,
+          "mtime": "2026-09-04T07:43:09.270593Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00026.clpi",
+          "present": true,
+          "size": 428,
+          "mtime": "2026-09-04T07:43:09.293944Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00027.clpi",
+          "present": true,
+          "size": 292,
+          "mtime": "2026-09-04T07:43:08.813140Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/CLIPINF/00028.clpi",
+          "present": true,
+          "size": 376,
+          "mtime": "2026-09-04T07:43:09.306048Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00000.mpls",
+          "present": true,
+          "size": 626,
+          "mtime": "2026-09-04T07:43:08.348814Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00001.mpls",
+          "present": true,
+          "size": 290,
+          "mtime": "2026-09-04T07:43:08.356528Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00002.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.368951Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00003.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.376910Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00004.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.394287Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00006.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.409580Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00007.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.421608Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00008.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.436953Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00009.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.454413Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00010.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.469924Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00011.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.484524Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00012.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.497715Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00014.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.514678Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00015.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.543498Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00016.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.568567Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00017.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.583414Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00018.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.602294Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00019.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.608469Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00020.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.619933Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00021.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.634020Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00022.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.650104Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00023.mpls",
+          "present": true,
+          "size": 248,
+          "mtime": "2026-09-04T07:43:08.666727Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00024.mpls",
+          "present": true,
+          "size": 184,
+          "mtime": "2026-09-04T07:43:08.682678Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00025.mpls",
+          "present": true,
+          "size": 168,
+          "mtime": "2026-09-04T07:43:08.699025Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00026.mpls",
+          "present": true,
+          "size": 1048,
+          "mtime": "2026-09-04T07:43:08.731911Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00027.mpls",
+          "present": true,
+          "size": 888,
+          "mtime": "2026-09-04T07:43:08.749327Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/PLAYLIST/00028.mpls",
+          "present": true,
+          "size": 168,
+          "mtime": "2026-09-04T07:43:08.715449Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00000.m2ts",
+          "present": true,
+          "size": 11397666816,
+          "mtime": "2026-09-04T08:03:34.787783Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00001.m2ts",
+          "present": true,
+          "size": 9904128,
+          "mtime": "2026-09-04T07:43:20.695442Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00002.m2ts",
+          "present": true,
+          "size": 190464,
+          "mtime": "2026-09-04T07:43:21.547078Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00003.m2ts",
+          "present": true,
+          "size": 15624192,
+          "mtime": "2026-09-04T07:43:23.330818Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00004.m2ts",
+          "present": true,
+          "size": 238503936,
+          "mtime": "2026-09-04T07:43:47.941630Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00005.m2ts",
+          "present": true,
+          "size": 118996992,
+          "mtime": "2026-09-04T07:44:50.243624Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00007.m2ts",
+          "present": true,
+          "size": 86040576,
+          "mtime": "2026-09-04T07:44:38.084042Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00008.m2ts",
+          "present": true,
+          "size": 76597248,
+          "mtime": "2026-09-04T07:44:29.252522Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00009.m2ts",
+          "present": true,
+          "size": 89653248,
+          "mtime": "2026-09-04T07:44:21.412961Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00010.m2ts",
+          "present": true,
+          "size": 64641024,
+          "mtime": "2026-09-04T07:44:12.197135Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00011.m2ts",
+          "present": true,
+          "size": 169900032,
+          "mtime": "2026-09-04T07:44:05.317345Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00012.m2ts",
+          "present": true,
+          "size": 311574528,
+          "mtime": "2026-09-04T07:45:22.210358Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00013.m2ts",
+          "present": true,
+          "size": 249735168,
+          "mtime": "2026-09-04T07:45:47.425386Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00015.m2ts",
+          "present": true,
+          "size": 57348096,
+          "mtime": "2026-09-04T07:46:39.235050Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00016.m2ts",
+          "present": true,
+          "size": 122621952,
+          "mtime": "2026-09-04T07:46:32.895798Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00017.m2ts",
+          "present": true,
+          "size": 162969600,
+          "mtime": "2026-09-04T07:46:20.384379Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00018.m2ts",
+          "present": true,
+          "size": 79312896,
+          "mtime": "2026-09-04T07:46:03.940806Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00019.m2ts",
+          "present": true,
+          "size": 79343616,
+          "mtime": "2026-09-04T07:45:55.489166Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00020.m2ts",
+          "present": true,
+          "size": 401215488,
+          "mtime": "2026-09-04T07:48:17.535886Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00021.m2ts",
+          "present": true,
+          "size": 259608576,
+          "mtime": "2026-09-04T07:47:06.206539Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00022.m2ts",
+          "present": true,
+          "size": 150798336,
+          "mtime": "2026-09-04T07:47:21.853920Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00023.m2ts",
+          "present": true,
+          "size": 59283456,
+          "mtime": "2026-09-04T07:47:28.509527Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00024.m2ts",
+          "present": true,
+          "size": 30504960,
+          "mtime": "2026-09-04T07:47:31.168474Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00025.m2ts",
+          "present": true,
+          "size": 10752000,
+          "mtime": "2026-09-04T07:47:32.514376Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00026.m2ts",
+          "present": true,
+          "size": 6844416,
+          "mtime": "2026-09-04T07:47:33.489488Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00027.m2ts",
+          "present": true,
+          "size": 3237888,
+          "mtime": "2026-09-04T07:43:21.381420Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/BDMV/STREAM/00028.m2ts",
+          "present": true,
+          "size": 1873920,
+          "mtime": "2026-09-04T07:47:33.799929Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/discattd.dat",
+          "present": true,
+          "size": 270,
+          "mtime": "2026-09-04T07:43:09.254825Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/CPSUnit00001.cci",
+          "present": true,
+          "size": 2048,
+          "mtime": "2026-09-04T07:43:09.456657Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/Content000.cer",
+          "present": true,
+          "size": 336,
+          "mtime": "2026-09-04T07:43:09.413661Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/ContentHash000.tbl",
+          "present": true,
+          "size": 580232,
+          "mtime": "2026-09-04T07:43:09.441745Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/ContentRevocation.lst",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:09.367709Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/MKB_RO.inf",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:09.325356Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/MKB_RW.inf",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:09.342667Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/Unit_Key_RO.inf",
+          "present": true,
+          "size": 65536,
+          "mtime": "2026-09-04T07:43:09.390734Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/mcmf.xml",
+          "present": true,
+          "size": 4923,
+          "mtime": "2026-09-04T07:43:09.472748Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/CPSUnit00001.cci",
+          "present": true,
+          "size": 2048,
+          "mtime": "2026-09-04T07:43:19.099648Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/Content000.cer",
+          "present": true,
+          "size": 336,
+          "mtime": "2026-09-04T07:43:19.069562Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/ContentHash000.tbl",
+          "present": true,
+          "size": 580232,
+          "mtime": "2026-09-04T07:43:19.082560Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/ContentRevocation.lst",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:19.036961Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/MKB_RO.inf",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:18.999769Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/MKB_RW.inf",
+          "present": true,
+          "size": 1048576,
+          "mtime": "2026-09-04T07:43:19.011201Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/Unit_Key_RO.inf",
+          "present": true,
+          "size": 65536,
+          "mtime": "2026-09-04T07:43:19.056181Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/AACS/DUPLICATE/mcmf.xml",
+          "present": true,
+          "size": 4923,
+          "mtime": "2026-09-04T07:43:19.115022Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00000.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T08:03:34.819722Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00001.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:43:21.734442Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00002.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:43:22.566398Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00003.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:43:24.358355Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00004.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:43:47.941946Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00005.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:50.243222Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00007.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:38.083646Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00008.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:29.252098Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00009.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:21.412506Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00010.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:12.196632Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00011.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:44:05.316901Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00012.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:45:22.209971Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00013.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:45:47.425002Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00015.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:46:39.231045Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00016.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:46:32.895338Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00017.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:46:20.383833Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00018.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:46:03.940411Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00019.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:45:55.488732Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00020.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:48:17.536232Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00021.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:06.206055Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00022.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:21.853491Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00023.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:28.513385Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00024.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:32.189676Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00025.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:33.537707Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00026.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:34.493784Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00027.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:43:22.406852Z"
+        },
+        {
+          "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch/MAKEMKV/CMAP/00028.cmap",
+          "present": true,
+          "size": 16,
+          "mtime": "2026-09-04T07:47:34.813852Z"
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/Other",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.ignore",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.nomedia",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/BDMV",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/CERTIFICATE",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/MAKEMKV",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/movie.nfo",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/poster.jpg",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/fanart.jpg",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/clearlogo.png",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/clearart.png",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/landscape.jpg",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/disc.png",
+          "present": false,
+          "size": null,
+          "mtime": null
+        },
+        {
+          "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/disc.json",
+          "present": false,
+          "size": null,
+          "mtime": null
+        }
+      ],
+      "library": {
+        "films": [
+          {
+            "name": "The Polar Express (2004)",
+            "tmdb_id": 5255,
+            "folders": []
+          }
+        ]
+      }
+    }
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/5255/credits": {
+        "cast": [
+          {
+            "name": "Tom Hanks",
+            "character": "Hero Boy (Adult)/ Father / Conductor / Hobo / Scrooge / Santa Claus",
+            "order": 0
+          },
+          {
+            "name": "Leslie Zemeckis",
+            "character": "Sister Sarah / Mother",
+            "order": 1
+          },
+          {
+            "name": "Eddie Deezen",
+            "character": "Know-It-All",
+            "order": 2
+          },
+          {
+            "name": "Nona Gaye",
+            "character": "Hero Girl (voice)",
+            "order": 3
+          },
+          {
+            "name": "Peter Scolari",
+            "character": "Billy / Lonely Boy",
+            "order": 4
+          },
+          {
+            "name": "Michael Jeter",
+            "character": "Smokey / Steamer",
+            "order": 5
+          },
+          {
+            "name": "Josh Hutcherson",
+            "character": "Hero Boy (motion capture)",
+            "order": 6
+          },
+          {
+            "name": "Daryl Sabara",
+            "character": "Hero Boy (voice)",
+            "order": 7
+          },
+          {
+            "name": "Jimmy Bennett",
+            "character": "Lonely Boy (voice)",
+            "order": 8
+          },
+          {
+            "name": "Tinashe",
+            "character": "Hero Girl (motion capture)",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "William Broyles Jr.",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Robert Zemeckis",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Robert Zemeckis",
+            "job": "Director"
+          }
+        ]
+      },
+      "movie/5255/images": {
+        "posters": [
+          {
+            "file_path": "/eOoCzH0MqeGr2taUZO4SwG416PF.jpg",
+            "iso_639_1": "en",
+            "vote_average": 6.722,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/mdkTuVfBe9elq1Ph4Sq5738Xe8t.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/jkUi1nR1vpZYKrqKM8eQSVTvxnZ.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/vYTNA92cBLM7anD3yCwvVo9fQbA.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/kiOxisIqNU7tXD8VplFs1uIXlVa.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/axwMKhHq4bA5jP1KSxOAyfrOsGC.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/e2UJ2Y67txlNVGSRU04emZ3GDQw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/obpSkZAKBix1eQZJ3NgSRQ7cGWF.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/78XInx7xvqYgOAgzYpVFgjJpwct.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/hc2NFfInDrOiIgIy8TTjEZTvSkz.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.066,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/vDpziGHmmGZ6Z3OM26751b4y0x6.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/zCuq1sy3xwbJJytFttp2qItqdc8.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/aqXjb6Cp9XHFUBM9bQv3hDw036I.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/dW76AV4zK9BGRKciG3Wcz4SkwKT.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/rypqYpTGlBRxdiXisAHny3zBnpF.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/oAQmfmQVmdRlB484i9aHfRbDFco.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/rq5MIYCPxTSVVvaeEr82c2cEmkY.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/gztgH72X6RacU36JIxwIXrylRuI.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/kmiCGDk5U1xn7lPhvy1wJhA38nc.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/pk4B042p6dZLLo1dWZ16LrKDHfx.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/oBMTHelp06XRv4YS1ENxjAXiteq.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jSgTktboqOnEvJSw6syt7mp5i3g.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/oCDCVnR9EK3xvLU2Kfg8vPI3PvV.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/hdU7nKn7Y1o1jc9mnAGSS9lToCF.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/j5UQyIM9n5zKLf1qLFlberlKWMu.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ePym66gheQVPu2DKgHEGHDaiGSt.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1TTPuWHZSgZDYQELaS6mVJpu1mo.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6f0xB71ZRxJkBkTXC6QZd6A3kEQ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lGi90BBFvy8sOIVtL3b26HqUQyC.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mpLxIxxgFUDbWCXQls3dFl2OAr3.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/uEz42t61xa3BjEawjZgC3UDqyKI.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/rSsuzUXSC5UGhwfPcCxF1aKFdbU.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ArvN0uCk1dWw8UCAjTXlXGmFaXh.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/s8oPgLLD0oXntFsNU0NFzvwHpfv.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fXxHzkTVMjIXEK34jN2vZ4yIoeM.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/zjlthiCHnMQ8pHIXND3EyizBQAl.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/5zpqvjN3hmqNDxwqXxqmNJmKtlN.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/uoHh4Z6fXfxhdq7Gy9UOqeUHHMw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/v9LgRgHYeYkt2OGAdWE5l7JtVfA.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/5M9fKb0XxCRcZKv6iz7jVh6VfxV.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/bBiTBDU35E3I36kkNgakclCzH3Q.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/n0welLESKRvC1lM4eusfBh3f37X.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/oc2WjLmbhqbeFdeN5KWs6Zrtjdq.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/sl68qJ3pcvQinbzQk9Xojw0MLxs.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/y8Mabq84N0d5fm83CWb9Zkltkwr.jpg",
+            "iso_639_1": null,
+            "vote_average": 7.19,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/xxH7s4o2ED9qrGxADOp627Txq7o.jpg",
+            "iso_639_1": null,
+            "vote_average": 6.722,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/jtOvTVlkF8TlaOq94oNXRc9u2yp.jpg",
+            "iso_639_1": null,
+            "vote_average": 6.722,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/j5bNVfWgbbb36cUSVqSwcbIspOh.jpg",
+            "iso_639_1": null,
+            "vote_average": 5.25,
+            "vote_count": 10
+          },
+          {
+            "file_path": "/vQuIi5iOCN3V6yg7nbP5HUiVnpK.jpg",
+            "iso_639_1": null,
+            "vote_average": 4.458,
+            "vote_count": 12
+          },
+          {
+            "file_path": "/QKOADxDmh479WYtrsaVh0RA5sH.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/3BpmyAy5NQvyRZf8wmBEoh8nVHL.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/2cNR255uL2BL1SU6ji6RoqjWRdN.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/mSsylueVXevWZqjyAUDIjq5JS5r.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/qjuaKGmq5GP05TeD810lpsfgjag.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/1HkBk3BorM0rZZHlnyfOBmUJlrf.jpg",
+            "iso_639_1": null,
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/vNudkyRBJ1OOcvHh9RdVXkF62LJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/6u71j4pMV1e1ni6GOcNZk4y31le.jpg",
+            "iso_639_1": null,
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/eMshjnjEq8gha5a7JalUDFAJS90.jpg",
+            "iso_639_1": null,
+            "vote_average": 2.066,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/q0VkqNrDhqPWUUGpOCPNMiV0oAA.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/b90q7fVfkBgztqcQhlZpyKYzjq.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/edcDjrLNRkEDpQAgyp9rISkYRyN.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6UKL26TJn2dvj0HDCoRYqAqzbyc.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/hd64MBQ3AFRwCmdGBAzJoqFqhH7.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kOaiPd8YZUbOx9i2CVDBO1xDdCs.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/v5W6zo748hbixGE85DcmeI7EF2L.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lHAwTKC9oF6vljfFjb5cMnCBJYr.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/y8P8k7OwtehtCUdr7S9M1X1tgVU.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wanETvlkkbcIF9mMvkfOlJn9yCk.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gsU4q4eLWh9Zj1QTzk2HocAIPU9.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jPduSD4WN0wSsCTKjXEeBW8ImHr.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/vroWaqcFWqlaxBJDYCITBycinbU.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/88z8FUm9P6mI9N8PwI7cjipwDFw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fErD0fdPLta2xU8bhRmwASIFsTJ.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/cjCy97Td8JY5uZ8jL7s50MMnTjr.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/u5dyAwzvsXrae3Uy7eD8Vhriyhu.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/f8qwDuYaFHmGA4OQg5rI6gsQe7P.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jqf9dHP3yaxpbiCBMRZnQBOfz7V.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/95fLAd0QBs1OUliGO8yDLDzsdZS.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/r9yMvVwnrQOfJEDcl7bQNrZssl9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/AekkRtRKNLvlIjuG93mEPS5usZq.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/uWiXsu6mR3tnE8OkibVotjj9EHM.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kszpRnUZFfgiCu1KLIj1KFjE376.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/xheB6lp3mTr3HbYHT2gdV5DZ5pq.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wdMxhn6LZUnYdZLDwkOwMv6ER5q.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8DGX24bJH0WIvlkqAMJdDV4ortM.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2lc1nKxmQLFbzp8OLDqng1Adpgj.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/dF5Sncb0gA51BK3HbUUXtnWMyjs.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8wtFMShivMlT4brO5LQRxeARfod.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gXxTIeKfO4uqsVCh9BBmEtQ3ZuF.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/yApcXJIP8a7e8dmIJLbA18sQRjR.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/eB0AuPFHehmusGZgjgmBSaTxXm6.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7RQAy37AQjXcfzf3Dk7MRh8VNkZ.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mxO5X35F43Np2nkqiRbl7pAggc.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fIUjxNsK7tMkvYBTGOPfUguPZfx.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1iA5kCro54KURr7LCjWYvFvchS8.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/cB5Fri0wVkOqUH8QB9i1a8bNM91.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8LkKrwBjs6MIcc2gfw8ZfMvp4Ww.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/bRwL50GcGVhEQ7EAOgdlfuOAemq.png",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/vkrAcBBvBjyvwYkvv8d1tIjAwNL.png",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/1JC5wcHrwhUBboIMLehI64mzpZZ.png",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/1KEmUPRO6ob26WTYqYFnM075LiD.png",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/x3mnazEeVhG9S7DvmiD2bKxXUX0.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kYZ609YHW8fZ8YbM4SFQIdzQExk.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/zfac4MGn6rjhRJZTPJsEYDv9Vi7.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gB0nHZwQ8rMeoJGa15FQIqgAbf1.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6yKivAgMYlqRhuBfmw3z99PPhlO.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/o5i2gNnW2Wj1sS8aDDiX4aQHytG.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/yKVfwwyxJZxlwLvRMRvLi48wFkM.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/5255": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bccacae2c.jpg",
+            "lang": "en",
+            "likes": "12"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bccacaad7.jpg",
+            "lang": "00",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-585bbfc0a797b.jpg",
+            "lang": "00",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bccaca357.jpg",
+            "lang": "00",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bccacb15e.jpg",
+            "lang": "00",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-585bbfdc3f5fd.jpg",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-585c4f18373df.jpg",
+            "lang": "pl",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-56f053e213b08.jpg",
+            "lang": "de",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-59c54ff2c5029.jpg",
+            "lang": "pt",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-61f6e98e31d8f.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-61f6e99e16b20.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-61f6e9b05137f.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-675c9457346a3.jpg",
+            "lang": "cz",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-675c94593bcbd.jpg",
+            "lang": "cz",
+            "likes": "0"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-515190b82e69c.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bdfcdecef.jpg",
+            "lang": "",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5223bdfcdf3a2.jpg",
+            "lang": "",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-515191da211d7.jpg",
+            "lang": "",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-61f6e9bf6c93b.jpg",
+            "lang": "",
+            "likes": "3"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d363f41cd31.png",
+            "lang": "en",
+            "likes": "11"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-566c8497c3fa9.png",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-585c4a2d3c579.png",
+            "lang": "pl",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5b7888815b818.png",
+            "lang": "es",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d364078cf6c.png",
+            "lang": "de",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5e721d82e4a3c.png",
+            "lang": "fr",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-6589ec71eae6b.png",
+            "lang": "en",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-6759ee60cc38b.png",
+            "lang": "cz",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-6957acf9ed3db.png",
+            "lang": "es",
+            "likes": "0"
+          }
+        ],
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d3656b59301.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d3657b7afad.png",
+            "lang": "de",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-59c550086271c.png",
+            "lang": "it",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-675c93d7502a3.png",
+            "lang": "cz",
+            "likes": "0"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d365bb8ad1d.jpg",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-50d365ad4a45b.jpg",
+            "lang": "de",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5dd551ae19e78.jpg",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5d13e05558612.JPG",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5d923c49562d0.jpg",
+            "lang": "pt",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-61f6e9d8dd1fc.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5fb396b252ccd.jpg",
+            "lang": "en",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-675c93998a0db.jpg",
+            "lang": "cz",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-6957ad126732e.jpg",
+            "lang": "es",
+            "likes": "0"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-516b5744960f0.png",
+            "lang": "en",
+            "likes": "11"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-5141b5d7cb29d.png",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-59c5501dcf54c.png",
+            "lang": "pt",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-675c9385a7e0a.png",
+            "lang": "cz",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-polar-express-6931d4c33ef9e.png",
+            "lang": "en",
+            "likes": "0"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -143,18 +143,6 @@ def disc_json(made: Plan) -> dict:
     return content
 
 
-@pytest.mark.parametrize("name", [GREAT_RACE, DOWNTON, POLAR])
-def test_each_plan_is_byte_for_byte_the_one_recorded(name):
-    """The whole plan, as JSON and as a person reads it. A change to either
-    is a change to what is filed, made by re-recording the fixture in the
-    change that means it."""
-    made = planned(cases.load(name))
-    folder = cases.FIXTURES / name
-    as_json = json.dumps(made.to_json(), indent=2, ensure_ascii=False) + "\n"
-    assert as_json == (folder / "plan.json").read_text()
-    assert render(made) + "\n" == (folder / "plan.txt").read_text()
-
-
 def test_downtons_checks_are_printed_by_path_the_feature_before_its_extras():
     """`extra` is made for extras alone, and comes before `labels` in
     `Rule`: counted, it would put every extra before the feature."""

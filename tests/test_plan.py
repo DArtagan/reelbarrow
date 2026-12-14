@@ -7,7 +7,6 @@ Cases are loaded by `cases.load`; each is named for what it holds:
   MKV written while the job ran
 """
 
-import json
 import re
 from datetime import UTC, datetime
 from typing import Literal
@@ -377,18 +376,6 @@ def test_the_rendered_plan_names_its_gate_and_every_path(case):
     text = render(planned(case))
     assert text.startswith("arm 34-178993082181: automatic")
     assert f"{DISC}/disc.json" in text
-
-
-def test_job_34s_plan_is_byte_for_byte_the_one_recorded(case):
-    """The whole plan, as JSON and as a person reads it, against what the
-    planner made before it was split into its stages. A change to either is
-    a change to what is filed, and is made by re-recording the fixture in
-    the change that means it."""
-    made = planned(case)
-    folder = cases.FIXTURES / FILM_ONLY
-    as_json = json.dumps(made.to_json(), indent=2, ensure_ascii=False) + "\n"
-    assert as_json == (folder / "plan.json").read_text()
-    assert render(made) + "\n" == (folder / "plan.txt").read_text()
 
 
 # Each rule below, broken on its own, sends the whole plan to review.

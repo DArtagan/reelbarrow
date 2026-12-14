@@ -162,14 +162,7 @@ def test_a_rule_and_a_path_are_made_once_in_a_plan(case):
         assemble(case.manifest, twice, operations=[], basis=basis)
 
 
-@pytest.mark.parametrize(
-    "name",
-    sorted(
-        folder.name
-        for folder in cases.FIXTURES.iterdir()
-        if (folder / "analysis.json").is_file()
-    ),
-)
+@pytest.mark.parametrize("name", cases.names())
 def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
     """Each case's own plan, as its tests plan it, is made at all: `assemble`
     refuses one that repeats a rule and path."""

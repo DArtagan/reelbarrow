@@ -929,6 +929,37 @@ and its plans and fixtures regenerated from there.
    `--json`, `--baseline`, and `--export`. The fixtures converted and run
    through it.
 5. **The practices.** `scripts/replay-baseline` and `docs/replay.md`.
+
+   4 and 5 are built together on the `replay` branch, in one pull request
+   (Will, 2026-12-14). `docs/replay.md` now holds *Replay* and *Practices*
+   above. Decided while building, for Will to confirm in review:
+
+   - **A fixture keeps its `sidecar_replies`.** `--export` drops `result`,
+     `started`, `finished`, and `steps`, as specified, and keeps what the
+     sidecars asked, so the executor's tests can still carry a fixture's
+     plan out from the one file. `Case` allows `sidecar_replies` without
+     the rest of an outcome, and a case carried out must still have them.
+   - **Every fixture is `reelbarrow.json` and `plan.txt`**, and the old
+     `analysis.json`, `tmdb.json`, `fanart.json`, `thediscdb.json`,
+     `plan.json`, and the fixture's own `manifest.json` go. Two fixtures
+     read their manifest from `tests/fixtures/manifests/`. Their cases now
+     hold a copy, and the exporter's copy stays for its tests. The four
+     failed-job fixtures had no `plan.txt`; each gains one.
+   - **A fixture's case is planned at `cases.PLANNED`**, 2026-11-10, by
+     the version installed when it was exported (0.9.0), and its name has
+     no hash: replay computes it once, for matching a baseline.
+   - **The report of the 5-minute experiment** differs from *The report*'s
+     example in two places, both from today's plan. The operations are
+     counted in a fixed order (edits, renames, make folders, writes,
+     deletes). And an `extra` check at 5 minutes reads "shorter than a
+     film's 5 min" where it passes, so title_78's group changes too.
+   - **`scripts/replay-baseline` compares `uv export`** of the commit's
+     lock with the checkout's, runtime dependencies only. It refuses a
+     commit that has no `reelbarrow/replay.py`. It writes the baseline's
+     `version` and `commit` as the commit's, since a zipapp has no checkout
+     to read and its installed version is the checkout's. It writes
+     `replays/<corpus>/` beside the corpus, which is
+     `captures/replays/<corpus>/` for a corpus in `captures/`.
 6. **The pre-filing corpus**, captured in the pod (below), and the design's
    experiments table given its entry.
 

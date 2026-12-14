@@ -23,7 +23,7 @@ import cases
 import httpx
 import pytest
 
-from reelbarrow import fanart
+from reelbarrow import fanart, replay
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.executor import (
     CASE_SCHEMA_FILE,
@@ -348,9 +348,8 @@ def test_the_case_says_what_was_filed_from_what(root, case):
 
 
 def test_the_case_is_a_regression_fixture(root, case, tmp_path):
-    """Everything the plan was made from, as it was: written out as a
-    fixture's files, it loads and plans again to the plan that was carried
-    out."""
+    """Everything the plan was made from, as it was: exported as a
+    fixture, it loads and plans again to the plan that was carried out."""
     run = executor(root, case, dry_run=False)
     made = run.plan()
     run.carry_out(made)
@@ -365,14 +364,10 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
     assert record.sidecar_replies.fanart == case.fanart_replies
 
     rebuilt = tmp_path / "fixtures" / "from-the-record"
-    rebuilt.mkdir(parents=True)
-    for name, document in [
-        ("manifest.json", record.manifest.to_json()),
-        ("analysis.json", record.analysis.to_json()),
-        ("tmdb.json", record.replies.tmdb),
-    ]:
-        (rebuilt / name).write_text(json.dumps(document))
+    replay.export(record, rebuilt, root)
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
+    assert replayed.tmdb_replies == case.tmdb_replies
+    assert replayed.fanart_replies == case.fanart_replies
     again = plan(
         replayed.manifest,
         replayed.analysis,

@@ -13,6 +13,8 @@ by a deliberate run with dry run turned off for it, to prove the write path.
 - [docs/design.md](docs/design.md): what it does and why, with the evidence
 - [docs/exporter.md](docs/exporter.md): the sidecar that copies ARM's jobs out as
   manifests
+- [docs/replay.md](docs/replay.md): planning recorded cases again, and the
+  corpus they make
 - [docs/releasing.md](docs/releasing.md): how versions are cut and deployed
 - [todos/](todos/README.md): the work remaining, one spec per step
 
