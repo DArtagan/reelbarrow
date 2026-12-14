@@ -492,10 +492,9 @@ def test_the_case_folder_is_written_wherever_it_is_set_and_nowhere_else(tmp_path
     cases.mkdir(parents=True)
     made = share_guard.guard(root)
     made.allow("case_dir.py", cases)
-    kept = case_dir.CaseDir(cases)
     try:
-        kept._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
-        kept._write(root / "movies" / "reelbarrow-a.json", b"{}")
+        case_dir._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
+        case_dir._write(root / "movies" / "reelbarrow-a.json", b"{}")
     finally:
         violations = share_guard.release(made)
     assert (cases / "arm-1" / "reelbarrow-a.json").read_bytes() == b"{}"

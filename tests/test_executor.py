@@ -434,6 +434,7 @@ def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
         "replies": given.replies.model_dump(mode="json"),
         "basis": given.plan.basis.model_dump(mode="json"),
     }
+    assert given.evidence == evidence
     canonical = json.dumps(
         evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )

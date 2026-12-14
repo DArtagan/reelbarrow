@@ -1490,7 +1490,7 @@ The pipeline, per ARM job (and later per backlog folder):
      outcome's, never both.
 
    Its hash is SHA-256, as canonical JSON, of `analysis`, `replies`, and
-   the plan's basis (`executor.case_hash`): every answer the planner had,
+   the plan's basis (`Case.hash`): every answer the planner had,
    each counted once, so planning the same evidence again names the same
    file. The manifest is in it as the basis's `manifest_sha256`, and the
    unit's `source` and `id` as the analysis's (Will, 2026-12-14). The name

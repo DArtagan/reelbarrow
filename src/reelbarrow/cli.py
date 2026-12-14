@@ -253,16 +253,17 @@ def _planned(
 def _kept(
     settings: "Settings", planned: Planned | Unplanned | Running
 ) -> Planned | Unplanned | Running:
-    """Keep a plan made in the case folder, where one is set. A file of
-    other evidence at its case's name leaves the unit unplanned, naming both,
-    so no case is lost unseen and none is carried out unkept."""
-    from reelbarrow.case_dir import CaseDir, SharedName
+    """Write a plan's case into the case folder, where one is set, before
+    the plan is printed or carried out. A file of other evidence at its
+    case's name leaves the unit unplanned, naming both, so no case is lost
+    unseen and none is carried out unkept."""
+    from reelbarrow import case_dir
 
     if settings.case_dir is None or not isinstance(planned, Planned):
         return planned
     try:
-        CaseDir(settings.case_dir).planned(planned.case)
-    except SharedName as error:
+        case_dir.keep(settings.case_dir, planned.case)
+    except case_dir.SharedName as error:
         return Unplanned(f"{planned.case.source} {planned.case.id}", str(error))
     return planned
 
@@ -401,13 +402,14 @@ def _carried_out(
     """Rewrite the case folder's file with what carrying the plan out did,
     where it changed the share and a case folder is set: its path, or why it
     couldn't be kept."""
-    from reelbarrow.case_dir import CaseDir, SharedName
+    from reelbarrow import case_dir
 
     if settings.case_dir is None or report.case is None:
         return None, None
     try:
-        return str(CaseDir(settings.case_dir).carried_out(report.case)), None
-    except (SharedName, OSError) as error:
+        case_dir.keep(settings.case_dir, report.case)
+        return str(case_dir.path(settings.case_dir, report.case)), None
+    except (case_dir.SharedName, OSError) as error:
         return None, f"its case isn't kept: {error}"
 
 

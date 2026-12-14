@@ -491,42 +491,6 @@ class SidecarReplies(Model):
 CASE_HASH_BITS = 60
 
 
-def evidence(analysis: Analysis, replies: Replies, basis: Basis) -> dict:
-    """A plan's evidence, as JSON: what its case's hash is of, and what two
-    cases under one name are compared by."""
-    return {
-        "analysis": analysis.to_json(),
-        "replies": replies.model_dump(mode="json"),
-        "basis": basis.model_dump(mode="json"),
-    }
-
-
-def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
-    """A plan's evidence, as its case's name gives it: the first 60 bits of
-    the SHA-256 of its canonical JSON, as 12 characters of lowercase
-    base32. Lowercase alone, since the share is SMB's, which takes two
-    names differing only in case for one.
-
-    The evidence is the analysis, the replies the planner was given, and
-    the plan's basis, which holds the rest of it (the manifest's own hash,
-    the library's answer, and every path's state). Each input is counted
-    once: the manifest is the basis's `manifest_sha256`, and the unit's
-    `source` and `id` are the analysis's. Planning the same evidence again
-    gives the same hash."""
-    canonical = json.dumps(
-        evidence(analysis, replies, basis),
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-    )
-    digest = hashlib.sha256(canonical.encode()).digest()
-    # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so the
-    # first 10 bytes give 16, and the first 12 of those are the first 60
-    # bits.
-    characters = CASE_HASH_BITS // 5
-    return base64.b32encode(digest[:10]).decode()[:characters].lower()
-
-
 class Case(Model):
     """Everything about one unit of work, in one file named
     `reelbarrow-<hash>.json`: what the planner was given, the plan it made,
@@ -607,14 +571,41 @@ class Case(Model):
         return manifest.to_json()
 
     @property
-    def hash(self) -> str:
-        """Its name's hash (`case_hash`): of its evidence, never of the
-        outcome, so a case carried out keeps the name it was planned under,
-        and any case's name is computed again from its own contents."""
-        return case_hash(self.analysis, self.replies, self.plan.basis)
-
     def evidence(self) -> dict:
-        return evidence(self.analysis, self.replies, self.plan.basis)
+        """Every answer the planner had, as JSON, each counted once: the
+        analysis, the replies it was given, and the plan's basis, which
+        holds the rest (the manifest's own hash, the library's answer, and
+        every path's state). The manifest is the basis's `manifest_sha256`,
+        and the unit's `source` and `id` are the analysis's. Never the
+        outcome, `planned`, or `version`."""
+        return {
+            "analysis": self.analysis.to_json(),
+            "replies": self.replies.model_dump(mode="json"),
+            "basis": self.plan.basis.model_dump(mode="json"),
+        }
+
+    @property
+    def hash(self) -> str:
+        """Its name's hash: the first 60 bits of the SHA-256 of its
+        evidence's canonical JSON, as 12 characters of lowercase base32.
+        Lowercase alone, since the share is SMB's, which takes two names
+        differing only in case for one.
+
+        Planning the same evidence again gives the same hash, a case carried
+        out keeps the name it was planned under, and any case's name is
+        computed again from its own contents."""
+        canonical = json.dumps(
+            self.evidence,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        digest = hashlib.sha256(canonical.encode()).digest()
+        # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so
+        # the first 10 bytes give 16, and the first 12 of those are the
+        # first 60 bits.
+        characters = CASE_HASH_BITS // 5
+        return base64.b32encode(digest[:10]).decode()[:characters].lower()
 
     @classmethod
     def read(cls, data: bytes | str) -> "Case":

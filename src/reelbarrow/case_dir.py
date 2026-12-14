@@ -8,13 +8,14 @@ run doesn't stop it: it holds reelbarrow's own account of its plans, never
 the library. `tests/test_write_guard.py` allows this module and no other to
 write there.
 
-A case is `<dir>/<source>-<id>/reelbarrow-<hash>.json`. Its name is its
-evidence's hash, so planning the same evidence again names the same file,
-which is compared rather than written again. A file of different evidence
-under the same name is two cases sharing 60 bits of hash, and the plan's
-case isn't written over it (`SharedName`). A case is rewritten once, when
-its plan is carried out and changes the share, atomically, so an
-interruption leaves the plan as it was.
+A case is `<folder>/<source>-<id>/reelbarrow-<hash>.json` (`path`). Its name
+is its evidence's hash, so planning the same evidence again names the same
+file, which is compared rather than written again. A file of other evidence
+under the same name, or one that isn't a case, is never written over
+(`SharedName`). A case's file is written twice at most: once when its plan
+is made, and once when carrying the plan out changes the share, which also
+changes the evidence the next plan of its manifest is made from, so that
+plan has another name.
 """
 
 import os
@@ -30,75 +31,67 @@ TEMP_PREFIX = ".reelbarrow-writing-"
 
 
 class SharedName(Exception):
-    """A file at a case's name holds other evidence, or can't be read as a
-    case: the case isn't written, and no case is lost unseen."""
+    """A file at a case's name that isn't the same plan: a case of other
+    evidence, one already carried out, or a file that isn't a case. The case
+    isn't written, so none is lost unseen."""
 
 
-class CaseDir:
-    def __init__(self, folder: Path) -> None:
-        self.folder = folder
+def path(folder: Path, case: Case) -> Path:
+    """Where the case folder keeps a case."""
+    return folder / f"{case.source}-{case.id}" / case_name(case.hash)
 
-    def path(self, case: Case) -> Path:
-        return self.folder / f"{case.source}-{case.id}" / case_name(case.hash)
 
-    def _found(self, case: Case, path: Path) -> Case | None:
-        """The case already at its name, if any; SharedName where it isn't
-        this case's evidence."""
-        try:
-            data = path.read_bytes()
-        except FileNotFoundError:
-            return None
-        try:
-            found = Case.read(data)
-        except ValidationError as error:
-            raise SharedName(
-                f"{path} can't be read as a case, so {case.source} {case.id}'s "
-                f"isn't written: {error.error_count()} errors"
-            ) from error
-        if found.evidence() != case.evidence():
-            raise SharedName(
-                f"{path} holds {found.source} {found.id}'s case, planned "
-                f"{found.planned.isoformat()}, of other evidence under the same "
-                f"name, so {case.source} {case.id}'s isn't written"
-            )
-        return found
-
-    def planned(self, case: Case) -> bool:
-        """Keep a plan made; False where its case was already there, the same
-        evidence planned before."""
-        path = self.path(case)
-        if self._found(case, path) is not None:
-            return False
-        self._write(path, case.to_bytes())
+def keep(folder: Path, case: Case) -> bool:
+    """Write a case into the case folder: a plan just made, or, with its
+    outcome, a plan just carried out, which replaces its plan's file.
+    False where a plan made is there already, made again from the same
+    evidence; SharedName where the file there is anything else."""
+    target = path(folder, case)
+    try:
+        data = target.read_bytes()
+    except FileNotFoundError:
+        _write(target, case.to_bytes())
         return True
+    try:
+        found = Case.read(data)
+    except ValidationError as error:
+        raise SharedName(
+            f"{target} can't be read as a case, so {case.source} {case.id}'s "
+            f"isn't written: {error.error_count()} errors"
+        ) from error
+    if found.evidence != case.evidence:
+        raise SharedName(
+            f"{target} holds {found.source} {found.id}'s case, planned "
+            f"{found.planned.isoformat()}, of other evidence under the same "
+            f"name, so {case.source} {case.id}'s isn't written"
+        )
+    if found.result is not None:
+        raise SharedName(f"{target} was carried out already, as {found.result}")
+    if case.result is None:
+        # The same plan, made again: planned at another time, or by another
+        # version, neither of which is evidence.
+        return False
+    _write(target, case.to_bytes())
+    return True
 
-    def carried_out(self, case: Case) -> Path:
-        """Rewrite a plan's case with what carrying it out did. A case
-        already carried out is never rewritten: carrying a plan out changes
-        the share, so the next plan of its manifest has another name."""
-        path = self.path(case)
-        found = self._found(case, path)
-        if found is not None and found.result is not None:
-            raise SharedName(f"{path} was carried out already, as {found.result}")
-        self._write(path, case.to_bytes())
-        return path
 
-    def _write(self, path: Path, content: bytes) -> None:
-        """A temporary file in the same folder, renamed over the case's
-        name, so a reader sees the old file or the new one, never part."""
-        os.makedirs(path.parent, exist_ok=True)
-        temp = path.parent / f"{TEMP_PREFIX}{uuid.uuid4().hex}"
-        fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
-        try:
-            view = memoryview(content)
-            while view:
-                view = view[os.write(fd, view) :]
-            os.fsync(fd)
+def _write(target: Path, content: bytes) -> None:
+    """A temporary file in the same folder, renamed over the case's name, so
+    a reader sees the old file or the new one, never part, and an
+    interruption leaves the plan as it was."""
+    os.makedirs(target.parent, exist_ok=True)
+    temp = target.parent / f"{TEMP_PREFIX}{uuid.uuid4().hex}"
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    try:
+        view = memoryview(content)
+        while view:
+            view = view[os.write(fd, view) :]
+        os.fsync(fd)
+        os.close(fd)
+        fd = -1
+        os.replace(temp, target)
+    except BaseException:
+        if fd >= 0:
             os.close(fd)
-            fd = -1
-            os.replace(temp, path)
-        except BaseException:
-            if fd >= 0:
-                os.close(fd)
-            os.unlink(temp)
-            raise
+        os.unlink(temp)
+        raise
