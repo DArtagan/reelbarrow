@@ -27,9 +27,9 @@ from reelbarrow.disc_record import (
     Film,
 )
 
-# Stat'd while laying out, until the gatherer reads the library's paths as a
-# need: the one interface this stage imports, which
-# `tests/test_planner_imports.py` names.
+# Asked while laying out, until both questions are needs the gatherer meets:
+# each target path's state, and which folders hold the film. The one
+# interface this stage imports, which `tests/test_planner_imports.py` names.
 from reelbarrow.interfaces import Library
 from reelbarrow.manifest import Disc, Manifest, RawForm
 from reelbarrow.model import (

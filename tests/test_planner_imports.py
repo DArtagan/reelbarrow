@@ -44,8 +44,9 @@ REFUSED = {
 # the gatherer asks the question before planning; the test below fails on
 # one no longer used, so the list only shrinks.
 ALLOWED = {
-    # TMDB is asked while identifying, and the library stat'd for a plan's
-    # targets, until those questions are needs the gatherer meets. One entry
+    # TMDB is asked while identifying, and the library while laying out (its
+    # targets' states, and which folders hold the film), until those
+    # questions are needs the gatherer meets. One entry
     # for each module that imports an interface, since each import is
     # checked where it is made: the two stages that ask, and `plan`, which
     # only names both in its signature to pass them on.

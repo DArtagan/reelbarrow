@@ -172,8 +172,14 @@ def assemble(
     record: str | None,
     basis: Basis,
 ) -> Plan:
-    """The plan from what the stages made: its checks in `Rule`'s order,
-    whichever stage made each, and its gate from them."""
+    """The plan from what the stages made, and its gate from its checks.
+
+    The stages make their checks as they run, in the stages' order. Here
+    they are sorted into `Rule`'s order, the order the plan's JSON keeps,
+    whichever stage made each, so moving a check between stages changes
+    no plan. The sort is stable, so checks of one rule keep the order they
+    were made in. `render` prints the same checks grouped by path
+    (`grouped`), for a person, and changes nothing in the plan."""
     checks = sorted(checks, key=lambda check: _ORDER[check.rule])
     made: set[tuple[Rule, str | None]] = set()
     for check in checks:
