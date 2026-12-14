@@ -448,16 +448,12 @@ class Report(Model):
 
 
 class Replies(Model):
-    """The providers' replies, trimmed, by service and then by request, as
-    the unit's clients recorded them. A need answered later is one more
+    """The replies the planner was given, trimmed, by service and then by
+    request, as the unit's clients recorded them by the time the plan was
+    made: its evidence, and nothing else. A need answered later is one more
     entry of this kind."""
 
     tmdb: dict[str, dict] = Field(default_factory=dict)
-    fanart: dict[str, dict] = Field(
-        default_factory=dict,
-        description="Asked only by the sidecars, so empty until the plan is "
-        "carried out.",
-    )
     thediscdb: dict[str, dict] = Field(
         default_factory=dict,
         description="TheDiscDB's reply for the disc, by content hash. Empty: "
@@ -465,14 +461,26 @@ class Replies(Model):
     )
 
 
+class SidecarReplies(Model):
+    """What the sidecars asked while the plan was carried out, beyond the
+    plan's evidence, trimmed and by request: part of carrying it out, so
+    never hashed."""
+
+    tmdb: dict[str, dict] = Field(
+        default_factory=dict,
+        description="TMDB's replies the planner wasn't given: a film's "
+        "credits and images.",
+    )
+    fanart: dict[str, dict] = Field(default_factory=dict)
+
+
 def case_hash(
     manifest: Manifest, analysis: Analysis, replies: Replies, basis: Basis
 ) -> str:
     """SHA-256 of a plan's evidence as canonical JSON: the unit, its
-    manifest and analysis, the replies recorded by the time the plan was
-    made, and the plan's basis, which holds the rest of what the planner was
-    given (the library's answer, and every path's state). Planning the same
-    evidence again gives the same hash."""
+    manifest and analysis, the replies the planner was given, and the plan's
+    basis, which holds the rest of it (the library's answer, and every
+    path's state). Planning the same evidence again gives the same hash."""
     evidence = {
         "source": manifest.source,
         "id": manifest.id,
@@ -518,11 +526,12 @@ class Case(Model):
     manifest: Manifest = Field(description="As it was when it was planned.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
     replies: Replies = Field(
-        description="TMDB's, fanart.tv's and TheDiscDB's, trimmed, as the "
-        "unit's clients recorded them, filing's sidecars' included."
+        description="TMDB's and TheDiscDB's, trimmed, as the planner was "
+        "given them: its evidence, which the hash covers."
     )
     plan: Plan
-    # What carrying the plan out did. Left out: not carried out.
+    # What carrying the plan out did: the outcome, never hashed. Left out:
+    # not carried out.
     result: Literal[Result.FILED, Result.INCOMPLETE] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -536,16 +545,32 @@ class Case(Model):
         default=None,
         exclude_if=lambda value: value is None,
         description="Each operation, in the plan's order. Left out, with "
-        "`result`, `started`, and `finished`: the plan wasn't carried out.",
+        "the rest of the outcome: the plan wasn't carried out.",
+    )
+    sidecar_replies: SidecarReplies | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
     @model_validator(mode="after")
     def _carried_out_whole(self) -> Self:
-        outcome = (self.result, self.started, self.finished, self.steps)
+        outcome = (
+            self.result,
+            self.started,
+            self.finished,
+            self.steps,
+            self.sidecar_replies,
+        )
         if any(part is None for part in outcome) and any(
             part is not None for part in outcome
         ):
-            raise ValueError("result, started, finished, and steps go together")
+            raise ValueError(
+                "result, started, finished, steps, and sidecar_replies go together"
+            )
+        asked_twice = self.sidecar_replies and (
+            self.sidecar_replies.tmdb.keys() & self.replies.tmdb.keys()
+        )
+        if asked_twice:
+            raise ValueError(f"{sorted(asked_twice)} are the plan's evidence")
         for given in (self.manifest, self.analysis, self.plan):
             if (given.source, given.id) != (self.source, self.id):
                 raise ValueError(f"{given.id}'s {type(given).__name__}")
@@ -558,11 +583,9 @@ class Case(Model):
 
     @property
     def hash(self) -> str:
-        """Its name's hash (`case_hash`), computable only before the plan
-        is carried out: the sidecars' replies are added then, and aren't
-        hashed, so a carried-out case keeps the name it was planned under."""
-        if self.result is not None:
-            raise ValueError("a carried-out case's hash is its file's name")
+        """Its name's hash (`case_hash`): of its evidence, never of the
+        outcome, so a case carried out keeps the name it was planned under,
+        and any case's name is computed again from its own contents."""
         return case_hash(self.manifest, self.analysis, self.replies, self.plan.basis)
 
     @classmethod
@@ -585,7 +608,8 @@ def planned_case(
     thediscdb: dict[str, dict],
     planned: datetime,
 ) -> Case:
-    """A plan made, as its case. `tmdb` and `thediscdb` are the replies the
+    """A plan made, as its case: computed by the gatherer once the plan is
+    made, its hash included. `tmdb` and `thediscdb` are the replies the
     planner was given, as recorded when the plan was made: a copy, so what
     the sidecars ask the same client later isn't among them."""
     return Case(
@@ -760,13 +784,14 @@ class Executor:
 
         case = planned.model_copy(
             update={
-                # The planner's replies, and what the sidecars asked besides.
-                "replies": Replies(
-                    tmdb=dict(
-                        sorted((planned.replies.tmdb | sources.tmdb.recorded).items())
-                    ),
+                # What the sidecars asked beyond the plan's evidence.
+                "sidecar_replies": SidecarReplies(
+                    tmdb={
+                        request: reply
+                        for request, reply in sorted(sources.tmdb.recorded.items())
+                        if request not in planned.replies.tmdb
+                    },
                     fanart=dict(sorted(sources.fanart.recorded.items())),
-                    thediscdb=planned.replies.thediscdb,
                 ),
                 "result": Result.INCOMPLETE if failed else Result.FILED,
                 "started": started,

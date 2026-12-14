@@ -1450,8 +1450,10 @@ The pipeline, per ARM job (and later per backlog folder):
 
    **The case is written** into the disc's folder beside `disc.json`,
    `reelbarrow-<hash>.json`, once the operations have finished or
-   stopped. The plan names that folder (`case`); the file's name is the
-   case's hash, which only its writer can compute. It is the library's own
+   stopped. The plan names that folder (`case`). The file's name is the
+   case's hash, which the gatherer computes once the plan is made; the
+   planner can't, since it asks TMDB through an interface and never holds
+   the replies as recorded. It is the library's own
    history, kept with the film and in the share's snapshots, and it is what
    undoing a misfile reads. It is also a misfile's regression fixture,
    whole (Will, 2026-11-11: *"so that a regression can be fully
@@ -1467,23 +1469,26 @@ The pipeline, per ARM job (and later per backlog folder):
    held once (Will, 2026-12-13):
 
    - **`manifest`** as it was, **`analysis`**, the job's files measured
-     before they moved, and **`replies`**, the providers' replies as the
-     unit's clients recorded them, trimmed, by service and then by request:
-     TMDB's, TheDiscDB's, and fanart.tv's, which only the sidecars ask.
+     before they moved, and **`replies`**, the replies the planner was
+     given, trimmed, by service and then by request: TMDB's and
+     TheDiscDB's. With needs, these are the needs answered.
    - **`plan`**, whose basis holds the rest of the evidence: the paths'
      states and the library's answer, which the executor asks again. A
      plan doesn't repeat what the replies hold.
    - **`version`** and **`planned`**: the reelbarrow that planned it, and
      when.
-   - **`result`, `started`, `finished`, and `steps`**, present only once
-     the plan has been carried out.
+   - **The outcome**, present only once the plan has been carried out:
+     `result`, `started`, `finished`, `steps`, and **`sidecar_replies`**,
+     what the sidecars asked beyond the evidence (TMDB's credits and
+     images, and fanart.tv's art). A reply is the evidence's or the
+     outcome's, never both.
 
    Its hash is SHA-256, as canonical JSON, of `source`, `id`, `manifest`,
-   `analysis`, the replies recorded by the time the plan was made, and the
-   plan's basis (`executor.case_hash`): every answer the planner had, so
-   planning the same evidence again names the same file. The sidecars'
-   replies come after, so they are kept but not hashed, and a case keeps
-   its name once carried out. Its format is
+   `analysis`, `replies`, and the plan's basis (`executor.case_hash`):
+   every answer the planner had, so planning the same evidence again names
+   the same file. The outcome isn't hashed, so a case keeps its name once
+   carried out, and any case's name is computed again from its own
+   contents. Its format is
    [`case.schema.json`](case.schema.json), generated from
    `reelbarrow.executor.Case`. A reader ignores fields it doesn't know, so a
    case written by a newer reelbarrow loads on an older one.

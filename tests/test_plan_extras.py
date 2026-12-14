@@ -923,10 +923,12 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     (written,) = (root / disc).glob("reelbarrow-*.json")
     filed = Case.read(written.read_bytes())
     assert filed.replies.thediscdb == case.thediscdb_replies
-    # Named for what the plan was made from, and holding the sidecars'
-    # replies besides.
-    assert written.name == case_name(given.hash)
-    assert filed.replies.tmdb.items() > given.replies.tmdb.items()
+    # Named for what the plan was made from, its evidence as given, and the
+    # sidecars' replies kept apart in the outcome.
+    assert written.name == case_name(given.hash) == case_name(filed.hash)
+    assert filed.replies == given.replies
+    assert filed.sidecar_replies is not None
+    assert filed.sidecar_replies.tmdb
     assert filed.plan == made
     backups = {DOWNTON: (ABBEY_RAW, ABBEY_DISC), POLAR: (EXPRESS_RAW, EXPRESS_DISC)}
     if name in backups:

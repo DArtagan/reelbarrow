@@ -12,7 +12,7 @@ import pytest
 
 from reelbarrow import cli, fanart, plex, sidecars
 from reelbarrow.analysis.probe import probe
-from reelbarrow.executor import Case, Replies, case_name
+from reelbarrow.executor import Case, case_name
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import client as tmdb
 
@@ -348,28 +348,16 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     (record,) = (share / FILM / "raw").glob("*/reelbarrow-*.json")
     document = json.loads(record.read_text())
     assert document["result"] == "filed"
-    # Planning's replies and filing's, from the unit's one client.
-    assert set(document["replies"]["tmdb"]) == set(REPLIES)
+    # Planning's replies in the evidence and filing's in the outcome, from
+    # the unit's one client.
+    assert set(document["replies"]["tmdb"]) == {"find/tt0064688", "movie/38792"}
+    assert {
+        *document["replies"]["tmdb"],
+        *document["sidecar_replies"]["tmdb"],
+    } == set(REPLIES)
     assert document["analysis"]["id"] == "34-178993082181"
-    # Named for what the plan was made from: TMDB's replies to planning
-    # alone, not the sidecars' that followed.
-    given = Case.read(record.read_bytes()).model_copy(
-        update={
-            "replies": Replies(
-                tmdb={
-                    request: reply
-                    for request, reply in document["replies"]["tmdb"].items()
-                    if request.startswith(("find/", "movie/38792"))
-                    and request.count("/") == 1
-                }
-            ),
-            "result": None,
-            "started": None,
-            "finished": None,
-            "steps": None,
-        }
-    )
-    assert record.name == case_name(given.hash)
+    # Named for what the plan was made from, which the file holds.
+    assert record.name == case_name(Case.read(record.read_bytes()).hash)
 
     # A second run finds the share says it was filed: its manifest's files
     # have moved and its film is in the library, so its plan is for review.

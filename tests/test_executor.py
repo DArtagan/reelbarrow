@@ -342,11 +342,13 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
     run.carry_out(made)
     record = Case.read(written(root).read_bytes())
 
-    # Exactly the case's own files: TMDB's four replies, planning's and
-    # filing's both, and fanart.tv's one.
+    # Exactly the case's own files: TMDB's four replies, planning's two in
+    # the evidence and the sidecars' two in the outcome, and fanart.tv's one.
     assert record.analysis == case.analysis
-    assert record.replies.tmdb == case.tmdb_replies
-    assert record.replies.fanart == case.fanart_replies
+    assert record.sidecar_replies is not None
+    assert set(record.replies.tmdb) == {"find/tt0064688", "movie/38792"}
+    assert record.replies.tmdb | record.sidecar_replies.tmdb == case.tmdb_replies
+    assert record.sidecar_replies.fanart == case.fanart_replies
 
     rebuilt = tmp_path / "fixtures" / "from-the-record"
     rebuilt.mkdir(parents=True)
@@ -354,7 +356,6 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
         ("manifest.json", record.manifest.to_json()),
         ("analysis.json", record.analysis.to_json()),
         ("tmdb.json", record.replies.tmdb),
-        ("fanart.json", record.replies.fanart),
     ]:
         (rebuilt / name).write_text(json.dumps(document))
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
@@ -397,6 +398,15 @@ def test_a_case_from_a_newer_reelbarrow_loads(root, case):
     document["steps"][0]["later"] = 1
     assert Case.read(json.dumps(document)).plan == made
     assert case_schema()["additionalProperties"] is False
+
+
+def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
+    run = executor(root, case, dry_run=False)
+    run.carry_out(run.plan())
+    document = json.loads(written(root).read_bytes())
+    document["sidecar_replies"]["tmdb"]["movie/38792"] = {}
+    with pytest.raises(ValueError, match="the plan's evidence"):
+        Case.read(json.dumps(document))
 
 
 def test_the_case_schema_file_is_current():

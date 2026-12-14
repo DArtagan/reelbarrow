@@ -91,7 +91,6 @@ Monte Carlo's, shortened:
   "analysis": {"…": "reelbarrow analyse's document"},
   "replies": {
     "tmdb": {"find/tt0064688": {}, "movie/38792": {}},
-    "fanart": {},
     "thediscdb": {}
   },
   "plan": {"…": "the plan, with its gate, checks, operations, and basis"},
@@ -99,17 +98,24 @@ Monte Carlo's, shortened:
   "result": "filed",
   "started": "2026-12-14T03:12:10Z",
   "finished": "2026-12-14T03:12:11Z",
-  "steps": [{"…": "what each operation did"}]
+  "steps": [{"…": "what each operation did"}],
+  "sidecar_replies": {
+    "tmdb": {"movie/38792/credits": {}, "movie/38792/images": {}},
+    "fanart": {"movies/38792": {}}
+  }
 }
 ```
 
-- **`result`, `started`, `finished`, and `steps`** are present only once the
-  plan has been carried out and changed the share. Without them, the file
-  is a plan made and not carried out.
-- **`replies`** are the providers' as the case's clients recorded them,
-  trimmed. `reelbarrow plan` never asks fanart.tv, so a plan not carried
-  out has `"fanart": {}`. Replay plans without fanart.tv, so that costs
-  nothing.
+- **`result`, `started`, `finished`, `steps`, and `sidecar_replies`** are
+  the outcome, present only once the plan has been carried out and changed
+  the share. Without them, the file is a plan made and not carried out.
+- **`replies`** are the replies the planner was given, trimmed, as the
+  unit's clients recorded them by the time the plan was made: its
+  evidence, and nothing else.
+- **`sidecar_replies`** are what the sidecars asked while the plan was
+  carried out, beyond `replies`: TMDB's credits and images, and fanart.tv's
+  art. They are part of carrying the plan out, not of the evidence, so a
+  fact the planner was given is in `replies` alone.
 - **The model is `Case`**, and its schema is `docs/case.schema.json`,
   generated as `filing.schema.json` is now, which it replaces.
   `FilingRecord` and `filing-<source>-<id>.json` go.
@@ -141,16 +147,28 @@ is one more. Decided with Will on 2026-12-13:
   answered later (a fingerprint, a transcript, a model's answer) is one
   more entry of that kind. Nothing more general is built until the first
   need is (*Introduced when a situation needs it*, in the design).
+- **`replies` holds only the evidence** (Will, 2026-12-13). With needs,
+  the evidence is exactly the set of questions the planner asked and their
+  answers, which `replies` then is unchanged. What the sidecars ask is the
+  outcome's, in `sidecar_replies`, beside `steps`. Recording which of one
+  mixed map's requests planning made was considered and dropped: the
+  keys of a planning-only `replies` are that list, and a second copy
+  could drift from it.
+- **Whether the sidecars render while planning** is left for later. With
+  needs, TMDB's credits and images and fanart.tv's art could be needs lay
+  out asks, and the plan's writes would hold the NFO and the artwork
+  chosen, for review and for replay. `sidecar_replies` would then be
+  empty, and the case's fields need no migration either way.
 
 **The hash** is SHA-256, as canonical JSON, of `source`, `id`,
-`manifest`, `analysis`, the replies recorded by the time the plan was made,
-and the plan's `basis`. The basis is evidence, so the hash covers every
-answer the planner had. A file appearing at a target path, with the
-library's answer unchanged, changes the plan and so must change the name.
-The hash is never of `planned` or `version`, so planning the same evidence
-again names the same file. Replies the executor asks for afterwards, its
-sidecars', are kept in the file but aren't hashed, so a case keeps its
-name once it is carried out. The name is the full 64 hex digits.
+`manifest`, `analysis`, `replies`, and the plan's `basis`: the evidence.
+The basis is evidence, so the hash covers every answer the planner had. A
+file appearing at a target path, with the library's answer unchanged,
+changes the plan and so must change the name. The hash is never of
+`planned`, `version`, or the outcome, so planning the same evidence again
+names the same file, a case keeps its name once it is carried out, and any
+case's name can be computed again from its own contents. The name is the
+full 64 hex digits.
 
 ### "Case" and "situation"
 
@@ -179,8 +197,10 @@ that way on 2026-12-13.
   One checksum compares the two.
 - **A plan's `record` becomes `case`, and names the disc's folder**, not
   the file: `"case": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-…}"`. The
-  file's name is the case's hash, which only whoever writes it can compute,
-  since the planner never sees the providers' replies. The basis no longer
+  file's name is the case's hash, which the gatherer computes once the
+  plan is made. The planner can't: it asks TMDB through an interface and
+  never holds its replies as recorded. Once TMDB's questions are needs,
+  answered as evidence, the plan could name the file too. The basis no longer
   lists the file's path as absent. A filed job is still never filed twice: its
   film's folder is in the library, and its files have left `import/`, so
   its next plan fails the `library` and `recorded paths` checks.
@@ -594,7 +614,7 @@ structured. Monte Carlo's, shortened here only:
         "planned": null,
         "carried_out": {"result": "filed", "started": "2026-12-01T01:57:46.344005Z", "finished": "2026-12-01T01:57:46.837082Z"}
       },
-      "inputs": {"replies": {"tmdb": 4, "fanart": 1, "thediscdb": 0}},
+      "inputs": {"replies": {"tmdb": 2, "thediscdb": 0}},
       "gate": {"old": "automatic", "new": "automatic"},
       "case": {"old": "movies/…/filing-arm-34-178993082181.json", "new": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}"},
       "checks": [

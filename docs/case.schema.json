@@ -871,7 +871,7 @@
             }
           ],
           "default": null,
-          "description": "The disc's folder, where the executor writes the case, `reelbarrow-<hash>.json`: what the plan was made from, the plan, and what each operation did. The file's name is the case's hash, which only its writer can compute. Null: the plan files nothing into the library, so the library has nowhere to keep a case. Such a plan may only delete empty folders.",
+          "description": "The disc's folder, where the executor writes the case, `reelbarrow-<hash>.json`: what the plan was made from, the plan, and what each operation did. The file's name is the case's hash, which the gatherer computes once the plan is made. Null: the plan files nothing into the library, so the library has nowhere to keep a case. Such a plan may only delete empty folders.",
           "title": "Case"
         },
         "basis": {
@@ -1113,7 +1113,7 @@
     },
     "Replies": {
       "additionalProperties": false,
-      "description": "The providers' replies, trimmed, by service and then by request, as\nthe unit's clients recorded them. A need answered later is one more\nentry of this kind.",
+      "description": "The replies the planner was given, trimmed, by service and then by\nrequest, as the unit's clients recorded them by the time the plan was\nmade: its evidence, and nothing else. A need answered later is one more\nentry of this kind.",
       "properties": {
         "tmdb": {
           "additionalProperties": {
@@ -1121,15 +1121,6 @@
             "type": "object"
           },
           "title": "Tmdb",
-          "type": "object"
-        },
-        "fanart": {
-          "additionalProperties": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "description": "Asked only by the sidecars, so empty until the plan is carried out.",
-          "title": "Fanart",
           "type": "object"
         },
         "thediscdb": {
@@ -1198,6 +1189,31 @@
       ],
       "title": "Sidecar",
       "type": "string"
+    },
+    "SidecarReplies": {
+      "additionalProperties": false,
+      "description": "What the sidecars asked while the plan was carried out, beyond the\nplan's evidence, trimmed and by request: part of carrying it out, so\nnever hashed.",
+      "properties": {
+        "tmdb": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "description": "TMDB's replies the planner wasn't given: a film's credits and images.",
+          "title": "Tmdb",
+          "type": "object"
+        },
+        "fanart": {
+          "additionalProperties": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Fanart",
+          "type": "object"
+        }
+      },
+      "title": "SidecarReplies",
+      "type": "object"
     },
     "State": {
       "enum": [
@@ -1672,7 +1688,7 @@
     },
     "replies": {
       "$ref": "#/$defs/Replies",
-      "description": "TMDB's, fanart.tv's and TheDiscDB's, trimmed, as the unit's clients recorded them, filing's sidecars' included."
+      "description": "TMDB's and TheDiscDB's, trimmed, as the planner was given them: its evidence, which the hash covers."
     },
     "plan": {
       "$ref": "#/$defs/Plan"
@@ -1732,8 +1748,19 @@
         }
       ],
       "default": null,
-      "description": "Each operation, in the plan's order. Left out, with `result`, `started`, and `finished`: the plan wasn't carried out.",
+      "description": "Each operation, in the plan's order. Left out, with the rest of the outcome: the plan wasn't carried out.",
       "title": "Steps"
+    },
+    "sidecar_replies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SidecarReplies"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

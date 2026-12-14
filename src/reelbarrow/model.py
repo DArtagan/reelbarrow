@@ -328,7 +328,7 @@ class Plan(Model):
         description="The disc's folder, where the executor writes the case, "
         "`reelbarrow-<hash>.json`: what the plan was made from, the plan, and "
         "what each operation did. The file's name is the case's hash, which "
-        "only its writer can compute. Null: the plan files nothing into the "
+        "the gatherer computes once the plan is made. Null: the plan files nothing into the "
         "library, so the library has nowhere to keep a case. Such a plan may "
         "only delete empty folders.",
     )
