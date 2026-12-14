@@ -6,111 +6,145 @@
   "checks": [
     {
       "rule": "state",
+      "path": null,
       "passed": true,
       "detail": "the job succeeded"
     },
     {
       "rule": "recorded paths",
+      "path": null,
       "passed": true,
       "detail": "every path the manifest records is on the share"
     },
     {
       "rule": "completed folder",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)",
       "passed": true,
       "detail": "2 videos"
     },
     {
       "rule": "kind",
+      "path": null,
       "passed": true,
       "detail": "ARM says movie"
     },
     {
       "rule": "identified",
+      "path": null,
       "passed": true,
       "detail": "IMDb tt0059243, by lookup"
     },
     {
       "rule": "tmdb",
+      "path": null,
       "passed": true,
       "detail": "tt0059243 is TMDB 11575"
     },
     {
       "rule": "tmdb record",
+      "path": null,
       "passed": true,
       "detail": "'The Great Race', 1965, 160 min"
     },
     {
       "rule": "runtime",
+      "path": null,
       "passed": true,
       "detail": "1 of The-Great-Race (1965).mkv 160.0 min (-0.0%), title_2.mkv 15.5 min (-90.3%) within 3% of TMDB's 160 min"
     },
     {
-      "rule": "extras",
+      "rule": "wholes and parts",
+      "path": null,
       "passed": true,
-      "detail": "title_2.mkv 15.5 min: extras, as no two titles' video is identical, too few for a whole and its parts, and none is as long as a film's 40 min"
+      "detail": "2 titles, too few for a whole and its parts"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+      "passed": true,
+      "detail": "15.5 min: its video unlike any other title's, and shorter than a film's 40 min"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
       "passed": true,
-      "detail": "The-Great-Race (1965).mkv is Matroska, so it can carry its identity"
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
       "passed": true,
-      "detail": "every extra is Matroska"
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
       "passed": true,
-      "detail": "The-Great-Race (1965).mkv: s1 eng dvd_subtitle, 1,190 events, 7.4 a minute: a full track, forced"
+      "detail": "s1 eng dvd_subtitle, 1,190 events, 7.4 a minute: a full track, forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
       "passed": true,
-      "detail": "title_2.mkv: 6 subtitle tracks, none forced"
+      "detail": "6 subtitle tracks, none forced"
     },
     {
       "rule": "disc identity",
+      "path": null,
       "passed": true,
       "detail": "a DVD with no content hash, CRC64 a494aa5091babe0b"
     },
     {
       "rule": "raw copy",
+      "path": "import/automatic-ripping-machine/raw/The-Great-Race",
       "passed": true,
-      "detail": "import/automatic-ripping-machine/raw/The-Great-Race, written while the job ran"
+      "detail": "written while the job ran"
     },
     {
       "rule": "raw folder",
+      "path": "import/automatic-ripping-machine/raw/The-Great-Race",
       "passed": true,
       "detail": "2 MKVs"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
       "passed": true,
-      "detail": "THE GREAT RACE-A1_t00.mkv is The-Great-Race (1965).mkv's source: lengths 0.019 s apart, 44 chapters within 0.142 s"
+      "detail": "THE GREAT RACE-A1_t00.mkv is its source: lengths 0.019 s apart, 44 chapters within 0.142 s"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
       "passed": true,
-      "detail": "THE GREAT RACE-B2_t01.mkv is title_2.mkv's source: lengths 0.009 s apart, 1 chapters within 0.000 s"
+      "detail": "THE GREAT RACE-B2_t01.mkv is its source: lengths 0.009 s apart, 1 chapters within 0.000 s"
     },
     {
       "rule": "name",
+      "path": null,
       "passed": true,
       "detail": "'The Great Race (1965)', from TMDB's 'The Great Race'"
     },
     {
       "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
       "passed": true,
-      "detail": "extras: title_2.mkv as Other/THE_GREAT_RACE_B2_t01.mkv, by its disc title's number"
+      "detail": "The Great Race (1965).mkv"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+      "passed": true,
+      "detail": "Other/THE_GREAT_RACE_B2_t01.mkv, by its disc title's number"
     },
     {
       "rule": "ignore markers",
+      "path": "movies/The Great Race (1965) {tmdb-11575}/raw",
       "passed": true,
-      "detail": "every raw/ filed into has .ignore before anything moves in"
+      "detail": ".ignore written before anything moves in"
     },
     {
       "rule": "library",
+      "path": null,
       "passed": true,
       "detail": "The Great Race (1965) isn't in the library"
     }
@@ -516,6 +550,15 @@
         "size": null,
         "mtime": null
       }
-    ]
+    ],
+    "library": {
+      "films": [
+        {
+          "name": "The Great Race (1965)",
+          "tmdb_id": 11575,
+          "folders": []
+        }
+      ]
+    }
   }
 }

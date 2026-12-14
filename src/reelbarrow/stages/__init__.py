@@ -23,8 +23,17 @@ class Checks:
     def __init__(self) -> None:
         self.checks: list[Check] = []
 
-    def __call__(self, rule: Rule, passed: bool, detail: str) -> bool:
-        self.checks.append(Check(rule=rule, passed=passed, detail=detail))
+    def __call__(
+        self, rule: Rule, passed: bool, detail: str, path: str | None = None
+    ) -> bool:
+        """Makes one check and returns whether it passed, so a stage can
+        make a check and branch on it at once: `if not check(...): return`.
+
+        `rule` is what is judged, `passed` the verdict, and `detail` the
+        sentence a person reads. `path` is the share path the verdict is
+        about: a copy, a folder, or a raw file; None where it is about the
+        job or the plan as a whole."""
+        self.checks.append(Check(rule=rule, path=path, passed=passed, detail=detail))
         return passed
 
     def take[T](self, step: Step[T]) -> T:

@@ -70,23 +70,26 @@ def name(
 
     # Each copy filed is edited: it must be Matroska to carry its identity,
     # and its forced subtitle tracks are judged (*Subtitle flags*).
-    (feature,) = [one.copy for one in classified if one.role is Role.FEATURE]
-    rest = [one.copy for one in classified if one.role is not Role.FEATURE]
-    check.extend(_matroska(feature, rest))
+    for one in classified:
+        check.extend(_matroska(one.copy))
     subtitles = {one.copy.name: check.take(_subtitles(one.copy)) for one in classified}
 
-    placements = [
-        Placement(
-            copy=one.copy,
-            role=one.role,
-            path=f"{film}{_suffix(one.copy)}",
-            title=movie.title,
-            tags=feature_tags(movie),
-            subtitles=subtitles[one.copy.name],
+    placements = []
+    for one in classified:
+        if one.role is not Role.FEATURE:
+            continue
+        path = f"{film}{_suffix(one.copy)}"
+        check(Rule.NAME, True, path, path=one.copy.transcode.path)
+        placements.append(
+            Placement(
+                copy=one.copy,
+                role=one.role,
+                path=path,
+                title=movie.title,
+                tags=feature_tags(movie),
+                subtitles=subtitles[one.copy.name],
+            )
         )
-        for one in classified
-        if one.role is Role.FEATURE
-    ]
     found = [one for one in classified if one.role is Role.EXTRA]
     if found:
         placements += check.take(_extras(found, movie, volume_label, subtitles))
@@ -100,23 +103,25 @@ def _extras(
     subtitles: dict[str, list[SubtitleFlags]],
 ) -> Step[list[Placement]]:
     check = Checks()
+    unnumbered = [one for one in found if one.copy.title is None]
+    for one in unnumbered:
+        check(
+            Rule.NAME,
+            False,
+            "no disc title to name it by, as it isn't paired",
+            path=one.copy.transcode.path,
+        )
+    if unnumbered:
+        return Step([], check.checks)
     given = [
         extras.Extra(one.copy.title, one.copy.label)
         for one in found
         if one.copy.title is not None
     ]
-    if len(given) != len(found):
-        unnumbered = [one.copy.name for one in found if one.copy.title is None]
-        check(
-            Rule.NAME,
-            False,
-            f"no disc title to name {', '.join(unnumbered)} by, as it isn't paired",
-        )
-        return Step([], check.checks)
-    try:
-        naming = extras.name_extras(movie, volume_label, given)
-    except names.UnwritableName as error:
-        check(Rule.NAME, False, f"an extra: {error}")
+    naming = extras.name_extras(movie, volume_label, given)
+    if naming.unwritable:
+        for index, why in naming.unwritable.items():
+            check(Rule.NAME, False, why, path=found[index].copy.transcode.path)
         return Step([], check.checks)
     placements = [
         Placement(
@@ -132,18 +137,30 @@ def _extras(
         )
         for one, named in zip(found, naming.named, strict=True)
     ]
-    check(
-        Rule.NAME,
-        not naming.conflicts,
-        "; ".join(naming.conflicts)
-        if naming.conflicts
-        else "extras: "
-        + "; ".join(
-            f"{p.copy.name} as {p.path}, "
-            + (f"by {p.label}" if p.label else "by its disc title's number")
-            for p in placements
-        ),
-    )
+    for index, placement in enumerate(placements):
+        conflict = naming.conflicts.get(index)
+        if conflict is None:
+            check(
+                Rule.NAME,
+                True,
+                f"{placement.path}, "
+                + (
+                    f"by {placement.label}"
+                    if placement.label
+                    else "by its disc title's number"
+                ),
+                path=placement.copy.transcode.path,
+            )
+            continue
+        met = [f"{placements[other].copy.name} is named" for other in conflict.others]
+        if conflict.filed:
+            met.append("one filed is named")
+        check(
+            Rule.NAME,
+            False,
+            f"{placement.path}, as {' and '.join(met)}: two extras by one name",
+            path=placement.copy.transcode.path,
+        )
     return Step(placements, check.checks)
 
 
@@ -167,31 +184,16 @@ def feature_tags(movie: Movie) -> list[TargetTags]:
     return [TargetTags(level=50, type="MOVIE", simple=simple)]
 
 
-def _matroska(feature: Copy, rest: list[Copy]) -> list[Check]:
+def _matroska(copy: Copy) -> list[Check]:
     check = Checks()
-
-    def suffix(copy: Copy) -> str:
-        return PurePosixPath(copy.transcode.path).suffix
-
+    suffix = _suffix(copy)
     check(
         Rule.MATROSKA,
-        suffix(feature).lower() == ".mkv",
-        f"{feature.name} is Matroska, so it can carry its identity"
-        if suffix(feature).lower() == ".mkv"
-        else f"{feature.name} is {suffix(feature) or 'of no type'}, which isn't tagged",
-    )
-    if not rest:
-        return check.checks
-    others = [c for c in rest if suffix(c).lower() != ".mkv"]
-    check(
-        Rule.MATROSKA,
-        not others,
-        "every extra is Matroska"
-        if not others
-        else ", ".join(
-            f"{c.name} is {suffix(c) or 'of no type'}, which isn't tagged"
-            for c in others
-        ),
+        suffix.lower() == ".mkv",
+        "Matroska, so it can carry its identity"
+        if suffix.lower() == ".mkv"
+        else f"{suffix or 'of no type'}, which isn't tagged",
+        path=copy.transcode.path,
     )
     return check.checks
 
@@ -205,10 +207,10 @@ def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
     extras' full tracks as it did its feature's, so every copy filed is
     judged, its check naming it."""
     check = Checks()
-    named = f"{copy.name}: "
+    path = copy.transcode.path
     video = copy.video
     if video.subtitles is None:
-        check(Rule.SUBTITLES, False, f"{copy.name}'s subtitles weren't counted")
+        check(Rule.SUBTITLES, False, "its subtitles weren't counted", path=path)
         return Step([], check.checks)
     length = video.duration / 60
     flags: list[SubtitleFlags] = []
@@ -241,11 +243,9 @@ def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
     check(
         Rule.SUBTITLES,
         not unsure,
-        named
-        + (
-            "; ".join(judged)
-            if judged
-            else f"{count} subtitle track{'' if count == 1 else 's'}, none forced"
-        ),
+        "; ".join(judged)
+        if judged
+        else f"{count} subtitle track{'' if count == 1 else 's'}, none forced",
+        path=path,
     )
     return Step(flags, check.checks)

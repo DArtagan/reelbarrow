@@ -78,9 +78,9 @@ def classify(
         return Step([], check.checks)
     (feature,) = near
     rest = [c for c in copies if c is not feature]
-    if not rest:
-        check(Rule.EXTRAS, True, "the feature alone")
-    elif not check.take(_extras(feature, rest, titles_compared)):
+    apart = check(Rule.WHOLES_AND_PARTS, *_wholes_and_parts(copies, titles_compared))
+    extras = [check.take(_extra(copy, copies)) for copy in rest]
+    if not apart or not all(extras):
         # Unclassified, so not filed: nothing of theirs is planned.
         rest = []
 
@@ -89,56 +89,55 @@ def classify(
     return Step(classified, check.checks)
 
 
-def _extras(feature: Copy, rest: list[Copy], titles_compared: bool) -> Step[bool]:
-    """Whether every copy beside the feature is an extra, by elimination."""
-    check = Checks()
-    copies = [feature, *rest]
-    no_md5 = [c.name for c in copies if c.video.md5 is None]
-    by_md5: dict[str, list[str]] = {}
-    for c in copies:
-        if c.video.md5 is not None:
-            by_md5.setdefault(c.video.md5, []).append(c.name)
-    alike = sorted(" and ".join(names) for names in by_md5.values() if len(names) > 1)
-    long = [
-        f"{c.name} {minutes(c.video.duration)}"
-        for c in rest
-        if c.video.duration >= FEATURE_LENGTH
-    ]
+def _wholes_and_parts(copies: list[Copy], titles_compared: bool) -> tuple[bool, str]:
+    """Whether this set of copies can hold a whole and its parts: not where
+    the manifest's titles were compared, nor where there are too few, nor
+    where no two play any of the same clip."""
+    count = f"{len(copies)} title{'' if len(copies) == 1 else 's'}"
+    if len(copies) < 3:
+        return True, f"{count}, too few for a whole and its parts"
+    if titles_compared:
+        return True, "the manifest's titles were compared for wholes and parts"
     apart = _apart(copies)
-    wholes_known = titles_compared or len(copies) < 3 or apart is True
-    why = []
-    if no_md5:
-        why.append(
-            f"no video MD5, so a duplicate can't be ruled out: {', '.join(no_md5)}"
+    if apart is True:
+        return True, f"{count}, no two of which play the same clip"
+    return False, (
+        f"{count}, and the manifest's titles weren't compared"
+        + (f", and {apart} play the same clips" if isinstance(apart, str) else "")
+    )
+
+
+def _extra(copy: Copy, copies: list[Copy]) -> Step[bool]:
+    """Whether a copy beside the feature is an extra, by elimination: its
+    video unlike any other copy's, and shorter than a film."""
+    check = Checks()
+    others = [c for c in copies if c is not copy]
+    faults = []
+    if copy.video.md5 is None:
+        faults.append("no video MD5, so a duplicate can't be ruled out")
+    else:
+        unmeasured = [c.name for c in others if c.video.md5 is None]
+        if unmeasured:
+            faults.append(
+                f"no video MD5 for {', '.join(unmeasured)}, so a duplicate can't "
+                "be ruled out"
+            )
+        alike = [c.name for c in others if c.video.md5 == copy.video.md5]
+        if alike:
+            faults.append(f"its video identical to {' and '.join(alike)}'s")
+    length = minutes(copy.video.duration)
+    if copy.video.duration >= FEATURE_LENGTH:
+        faults.append(
+            f"{length}: as long as a film, so perhaps another cut or another work"
         )
-    if alike:
-        why.append(f"one title twice, their video identical: {'; '.join(alike)}")
-    if not wholes_known:
-        why.append(
-            f"{len(copies)} titles whose wholes and parts aren't known, as "
-            "the manifest's titles weren't compared"
-            + (f" and {apart} play the same clips" if isinstance(apart, str) else "")
-        )
-    if long:
-        why.append(
-            f"as long as a film, so perhaps another cut or another work: "
-            f"{', '.join(long)}"
-        )
-    if why:
-        return Step(check(Rule.EXTRAS, False, "; ".join(why)), check.checks)
-    found = ", ".join(f"{c.name} {minutes(c.video.duration)}" for c in rest)
     passed = check(
-        Rule.EXTRAS,
-        True,
-        f"{found}: extras, as no two titles' video is identical, "
-        + (
-            "the manifest's titles were compared for wholes and parts"
-            if titles_compared
-            else "too few for a whole and its parts"
-            if len(copies) < 3
-            else "no two titles play the same clip"
-        )
-        + f", and none is as long as a film's {FEATURE_LENGTH // 60} min",
+        Rule.EXTRA,
+        not faults,
+        "; ".join(faults)
+        if faults
+        else f"{length}: its video unlike any other title's, and shorter than a "
+        f"film's {FEATURE_LENGTH // 60} min",
+        path=copy.transcode.path,
     )
     return Step(passed, check.checks)
 

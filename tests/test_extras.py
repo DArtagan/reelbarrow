@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from reelbarrow.extras import Extra, extra_tags, name_extras
+from reelbarrow.extras import Conflict, Extra, extra_tags, name_extras
 from reelbarrow.model import BlurayPlaylist, DvdTitle, ExtractedTitle
 from reelbarrow.stages.join import label_for
 from reelbarrow.thediscdb import (
@@ -172,7 +172,7 @@ def test_extras_theDiscDB_labels_take_their_names_and_extra_types():
         ],
         labels("dredd-bluray", DREDD),
     )
-    assert naming.conflicts == []
+    assert naming.conflicts == {}
     assert stems(naming) == [
         ("Featurettes", "Mega-City Master - 35 Years of Judge Dredd"),
         # The extra type's word dropped: the folder says it.
@@ -207,7 +207,7 @@ def test_an_extra_whose_length_disagrees_falls_back():
         labels("dredd-bluray", DREDD),
     )
     assert stems(naming) == [("Other", "DREDD_playlist_00452")]
-    assert naming.conflicts == []
+    assert naming.conflicts == {}
 
 
 def test_a_disc_theDiscDB_doesnt_know_falls_back():
@@ -215,7 +215,7 @@ def test_a_disc_theDiscDB_doesnt_know_falls_back():
     for known in ({}, None):
         naming = named("LOGICAL_VOLUME_ID", [extra], known)
         assert stems(naming) == [("Other", "LOGICAL_VOLUME_ID_playlist_00452")]
-        assert naming.conflicts == []
+        assert naming.conflicts == {}
 
 
 def test_a_dvd_disc_title_by_its_number():
@@ -280,7 +280,7 @@ def test_a_name_repeated_on_the_disc_takes_each_disc_titles_number():
         [BlurayPlaylist(f"000{n}.mpls", n) for n in (14, 15, 16, 17)],
         found,
     )
-    assert naming.conflicts == []
+    assert naming.conflicts == {}
     assert stems(naming) == [
         ("Deleted Scenes", f"Deleted Scene 01 (playlist_000{n})")
         for n in (14, 15, 16, 17)
@@ -292,7 +292,24 @@ def test_fallback_names_that_meet_are_a_conflict():
     first = named("SET", [DvdTitle(4)], None)
     taken = frozenset(f"{n.folder}/{n.stem}" for n in first.named)
     second = named("SET", [DvdTitle(4)], None, taken)
-    assert second.conflicts == ["Other/SET_disc_title_4: two extras by one name"]
+    assert second.conflicts == {0: Conflict(others=(), filed=True)}
+
+
+def test_names_that_meet_on_one_disc_are_each_a_conflict():
+    """A label's name that is another extra's fallback name. Each extra is in
+    conflict with the other, so each copy's check can name it."""
+    naming = named(
+        "X",
+        [BlurayPlaylist(f"0000{n}.mpls", 9) for n in (1, 2, 3)],
+        {
+            "00001.mpls": label("X_playlist_00002", "Unknown", 9),
+            "00003.mpls": label("Cast", "Featurette", 9),
+        },
+    )
+    assert naming.conflicts == {
+        0: Conflict(others=(1,), filed=False),
+        1: Conflict(others=(0,), filed=False),
+    }
 
 
 def test_an_extras_tags_hold_its_film_above_itself():
@@ -321,3 +338,14 @@ def test_extras_music_and_featurettes_file_as_featurettes(type_):
     found = {"00001.mpls": label("A Song", type_, 9)}
     naming = named("X", [BlurayPlaylist("00001.mpls", 9)], found)
     assert naming.named[0].folder == "Featurettes"
+
+
+def test_a_name_nothing_of_which_can_be_written_is_that_extras_alone():
+    naming = named(
+        "X",
+        [BlurayPlaylist("00001.mpls", 9), BlurayPlaylist("00002.mpls", 9)],
+        {"00002.mpls": label("???", "Featurette", 9)},
+    )
+    assert naming.named == []
+    assert list(naming.unwritable) == [1]
+    assert "can be written to the share" in naming.unwritable[1]

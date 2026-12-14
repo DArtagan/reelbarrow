@@ -952,6 +952,10 @@ The last two stand in for fingerprints and stay until fingerprints replace
 them (Will, 2026-12-08: *"keep the rules in"*). Without them jobs 35 and 60
 would file a second cut as an extra (E56); each now goes to review.
 
+The second is the set's check, `wholes and parts`. The first and third are
+each copy's check, `extra`, made for every copy beside the feature. Any
+failed one keeps every extra unfiled.
+
 A copy is paired with its disc title before it is named. An extra with no
 disc title has nothing to be named by, and goes to review. Name edits each
 copy filed as it does the feature (its tags and its forced full subtitle
@@ -1007,7 +1011,8 @@ flowchart TB
   test, `test_planner_imports.py`, reads the imports and holds that, as
   `test_write_guard.py` holds the one writer. Its one exception, named
   there, is the `Tmdb` and `Library` interfaces, taken by identify, which
-  asks TMDB, and lay out, which stats the library's paths, and passed
+  asks TMDB, and lay out, which stats the library's paths and asks it
+  which of its folders hold the film, and passed
   through `plan.py`, until those questions become needs; the test fails
   when one is no longer used, so the exception only shrinks.
 - **Each outside service has an interface** (a small `Protocol`) **and two
@@ -1042,6 +1047,33 @@ imported `httpx`.
 **Checks are data**: the rule, the copies it concerns, the evidence it
 read, whether it passed, and a sentence for a person. The review UI and
 the metrics read the fields; the sentence is for reading.
+
+A check's `path` is the share path its verdict is about: the copy,
+folder, or raw file it judges. It is null where the verdict is about the
+job or the plan as a whole. A check about one copy is made once for each
+copy (`labels`, `matroska`, `subtitles`, `pairing`, `extra`, and each
+copy's `name`), and one about the set keeps a null path (`runtime`,
+`wholes and parts`, the film's `name`). An operation already names its
+path, or its `source` for a rename, and the executor's step for it names
+the same. So a check, the operation it supports, and that operation's step
+line up by one value. A rule and a path are made once in a plan, which
+`plan.assemble` holds. A copy TheDiscDB gives no label has no `labels`
+check, since there is nothing to corroborate.
+
+`reelbarrow plan` prints the checks about the whole plan first, then a
+group for each path, in the order each path first appears among the
+checks. `extra` is left out in deciding that order: it is made for extras
+alone and precedes `labels`, so counting it would put every extra before
+the feature. The JSON keeps `Rule`'s order.
+
+**The library, as a question.** The planner asks the library one thing:
+which of its folders hold this film, by its name or by its TMDB id. The
+library's client matches (`library.holds_film`) and answers with the
+folders as share paths, usually none. The basis keeps the question and the
+answer, so a replay answers as recorded, and the executor asks again
+before it changes anything: a folder of the film appearing under another
+name since planning holds none of the plan's paths, and only the question
+sees it. The planner never sees the whole library's list.
 
 **A service that doesn't answer is not an answer**, and every service is
 treated alike (Will, 2026-12-04: *"As one would be retried, as exceptions
@@ -1448,7 +1480,9 @@ paths.
 1–6 make of one manifest: every operation with its reasons, and the gate's
 outcome. It records its **basis**, the state it was made from. That is the
 manifest's content, and the size and modification time of every path the plan
-reads, writes, renames onto, or deletes. Absent paths are included.
+reads, writes, renames onto, or deletes. Absent paths are included. It also
+holds the library's answer to which of its folders hold the film (*The
+library, as a question*).
 The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
 analysis, cached against the same size and time.
 

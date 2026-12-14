@@ -307,17 +307,17 @@ arm 79-…: automatic
 
 The planner asks the library one thing: *which folders hold this film, by
 its name or by its TMDB id?* The library's client does the matching, by
-`_already_filed`'s rule today, and answers with the folders that match,
-usually none. It replaces `Library.movie_folders()`, the whole list, which
+`library.holds_film`, and answers with the folders that match, usually
+none. It replaced `Library.movie_folders()`, the whole list, which
 the planner matched itself. Will agreed this on 2026-12-13.
 
 - **The case keeps the question and its answer** under `library.films`, as
   it keeps TMDB's replies. Its hash then changes only when a folder for
   this film appears or goes, which is when the plan should be made again.
 - **The basis keeps the answer**, and the executor asks the question again
-  before it changes anything, as it compares the paths. Today a folder of
-  the same film under another name appearing between planning and filing
-  goes unseen.
+  before it changes anything, as it compares the paths. Before this, a
+  folder of the same film under another name appearing between planning
+  and filing went unseen.
 - **How the client matches** is tested in its own unit tests, as TMDB's
   trimming is. Replay can't test a change to it: an answer is replayed as
   recorded.
@@ -723,6 +723,36 @@ and its plans and fixtures regenerated from there.
    a question, its answer in the basis and asked again by the executor.
    Every fixture's `plan.json` and `plan.txt` regenerated, each change
    explained in the pull request.
+
+   Done, on the branch. Decided with Will on 2026-12-13, beyond the
+   tables above:
+
+   - **The other checks' paths.** `completed folder` has the completed
+     folder. `raw copy` and `raw folder` have the raw folder, or null
+     where none was found or MKVs were in several. `ignore markers` is
+     one check for each `raw/` a rename moves into. `pairing` is each
+     copy's, an MKV no transcode equals is its own, and *no transcode
+     recorded, nor why not* is null, being about the manifest's titles.
+     The rest are null: `state`, `recorded paths`, `kind`, `identified`,
+     `tmdb`, `tmdb record`, `disc identity`, `thediscdb`, `library`, and
+     `leftovers`.
+   - **A copy with no TheDiscDB label has no `labels` check.** One that
+     always passes would say nothing, and replay shows a label appearing
+     as a check added.
+   - **Groups print in the order each path first appears**, leaving out
+     `extra`, which is made for extras alone and would put every extra
+     before the feature.
+   - **The library's answer** is share paths, in the basis as
+     `library.films` in the case's shape, left out where nothing was
+     asked. `library.holds_film` matches, for `ShareLibrary` and the
+     tests' library alike. A changed answer is a basis difference.
+   - **A name that meets another fails both copies' `name` checks**, each
+     naming the other, and an unwritable extra name fails that copy's.
+
+   For pull request 2 to settle: once the basis holds the library's
+   answer, a case's top-level `library` repeats `plan.basis.library`, as
+   `replies.thediscdb` repeats `basis.thediscdb`. The case's hash could be
+   computed from the basis instead, keeping the fact in one place.
 2. **The case.** `Case` replaces `FilingRecord`, with `planned`, `library`,
    and the optional outcome; `case.schema.json` replaces
    `filing.schema.json`; the library's copy is `reelbarrow-<hash>.json` and

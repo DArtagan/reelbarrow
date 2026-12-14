@@ -36,7 +36,7 @@ from reelbarrow.executor import (
     render_report,
 )
 from reelbarrow.library import ShareLibrary
-from reelbarrow.model import Gate, Plan, SubtitleFlags, TargetTags
+from reelbarrow.model import Gate, Plan, Rename, SubtitleFlags, TargetTags
 from reelbarrow.plan import plan
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
@@ -230,7 +230,7 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
     assert report.steps[1].step == "edit"
     assert report.steps[1].outcome is Outcome.DONE
     artwork = {
-        PurePosixPath(step.subject).name
+        PurePosixPath(step.path or "").name
         for step in report.steps
         if step.step == "write" and step.outcome is Outcome.DONE
     } & set(ARTWORK)
@@ -238,7 +238,7 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
     # only a German clear art, and art in another language is never used.
     assert artwork == {"poster.jpg", "fanart.jpg"}
     skipped = {
-        PurePosixPath(step.subject).name
+        PurePosixPath(step.path or "").name
         for step in report.steps
         if step.outcome is Outcome.SKIPPED
     }
@@ -417,6 +417,36 @@ def test_a_target_that_appeared_since_planning_does_nothing(root, case):
     report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
     assert report.result is Result.BASIS_CHANGED
     assert f"{FOLDER} appeared" in report.steps[0].detail
+
+
+def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(
+    root, case
+):
+    """The library is asked again which of its folders hold the film: one
+    under another name holds none of the plan's paths, so only the question
+    sees it."""
+    made = planned(root, case)
+    (root / "movies" / "Those Daring Young Men (1969) {tmdb-38792}").mkdir()
+
+    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    assert report.result is Result.BASIS_CHANGED
+    assert report.steps[0].detail == (
+        "changed since planned: the library's folders for Monte Carlo or Bust! (1969)"
+    )
+    assert not (root / FOLDER).exists()
+
+
+def test_each_step_names_the_path_its_operation_acted_on(root, case, edited):
+    made = planned(root, case)
+    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    assert report.result is Result.FILED, render_report(report)
+    basis, *operations, record, scan = report.steps
+    assert (basis.step, basis.path) == ("basis", None)
+    assert [step.path for step in operations] == [
+        op.source if isinstance(op, Rename) else op.path for op in made.operations
+    ]
+    assert (record.step, record.path) == ("record", RECORD)
+    assert (scan.step, scan.path) == ("plex_scan", FOLDER)
 
 
 def test_a_changed_manifest_does_nothing(root, case):

@@ -6,201 +6,421 @@
   "checks": [
     {
       "rule": "state",
+      "path": null,
       "passed": true,
       "detail": "the job succeeded"
     },
     {
       "rule": "recorded paths",
+      "path": null,
       "passed": true,
       "detail": "every path the manifest records is on the share"
     },
     {
       "rule": "completed folder",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)",
       "passed": true,
       "detail": "9 videos"
     },
     {
       "rule": "kind",
+      "path": null,
       "passed": true,
       "detail": "ARM says movie"
     },
     {
       "rule": "identified",
+      "path": null,
       "passed": true,
       "detail": "IMDb tt6398184, by lookup"
     },
     {
       "rule": "tmdb",
+      "path": null,
       "passed": true,
       "detail": "tt6398184 is TMDB 535544"
     },
     {
       "rule": "tmdb record",
+      "path": null,
       "passed": true,
       "detail": "'Downton Abbey', 2019, 122 min"
     },
     {
       "rule": "runtime",
+      "path": null,
       "passed": true,
       "detail": "1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_78.mkv 3.3 min (-97.3%), title_79.mkv 2.2 min (-98.2%), title_80.mkv 5.5 min (-95.5%), title_81.mkv 2.8 min (-97.7%), title_82.mkv 2.2 min (-98.2%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min"
     },
     {
-      "rule": "extras",
+      "rule": "wholes and parts",
+      "path": null,
       "passed": true,
-      "detail": "title_76.mkv 7.4 min, title_77.mkv 9.4 min, title_78.mkv 3.3 min, title_79.mkv 2.2 min, title_80.mkv 5.5 min, title_81.mkv 2.8 min, title_82.mkv 2.2 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min"
+      "detail": "the manifest's titles were compared for wholes and parts"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+      "passed": true,
+      "detail": "7.4 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "passed": true,
+      "detail": "9.4 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "passed": true,
+      "detail": "3.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "passed": true,
+      "detail": "2.2 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "passed": true,
+      "detail": "5.5 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "passed": true,
+      "detail": "2.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "passed": true,
+      "detail": "2.2 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+      "passed": true,
+      "detail": "10.1 min: its video unlike any other title's, and shorter than a film's 40 min"
     },
     {
       "rule": "labels",
+      "path": null,
       "passed": true,
       "detail": "TheDiscDB's release records are of TMDB 535544"
     },
     {
       "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "passed": true,
-      "detail": "TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_78.mkv, the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays; title_79.mkv, the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_81.mkv, the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays; title_82.mkv, the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays; title_83.mkv, the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
+      "detail": "the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'Upstairs Cast' for 01227.mpls"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'Downstairs Cast' for 01228.mpls"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "passed": true,
+      "detail": "the extra: DeletedScene 'Deleted Scenes' for 01231.mpls"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays"
+    },
+    {
+      "rule": "labels",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+      "passed": true,
+      "detail": "the extra: Featurette '\"Downton Abbey\" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "passed": true,
-      "detail": "title_57.mkv is Matroska, so it can carry its identity"
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
       "passed": true,
-      "detail": "every extra is Matroska"
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "passed": true,
-      "detail": "title_57.mkv: 4 subtitle tracks, none forced"
+      "detail": "4 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
       "passed": true,
-      "detail": "title_76.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
       "passed": true,
-      "detail": "title_77.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
       "passed": true,
-      "detail": "title_78.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
       "passed": true,
-      "detail": "title_79.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
       "passed": true,
-      "detail": "title_80.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
       "passed": true,
-      "detail": "title_81.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
       "passed": true,
-      "detail": "title_82.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
       "passed": true,
-      "detail": "title_83.mkv: 3 subtitle tracks, none forced"
+      "detail": "3 subtitle tracks, none forced"
     },
     {
       "rule": "disc identity",
+      "path": null,
       "passed": true,
       "detail": "TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, as ripped and from the raw copy"
     },
     {
       "rule": "thediscdb",
+      "path": null,
       "passed": true,
       "detail": "TheDiscDB knows 6586016A6669180E10B1667F1F636F18 as 'Downton Abbey' (2019): 1 release record, 10 entries labelled where they agree"
     },
     {
       "rule": "raw copy",
+      "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
       "passed": true,
-      "detail": "import/automatic-ripping-machine/raw/Downton-Abbey, a Blu-ray backup, recorded: sizes passed, hashes passed"
-    },
-    {
-      "rule": "raw copy",
-      "passed": true,
-      "detail": "its titles are recorded"
+      "detail": "a Blu-ray backup, recorded: sizes passed, hashes passed"
     },
     {
       "rule": "raw folder",
+      "path": "import/automatic-ripping-machine/raw/Downton-Abbey",
       "passed": true,
       "detail": "BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "passed": true,
-      "detail": "title_57.mkv is 00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart"
+      "detail": "00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
       "passed": true,
-      "detail": "title_76.mkv is 01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart"
+      "detail": "01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
       "passed": true,
-      "detail": "title_77.mkv is 01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart"
+      "detail": "01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
       "passed": true,
-      "detail": "title_78.mkv is 01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart"
+      "detail": "01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
       "passed": true,
-      "detail": "title_79.mkv is 01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart"
+      "detail": "01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
       "passed": true,
-      "detail": "title_80.mkv is 01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart"
+      "detail": "01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
       "passed": true,
-      "detail": "title_81.mkv is 01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart"
+      "detail": "01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
       "passed": true,
-      "detail": "title_82.mkv is 01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart"
+      "detail": "01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
       "passed": true,
-      "detail": "title_83.mkv is 01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart"
+      "detail": "01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart"
     },
     {
       "rule": "name",
+      "path": null,
       "passed": true,
       "detail": "'Downton Abbey (2019)', from TMDB's 'Downton Abbey'"
     },
     {
       "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
       "passed": true,
-      "detail": "extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_78.mkv as Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'; title_79.mkv as Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_81.mkv as Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'; title_82.mkv as Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
+      "detail": "Downton Abbey (2019).mkv"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+      "passed": true,
+      "detail": "Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+      "passed": true,
+      "detail": "Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+      "passed": true,
+      "detail": "Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+      "passed": true,
+      "detail": "Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+      "passed": true,
+      "detail": "Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+      "passed": true,
+      "detail": "Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+      "passed": true,
+      "detail": "Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+      "passed": true,
+      "detail": "Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '\"Downton Abbey\" Series Recap'"
     },
     {
       "rule": "ignore markers",
+      "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
       "passed": true,
-      "detail": "every raw/ filed into has .ignore before anything moves in"
+      "detail": ".ignore written before anything moves in"
     },
     {
       "rule": "library",
+      "path": null,
       "passed": true,
       "detail": "Downton Abbey (2019) isn't in the library"
     }
@@ -5534,6 +5754,15 @@
           }
         }
       }
+    },
+    "library": {
+      "films": [
+        {
+          "name": "Downton Abbey (2019)",
+          "tmdb_id": 535544,
+          "folders": []
+        }
+      ]
     }
   }
 }

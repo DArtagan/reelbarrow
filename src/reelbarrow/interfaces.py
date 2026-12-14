@@ -6,10 +6,9 @@ The planner and its stages never import these: they ask nothing, so nothing
 they run can reach the network. `tests/test_planner_imports.py` holds that.
 """
 
-from collections.abc import Sequence
 from typing import Protocol
 
-from reelbarrow.model import PathState
+from reelbarrow.model import FilmFolders, PathState
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb import Credits, Details, Images, Movie
 
@@ -43,8 +42,10 @@ class TheDiscDb(Protocol):
 
 
 class Library(Protocol):
-    def movie_folders(self) -> Sequence[str]:
-        """The names of the film library's folders."""
+    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
+        """Which of the film library's folders hold this film, by its name
+        (`Title (Year)`) or its TMDB id: the planner's one question of the
+        library, answered by the library's client."""
         ...
 
     def stat(self, path: str) -> PathState: ...

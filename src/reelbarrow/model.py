@@ -49,7 +49,8 @@ class Rule(StrEnum):
     TMDB = "tmdb"
     TMDB_RECORD = "tmdb record"
     RUNTIME = "runtime"
-    EXTRAS = "extras"
+    WHOLES_AND_PARTS = "wholes and parts"
+    EXTRA = "extra"
     LABELS = "labels"
     MATROSKA = "matroska"
     SUBTITLES = "subtitles"
@@ -65,7 +66,16 @@ class Rule(StrEnum):
 
 
 class Check(Model):
+    """One rule's verdict. A rule and a path are made once in a plan, so a
+    check, the operation it supports, and that operation's step line up by
+    the path they share."""
+
     rule: Rule
+    path: str | None = Field(
+        default=None,
+        description="The share path the verdict is about: a copy, a folder, or "
+        "a raw file. Null: it is about the job or the plan as a whole.",
+    )
     passed: bool
     detail: str
 
@@ -269,6 +279,22 @@ class PathState(Model):
     mtime: AwareDatetime | None = None
 
 
+class FilmFolders(Model):
+    """The planner's one question of the library and its answer: which of
+    its folders hold this film, by its name or by its TMDB id. The library's
+    client matches; the planner reads the answer."""
+
+    name: str = Field(description="The film's name, `Title (Year)`.")
+    tmdb_id: int
+    folders: list[str] = Field(
+        description="Each matching folder, as a share path. Usually none."
+    )
+
+
+class LibraryAnswers(Model):
+    films: list[FilmFolders]
+
+
 class Basis(Model):
     """What the plan was made from: if any of it differs when the plan is
     carried out, nothing is done and the manifest is planned again."""
@@ -286,6 +312,13 @@ class Basis(Model):
         description="TheDiscDB's reply for the disc, trimmed, by content "
         "hash, as its client records it. Left out: not asked, the disc having "
         "no content hash.",
+    )
+    library: LibraryAnswers | None = Field(
+        default=None,
+        exclude_if=lambda answers: answers is None,
+        description="What the library answered the planner, which the "
+        "executor asks again before it changes anything. Left out: nothing "
+        "was asked, the plan having stopped before lay out.",
     )
 
 
