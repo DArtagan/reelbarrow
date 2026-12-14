@@ -27,8 +27,8 @@ structured comparison `--json` writes whole.
 import json
 import re
 import traceback
-from collections import Counter, deque
-from collections.abc import Iterable, Sequence
+from collections import Counter, defaultdict, deque
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -44,7 +44,7 @@ from reelbarrow.library import holds_film
 from reelbarrow.model import Basis, FilmFolders, Gate, PathState, Plan, Rule
 from reelbarrow.stages.join import content_hash
 from reelbarrow.thediscdb import Reply
-from reelbarrow.tmdb.client import Replies
+from reelbarrow.tmdb.client import Recorded
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -64,19 +64,21 @@ class Unanswerable(Exception):
         self.detail = detail
 
 
-class RecordedTmdb(Replies):
-    """TMDB, answering from a case's replies alone."""
+class RecordedTmdb(Recorded):
+    """TMDB, answering from a case's replies alone: a request it doesn't
+    hold is the case's gap, not a test's mistake."""
 
-    def __init__(self, replies: dict[str, dict]) -> None:
-        super().__init__()
-        self._replies = replies
-
-    def get(self, request: str) -> dict:
+    def get(self, request: str) -> Mapping[str, Any]:
         if request not in self._replies:
             raise Unanswerable(
                 "tmdb", request, f"TMDB {request} is not among the case's replies"
             )
-        return self._replies[request]
+        return super().get(request)
+
+
+# How the recorded library answers one path's state: the state and the words
+# for how it was answered, or None where it can't.
+type _Answer = tuple[PathState, str] | None
 
 
 class RecordedLibrary:
@@ -84,13 +86,13 @@ class RecordedLibrary:
     how each path's state was answered, for `--json`."""
 
     def __init__(self, basis: Basis, movies: str) -> None:
-        self.states = {state.path: state for state in basis.paths}
-        self.films = basis.library.films if basis.library is not None else []
-        self.movies = movies
+        self._states = {state.path: state for state in basis.paths}
+        self._films = basis.library.films if basis.library is not None else []
+        self._movies = PurePosixPath(movies)
         self.answered_by: dict[str, str] = {}
 
     def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        for answer in self.films:
+        for answer in self._films:
             if (answer.name, answer.tmdb_id) == (name, tmdb_id):
                 return answer
         raise Unanswerable(
@@ -101,51 +103,77 @@ class RecordedLibrary:
         )
 
     def stat(self, path: str) -> PathState:
-        if path in self.states:
-            self.answered_by[path] = "recorded"
-            return self.states[path]
-        for folder in PurePosixPath(path).parents:
-            state = self.states.get(str(folder))
-            if state is not None and not state.present:
-                self.answered_by[path] = f"inside {folder}, recorded absent"
-                return PathState(path=path, present=False)
-        under = PurePosixPath(path)
-        if under.is_relative_to(self.movies) and under != PurePosixPath(self.movies):
-            top = under.relative_to(self.movies).parts[0]
-            for answer in self.films:
-                if not answer.folders and holds_film(top, answer.name, answer.tmdb_id):
-                    self.answered_by[path] = (
-                        f"a folder for {answer.name}, of which the library "
-                        "answered none"
-                    )
-                    return PathState(path=path, present=False)
+        """A path's state, by the first of the ways the basis can answer it."""
+        for way in (self._recorded, self._inside_absent, self._in_film_without_any):
+            answer = way(path)
+            if answer is not None:
+                state, how = answer
+                self.answered_by[path] = how
+                return state
         raise Unanswerable(
             "library", f"state of {path}", f"{path} is not among the case's paths"
         )
+
+    def _recorded(self, path: str) -> _Answer:
+        state = self._states.get(path)
+        return None if state is None else (state, "recorded")
+
+    def _inside_absent(self, path: str) -> _Answer:
+        for folder in PurePosixPath(path).parents:
+            state = self._states.get(str(folder))
+            if state is not None and not state.present:
+                return _absent(path), f"inside {folder}, recorded absent"
+        return None
+
+    def _in_film_without_any(self, path: str) -> _Answer:
+        under = PurePosixPath(path)
+        if under == self._movies or not under.is_relative_to(self._movies):
+            return None
+        top = under.relative_to(self._movies).parts[0]
+        for answer in self._films:
+            if not answer.folders and holds_film(top, answer.name, answer.tmdb_id):
+                how = f"a folder for {answer.name}, of which the library answered none"
+                return _absent(path), how
+        return None
+
+
+def _absent(path: str) -> PathState:
+    return PathState(path=path, present=False)
 
 
 def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
     """The case planned again from its recorded inputs, as the gatherer
     planned it, and how each path's state was answered."""
-    tmdb = RecordedTmdb(case.replies.tmdb)
     library = RecordedLibrary(case.plan.basis, movies)
-    reply = None
-    asked = content_hash(case.manifest, case.analysis)
-    if asked is not None:
-        # Its client asks, and keys its reply, in capitals; the reply is
-        # given as it was kept, so join judges it as it did then.
-        kept = [k for k in case.replies.thediscdb if k.upper() == asked.upper()]
-        if not kept:
-            raise Unanswerable(
-                "thediscdb",
-                asked,
-                f"TheDiscDB's reply for {asked} is not among the case's replies",
-            )
-        reply = Reply(kept[0], case.replies.thediscdb[kept[0]])
     made = planner.plan(
-        case.manifest, case.analysis, tmdb, library, movies=movies, thediscdb=reply
+        case.manifest,
+        case.analysis,
+        RecordedTmdb(case.replies.tmdb),
+        library,
+        movies=movies,
+        thediscdb=_thediscdb_reply(case),
     )
     return made, library.answered_by
+
+
+def _thediscdb_reply(case: Case) -> Reply | None:
+    """TheDiscDB's reply for the case's disc, None where it has no content
+    hash to ask by."""
+    asked = content_hash(case.manifest, case.analysis)
+    if asked is None:
+        return None
+    # Its client asks, and keys its reply, in capitals; the reply is given as
+    # it was kept, so join judges it as it did then.
+    kept = next(
+        (key for key in case.replies.thediscdb if key.upper() == asked.upper()), None
+    )
+    if kept is None:
+        raise Unanswerable(
+            "thediscdb",
+            asked,
+            f"TheDiscDB's reply for {asked} is not among the case's replies",
+        )
+    return Reply(kept, case.replies.thediscdb[kept])
 
 
 # --- Comparing two plans ---------------------------------------------------
@@ -165,49 +193,95 @@ def normalised(document: dict) -> dict:
         return document
 
 
-def _fields(old: dict, new: dict, skip: Iterable[str]) -> list[str]:
+class Change(StrEnum):
+    """How one thing (a check, an operation, a path, or an answer) differs
+    between the two plans."""
+
+    SAME = "same"
+    CHANGED = "changed"
+    ADDED = "added"
+    REMOVED = "removed"
+
+
+def _change(old: Any, new: Any) -> Change:
+    """The change from `old` to `new`, either of which may be missing."""
+    if old is None:
+        return Change.ADDED
+    if new is None:
+        return Change.REMOVED
+    return Change.SAME if old == new else Change.CHANGED
+
+
+def _fields(old: dict, new: dict, skip: Iterable[str] = ()) -> list[str]:
     keys = (old.keys() | new.keys()) - set(skip)
     return sorted(key for key in keys if old.get(key) != new.get(key))
 
 
-def _change(fields: Sequence[str]) -> str:
-    return "changed" if fields else "same"
+def _matched(
+    old: Sequence[dict], new: Sequence[dict], key: Callable[[dict], Hashable]
+) -> dict[int, int]:
+    """Each item of `new` with the item of `old` it matches, by index: the
+    first unmatched one with the same key, so items alike pair in order."""
+    waiting: defaultdict[Hashable, deque[int]] = defaultdict(deque)
+    for index, item in enumerate(old):
+        waiting[key(item)].append(index)
+    return {
+        index: waiting[key(item)].popleft()
+        for index, item in enumerate(new)
+        if waiting[key(item)]
+    }
+
+
+def _entry(
+    old: dict | None,
+    new: dict | None,
+    matched_by: str | None,
+    skip: Iterable[str] = (),
+    placed: dict | None = None,
+) -> dict:
+    """One item of either plan, as the comparison reports it: an unmatched
+    one added or removed, a matched one by the fields that differ. `placed`
+    says where an operation stands, before the two sides, as `--json`
+    writes it."""
+    if old is None or new is None:
+        change, fields = _change(old, new), []
+    else:
+        fields = _fields(old, new, skip)
+        change = Change.CHANGED if fields else Change.SAME
+    return {
+        "change": change,
+        "matched_by": matched_by,
+        "fields": fields,
+        **(placed or {}),
+        "old": old,
+        "new": new,
+    }
+
+
+def _check_key(check: dict) -> tuple:
+    return check["rule"], check.get("path")
 
 
 def compare_checks(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
     """Each check of either plan: matched by rule and path, in order where a
     plan holds two alike, as one written before paths may."""
-    waiting: dict[tuple, deque[int]] = {}
-    for index, check in enumerate(old):
-        waiting.setdefault((check["rule"], check.get("path")), deque()).append(index)
-    entries, used = [], set()
-    for check in new:
-        key = (check["rule"], check.get("path"))
-        if waiting.get(key):
-            index = waiting[key].popleft()
-            used.add(index)
-            fields = _fields(old[index], check, ("rule", "path"))
-            entries.append(
-                {
-                    "change": _change(fields),
-                    "matched_by": "rule and path" if key[1] else "rule",
-                    "fields": fields,
-                    "old": old[index],
-                    "new": check,
-                }
-            )
-        else:
-            entries.append(_unmatched("added", None, check))
-    entries += [
-        _unmatched("removed", check, None)
+    pairs = _matched(old, new, _check_key)
+    used = set(pairs.values())
+    skip = ("rule", "path")
+    return [
+        _entry(old[pairs[index]], check, _check_matched_by(check), skip)
+        if index in pairs
+        else _entry(None, check, None, skip)
+        for index, check in enumerate(new)
+    ] + [
+        _entry(check, None, None, skip)
         for index, check in enumerate(old)
         if index not in used
     ]
-    return entries
 
 
-def _unmatched(change: str, old: dict | None, new: dict | None) -> dict:
-    return {"change": change, "matched_by": None, "fields": [], "old": old, "new": new}
+def _check_matched_by(check: dict) -> str:
+    return "rule and path" if check.get("path") else "rule"
 
 
 def _identity(op: dict) -> tuple[tuple, str]:
@@ -229,56 +303,66 @@ def compare_operations(old: Sequence[dict], new: Sequence[dict]) -> list[dict]:
     """Each operation of either plan, matched by what it acts on; where one
     of a kind is left unmatched on each side, the two are one changed. Those
     matched outside the longest run kept in the same order are moved."""
-    waiting: dict[tuple, deque[int]] = {}
-    for index, op in enumerate(old):
-        waiting.setdefault(_identity(op)[0], deque()).append(index)
-    pairs: dict[int, tuple[int, str]] = {}
-    for index, op in enumerate(new):
-        key, matched_by = _identity(op)
-        if waiting.get(key):
-            pairs[index] = (waiting[key].popleft(), matched_by)
+    by_identity = _matched(old, new, lambda op: _identity(op)[0])
+    pairs = {
+        index: (old_index, _identity(new[index])[1])
+        for index, old_index in by_identity.items()
+    } | {
+        index: (old_index, "only one left of its kind")
+        for index, old_index in _one_left_of_a_kind(
+            old, new, by_identity.values(), by_identity.keys()
+        ).items()
+    }
     used = {old_index for old_index, _ in pairs.values()}
-    by_kind_old = Counter(op.get("op") for i, op in enumerate(old) if i not in used)
-    by_kind_new = Counter(op.get("op") for i, op in enumerate(new) if i not in pairs)
-    for index, op in enumerate(new):
-        kind = op.get("op")
-        if index in pairs or by_kind_old[kind] != 1 or by_kind_new[kind] != 1:
-            continue
-        (old_index,) = [
-            i for i, o in enumerate(old) if i not in used and o.get("op") == kind
-        ]
-        pairs[index] = (old_index, "only one left of its kind")
-        used.add(old_index)
-
     kept = _in_order(sorted((o, n) for n, (o, _) in pairs.items()))
-    entries = []
-    for index, op in enumerate(new):
+
+    def placed(at_old: int | None, at_new: int | None) -> dict:
+        return {
+            "position": {
+                "old": None if at_old is None else at_old + 1,
+                "new": None if at_new is None else at_new + 1,
+            },
+            "moved": at_old is not None
+            and at_new is not None
+            and (at_old, at_new) not in kept,
+        }
+
+    def from_new(index: int, op: dict) -> dict:
         if index not in pairs:
-            entry = _unmatched("added", None, op)
-            entry["position"] = {"old": None, "new": index + 1}
-            entry["moved"] = False
-            entries.append(entry)
-            continue
+            return _entry(None, op, None, placed=placed(None, index))
         old_index, matched_by = pairs[index]
-        fields = _fields(old[old_index], op, ())
-        entries.append(
-            {
-                "change": _change(fields),
-                "matched_by": matched_by,
-                "fields": fields,
-                "position": {"old": old_index + 1, "new": index + 1},
-                "moved": (old_index, index) not in kept,
-                "old": old[old_index],
-                "new": op,
-            }
-        )
-    for index, op in enumerate(old):
-        if index not in used:
-            entry = _unmatched("removed", op, None)
-            entry["position"] = {"old": index + 1, "new": None}
-            entry["moved"] = False
-            entries.append(entry)
-    return entries
+        return _entry(old[old_index], op, matched_by, placed=placed(old_index, index))
+
+    return [from_new(index, op) for index, op in enumerate(new)] + [
+        _entry(op, None, None, placed=placed(index, None))
+        for index, op in enumerate(old)
+        if index not in used
+    ]
+
+
+def _one_left_of_a_kind(
+    old: Sequence[dict],
+    new: Sequence[dict],
+    used_old: Iterable[int],
+    used_new: Iterable[int],
+) -> dict[int, int]:
+    """Of the operations left unmatched, those that are the only one of
+    their kind on each side, paired by index."""
+
+    def left(ops: Sequence[dict], used: Iterable[int]) -> dict[Any, list[int]]:
+        taken = set(used)
+        by_kind: defaultdict[Any, list[int]] = defaultdict(list)
+        for index, op in enumerate(ops):
+            if index not in taken:
+                by_kind[op.get("op")].append(index)
+        return by_kind
+
+    old_left, new_left = left(old, used_old), left(new, used_new)
+    return {
+        indexes[0]: old_left[kind][0]
+        for kind, indexes in new_left.items()
+        if len(indexes) == 1 and len(old_left.get(kind, [])) == 1
+    }
 
 
 def _in_order(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
@@ -307,43 +391,30 @@ def compare_basis(
 ) -> dict:
     """The two bases: the manifest's hash, the library's answer, and each
     path by its path."""
-
-    def library(old_library: Any, new_library: Any) -> str:
-        if old_library is None and new_library is None:
-            return "not recorded"
-        if old_library is None:
-            return "added"
-        if new_library is None:
-            return "removed"
-        return "same" if old_library == new_library else "changed"
-
+    answered_by = answered_by or {}
     old_paths = {state["path"]: state for state in old.get("paths", [])}
     new_paths = {state["path"]: state for state in new.get("paths", [])}
-    paths = []
-    for path in [*new_paths, *(p for p in old_paths if p not in new_paths)]:
-        before, after = old_paths.get(path), new_paths.get(path)
-        if before is None:
-            change = "added"
-        elif after is None:
-            change = "removed"
-        else:
-            change = "same" if before == after else "changed"
-        paths.append(
-            {
-                "change": change,
-                "old": before,
-                "new": after,
-                "answered_by": None
-                if after is None
-                else (answered_by or {}).get(path, "recorded"),
-            }
-        )
+    # New paths in their order, then those only the old plan held.
+    every = dict.fromkeys([*new_paths, *old_paths])
+    old_library, new_library = old.get("library"), new.get("library")
     return {
-        "manifest_sha256": "same"
+        "manifest_sha256": Change.SAME
         if old.get("manifest_sha256") == new.get("manifest_sha256")
-        else "changed",
-        "library": library(old.get("library"), new.get("library")),
-        "paths": paths,
+        else Change.CHANGED,
+        "library": "not recorded"
+        if old_library is None and new_library is None
+        else _change(old_library, new_library),
+        "paths": [
+            {
+                "change": _change(old_paths.get(path), new_paths.get(path)),
+                "old": old_paths.get(path),
+                "new": new_paths.get(path),
+                "answered_by": answered_by.get(path, "recorded")
+                if path in new_paths
+                else None,
+            }
+            for path in every
+        ],
     }
 
 
@@ -405,6 +476,15 @@ def _time(when: datetime | None) -> str | None:
     return when.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+class _Failed(Exception):
+    """A case that couldn't be planned again, with the `error` its result
+    reports."""
+
+    def __init__(self, error: dict) -> None:
+        super().__init__(error["detail"])
+        self.error = error
+
+
 def replay_one(
     file: Path, baseline: dict[str, dict] | None = None, movies: str = "movies"
 ) -> dict:
@@ -427,19 +507,32 @@ def replay_one(
         "error": None,
     }
     try:
-        case = Case.read(file.read_bytes())
+        case = _read(file)
+        # Replay takes a file's name as its identity, never computing it
+        # again; a fixture's file has no hash in its name.
+        result |= _described(case, result["hash"] or case.hash)
+        made, answered_by = _replanned(case, movies)
+    except _Failed as failure:
+        return result | {"error": failure.error}
+    old = _old_plan(case, result["hash"], baseline)
+    return result | compared(old, made.to_json(), answered_by)
+
+
+def _read(file: Path) -> Case:
+    try:
+        return Case.read(file.read_bytes())
     except OSError as error:
-        result["error"] = _error("unreadable", str(error))
-        return result
+        raise _Failed(_error("unreadable", str(error))) from error
     except ValidationError as error:
-        result["error"] = _error("unreadable", _invalid(error))
-        return result
-    # Replay takes a file's name as its identity, never computing it again;
-    # a fixture's file has no hash in its name.
-    result["hash"] = result["hash"] or case.hash
-    result |= {
+        raise _Failed(_error("unreadable", _invalid(error))) from error
+
+
+def _described(case: Case, named: str) -> dict:
+    """What a case says of itself: who wrote it, when, and what it holds."""
+    return {
         "source": case.source,
         "id": case.id,
+        "hash": named,
         "written": {
             "version": case.version,
             "planned": _time(case.planned),
@@ -458,40 +551,56 @@ def replay_one(
             }
         },
     }
-    try:
-        made, answered_by = replan(case, movies)
-    except Unanswerable as error:
-        result["error"] = _error(
-            "unanswerable",
-            error.detail,
-            asked={"service": error.service, "request": error.request},
-        )
-        return result
-    except Exception as error:  # noqa: BLE001 - any failure of the planner is reported, the rest replayed
-        result["error"] = _error(
-            "planner_error",
-            f"{type(error).__name__}: {error}",
-            trace="".join(traceback.format_exception(error)),
-        )
-        return result
 
-    new = made.to_json()
+
+def _replanned(case: Case, movies: str) -> tuple[Plan, dict[str, str]]:
+    try:
+        return replan(case, movies)
+    except Unanswerable as error:
+        asked = {"service": error.service, "request": error.request}
+        raise _Failed(_error("unanswerable", error.detail, asked=asked)) from error
+    except Exception as error:
+        # Any failure of the planner is reported, and the rest replayed.
+        raise _Failed(
+            _error(
+                "planner_error",
+                f"{type(error).__name__}: {error}",
+                trace="".join(traceback.format_exception(error)),
+            )
+        ) from error
+
+
+def _old_plan(case: Case, named: str, baseline: dict[str, dict] | None) -> dict | None:
+    """The plan compared with: the case's own, or the baseline's for its
+    hash, which is None where the baseline lacks the case."""
     if baseline is None:
-        old: dict | None = case.plan.to_json()
-    else:
-        found = baseline.get(result["hash"])
-        planned = (found or {}).get("plans", {}).get("new")
-        old = normalised(planned) if planned is not None else None
-    result["plans"] = {"old": old, "new": new}
-    result["verdict"] = verdict(old, new).value
-    result["gate"] = {"old": None if old is None else old.get("gate"), "new": made.gate}
-    if old is not None:
-        result["checks"] = compare_checks(old.get("checks", []), new["checks"])
-        result["operations"] = compare_operations(
-            old.get("operations", []), new["operations"]
-        )
-        result["basis"] = compare_basis(old.get("basis", {}), new["basis"], answered_by)
-    return result
+        return case.plan.to_json()
+    planned = baseline.get(named, {}).get("plans", {}).get("new")
+    return None if planned is None else normalised(planned)
+
+
+def compared(
+    old: dict | None, new: dict, answered_by: dict[str, str] | None = None
+) -> dict:
+    """Two plans compared: the case's class, its gate on each side, and,
+    where there is an old plan, its checks, operations, and basis."""
+    differences = (
+        {}
+        if old is None
+        else {
+            "checks": compare_checks(old.get("checks", []), new["checks"]),
+            "operations": compare_operations(
+                old.get("operations", []), new["operations"]
+            ),
+            "basis": compare_basis(old.get("basis", {}), new["basis"], answered_by),
+        }
+    )
+    return {
+        "plans": {"old": old, "new": new},
+        "verdict": verdict(old, new).value,
+        "gate": {"old": None if old is None else old.get("gate"), "new": new["gate"]},
+        **differences,
+    }
 
 
 def _invalid(error: ValidationError) -> str:
@@ -687,9 +796,9 @@ def _verdict_word(passed: Any) -> str:
 def _check_lines(entry: dict) -> list[str]:
     change = entry["change"]
     old, new = entry["old"], entry["new"]
-    if change in ("added", "removed"):
-        check = new if change == "added" else old
-        mark = "+" if change == "added" else "-"
+    if change in (Change.ADDED, Change.REMOVED):
+        check = new if change == Change.ADDED else old
+        mark = "+" if change == Change.ADDED else "-"
         detail = check["detail"] if check["passed"] else f"FAIL  {check['detail']}"
         return [f"    {mark} {_rule(check):<16}  {detail}"]
     rule = _rule(new)
@@ -743,12 +852,12 @@ def _first(entries: Sequence[dict], path: str) -> tuple[int, int]:
 def _checks(entries: Sequence[dict]) -> list[str]:
     """The checks that changed: those about the whole plan, then a group for
     each path, and of several paths that changed alike the first in full."""
-    changed = [e for e in entries if e["change"] != "same"]
+    changed = [e for e in entries if e["change"] != Change.SAME]
     order = {rule.value: place for place, rule in enumerate(Rule)}
 
     def place(entry: dict) -> tuple[int, int]:
         check = entry["new"] or entry["old"]
-        return (order.get(_rule(check), len(order)), entry["change"] != "removed")
+        return (order.get(_rule(check), len(order)), entry["change"] != Change.REMOVED)
 
     whole: list[dict] = []
     groups: dict[str, list[dict]] = {}
@@ -782,14 +891,17 @@ def _checks(entries: Sequence[dict]) -> list[str]:
     return lines
 
 
+# Each kind of operation's words, singular and plural, in the order the
+# report counts them, so two runs read alike.
 _KIND = {
     "edit": ("edit", "edits"),
-    "make_folder": ("make folder", "make folders"),
     "rename": ("rename", "renames"),
+    "make_folder": ("make folder", "make folders"),
     "write": ("write", "writes"),
     "delete_file": ("delete", "deletes"),
     "delete_folder": ("delete", "deletes"),
 }
+_UNKNOWN_KIND = ("?", "?")
 
 
 def _label(op: dict) -> str:
@@ -821,118 +933,116 @@ def _ordinal(n: int) -> str:
 
 
 def _counted(entries: Sequence[dict], side: str) -> str:
-    """Operations counted by kind, in a fixed order, so two runs read alike."""
-    kinds = Counter(_KIND.get(e[side].get("op"), ("?", "?")) for e in entries)
-    order = list(dict.fromkeys(_KIND[kind] for kind in _COUNTED_ORDER))
+    """Operations counted by kind, in `_KIND`'s order, then any unknown."""
+    kinds = Counter(_KIND.get(e[side].get("op"), _UNKNOWN_KIND) for e in entries)
+    order = [*dict.fromkeys(_KIND.values()), _UNKNOWN_KIND]
     return ", ".join(
-        f"{kinds[kind]} {kind[1] if kinds[kind] != 1 else kind[0]}"
-        for kind in sorted(
-            kinds, key=lambda k: order.index(k) if k in order else len(order)
-        )
+        f"{kinds[words]} {words[0] if kinds[words] == 1 else words[1]}"
+        for words in order
+        if kinds[words]
     )
-
-
-_COUNTED_ORDER = (
-    "edit",
-    "rename",
-    "make_folder",
-    "write",
-    "delete_file",
-    "delete_folder",
-)
 
 
 def _operations(
     entries: Sequence[dict], basis: dict | None, *, brief: bool
 ) -> list[str]:
+    """The operations that changed: the counts of many added or removed,
+    each changed one, those moved, and the basis."""
+    removed = [e for e in entries if e["change"] == Change.REMOVED]
+    added = [e for e in entries if e["change"] == Change.ADDED]
     old_count = sum(e["old"] is not None for e in entries)
     new_count = sum(e["new"] is not None for e in entries)
-    removed = [e for e in entries if e["change"] == "removed"]
-    added = [e for e in entries if e["change"] == "added"]
-    counts = []
-    if len(removed) > MANY:
-        counts.append(
-            f"{len(removed)} of {old_count} no longer planned: {_counted(removed, 'old')}"
+    counts = [
+        f"{len(some)} of {total} {said}: {_counted(some, side)}"
+        for some, total, said, side in (
+            (removed, old_count, "no longer planned", "old"),
+            (added, new_count, "newly planned", "new"),
         )
-    if len(added) > MANY:
-        counts.append(
-            f"{len(added)} of {new_count} newly planned: {_counted(added, 'new')}"
-        )
-    hidden = set()
-    if brief:
-        hidden |= {"removed"} if len(removed) > MANY else set()
-        hidden |= {"added"} if len(added) > MANY else set()
-    body: list[str] = []
-    for entry in entries:
-        change = entry["change"]
-        if change == "same" or change in hidden:
-            continue
-        if change in ("added", "removed"):
-            op = entry["new"] if change == "added" else entry["old"]
-            mark = "+" if change == "added" else "-"
-            subject = op.get(_subject_field(op))
-            body.append(f"    {mark} {_label(op):<16}  {subject}")
-            continue
-        old, new = entry["old"], entry["new"]
-        subject = _subject_field(old)
-        body.append(f"      {_label(old):<16}  {old.get(subject)}")
-        if subject in entry["fields"]:
-            body.append(f"{ARROW}{new.get(subject)}")
-        for field in entry["fields"]:
-            if field != subject:
-                body.append(f"        {field:<14}  {_value(old.get(field))}")
-                body.append(f"{ARROW}{_value(new.get(field))}")
-    moved = [e for e in entries if e["moved"]]
-    if moved:
-        named = [
-            f"{_label(e['new']).split(' ')[0]} {e['new'].get(_subject_field(e['new']))}"
-            for e in moved
-        ]
-        width = max(len(name) for name in named)
-        for index, (entry, name) in enumerate(zip(moved, named, strict=True)):
-            label = "order" if index == 0 else ""
-            position = entry["position"]
-            body.append(
-                f"      {label:<16}  {name:<{width}}  "
-                f"{_ordinal(position['old'])} → {_ordinal(position['new'])}"
-            )
-    if basis is not None:
-        said = _basis_line(basis)
-        if said:
-            body.append(f"      {'basis':<16}  {said}")
+        if len(some) > MANY
+    ]
+    counted = {
+        change
+        for change, some in ((Change.REMOVED, removed), (Change.ADDED, added))
+        if len(some) > MANY
+    }
+    hidden = {Change.SAME} | (counted if brief else set())
+    said = _basis_line(basis) if basis is not None else ""
+    body = [
+        *(
+            line
+            for entry in entries
+            if entry["change"] not in hidden
+            for line in _operation_lines(entry)
+        ),
+        *_moved_lines([e for e in entries if e["moved"]]),
+        *([f"      {'basis':<16}  {said}"] if said else []),
+    ]
     if not body and not counts:
         return []
-    lines = []
-    if counts:
-        lines.append(f"  {'operations':<{COLUMN - 2}}{counts[0]}")
-        lines += [f"{'':<{COLUMN}}{line}" for line in counts[1:]]
-    else:
-        lines.append("  operations")
-    return lines + body
+    if not counts:
+        return ["  operations", *body]
+    first, *rest = counts
+    return [
+        f"  {'operations':<{COLUMN - 2}}{first}",
+        *(f"{'':<{COLUMN}}{line}" for line in rest),
+        *body,
+    ]
+
+
+def _operation_lines(entry: dict) -> list[str]:
+    """One operation that isn't the same: added or removed in a line, or
+    what acts on and each field that changed, old → new."""
+    change = entry["change"]
+    if change in (Change.ADDED, Change.REMOVED):
+        op = entry["new"] if change == Change.ADDED else entry["old"]
+        mark = "+" if change == Change.ADDED else "-"
+        return [f"    {mark} {_label(op):<16}  {op.get(_subject_field(op))}"]
+    old, new = entry["old"], entry["new"]
+    subject = _subject_field(old)
+    lines = [f"      {_label(old):<16}  {old.get(subject)}"]
+    if subject in entry["fields"]:
+        lines.append(f"{ARROW}{new.get(subject)}")
+    for field in entry["fields"]:
+        if field != subject:
+            lines.append(f"        {field:<14}  {_value(old.get(field))}")
+            lines.append(f"{ARROW}{_value(new.get(field))}")
+    return lines
+
+
+def _moved_lines(moved: Sequence[dict]) -> list[str]:
+    """The operations moved, each with its old and new place, under one
+    `order` label."""
+    named = [
+        f"{_label(e['new']).split(' ')[0]} {e['new'].get(_subject_field(e['new']))}"
+        for e in moved
+    ]
+    width = max((len(name) for name in named), default=0)
+    return [
+        f"      {'order' if index == 0 else '':<16}  {name:<{width}}  "
+        f"{_ordinal(entry['position']['old'])} → {_ordinal(entry['position']['new'])}"
+        for index, (entry, name) in enumerate(zip(moved, named, strict=True))
+    ]
 
 
 def _basis_line(basis: dict) -> str:
     parts = []
-    if basis["manifest_sha256"] != "same":
+    if basis["manifest_sha256"] != Change.SAME:
         parts.append("the manifest's hash changed")
-    if basis["library"] not in ("same", "not recorded"):
+    if basis["library"] not in (Change.SAME, "not recorded"):
         parts.append(f"the library's answer {basis['library']}")
     counts = Counter(p["change"] for p in basis["paths"])
     changes = [
-        f"{counts[change]} {word}"
-        for change, word in (
-            ("added", "added"),
-            ("removed", "removed"),
-            ("changed", "changed"),
-        )
+        (counts[change], change.value)
+        for change in (Change.ADDED, Change.REMOVED, Change.CHANGED)
         if counts[change]
     ]
     if changes:
-        total = sum(counts[c] for c in ("added", "removed", "changed"))
-        first, *rest = changes
-        count, word = first.split(" ", 1)
-        noun = "path" if total == 1 and not rest else "paths"
-        parts.append(", ".join([f"{count} {noun} {word}", *rest]))
+        # "1 path added" alone, else "paths" after the first count.
+        noun = "path" if changes == [(1, changes[0][1])] else "paths"
+        (count, word), *rest = changes
+        parts.append(
+            ", ".join([f"{count} {noun} {word}", *(f"{n} {w}" for n, w in rest)])
+        )
     return "; ".join(parts)
 
 
