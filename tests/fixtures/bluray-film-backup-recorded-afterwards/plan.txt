@@ -1,32 +1,46 @@
 arm 25-178850716455: automatic
-  ok   state: the job succeeded
-  ok   recorded paths: every path the manifest records is on the share
-  ok   completed folder: 4 videos
-  ok   kind: ARM says movie
-  ok   identified: IMDb tt0338348, by lookup
-  ok   tmdb: tt0338348 is TMDB 5255
-  ok   tmdb record: 'The Polar Express', 2004, 100 min
-  ok   runtime: 1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv 7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%) within 3% of TMDB's 100 min
-  ok   extras: title_18.mkv 7.1 min, title_25.mkv 13.5 min, title_26.mkv 8.8 min: extras, as no two titles' video is identical, no two titles play the same clip, and none is as long as a film's 40 min
-  ok   matroska: The-Polar-Express (2004).mkv is Matroska, so it can carry its identity
-  ok   matroska: every extra is Matroska
-  ok   subtitles: The-Polar-Express (2004).mkv: 4 subtitle tracks, none forced
-  ok   subtitles: title_18.mkv: 5 subtitle tracks, none forced
-  ok   subtitles: title_25.mkv: 5 subtitle tracks, none forced
-  ok   subtitles: title_26.mkv: 5 subtitle tracks, none forced
-  ok   disc identity: TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy
-  ok   thediscdb: TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1
-  ok   raw copy: import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch, a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept
-  ok   raw copy: its titles are recorded
-  ok   raw folder: BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 27 playlists
-  ok   pairing: The-Polar-Express (2004).mkv is 00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart
-  ok   pairing: title_18.mkv is 00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart
-  ok   pairing: title_25.mkv is 00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart
-  ok   pairing: title_26.mkv is 00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart
-  ok   name: 'The Polar Express (2004)', from TMDB's 'The Polar Express'
-  ok   name: extras: title_18.mkv as Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number; title_25.mkv as Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number; title_26.mkv as Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number
-  ok   ignore markers: every raw/ filed into has .ignore before anything moves in
-  ok   library: The Polar Express (2004) isn't in the library
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0338348, by lookup
+  ok   tmdb                tt0338348 is TMDB 5255
+  ok   tmdb record         'The Polar Express', 2004, 100 min
+  ok   runtime             1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv 7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%) within 3% of TMDB's 100 min
+  ok   wholes and parts    4 titles, no two of which play the same clip
+  ok   disc identity       TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1
+  ok   name                'The Polar Express (2004)', from TMDB's 'The Polar Express'
+  ok   library             The Polar Express (2004) isn't in the library
+  import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)
+    ok   completed folder  4 videos
+  import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         4 subtitle tracks, none forced
+    ok   pairing           00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart
+    ok   name              The Polar Express (2004).mkv
+  import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv
+    ok   extra             7.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv
+    ok   extra             13.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv
+    ok   extra             8.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number
+  import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch
+    ok   raw copy          a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept
+    ok   raw folder        BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 27 playlists
+  movies/The Polar Express (2004) {tmdb-5255}/raw
+    ok   ignore markers    .ignore written before anything moves in
   edit         import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv
                the feature's identity, inside the file
                segment title  The Polar Express

@@ -6,141 +6,211 @@
   "checks": [
     {
       "rule": "state",
+      "path": null,
       "passed": true,
       "detail": "the job succeeded"
     },
     {
       "rule": "recorded paths",
+      "path": null,
       "passed": true,
       "detail": "every path the manifest records is on the share"
     },
     {
       "rule": "completed folder",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)",
       "passed": true,
       "detail": "4 videos"
     },
     {
       "rule": "kind",
+      "path": null,
       "passed": true,
       "detail": "ARM says movie"
     },
     {
       "rule": "identified",
+      "path": null,
       "passed": true,
       "detail": "IMDb tt0338348, by lookup"
     },
     {
       "rule": "tmdb",
+      "path": null,
       "passed": true,
       "detail": "tt0338348 is TMDB 5255"
     },
     {
       "rule": "tmdb record",
+      "path": null,
       "passed": true,
       "detail": "'The Polar Express', 2004, 100 min"
     },
     {
       "rule": "runtime",
+      "path": null,
       "passed": true,
       "detail": "1 of The-Polar-Express (2004).mkv 99.9 min (-0.1%), title_18.mkv 7.1 min (-92.9%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%) within 3% of TMDB's 100 min"
     },
     {
-      "rule": "extras",
+      "rule": "wholes and parts",
+      "path": null,
       "passed": true,
-      "detail": "title_18.mkv 7.1 min, title_25.mkv 13.5 min, title_26.mkv 8.8 min: extras, as no two titles' video is identical, no two titles play the same clip, and none is as long as a film's 40 min"
+      "detail": "4 titles, no two of which play the same clip"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+      "passed": true,
+      "detail": "7.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+      "passed": true,
+      "detail": "13.5 min: its video unlike any other title's, and shorter than a film's 40 min"
+    },
+    {
+      "rule": "extra",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+      "passed": true,
+      "detail": "8.8 min: its video unlike any other title's, and shorter than a film's 40 min"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
       "passed": true,
-      "detail": "The-Polar-Express (2004).mkv is Matroska, so it can carry its identity"
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
       "passed": true,
-      "detail": "every extra is Matroska"
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
+    },
+    {
+      "rule": "matroska",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+      "passed": true,
+      "detail": "Matroska, so it can carry its identity"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
       "passed": true,
-      "detail": "The-Polar-Express (2004).mkv: 4 subtitle tracks, none forced"
+      "detail": "4 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
       "passed": true,
-      "detail": "title_18.mkv: 5 subtitle tracks, none forced"
+      "detail": "5 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
       "passed": true,
-      "detail": "title_25.mkv: 5 subtitle tracks, none forced"
+      "detail": "5 subtitle tracks, none forced"
     },
     {
       "rule": "subtitles",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
       "passed": true,
-      "detail": "title_26.mkv: 5 subtitle tracks, none forced"
+      "detail": "5 subtitle tracks, none forced"
     },
     {
       "rule": "disc identity",
+      "path": null,
       "passed": true,
       "detail": "TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, from the raw copy"
     },
     {
       "rule": "thediscdb",
+      "path": null,
       "passed": true,
       "detail": "TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1"
     },
     {
       "rule": "raw copy",
+      "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
       "passed": true,
-      "detail": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch, a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept"
-    },
-    {
-      "rule": "raw copy",
-      "passed": true,
-      "detail": "its titles are recorded"
+      "detail": "a Blu-ray backup, recorded: sizes passed, hashes not_run, the hash check's result not kept"
     },
     {
       "rule": "raw folder",
+      "path": "import/automatic-ripping-machine/raw/The-Adventures-of-Mary-Kate-and-Ashley--The-Case-of-the-Logical-i-Ranch",
       "passed": true,
       "detail": "BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 27 playlists"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
       "passed": true,
-      "detail": "The-Polar-Express (2004).mkv is 00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart"
+      "detail": "00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
       "passed": true,
-      "detail": "title_18.mkv is 00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart"
+      "detail": "00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
       "passed": true,
-      "detail": "title_25.mkv is 00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart"
+      "detail": "00026.mpls's transcode: its video 812.625 s against 812.578 s predicted, 0.047 s apart"
     },
     {
       "rule": "pairing",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
       "passed": true,
-      "detail": "title_26.mkv is 00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart"
+      "detail": "00027.mpls's transcode: its video 528.012 s against 528.060 s predicted, 0.048 s apart"
     },
     {
       "rule": "name",
+      "path": null,
       "passed": true,
       "detail": "'The Polar Express (2004)', from TMDB's 'The Polar Express'"
     },
     {
       "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
       "passed": true,
-      "detail": "extras: title_18.mkv as Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number; title_25.mkv as Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number; title_26.mkv as Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number"
+      "detail": "The Polar Express (2004).mkv"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+      "passed": true,
+      "detail": "Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+      "passed": true,
+      "detail": "Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number"
+    },
+    {
+      "rule": "name",
+      "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+      "passed": true,
+      "detail": "Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number"
     },
     {
       "rule": "ignore markers",
+      "path": "movies/The Polar Express (2004) {tmdb-5255}/raw",
       "passed": true,
-      "detail": "every raw/ filed into has .ignore before anything moves in"
+      "detail": ".ignore written before anything moves in"
     },
     {
       "rule": "library",
+      "path": null,
       "passed": true,
       "detail": "The Polar Express (2004) isn't in the library"
     }
@@ -1888,6 +1958,15 @@
           }
         }
       }
+    },
+    "library": {
+      "films": [
+        {
+          "name": "The Polar Express (2004)",
+          "tmdb_id": 5255,
+          "folders": []
+        }
+      ]
     }
   }
 }

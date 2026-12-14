@@ -1,44 +1,86 @@
 arm 79-179276153586: automatic
-  ok   state: the job succeeded
-  ok   recorded paths: every path the manifest records is on the share
-  ok   completed folder: 9 videos
-  ok   kind: ARM says movie
-  ok   identified: IMDb tt6398184, by lookup
-  ok   tmdb: tt6398184 is TMDB 535544
-  ok   tmdb record: 'Downton Abbey', 2019, 122 min
-  ok   runtime: 1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_78.mkv 3.3 min (-97.3%), title_79.mkv 2.2 min (-98.2%), title_80.mkv 5.5 min (-95.5%), title_81.mkv 2.8 min (-97.7%), title_82.mkv 2.2 min (-98.2%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min
-  ok   extras: title_76.mkv 7.4 min, title_77.mkv 9.4 min, title_78.mkv 3.3 min, title_79.mkv 2.2 min, title_80.mkv 5.5 min, title_81.mkv 2.8 min, title_82.mkv 2.2 min, title_83.mkv 10.1 min: extras, as no two titles' video is identical, the manifest's titles were compared for wholes and parts, and none is as long as a film's 40 min
-  ok   labels: TheDiscDB's release records are of TMDB 535544
-  ok   labels: TheDiscDB's labels: title_57.mkv, the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does; title_76.mkv, the extra: Featurette 'Upstairs Cast' for 01227.mpls; title_77.mkv, the extra: Featurette 'Downstairs Cast' for 01228.mpls; title_78.mkv, the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays; title_79.mkv, the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays; title_80.mkv, the extra: DeletedScene 'Deleted Scenes' for 01231.mpls; title_81.mkv, the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays; title_82.mkv, the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays; title_83.mkv, the extra: Featurette '"Downton Abbey" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays
-  ok   matroska: title_57.mkv is Matroska, so it can carry its identity
-  ok   matroska: every extra is Matroska
-  ok   subtitles: title_57.mkv: 4 subtitle tracks, none forced
-  ok   subtitles: title_76.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_77.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_78.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_79.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_80.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_81.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_82.mkv: 3 subtitle tracks, none forced
-  ok   subtitles: title_83.mkv: 3 subtitle tracks, none forced
-  ok   disc identity: TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, as ripped and from the raw copy
-  ok   thediscdb: TheDiscDB knows 6586016A6669180E10B1667F1F636F18 as 'Downton Abbey' (2019): 1 release record, 10 entries labelled where they agree
-  ok   raw copy: import/automatic-ripping-machine/raw/Downton-Abbey, a Blu-ray backup, recorded: sizes passed, hashes passed
-  ok   raw copy: its titles are recorded
-  ok   raw folder: BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists
-  ok   pairing: title_57.mkv is 00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart
-  ok   pairing: title_76.mkv is 01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart
-  ok   pairing: title_77.mkv is 01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart
-  ok   pairing: title_78.mkv is 01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart
-  ok   pairing: title_79.mkv is 01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart
-  ok   pairing: title_80.mkv is 01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart
-  ok   pairing: title_81.mkv is 01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart
-  ok   pairing: title_82.mkv is 01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart
-  ok   pairing: title_83.mkv is 01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart
-  ok   name: 'Downton Abbey (2019)', from TMDB's 'Downton Abbey'
-  ok   name: extras: title_76.mkv as Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'; title_77.mkv as Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'; title_78.mkv as Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'; title_79.mkv as Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'; title_80.mkv as Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'; title_81.mkv as Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'; title_82.mkv as Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'; title_83.mkv as Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '"Downton Abbey" Series Recap'
-  ok   ignore markers: every raw/ filed into has .ignore before anything moves in
-  ok   library: Downton Abbey (2019) isn't in the library
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt6398184, by lookup
+  ok   tmdb                tt6398184 is TMDB 535544
+  ok   tmdb record         'Downton Abbey', 2019, 122 min
+  ok   runtime             1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), title_77.mkv 9.4 min (-92.3%), title_78.mkv 3.3 min (-97.3%), title_79.mkv 2.2 min (-98.2%), title_80.mkv 5.5 min (-95.5%), title_81.mkv 2.8 min (-97.7%), title_82.mkv 2.2 min (-98.2%), title_83.mkv 10.1 min (-91.7%) within 3% of TMDB's 122 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   labels              TheDiscDB's release records are of TMDB 535544
+  ok   disc identity       TheDiscDB content hash 6586016A6669180E10B1667F1F636F18, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB knows 6586016A6669180E10B1667F1F636F18 as 'Downton Abbey' (2019): 1 release record, 10 entries labelled where they agree
+  ok   name                'Downton Abbey (2019)', from TMDB's 'Downton Abbey'
+  ok   library             Downton Abbey (2019) isn't in the library
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)
+    ok   completed folder  9 videos
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv
+    ok   labels            the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         4 subtitle tracks, none forced
+    ok   pairing           00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart
+    ok   name              Downton Abbey (2019).mkv
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv
+    ok   extra             7.4 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'Upstairs Cast' for 01227.mpls
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart
+    ok   name              Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv
+    ok   extra             9.4 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'Downstairs Cast' for 01228.mpls
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01228.mpls's transcode: its video 565.834 s against 565.896 s predicted, 0.062 s apart
+    ok   name              Featurettes/Downstairs Cast.mkv, by TheDiscDB's Featurette 'Downstairs Cast'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv
+    ok   extra             3.3 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'The Royal Visit' for 00352.m2ts, the one clip 01229.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01229.mpls's transcode: its video 195.195 s against 195.277 s predicted, 0.082 s apart
+    ok   name              Featurettes/The Royal Visit.mkv, by TheDiscDB's Featurette 'The Royal Visit'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv
+    ok   extra             2.2 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'True to the Twenties' for 00353.m2ts, the one clip 01230.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01230.mpls's transcode: its video 134.843 s against 134.924 s predicted, 0.081 s apart
+    ok   name              Featurettes/True to the Twenties.mkv, by TheDiscDB's Featurette 'True to the Twenties'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv
+    ok   extra             5.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: DeletedScene 'Deleted Scenes' for 01231.mpls
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01231.mpls's transcode: its video 332.749 s against 332.829 s predicted, 0.080 s apart
+    ok   name              Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv
+    ok   extra             2.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'Welcome to Downton Abbey' for 00355.m2ts, the one clip 01232.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01232.mpls's transcode: its video 166.625 s against 166.707 s predicted, 0.082 s apart
+    ok   name              Featurettes/Welcome to Downton Abbey.mkv, by TheDiscDB's Featurette 'Welcome to Downton Abbey'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv
+    ok   extra             2.2 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette 'The Brilliance of Julian Fellowes' for 00356.m2ts, the one clip 01233.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01233.mpls's transcode: its video 133.550 s against 133.632 s predicted, 0.082 s apart
+    ok   name              Featurettes/The Brilliance of Julian Fellowes.mkv, by TheDiscDB's Featurette 'The Brilliance of Julian Fellowes'
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv
+    ok   extra             10.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette '"Downton Abbey" Series Recap' for 00357.m2ts, the one clip 01234.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           01234.mpls's transcode: its video 608.483 s against 608.478 s predicted, 0.005 s apart
+    ok   name              Featurettes/'Downton Abbey' Series Recap.mkv, by TheDiscDB's Featurette '"Downton Abbey" Series Recap'
+  import/automatic-ripping-machine/raw/Downton-Abbey
+    ok   raw copy          a Blu-ray backup, recorded: sizes passed, hashes passed
+    ok   raw folder        BDMV, CERTIFICATE, MAKEMKV, arm-job.json: 92 playlists
+  movies/Downton Abbey (2019) {tmdb-535544}/raw
+    ok   ignore markers    .ignore written before anything moves in
   edit         import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv
                the feature's identity, inside the file
                segment title  Downton Abbey

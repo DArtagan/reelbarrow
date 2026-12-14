@@ -145,10 +145,43 @@ def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
     corroborated = corroborate(classified, film, records)
     (labels_check,) = [c for c in corroborated.checks if not c.passed]
     assert labels_check.rule is Rule.LABELS
-    assert (
-        "00800.mpls.mkv was found to be the extra, and is MainMovie 'Dredd (3D)'"
-        in labels_check.detail
+    assert labels_check.path == "completed/00800.mpls.mkv"
+    assert labels_check.detail == (
+        "found to be the extra, and is MainMovie 'Dredd (3D)' for 00800.mpls"
     )
     feature, extra = corroborated.value
     assert feature.copy.label is not None
     assert extra.copy.label is None
+
+
+def test_a_rule_and_a_path_are_made_once_in_a_plan(case):
+    """Replay and the review UI line a check up by its rule and path."""
+    twice = [Check(rule=Rule.NAME, path="a.mkv", passed=True, detail="")] * 2
+    basis = Basis(manifest_sha256="", paths=[])
+    with pytest.raises(ValueError, match=r"two name checks of a\.mkv"):
+        assemble(case.manifest, twice, operations=[], record=None, basis=basis)
+
+
+@pytest.mark.parametrize(
+    "name",
+    sorted(
+        folder.name
+        for folder in cases.FIXTURES.iterdir()
+        if (folder / "analysis.json").is_file()
+    ),
+)
+def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
+    """Each case's own plan, as its tests plan it, is made at all: `assemble`
+    refuses one that repeats a rule and path."""
+    from reelbarrow.tmdb.client import Recorded
+
+    one = cases.load(name)
+    made = plan(
+        one.manifest,
+        one.analysis,
+        Recorded(one.tmdb_replies),
+        cases.Library(),
+        thediscdb=one.thediscdb,
+    )
+    pairs = [(c.rule, c.path) for c in made.checks]
+    assert len(pairs) == len(set(pairs))

@@ -80,6 +80,18 @@
           "description": "TheDiscDB's reply for the disc, trimmed, by content hash, as its client records it. Left out: not asked, the disc having no content hash.",
           "title": "Thediscdb",
           "type": "object"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LibraryAnswers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the library answered the planner, which the executor asks again before it changes anything. Left out: nothing was asked, the plan having stopped before lay out."
         }
       },
       "required": [
@@ -416,6 +428,36 @@
       "title": "File",
       "type": "object"
     },
+    "FilmFolders": {
+      "additionalProperties": false,
+      "description": "The planner's one question of the library and its answer: which of\nits folders hold this film, by its name or by its TMDB id. The library's\nclient matches; the planner reads the answer.",
+      "properties": {
+        "name": {
+          "description": "The film's name, `Title (Year)`.",
+          "title": "Name",
+          "type": "string"
+        },
+        "tmdb_id": {
+          "title": "Tmdb Id",
+          "type": "integer"
+        },
+        "folders": {
+          "description": "Each matching folder, as a share path. Usually none.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Folders",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "tmdb_id",
+        "folders"
+      ],
+      "title": "FilmFolders",
+      "type": "object"
+    },
     "Folder": {
       "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
@@ -534,6 +576,23 @@
         "reason"
       ],
       "title": "KindClaim",
+      "type": "object"
+    },
+    "LibraryAnswers": {
+      "additionalProperties": false,
+      "properties": {
+        "films": {
+          "items": {
+            "$ref": "#/$defs/FilmFolders"
+          },
+          "title": "Films",
+          "type": "array"
+        }
+      },
+      "required": [
+        "films"
+      ],
+      "title": "LibraryAnswers",
       "type": "object"
     },
     "MakeFolder": {
@@ -1108,7 +1167,8 @@
         "tmdb",
         "tmdb record",
         "runtime",
-        "extras",
+        "wholes and parts",
+        "extra",
         "labels",
         "matroska",
         "subtitles",
@@ -1166,9 +1226,17 @@
           "title": "Step",
           "type": "string"
         },
-        "subject": {
-          "title": "Subject",
-          "type": "string"
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it acted on: an operation's `path`, or a rename's `source`, so a step lines up with its operation and the checks about that path; the record's file; the folder Plex scans. Null: about the plan as a whole, as the basis is.",
+          "title": "Path"
         },
         "outcome": {
           "$ref": "#/$defs/Outcome"
@@ -1180,7 +1248,7 @@
       },
       "required": [
         "step",
-        "subject",
+        "path",
         "outcome",
         "detail"
       ],
@@ -1542,9 +1610,23 @@
     },
     "reelbarrow__model__Check": {
       "additionalProperties": false,
+      "description": "One rule's verdict. A rule and a path are made once in a plan, so a\ncheck, the operation it supports, and that operation's step line up by\nthe path they share.",
       "properties": {
         "rule": {
           "$ref": "#/$defs/Rule"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The share path the verdict is about: a copy, a folder, or a raw file. Null: it is about the job or the plan as a whole.",
+          "title": "Path"
         },
         "passed": {
           "title": "Passed",

@@ -13,7 +13,9 @@ Carrying out a plan is step 7 of *The service*, in the design:
 
 1. The plan's basis is compared with the share. If anything differs, nothing
    is done, and the manifest is planned again. The basis holds the filing
-   record's path, absent, so a unit already filed is never filed again.
+   record's path, absent, so a unit already filed is never filed again. The
+   library is asked again which of its folders hold the film, so one of
+   the film's appearing since planning, under any name, is seen.
 2. Every sidecar is rendered, so a provider that can't be reached stops the
    filing before anything has moved.
 3. The operations, in the plan's order: the feature's edit, folders,
@@ -57,6 +59,7 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
+    FilmFolders,
     Gate,
     MakeFolder,
     Operation,
@@ -408,7 +411,12 @@ class Model(BaseModel):
 
 class Step(Model):
     step: str
-    subject: str
+    path: str | None = Field(
+        description="What it acted on: an operation's `path`, or a rename's "
+        "`source`, so a step lines up with its operation and the checks "
+        "about that path; the record's file; the folder Plex scans. Null: "
+        "about the plan as a whole, as the basis is."
+    )
     outcome: Outcome
     detail: str
 
@@ -498,12 +506,22 @@ def filing_schema() -> dict:
 
 
 def differences(
-    basis: Basis, manifest: Manifest, stat_path: Callable[[str], PathState]
+    basis: Basis,
+    manifest: Manifest,
+    stat_path: Callable[[str], PathState],
+    film_folders: Callable[[str, int], FilmFolders],
 ) -> list[str]:
-    """What of a plan's basis the share and the manifest no longer match."""
+    """What of a plan's basis the share, the library, and the manifest no
+    longer match."""
     found = []
     if manifest_sha256(manifest) != basis.manifest_sha256:
         found.append("the manifest")
+    answers = basis.library.films if basis.library is not None else []
+    found += [
+        f"the library's folders for {answered.name}"
+        for answered in answers
+        if film_folders(answered.name, answered.tmdb_id) != answered
+    ]
     for planned in basis.paths:
         now = stat_path(planned.path)
         if now.present != planned.present:
@@ -516,12 +534,8 @@ def differences(
     return found
 
 
-def _subject(op: Operation) -> str:
-    match op:
-        case Rename():
-            return f"{op.source} -> {op.target}"
-        case _:
-            return op.path
+def _path(op: Operation) -> str:
+    return op.source if isinstance(op, Rename) else op.path
 
 
 class Executor:
@@ -560,11 +574,13 @@ class Executor:
             return Report(source=plan.source, id=plan.id, result=result, steps=steps)
 
         def step(name: str, outcome: Outcome, detail: str) -> Step:
-            return Step(step=name, subject=plan.id, outcome=outcome, detail=detail)
+            return Step(step=name, path=None, outcome=outcome, detail=detail)
 
-        # The planner's own measure of a path, so the two compare exactly.
-        stat_path = ShareLibrary(self.writer.video_root, "").stat
-        changed = differences(plan.basis, manifest, stat_path)
+        # The planner's own measure of a path, and its own question of the
+        # library, so the two compare exactly. A plan asks of the film
+        # library, the first of the libraries.
+        library = ShareLibrary(self.writer.video_root, self.libraries[0])
+        changed = differences(plan.basis, manifest, library.stat, library.film_folders)
         if changed:
             detail = f"changed since planned: {', '.join(changed)}"
             steps.append(step("basis", Outcome.FAILED, detail))
@@ -584,7 +600,7 @@ class Executor:
         def done(op: Operation, outcome: Outcome, detail: str = "") -> Step:
             return Step(
                 step=op.op,
-                subject=_subject(op),
+                path=_path(op),
                 outcome=outcome,
                 detail=f"{op.reason}: {detail}" if detail else op.reason,
             )
@@ -622,7 +638,7 @@ class Executor:
             steps.append(
                 Step(
                     step="record",
-                    subject=plan.record,
+                    path=plan.record,
                     outcome=Outcome.NOT_RUN,
                     detail="the filing's record: nothing was filed",
                 )
@@ -656,7 +672,7 @@ class Executor:
 
     def _record(self, path: str, record: FilingRecord) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:
-            return Step(step="record", subject=path, outcome=outcome, detail=detail)
+            return Step(step="record", path=path, outcome=outcome, detail=detail)
 
         try:
             self.writer.write(path, record.to_bytes())
@@ -708,9 +724,7 @@ class Executor:
 
     def _scan(self, folder: str) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:
-            return Step(
-                step="plex_scan", subject=folder, outcome=outcome, detail=detail
-            )
+            return Step(step="plex_scan", path=folder, outcome=outcome, detail=detail)
 
         if self.writer.dry_run:
             return step(Outcome.REFUSED, "dry run")
@@ -726,7 +740,7 @@ def render_report(report: Report) -> str:
     """A report as a person reads it."""
     lines = [f"{report.source} {report.id}: {report.result}"]
     for step in report.steps:
-        lines.append(f"  {step.outcome:<8} {step.step:<13} {step.subject}")
+        lines.append(f"  {step.outcome:<8} {step.step:<13} {step.path or ''}".rstrip())
         lines.append(f"  {'':<8} {'':<13} {step.detail}")
     return "\n".join(lines)
 

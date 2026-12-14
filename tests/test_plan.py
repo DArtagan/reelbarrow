@@ -243,8 +243,10 @@ def test_job_34s_captions_are_forced_no_longer(case):
         "the feature's identity and its subtitles' flags, inside the file"
     )
     (check,) = [c for c in made.checks if c.rule == "subtitles"]
-    assert check.detail == (
-        f"{FEATURE}: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced"
+    assert check.path == f"{COMPLETED}/{FEATURE}"
+    assert (
+        check.detail
+        == "s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced"
     )
 
 
@@ -284,7 +286,7 @@ def test_a_track_not_forced_is_not_judged(case):
     assert subtitle_flags(made) == []
     assert made.operations[0].reason == "the feature's identity, inside the file"
     (check,) = [c for c in made.checks if c.rule == "subtitles"]
-    assert check.detail == f"{FEATURE}: 1 subtitle track, none forced"
+    assert check.detail == "1 subtitle track, none forced"
 
 
 def test_subtitles_not_counted_are_reviewed(case):
@@ -328,15 +330,17 @@ def test_operations_run_the_edit_folders_and_renames_then_sidecars_then_leftover
 
 
 def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
-    from reelbarrow.stages.lay_out import unmarked_raw as _unmarked_raw
+    from reelbarrow.stages.lay_out import ignore_markers
 
     move = Rename(source=f"{RAW}/B1_t00.mkv", target=f"{DISC}/B1_t00.mkv", reason="")
     marker = Write(
         path=f"{FOLDER}/raw/.ignore", sidecar=Sidecar.IGNORE_MARKER, reason=""
     )
-    assert _unmarked_raw([marker, move]) == []
-    assert _unmarked_raw([move, marker]) == [f"{FOLDER}/raw"]
-    assert _unmarked_raw([move]) == [f"{FOLDER}/raw"]
+    assert ignore_markers([marker, move]) == {f"{FOLDER}/raw": True}
+    assert ignore_markers([move, marker]) == {f"{FOLDER}/raw": False}
+    assert ignore_markers([move]) == {f"{FOLDER}/raw": False}
+    # Nothing moved into raw/, so there is nothing to judge.
+    assert ignore_markers([marker]) == {}
 
 
 def test_the_basis_holds_every_path_read_and_every_path_written(case):
@@ -670,8 +674,20 @@ def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
     ],
 )
 def test_a_film_already_in_the_library_is_reviewed(case, existing):
-    made = planned(case, library=cases.Library(folders=[existing]))
+    made = planned(case, library=cases.Library(folders=[existing, "Dredd (2012)"]))
     assert failed(made) == ["library"]
+    # The library's answer, kept in the basis, holds only the film's folder.
+    assert made.basis.library is not None
+    (answer,) = made.basis.library.films
+    assert (answer.name, answer.tmdb_id) == ("Monte Carlo or Bust! (1969)", 38792)
+    assert answer.folders == [f"movies/{existing}"]
+
+
+def test_a_plan_that_stops_before_lay_out_asks_the_library_nothing(case):
+    made = planned(case, tmdb=with_movie(case, runtime=60))
+    assert failed(made) == ["runtime"]
+    assert made.basis.library is None
+    assert "library" not in made.to_json()["basis"]
 
 
 def test_a_target_already_there_is_reviewed(case):

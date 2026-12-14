@@ -44,6 +44,7 @@ from reelbarrow.executor import Executor, FilingRecord, Result, Writer
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
+    Check,
     DeleteFile,
     DeleteFolder,
     Edit,
@@ -53,7 +54,7 @@ from reelbarrow.model import (
     Sidecar,
     Write,
 )
-from reelbarrow.plan import plan, render
+from reelbarrow.plan import grouped, plan, render
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
@@ -110,7 +111,14 @@ def planned(
 
 
 def failed(made: Plan) -> list[str]:
-    return [check.rule for check in made.checks if not check.passed]
+    """Each rule that failed, once, however many paths it failed for."""
+    return list(dict.fromkeys(c.rule for c in made.checks if not c.passed))
+
+
+def check_of(made: Plan, rule: str, path: str | None = None) -> Check:
+    """The plan's one check of this rule and path."""
+    (found,) = [c for c in made.checks if c.rule == rule and c.path == path]
+    return found
 
 
 def renames(made: Plan) -> list[tuple[str, str]]:
@@ -138,6 +146,34 @@ def test_each_plan_is_byte_for_byte_the_one_recorded(name):
     as_json = json.dumps(made.to_json(), indent=2, ensure_ascii=False) + "\n"
     assert as_json == (folder / "plan.json").read_text()
     assert render(made) + "\n" == (folder / "plan.txt").read_text()
+
+
+def test_downtons_checks_are_printed_by_path_the_feature_before_its_extras():
+    """`extra` is made for extras alone, and comes before `labels` in
+    `Rule`: counted, it would put every extra before the feature."""
+    made = planned(cases.load(DOWNTON))
+    paths = [path for path, _ in grouped(made.checks)]
+    extras = [f"{ABBEY_COMPLETED}/extras/title_{n}.mkv" for n in range(76, 84)]
+    assert paths == [
+        None,
+        ABBEY_COMPLETED,
+        f"{ABBEY_COMPLETED}/title_57.mkv",
+        *extras,
+        ABBEY_RAW,
+        f"{ABBEY}/raw",
+    ]
+
+
+def test_every_check_about_one_copy_names_it():
+    made = planned(cases.load(DOWNTON))
+    copies = {f.path for f in cases.load(DOWNTON).analysis.completed.files}
+    for rule in ("labels", "matroska", "subtitles", "pairing"):
+        assert {c.path for c in made.checks if c.rule == rule} >= copies - {None}
+    assert {c.path for c in made.checks if c.rule == "extra"} == copies - {
+        f"{ABBEY_COMPLETED}/title_57.mkv"
+    }
+    # The film's name, and each copy's.
+    assert {c.path for c in made.checks if c.rule == "name"} == copies | {None}
 
 
 # The Great Race: the fallback, from MakeMKV's numbering.
@@ -240,9 +276,11 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
     made = planned(case, analysis=with_completed(case, feature, other))
     assert made.gate is Gate.REVIEW
-    extras = next(c for c in made.checks if c.rule == "extras")
-    assert not extras.passed
-    assert "as long as a film" in extras.detail
+    extra = check_of(made, "extra", other.path)
+    assert not extra.passed
+    assert extra.detail == (
+        "45.0 min: as long as a film, so perhaps another cut or another work"
+    )
     # Nothing of an unclassified title is planned.
     assert not any(
         isinstance(op, Rename) and op.source == other.path for op in made.operations
@@ -265,9 +303,13 @@ def test_two_titles_of_one_video_are_reviewed():
         update={"video": recap.video.model_copy(update={"md5": upstairs.video.md5})}
     )
     made = planned(case, analysis=with_completed(case, *files.values()))
-    extras = next(c for c in made.checks if c.rule == "extras")
-    assert not extras.passed
-    assert "title_76.mkv and title_83.mkv" in extras.detail
+    # Each of the two is the other's duplicate, and fails for it.
+    upstairs_check = check_of(made, "extra", upstairs.path)
+    recap_check = check_of(made, "extra", recap.path)
+    assert not upstairs_check.passed
+    assert upstairs_check.detail == "its video identical to title_83.mkv's"
+    assert recap_check.detail == "its video identical to title_76.mkv's"
+    assert failed(made) == ["extra"]
 
 
 def test_two_titles_of_one_length_but_not_one_video_are_extras():
@@ -285,7 +327,7 @@ def test_two_titles_of_one_length_but_not_one_video_are_extras():
         }
     )
     made = planned(case, analysis=with_completed(case, *files.values()))
-    assert next(c for c in made.checks if c.rule == "extras").passed
+    assert made.gate is Gate.AUTOMATIC, render(made)
 
 
 def test_a_title_with_no_md5_is_reviewed():
@@ -297,9 +339,13 @@ def test_a_title_with_no_md5_is_reviewed():
         update={"video": recap.video.model_copy(update={"md5": None})}
     )
     made = planned(case, analysis=with_completed(case, *files.values()))
-    extras = next(c for c in made.checks if c.rule == "extras")
-    assert not extras.passed
-    assert "no video MD5" in extras.detail
+    own = check_of(made, "extra", recap.path)
+    assert own.detail == "no video MD5, so a duplicate can't be ruled out"
+    # Every other extra can't rule out being its duplicate either.
+    other = check_of(made, "extra", files["title_76.mkv"].path)
+    assert other.detail == (
+        "no video MD5 for title_83.mkv, so a duplicate can't be ruled out"
+    )
 
 
 def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
@@ -310,13 +356,19 @@ def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
     second = extra.model_copy(
         update={
             "path": f"{RACE_COMPLETED}/extras/title_3.mkv",
-            "video": extra.video.model_copy(update={"duration": 500.0}),
+            "video": extra.video.model_copy(
+                update={"duration": 500.0, "md5": "0" * 32}
+            ),
         }
     )
     made = planned(case, analysis=with_completed(case, feature, extra, second))
-    extras = next(c for c in made.checks if c.rule == "extras")
-    assert not extras.passed
-    assert "weren't compared" in extras.detail
+    # Pairing fails too, as the third has no raw MKV.
+    assert failed(made) == ["wholes and parts", "pairing"]
+    assert check_of(made, "wholes and parts").detail == (
+        "3 titles, and the manifest's titles weren't compared"
+    )
+    # Each extra is unlike the rest: what fails is the set.
+    assert check_of(made, "extra", second.path).passed
 
 
 def test_an_extras_forced_full_track_is_forced_no_longer():
@@ -474,16 +526,12 @@ def test_the_polar_express_says_why_each_new_rule_passed():
     for check in made.checks:
         detail.setdefault(check.rule, check.detail)
     assert detail["raw copy"].endswith("the hash check's result not kept")
-    assert detail["extras"].endswith(
-        "no two titles play the same clip, and none is as long as a film's 40 min"
+    assert detail["wholes and parts"] == (
+        "4 titles, no two of which play the same clip"
     )
-    title_26 = next(
-        c.detail
-        for c in made.checks
-        if c.rule == "pairing" and c.detail.startswith("title_26.mkv")
-    )
-    assert title_26 == (
-        "title_26.mkv is 00027.mpls's transcode: its video 528.012 s against "
+    title_26 = check_of(made, "pairing", f"{EXPRESS_COMPLETED}/extras/title_26.mkv")
+    assert title_26.detail == (
+        "00027.mpls's transcode: its video 528.012 s against "
         "528.060 s predicted, 0.048 s apart"
     )
 
@@ -504,10 +552,10 @@ def test_two_titles_playing_one_clip_are_reviewed():
         case, disc.model_copy(update={"playlists": list(playlists.values())})
     )
     made = planned(case, analysis=analysis)
-    extras = next(c for c in made.checks if c.rule == "extras")
-    assert not extras.passed
-    assert extras.detail.endswith(
-        "weren't compared and 00019.mpls and 00027.mpls play the same clips"
+    assert failed(made) == ["wholes and parts"]
+    assert check_of(made, "wholes and parts").detail == (
+        "4 titles, and the manifest's titles weren't compared, and 00019.mpls "
+        "and 00027.mpls play the same clips"
     )
 
 
@@ -647,7 +695,7 @@ def test_a_role_its_label_contradicts_is_reviewed(source, item, found):
     made = planned(case, thediscdb=with_label(case, source, item))
     assert failed(made) == ["labels"]
     detail = next(c.detail for c in made.checks if c.rule == "labels" and not c.passed)
-    assert f"was found to be the {found}, and is {item['type']}" in detail
+    assert detail.startswith(f"found to be the {found}, and is {item['type']}")
 
 
 def test_twins_labelled_differently_give_no_label():
@@ -723,6 +771,10 @@ def test_a_backup_not_whole_is_reviewed_and_left(sizes, hashes):
     made = planned(case, manifest=with_raw(case, check=check))
     # Unpaired, the extras have no disc title to be named by.
     assert failed(made) == ["raw copy", "name"]
+    # Each extra's name fails, and the film's and the feature's pass.
+    assert {c.path for c in made.checks if c.rule == "name" and not c.passed} == {
+        f"{ABBEY_COMPLETED}/extras/title_{n}.mkv" for n in range(76, 84)
+    }
     assert not any(
         ABBEY_RAW in op.source for op in made.operations if isinstance(op, Rename)
     )
@@ -771,8 +823,9 @@ def test_a_transcode_not_its_playlists_length_is_reviewed():
         case, analysis=with_video(case, "title_83.mkv", video_duration=609.0)
     )
     assert failed(made) == ["pairing", "name"]
-    detail = next(c.detail for c in made.checks if c.rule == "pairing" and not c.passed)
-    assert "title_83.mkv is 01234.mpls's transcode: its video 609.000 s" in detail
+    recap = f"{ABBEY_COMPLETED}/extras/title_83.mkv"
+    detail = check_of(made, "pairing", recap).detail
+    assert detail.startswith("01234.mpls's transcode: its video 609.000 s")
 
 
 def test_a_transcode_pairs_by_its_video_not_its_audio():
@@ -788,10 +841,8 @@ def test_a_transcode_whose_video_isnt_measured_is_reviewed():
     case = cases.load(DOWNTON)
     made = planned(case, analysis=with_video(case, "title_83.mkv", video_duration=None))
     assert failed(made) == ["pairing", "name"]
-    detail = next(c.detail for c in made.checks if c.rule == "pairing" and not c.passed)
-    assert (
-        detail == "title_83.mkv, 01234.mpls: its video stream's length isn't measured"
-    )
+    detail = check_of(made, "pairing", f"{ABBEY_COMPLETED}/extras/title_83.mkv").detail
+    assert detail == "01234.mpls's transcode: its video stream's length isn't measured"
 
 
 # Carried out, on a tree laid out as the share is.

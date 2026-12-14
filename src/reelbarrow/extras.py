@@ -14,7 +14,7 @@ are only seen together.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from reelbarrow import names
 from reelbarrow.model import DiscTitle, TargetTags
@@ -81,10 +81,24 @@ class Named:
 
 
 @dataclass(frozen=True)
+class Conflict:
+    """An extra whose name meets another's: the other extras of the disc by
+    the same name, by their place in `Naming.named`, and whether one filed
+    before has it."""
+
+    others: tuple[int, ...]
+    filed: bool
+
+
+@dataclass(frozen=True)
 class Naming:
+    # Each extra's name, in the order given; empty where one is unwritable.
     named: list[Named]
-    # Why the plan goes to review, if it does; the names are given regardless.
-    conflicts: list[str]
+    # Why the plan goes to review, if it does, by each extra's place in the
+    # order given: two names that meet, and a name nothing of which the share
+    # can hold.
+    conflicts: dict[int, Conflict] = field(default_factory=dict)
+    unwritable: dict[int, str] = field(default_factory=dict)
 
 
 def _without_type_word(name: str) -> str:
@@ -102,11 +116,9 @@ def name_extras(
     is the paths, from the film's folder, already filed there, as a second
     disc's are.
 
-    Raises `names.UnwritableName` for a name nothing of which the share can
-    hold."""
-    disc_label = names.component(volume_label or "DISC")
-    conflicts: list[str] = []
-
+    An extra's name nothing of which the share can hold is in `unwritable`,
+    and `named` is then empty: a disc's extras are named together or not at
+    all."""
     # A TheDiscDB label's name repeated on the disc takes each disc title's
     # number.
     stems: dict[str, int] = {}
@@ -116,19 +128,25 @@ def name_extras(
             stems[stem.lower()] = stems.get(stem.lower(), 0) + 1
 
     named = []
-    for extra in extras:
+    unwritable: dict[int, str] = {}
+    for index, extra in enumerate(extras):
         found = extra.label
-        if found is not None:
-            folder = FOLDERS.get(found.type, OTHER)
-            stem = _without_type_word(names.fold(found.name))
-            if stems[stem.lower()] > 1:
-                stem = f"{stem} ({extra.title.name})"
-            segment_title = found.name
-        else:
-            folder = OTHER
-            stem = f"{disc_label}_{extra.title.name}"
-            segment_title = stem
-        stem = names.component(stem)
+        try:
+            if found is not None:
+                folder = FOLDERS.get(found.type, OTHER)
+                stem = _without_type_word(names.fold(found.name))
+                if stems[stem.lower()] > 1:
+                    stem = f"{stem} ({extra.title.name})"
+                segment_title = found.name
+            else:
+                folder = OTHER
+                disc_label = names.component(volume_label or "DISC")
+                stem = f"{disc_label}_{extra.title.name}"
+                segment_title = stem
+            stem = names.component(stem)
+        except names.UnwritableName as error:
+            unwritable[index] = str(error)
+            continue
         named.append(
             Named(
                 extra=extra,
@@ -139,13 +157,18 @@ def name_extras(
             )
         )
 
-    # Two names that meet, on this disc or with one filed before.
-    paths: dict[str, Named] = {}
-    for one in named:
-        path = f"{one.folder}/{one.stem}".lower()
-        if path in paths or path in {p.lower() for p in taken}:
-            conflicts.append(f"{one.folder}/{one.stem}: two extras by one name")
-        paths[path] = one
+    if unwritable:
+        return Naming(named=[], unwritable=unwritable)
+
+    # Two names that meet, on this disc or with one filed before: each extra
+    # whose name meets another's, and what it meets.
+    conflicts: dict[int, Conflict] = {}
+    filed = {p.lower() for p in taken}
+    paths = [f"{one.folder}/{one.stem}".lower() for one in named]
+    for index, path in enumerate(paths):
+        others = tuple(i for i, p in enumerate(paths) if p == path and i != index)
+        if others or path in filed:
+            conflicts[index] = Conflict(others=others, filed=path in filed)
     return Naming(named=named, conflicts=conflicts)
 
 

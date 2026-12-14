@@ -1,14 +1,16 @@
 """Lay out: the operations that file what name placed, in the executor's
 order.
 
-It returns three things:
+It returns four things:
 
 - the operations, in the executor's order (*Target layout*, in the design):
   each copy's edit, then the folders with `raw/`'s ignore markers, then the
   renames, the sidecars, and the leftovers;
 - each operation's target as it stands in the library, which the plan's basis
   records;
-- the path the filing's record is written to.
+- the path the filing's record is written to;
+- the library's answer to which of its folders hold the film, which the
+  basis records too, so the executor can ask again.
 """
 
 from dataclasses import dataclass
@@ -34,6 +36,7 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
+    LibraryAnswers,
     MakeFolder,
     Operation,
     PathState,
@@ -71,6 +74,8 @@ class Layout:
     record: str | None
     # Every library path the operations write, as the library has it now.
     paths: list[PathState]
+    # What the library answered.
+    library: LibraryAnswers | None = None
 
 
 def lay_out(
@@ -89,31 +94,39 @@ def lay_out(
     operations, targets, record = _operations(
         job, movie, placed, joined, manifest_sha256, movies
     )
-    unmarked = unmarked_raw(operations)
-    check(
-        Rule.IGNORE_MARKERS,
-        not unmarked,
-        "every raw/ filed into has .ignore before anything moves in"
-        if not unmarked
-        else f"raw/ without .ignore first: {', '.join(unmarked)}",
-    )
+    for raw, marked in ignore_markers(operations).items():
+        check(
+            Rule.IGNORE_MARKERS,
+            marked,
+            ".ignore written before anything moves in"
+            if marked
+            else "something moves in before .ignore is written",
+            path=raw,
+        )
     film = placed.film
     states = [library.stat(path) for path in targets]
     there = [state.path for state in states if state.present]
-    filed = _already_filed(library, film, movie.id)
+    answer = library.film_folders(film, movie.id)
     check(
         Rule.LIBRARY,
-        not there and not filed,
+        not there and not answer.folders,
         f"already there: {', '.join(there)}"
         if there
         else (
-            f"the library already holds {film} or TMDB {movie.id}"
-            if filed
+            f"the library already holds {film} or TMDB {movie.id}: "
+            + ", ".join(answer.folders)
+            if answer.folders
             else f"{film} isn't in the library"
         ),
     )
     return Step(
-        Layout(operations=operations, record=record, paths=states), check.checks
+        Layout(
+            operations=operations,
+            record=record,
+            paths=states,
+            library=LibraryAnswers(films=[answer]),
+        ),
+        check.checks,
     )
 
 
@@ -134,15 +147,16 @@ def lay_out_leftovers(leftovers: Leftovers) -> Layout:
     return Layout(operations=operations, record=None, paths=[])
 
 
-def unmarked_raw(operations: list[Operation]) -> list[str]:
-    """Each `raw/` a rename moves into before its `.ignore` is written.
+def ignore_markers(operations: list[Operation]) -> dict[str, bool]:
+    """Each `raw/` a rename moves into, and whether its `.ignore` is written
+    before the first rename into it.
 
     Jellyfin keeps what it has indexed: a raw MKV it scanned without `.ignore`
     stayed a film after the marker came, through rescans and its library
     recreated (E52). So the marker is written before the first file moves
     in, and a plan that wouldn't do so isn't carried out."""
     marked: set[str] = set()
-    unmarked: list[str] = []
+    found: dict[str, bool] = {}
     for op in operations:
         if isinstance(op, Write) and PurePosixPath(op.path).name == ".ignore":
             marked.add(str(PurePosixPath(op.path).parent))
@@ -150,19 +164,8 @@ def unmarked_raw(operations: list[Operation]) -> list[str]:
             parts = PurePosixPath(op.target).parts
             if "raw" in parts:
                 raw = str(PurePosixPath(*parts[: parts.index("raw") + 1]))
-                if raw not in marked and raw not in unmarked:
-                    unmarked.append(raw)
-    return unmarked
-
-
-def _already_filed(library: Library, film: str, tmdb_id: int) -> bool:
-    """A folder for this film by its name or its TMDB id: filing into it is
-    case 9, folding, which isn't planned yet."""
-    tag = f"{{tmdb-{tmdb_id}}}"
-    return any(
-        name == film or name.startswith(f"{film} {{") or name.endswith(tag)
-        for name in library.movie_folders()
-    )
+                found.setdefault(raw, raw in marked)
+    return found
 
 
 def _operations(

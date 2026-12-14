@@ -74,9 +74,9 @@ def test_the_plan_reads_for_a_person():
     assert render(planned(cases.load(EMPTY))) == "\n".join(
         [
             "arm 15-178822337980: automatic",
-            "  ok   state: the job failed, and left no file",
-            "  ok   recorded paths: every path the manifest records is on the share",
-            f"  ok   leftovers: empty: {COMPLETED}",
+            "  ok   state           the job failed, and left no file",
+            "  ok   recorded paths  every path the manifest records is on the share",
+            f"  ok   leftovers       empty: {COMPLETED}",
             f"  delete       {COMPLETED}",
             "               the failed job's folder, empty",
         ]

@@ -210,6 +210,7 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
             f"{len(videos)} videos"
             + (f"; besides them {', '.join(others)}" if others else "")
             + (f"; not measured: {', '.join(unread)}" if unread else ""),
+            path=completed.path,
         )
         copies = [
             Copy(transcode=f, video=f.video)
@@ -308,19 +309,25 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     if job.raw is not None:
         if job.raw.form is RawForm.BLURAY_BACKUP:
             return _backup(job, analysis)
-        check(Rule.RAW_COPY, False, f"a recorded {job.raw.form} isn't planned yet")
+        check(
+            Rule.RAW_COPY,
+            False,
+            f"a recorded {job.raw.form} isn't planned yet",
+            path=job.raw.folder.path,
+        )
         return Step(None, check.checks)
     found = [f for f in analysis.raw if f.found is FoundBy.WRITTEN_DURING_RUN]
     if not check(
         Rule.RAW_COPY,
         len(found) == 1,
-        "no MKV was written while the job ran"
+        path=found[0].path if len(found) == 1 else None,
+        detail="no MKV was written while the job ran"
         if not found
         else (
             f"MKVs written while the job ran in {len(found)} folders: "
             + ", ".join(f.path for f in found)
             if len(found) > 1
-            else f"{found[0].path}, written while the job ran"
+            else "written while the job ran"
         ),
     ):
         return Step(None, check.checks)
@@ -335,7 +342,8 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     if not check(
         Rule.RAW_FOLDER,
         bool(files) and not unpaired and not folder.folders,
-        f"{len(files)} MKVs"
+        path=folder.path,
+        detail=f"{len(files)} MKVs"
         + (f"; besides them {', '.join(unpaired)}" if unpaired else "")
         + (
             f"; folders {', '.join(f.path for f in folder.folders)}"
@@ -350,13 +358,15 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
 def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     """A Blu-ray backup the manifest records: whole as far as its checks can
     still say (`Check.whole_enough`), the disc's structure at its top and
-    nothing else, its playlists read, and its titles recorded."""
+    nothing else, and its playlists read. Whether the manifest records its
+    titles is pairing's to say."""
     assert job.raw is not None
     check = Checks()
     found = [f for f in analysis.raw if f.found is FoundBy.RECORDED]
     if not found:
         # Its folder isn't on the share, which `recorded paths` says.
-        check(Rule.RAW_COPY, False, f"{job.raw.folder.path} isn't on the share")
+        path = job.raw.folder.path
+        check(Rule.RAW_COPY, False, f"{path} isn't on the share", path=path)
         return Step(None, check.checks)
     (folder,) = found
     sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
@@ -368,8 +378,8 @@ def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     if not check(
         Rule.RAW_COPY,
         job.raw.check.whole_enough,
-        f"{folder.path}, a Blu-ray backup, recorded: sizes {sizes}, hashes "
-        f"{hashes}{lost}",
+        f"a Blu-ray backup, recorded: sizes {sizes}, hashes {hashes}{lost}",
+        path=folder.path,
     ):
         return Step(None, check.checks)
     raw = RawCopy(folder, RawForm.BLURAY_BACKUP)
@@ -393,14 +403,7 @@ def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
         f"{', '.join(names)}"
         + (f": {len(playlists)} playlists" if playlists is not None else "")
         + why,
-    ):
-        return Step(None, check.checks)
-    if not check(
-        Rule.RAW_COPY,
-        job.titles is not None,
-        "its titles are recorded"
-        if job.titles is not None
-        else "its titles aren't recorded, so no transcode is paired with one",
+        path=folder.path,
     ):
         return Step(None, check.checks)
     return Step(raw, check.checks)
@@ -447,34 +450,46 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
         matches = [(mkv, detail) for mkv, (paired, detail) in found if paired]
         if len(matches) == 1 and sources[matches[0][0].path] == [copy.name]:
             ((mkv, detail),) = matches
-            check(Rule.PAIRING, True, f"{mkv.name} is {copy.name}'s source: {detail}")
+            check(
+                Rule.PAIRING,
+                True,
+                f"{mkv.name} is its source: {detail}",
+                path=copy.transcode.path,
+            )
             out.append(replace(copy, source=mkv, title=ExtractedTitle(mkv.name)))
             continue
         paired_all = False
         if len(found) == 1 and not matches:
             # One MKV, and it isn't the source: what differs is the reason.
             ((mkv, (_, detail)),) = found
-            check(Rule.PAIRING, False, f"{mkv.name} is {copy.name}'s source: {detail}")
+            check(
+                Rule.PAIRING,
+                False,
+                f"{mkv.name} is its source: {detail}",
+                path=copy.transcode.path,
+            )
         elif not matches:
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name}: none of the {len(found)} MKVs is its source",
+                f"none of the {len(found)} MKVs is its source",
+                path=copy.transcode.path,
             )
         else:
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name}: "
-                + ", ".join(mkv.name for mkv, _ in matches)
+                ", ".join(mkv.name for mkv, _ in matches)
                 + " each equal it, or one is another's too",
+                path=copy.transcode.path,
             )
         out.append(copy)
     # An MKV no transcode equals, beside copies all paired: a copy that
     # failed has said why already.
-    unused = [mkv.name for mkv in files if not sources[mkv.path]]
-    if unused and paired_all:
-        check(Rule.PAIRING, False, f"no transcode of {', '.join(unused)}")
+    unused = [mkv for mkv in files if not sources[mkv.path]]
+    if paired_all:
+        for mkv in unused:
+            check(Rule.PAIRING, False, "no transcode of it", path=mkv.path)
     return Step((out, paired_all and not unused), check.checks)
 
 
@@ -484,7 +499,15 @@ def _pair_playlists(
     """Each transcode with the playlist the manifest's titles give it, its
     length within two frames of HandBrake's predicted from the playlist."""
     check = Checks()
-    assert job.titles is not None
+    if job.titles is None:
+        # Made only failing: "no transcode recorded" below is the same rule
+        # about the same titles, and a plan makes a rule and path once.
+        check(
+            Rule.PAIRING,
+            False,
+            "the manifest records no titles, so no transcode can be paired",
+        )
+        return Step((copies, False), check.checks)
     disc = raw.folder.disc
     assert isinstance(disc, BlurayDisc)
     playlists = {p.name.lower(): p for p in disc.playlists}
@@ -511,10 +534,10 @@ def _pair_playlists(
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name} is the transcode of {len(titles)} of the manifest's "
-                "titles"
+                f"the transcode of {len(titles)} of the manifest's titles"
                 if titles
-                else f"{copy.name} is no title's transcode in the manifest",
+                else "no title's transcode in the manifest",
+                path=copy.transcode.path,
             )
             out.append(copy)
             continue
@@ -526,7 +549,8 @@ def _pair_playlists(
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name}, {title.playlist}: no such playlist in the backup",
+                f"{title.playlist}'s transcode: no such playlist in the backup",
+                path=copy.transcode.path,
             )
             out.append(copy)
             continue
@@ -535,8 +559,9 @@ def _pair_playlists(
             check(
                 Rule.PAIRING,
                 False,
-                f"{copy.name}, {title.playlist}: its video stream's length isn't "
+                f"{title.playlist}'s transcode: its video stream's length isn't "
                 "measured",
+                path=copy.transcode.path,
             )
             out.append(copy)
             continue
@@ -546,9 +571,10 @@ def _pair_playlists(
         check(
             Rule.PAIRING,
             paired,
-            f"{copy.name} is {title.playlist}'s transcode: its video "
+            f"{title.playlist}'s transcode: its video "
             f"{video.video_duration:.3f} s against "
             f"{playlist.handbrake_duration:.3f} s predicted, {apart:.3f} s apart",
+            path=copy.transcode.path,
         )
         out.append(
             replace(
@@ -568,7 +594,7 @@ def _pair_playlists(
         )
     for path in by_transcode:
         paired_all = False
-        check(Rule.PAIRING, False, f"{path}, a recorded transcode, isn't a copy")
+        check(Rule.PAIRING, False, "a recorded transcode, and no copy", path=path)
     return Step((out, paired_all), check.checks)
 
 

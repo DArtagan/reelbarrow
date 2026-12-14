@@ -27,14 +27,14 @@ for the executor to carry its plan out on.
 
 import json
 import os
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 from reelbarrow.analyse import Analysis, Entry
+from reelbarrow.library import film_folders
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import PathState
+from reelbarrow.model import FilmFolders, PathState
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
@@ -131,8 +131,8 @@ class Library:
     def holding(cls, *paths: str, when: datetime) -> "Library":
         return cls(present=dict.fromkeys(paths, when))
 
-    def movie_folders(self) -> Sequence[str]:
-        return list(self.folders)
+    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
+        return film_folders("movies", self.folders, name, tmdb_id)
 
     def stat(self, path: str) -> PathState:
         if path in self.present:

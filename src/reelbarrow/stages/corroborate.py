@@ -44,18 +44,12 @@ def corroborate(
             f"TheDiscDB's release records are of TMDB {', '.join(sorted(films))}"
             + ("" if films == {str(movie.id)} else f", not {movie.id}"),
         )
-    labelled = [c for c in classified if c.copy.label is not None]
-    if not labelled:
-        return Step(classified, check.checks)
-
-    said: list[str] = []
-    disagree = False
     out: list[Classified] = []
     for one in classified:
         copy = one.copy
         label = copy.label
         if label is None:
-            said.append(f"{copy.name}, the {one.role}: no label")
+            # Nothing to corroborate it: no check.
             out.append(one)
             continue
         what = f"{label.type} {label.name!r} for {_entry(copy.title, copy.label_entry)}"
@@ -64,18 +58,19 @@ def corroborate(
             if one.role is Role.FEATURE
             else label.type not in NOT_AN_EXTRA
         )
-        if agrees:
-            said.append(f"{copy.name}, the {one.role}: {what}")
-            out.append(one)
-        else:
-            disagree = True
-            said.append(f"{copy.name} was found to be the {one.role}, and is {what}")
-            out.append(replace(one, copy=replace(copy, label=None, label_entry=None)))
-    check(
-        Rule.LABELS,
-        not disagree,
-        "TheDiscDB's labels: " + "; ".join(said),
-    )
+        check(
+            Rule.LABELS,
+            agrees,
+            f"the {one.role}: {what}"
+            if agrees
+            else f"found to be the {one.role}, and is {what}",
+            path=copy.transcode.path,
+        )
+        out.append(
+            one
+            if agrees
+            else replace(one, copy=replace(copy, label=None, label_entry=None))
+        )
     return Step(out, check.checks)
 
 
