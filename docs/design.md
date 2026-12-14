@@ -1493,7 +1493,10 @@ The pipeline, per ARM job (and later per backlog folder):
    the plan's basis (`executor.case_hash`): every answer the planner had,
    each counted once, so planning the same evidence again names the same
    file. The manifest is in it as the basis's `manifest_sha256`, and the
-   unit's `source` and `id` as the analysis's (Will, 2026-12-14). The outcome isn't hashed, so a case keeps its name once
+   unit's `source` and `id` as the analysis's (Will, 2026-12-14). The name
+   keeps the hash's first 64 bits, as 13 characters of lowercase base32.
+   It is lowercase alone because the share is SMB's, which takes two names
+   differing only in case for one. The outcome isn't hashed, so a case keeps its name once
    carried out, and any case's name is computed again from its own
    contents. Its format is
    [`case.schema.json`](case.schema.json), generated from

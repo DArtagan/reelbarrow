@@ -36,6 +36,7 @@ Carrying out a plan is step 7 of *The service*, in the design:
    be relied on over CIFS.
 """
 
+import base64
 import hashlib
 import json
 import os
@@ -474,13 +475,23 @@ class SidecarReplies(Model):
     fanart: dict[str, dict] = Field(default_factory=dict)
 
 
+# The bits of a case's SHA-256 its name keeps: enough that two cases
+# sharing a name is about 1 in 36 million among a million of them.
+CASE_HASH_BITS = 64
+
+
 def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
-    """SHA-256 of a plan's evidence as canonical JSON: the analysis, the
-    replies the planner was given, and the plan's basis, which holds the
-    rest of it (the manifest's own hash, the library's answer, and every
-    path's state). Each input is counted once: the manifest is the basis's
-    `manifest_sha256`, and the unit's `source` and `id` are the analysis's.
-    Planning the same evidence again gives the same hash."""
+    """A plan's evidence, as its case's name gives it: the first 64 bits of
+    the SHA-256 of its canonical JSON, as 13 characters of lowercase
+    base32. Lowercase alone, since the share is SMB's, which takes two
+    names differing only in case for one.
+
+    The evidence is the analysis, the replies the planner was given, and
+    the plan's basis, which holds the rest of it (the manifest's own hash,
+    the library's answer, and every path's state). Each input is counted
+    once: the manifest is the basis's `manifest_sha256`, and the unit's
+    `source` and `id` are the analysis's. Planning the same evidence again
+    gives the same hash."""
     evidence = {
         "analysis": analysis.to_json(),
         "replies": replies.model_dump(mode="json"),
@@ -489,7 +500,8 @@ def case_hash(analysis: Analysis, replies: Replies, basis: Basis) -> str:
     canonical = json.dumps(
         evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    kept = hashlib.sha256(canonical.encode()).digest()[: CASE_HASH_BITS // 8]
+    return base64.b32encode(kept).decode().rstrip("=").lower()
 
 
 class Case(Model):

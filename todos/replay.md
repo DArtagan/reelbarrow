@@ -177,8 +177,15 @@ the plan and so must change the name.
   and `source` and `id` are the analysis's. The hash is never of
 `planned`, `version`, or the outcome, so planning the same evidence again
 names the same file, a case keeps its name once it is carried out, and any
-case's name can be computed again from its own contents. The name is the
-full 64 hex digits.
+case's name can be computed again from its own contents.
+
+**The name** keeps the first 64 bits of the SHA-256, as 13 characters of
+lowercase base32: `reelbarrow-aiuntaebalzaf.json` (Will, 2026-12-14). The
+full 64 hex digits made an 80-character name that no one reads. 64 bits
+keep two of a million cases apart but for about 1 in 36 million.
+Base58, 11 characters, was considered and dropped: it uses both cases, and
+the share is SMB's, which takes two names differing only in case for one,
+so two hashes could meet in one name and the second case be refused.
 
 ### "Case" and "situation"
 

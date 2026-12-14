@@ -13,6 +13,7 @@ edit, so the writer's edit is a stand-in here (`edited`); `test_edit` and
 
 import json
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -337,8 +338,10 @@ def test_the_case_says_what_was_filed_from_what(root, case):
     assert record.steps is not None
     assert len(record.steps) == len(made.operations)
     assert {s.outcome for s in record.steps} <= {Outcome.DONE, Outcome.SKIPPED}
-    # Named for the evidence the plan was made from.
+    # Named for the evidence the plan was made from: 64 bits of its SHA-256,
+    # in lowercase base32, so a share that ignores case keeps names apart.
     assert path.name == case_name(given.hash)
+    assert re.fullmatch(r"reelbarrow-[a-z2-7]{13}\.json", path.name)
     step = next(s for s in report.steps if s.step == "case")
     assert (step.outcome, step.path) == (Outcome.DONE, f"{FOLDER}/{path.name}")
 
