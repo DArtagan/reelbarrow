@@ -1065,7 +1065,10 @@ path, or its `source` for a rename, and the executor's step for it names
 the same. So a check, the operation it supports, and that operation's step
 line up by one value. A rule and a path are made once in a plan, which
 `plan.assemble` holds. A copy TheDiscDB gives no label has no `labels`
-check, since there is nothing to corroborate.
+check, since there is nothing to corroborate. A `path` is only ever a
+share path. Something a rule judges that has none, such as a disc title
+inside an image, gets a field of its own when that rule is built, never a
+reference packed into a string, which writers drift apart in.
 
 `reelbarrow plan` prints the checks about the whole plan first, then a
 group for each path, in the order each path first appears among the
