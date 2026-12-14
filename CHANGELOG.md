@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.10.0](https://github.com/DArtagan/reelbarrow/compare/v0.9.0...v0.10.0) (2026-12-14)
+
+
+### Features
+
+* **analyse:** record a transcode's video stream's own length ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* checks and steps name their path, and the library answers which folders hold the film ([#54](https://github.com/DArtagan/reelbarrow/issues/54)) ([7937c08](https://github.com/DArtagan/reelbarrow/commit/7937c085087d2fa4f387c7363b0b0093f86c332f))
+* **executor:** a case keeps the planner's replies apart from those the sidecars ask while filing, and readers ignore fields they don't know ([da74678](https://github.com/DArtagan/reelbarrow/commit/da74678ce470e549389c01b02baac28960bbf7ba))
+* **executor:** a case, reelbarrow-&lt;hash&gt;.json in the film's folder, replaces the filing record: what the planner was given, its plan, and what carrying the plan out did ([da74678](https://github.com/DArtagan/reelbarrow/commit/da74678ce470e549389c01b02baac28960bbf7ba))
+* **executor:** a case's name is the first 60 bits of the SHA-256 of its evidence, in lowercase base32, so planning the same evidence again names the same file ([da74678](https://github.com/DArtagan/reelbarrow/commit/da74678ce470e549389c01b02baac28960bbf7ba))
+* **plan:** file a Blu-ray backup whose record was written afterwards, its sizes passed and its hash check's result not kept ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** pair a Blu-ray transcode by its video stream's length, not its file's ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** rule out wholes and parts where no two transcoded playlists play the same clip ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **plan:** TheDiscDB's reply leaves the plan's basis for the case, and the plan no longer names where its record goes ([da74678](https://github.com/DArtagan/reelbarrow/commit/da74678ce470e549389c01b02baac28960bbf7ba))
+* REELBARROW_CASE_DIR keeps a case for every plan made ([#58](https://github.com/DArtagan/reelbarrow/issues/58)) ([6be340d](https://github.com/DArtagan/reelbarrow/commit/6be340df30581e653535579ca42e9cc301f37ed4))
+* **replay:** reelbarrow replay plans cases again from their recorded inputs alone, and reports what changed against each case's recorded plan or a baseline run ([be68d42](https://github.com/DArtagan/reelbarrow/commit/be68d42e00f78189a48c30f2422b83c3fabfd798))
+* **replay:** replay --export writes a case as a test fixture, outside the video root ([be68d42](https://github.com/DArtagan/reelbarrow/commit/be68d42e00f78189a48c30f2422b83c3fabfd798))
+* **scripts:** scripts/replay-baseline replays a corpus on the code at a commit, for a branch to be compared with ([be68d42](https://github.com/DArtagan/reelbarrow/commit/be68d42e00f78189a48c30f2422b83c3fabfd798))
+
+
+### Documentation
+
+* **agents:** title a spec's retirement docs(todos): retire &lt;slug&gt; spec ([#55](https://github.com/DArtagan/reelbarrow/issues/55)) ([d5b2000](https://github.com/DArtagan/reelbarrow/commit/d5b2000668f02aed33016eaf8fe07e8aa81460bf))
+* **design:** backups recorded afterwards, pairing by the video's length, the overlap check, and E59 ([b6f25cc](https://github.com/DArtagan/reelbarrow/commit/b6f25cc1ca3623ba01af8d4bd470ca880c1234a6))
+* **design:** the kinds of ingest the design tells apart are situations, and one schema rule covers every document ([da74678](https://github.com/DArtagan/reelbarrow/commit/da74678ce470e549389c01b02baac28960bbf7ba))
+* **replay:** docs/replay.md describes replay, and how a corpus is captured, a baseline made, and a change measured ([be68d42](https://github.com/DArtagan/reelbarrow/commit/be68d42e00f78189a48c30f2422b83c3fabfd798))
+* say how TheDiscDB is reached, and keep the extras spec's last measured figures ([#57](https://github.com/DArtagan/reelbarrow/issues/57)) ([57e0542](https://github.com/DArtagan/reelbarrow/commit/57e05421b5ecaad77bdef85c1de783cd6c064b6a))
+* **todos:** replay rewritten as agreed, with the case and REELBARROW_CASE_DIR ([2c0b1aa](https://github.com/DArtagan/reelbarrow/commit/2c0b1aa7d5c5cc9ab04903c3e3ed070db63f7bb1))
+* **todos:** replay, planning recorded cases again, and the pinned pre-filing snapshot ([#50](https://github.com/DArtagan/reelbarrow/issues/50)) ([d80f16e](https://github.com/DArtagan/reelbarrow/commit/d80f16e5e28a83582d8c4f2d26b19b642bb69efe))
+* **todos:** retire extras spec ([aea48e1](https://github.com/DArtagan/reelbarrow/commit/aea48e1739d9677aa89558cdda1d9c93d065cc99))
+
 ## [0.9.0](https://github.com/DArtagan/reelbarrow/compare/v0.8.0...v0.9.0) (2026-12-11)
 
 
