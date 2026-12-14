@@ -1,46 +1,40 @@
-# replay: plan the corpus again on today's code
+# replay: plan recorded cases again on today's code
 
 ## Opening prompt
 
-> Add `reelbarrow replay`, which plans recorded cases again on the current
-> code and reports what changed. Add `REELBARROW_RECORD_DIR`, which, when
-> set, keeps every plan's case and every deletion's record. Then capture
-> the dry run's corpus before
-> automatic-filing starts emptying `import/`. Read `todos/replay.md`, then
-> *Testing* and *The service* (the filing's record) and *The manifest* in
-> `docs/design.md`. Agree the report's format and the case file's shape
-> with Will before building either.
+> Build replay as `todos/replay.md` specifies, one pull request at a time
+> in the order it gives: the case as reelbarrow's one file of a unit's
+> every detail, `REELBARROW_CASE_DIR` keeping one for every plan made,
+> `reelbarrow replay` planning them again and reporting what changed, and
+> the pre-filing corpus captured before automatic-filing starts emptying
+> `import/`. Read `todos/replay.md`, then *The service*, *The manifest*,
+> *The planner's structure*, and *Testing* in `docs/design.md`. Every
+> format here was agreed with Will on 2026-12-13; an example that turns out
+> wrong once built is corrected with him before the code is changed to fit.
 
 ## Why
 
 Will, 2026-12-11: *"having this giant corpus of test cases to do dry-run
 tests against gives us so much data to refine with. It's useful for
 developing new features, improving old cases, and for regression testing."*
+
 In dry run, every manifest can be planned again against the share, because
 the share still holds what each job left. Filing ends that for the jobs it
 touches. A filed job's files move and are edited, and its manifest's paths
-go stale. Leftovers are deleted.
-
-What is lost is narrower than the whole corpus:
-
-- **Jobs not yet filed** (review and hold) keep their files in `import/`
-  until someone decides them, so they can still be planned from the share.
-- **Jobs filed into the library** keep their case in the filing record.
-- **Plans that only delete** (a failed job's empty folders now, and
-  superseded-sources' deletions later) write no record today, so nothing
-  of their case survives. These are the gap.
+go stale. Leftovers are deleted. So each plan's inputs have to be kept when
+the plan is made, and a command has to plan them again.
 
 Three things keep the corpus:
 
-1. **A held snapshot of the share as it was before filing** (taken
-   2026-12-11, and described under *Testing*, layer 3, in the design). It
-   keeps the media for a rule that needs a measurement nobody has taken
-   yet. It is the expensive route: the snapshot has to be cloned and
-   mounted, and the analysis run again.
-2. **`REELBARROW_RECORD_DIR`**, optional, which keeps a case for every plan
-   made (in dry run too) and a record for every deletion carried out.
-3. **`reelbarrow replay`**, which plans recorded cases again on today's
-   code and reports the differences.
+1. **The held snapshot** of the share as it was before filing (*Testing*,
+   layer 3, in the design). It keeps the media, for a rule that needs a
+   measurement no case recorded. It is the expensive route: clone, mount,
+   and analyse again.
+2. **The case**: one file holding everything a plan was made from, the plan,
+   and what carrying it out did. `REELBARROW_CASE_DIR`, when set, keeps
+   one for every plan made, in dry run too.
+3. **`reelbarrow replay`**, which plans cases again on the code it runs and
+   reports what changed.
 
 ### reelbarrow stays a command
 
@@ -50,209 +44,702 @@ the feel of a "service" with an explicit data directory. And then maybe we
 could provide an environment variable option that writes these to an
 explicit, fixed folder."*
 
-So nothing here needs a data directory or the inbox.
-`REELBARROW_RECORD_DIR` is the one fixed folder, and only when it is set.
-`data_dir` stays the service's (`reelbarrow serve` and plan-inbox's
-SQLite), and no plain command touches it.
+So nothing here needs a data directory or plan-inbox's inbox.
+`REELBARROW_CASE_DIR` is the one fixed folder, and only when it is set.
+`data_dir` stays the service's.
 
-Two earlier drafts of this spec were dropped:
+Wrong turns, not to be taken again:
 
 - **plan-inbox storing every plan's case**, with replay reading the inbox.
-  A filing record can't replace that store, since review, hold, and
-  delete-only plans write none. But it made the corpus depend on the
-  service.
-- **A delete-only plan's record written beside its manifest.** It would
-  have made reelbarrow a second writer in the exporter's directory, and
-  overturned Will's 2026-12-08 rule that such a plan's report is its
-  account. With the record folder, a deletion leaves a file only where
-  one was asked for (Will, 2026-12-11).
+  It made the corpus depend on the service.
+- **A delete-only plan's record beside its manifest.** It made reelbarrow a
+  second writer in the exporter's directory.
+- **A record beside the source files in `import/`.** A delete-only plan
+  deletes exactly those folders, so a record there is deleted with them or
+  makes `rmdir` refuse. A record in the folder above sits among ARM's job
+  folders, which superseded-sources and the backlog scan as sources.
+- **The whole film library's folder names in every case**, so replay could
+  answer any question about the library. Will, 2026-12-13: *"I am not
+  putting a list of my whole movie (and soon tv) library into every single
+  plan. That's an infinitely growing cycle and makes one thing dependent on
+  others. There would be re-planning all of the time."* The case keeps the
+  one question the planner asks of the library and its answer (*The
+  library, as a question*).
+- **Keeping only the folder names that matched**, with the planner still
+  matching. Replay would hand back the short list, and a rule that matched
+  more widely would plan against it silently, never `unanswerable`.
 
-The record can't sit beside the source files in `import/` either (Will
-asked, 2026-12-11). A delete-only plan deletes exactly those, so a record
-there is either deleted with them or blocks the deletion. A record in an
-empty folder makes `rmdir` refuse, and a failed job's folders are
-leftovers only while they hold no file. A record in the folder above sits
-among ARM's job folders, which superseded-sources and the backlog scan as
-sources.
+## The case
 
-## What a case holds
+A **case** is everything about one unit of work, in one file: what the
+planner was given, the plan it made, and, once the plan is carried out,
+what that did. It replaces the filing record, whose fields it keeps. Will,
+2026-12-13: the file is `reelbarrow-<hash>.json`, *"as this is reelbarrow's
+fundamental unit of all details, and the single file we would inspect for
+replaying."*
 
-A *case* is the planner's inputs, exactly:
-
-- the manifest;
-- the analysis;
-- TMDB's, fanart.tv's, and TheDiscDB's replies, trimmed;
-- **the library as the plan saw it**.
-
-The filing record holds the first three already. For the library, `plan()`
-asks two things. `stat` of the paths it targets is already kept in the
-plan's basis. `movie_folders()` is not kept anywhere. Today's test of the
-record replays against an empty library. That is right for a first filing,
-but not once case 9 (filing into an existing folder) or the any-order rules
-read what is filed. The case gains:
-
-```json
-"library": {
-  "movies": "movies",
-  "folders": ["A Bug's Life (1998) {tmdb-9487}", "Alien (1979) {tmdb-348}", "…"]
-}
-```
-
-A few hundred names, on the share, is no concern. A case promoted to
-`tests/fixtures/` keeps only the names the plan's library check matched,
-because the repository is public and a fixture holds what a decision
-needs.
-
-The case is its own model, and the filing record holds a case plus what
-carrying it out did (`result`, `started`, `finished`, and `steps`). One
-shape serves the record, the record folder, and a fixture folder.
-
-## Where records go
-
-By what the plan does, and whether `REELBARROW_RECORD_DIR` is set:
-
-| the plan | unset | set |
-|---|---|---|
-| files into the library | its record in the disc's folder, beside `disc.json`, as now | the same, and a copy in the record folder |
-| deletes and files nothing | its report on stdout, and no file, as now | its record in the record folder |
-| does nothing | nothing | nothing |
-| any plan made, by `plan` or `file`, in dry run too | nothing | its case in the record folder |
-
-Setting the variable is the one way to keep a deletion's record (Will,
-2026-12-11: *"Let's make setting that the one-way that enables deletions
-capture."*). A filing's record in the disc's folder is part of the
-library and doesn't depend on it.
-
-## The record folder
-
-`REELBARROW_RECORD_DIR`, unset by default.
-
-- **Outside the video root**, refused at startup otherwise. Then it is
-  writable in dry run, and the write guard needs only one more exception
-  that lands off the share, the kind the exporter already is.
-- **A case file per distinct case**:
-  `<source>-<id>/case-<sha256 of the case>.json`. Planning the same inputs
-  again writes nothing. A changed manifest, analysis, or reply writes a new
-  file beside the old, so the folder keeps each job's history. The plan it
-  was given is kept with the case, with the version that made it, so
-  replay has something to compare with.
-- **A record per carried-out plan**:
-  `<source>-<id>/filing-<started>.json`, the filing record's shape. A
-  deletion's has no place in the library, so this is its one copy. A
-  record is never rewritten. A later run that finds the folders already
-  gone plans nothing to do and writes no record.
-- **In the cluster it is `/data/records`**, on the `/data` volume the
-  deployment already mounts (Will, 2026-12-11). Run from a laptop with it
-  unset, reelbarrow writes only what it files.
-- **Its size is no concern.** The largest analysis among the fixtures is
-  0.6 MB, a Blu-ray with 92 playlists, so a pass over all 116 manifests
-  writes well under 100 MB at worst, and a pass with nothing changed
-  writes nothing. The volume is 5 GiB.
-
-**Not forgetting to set it** (Will, 2026-12-11, asking for both):
-
-- **The report says so.** When `reelbarrow file` carries out a deletion
-  with the variable unset, its report ends with a line naming it, for
-  example `deleted 3 folders; no record kept (REELBARROW_RECORD_DIR
-  unset)`. In dry run, where nothing is deleted, the line says what
-  would be lost.
-- **The switch sets it.** automatic-filing's commit that sets
-  `REELBARROW_DRY_RUN` to `"false"` sets `REELBARROW_RECORD_DIR` to
-  `/data/records` too, so no live deletion runs without it. Setting it
-  earlier, in dry run, starts the corpus sooner and changes nothing on the
-  share.
-
-The case file's shape, agreed with Will before it is built. A draft:
+Monte Carlo's, shortened:
 
 ```json
 {
   "schema": 1,
   "source": "arm",
-  "id": "15-178822337980",
-  "planned": "2026-12-11T20:14:03Z",
+  "id": "34-178993082181",
   "version": "0.10.0",
+  "planned": "2026-12-14T03:12:09Z",
   "manifest": {"…": "the manifest, as it was"},
-  "analysis": {"…": "`reelbarrow analyse`'s document"},
-  "replies": {"tmdb": {}, "fanart": {}, "thediscdb": {}},
-  "library": {"movies": "movies", "folders": ["…"]},
-  "plan": {"…": "the plan, with its gate, checks, and basis"}
+  "analysis": {"…": "reelbarrow analyse's document"},
+  "replies": {
+    "tmdb": {"find/tt0064688": {}, "movie/38792": {}},
+    "fanart": {},
+    "thediscdb": {}
+  },
+  "library": {
+    "films": [
+      {"name": "Monte Carlo or Bust! (1969)", "tmdb_id": 38792, "folders": []}
+    ]
+  },
+  "plan": {"…": "the plan, with its gate, checks, operations, and basis"},
+
+  "result": "filed",
+  "started": "2026-12-14T03:12:10Z",
+  "finished": "2026-12-14T03:12:11Z",
+  "steps": [{"…": "what each operation did"}]
 }
 ```
+
+- **`result`, `started`, `finished`, and `steps`** are present only once the
+  plan has been carried out and changed the share. Without them, the file
+  is a plan made and not carried out.
+- **`replies`** are the providers' as the case's clients recorded them,
+  trimmed. `reelbarrow plan` never asks fanart.tv, so a plan not carried
+  out has `"fanart": {}`. Replay plans without fanart.tv, so that costs
+  nothing.
+- **`library`** is the planner's question of the library and its answer
+  (*The library, as a question*).
+- **The model is `Case`**, and its schema is `docs/case.schema.json`,
+  generated as `filing.schema.json` is now, which it replaces.
+  `FilingRecord` and `filing-<source>-<id>.json` go.
+- **The hash** is SHA-256 of the planner's inputs as canonical JSON:
+  `source`, `id`, `manifest`, `analysis`, the replies recorded by the time
+  the plan was made, and `library`. It is never of `planned`, so planning
+  the same inputs again names the same file. Replies the executor asks for
+  afterwards, its sidecars', are kept in the file but aren't hashed, so a
+  case keeps its name once it is carried out. The name is the full 64 hex
+  digits.
+
+### "Case" and "situation"
+
+The design used "case" for a kind of situation an ingest must tell apart:
+*The cases an ingest must tell apart*, "case 9". Those become
+**situations**: *The situations an ingest must tell apart*, "situation 9".
+"Case" means this file, as replay and `tests/cases.py` already use it.
+The rename covers `docs/` and `todos/`, where about 35 lines used the word
+that way on 2026-12-13.
+
+### Where a case is written
+
+| the plan | `REELBARROW_CASE_DIR` unset | set |
+|---|---|---|
+| made, by `plan` or `file`, in dry run too | nothing | `<dir>/<source>-<id>/reelbarrow-<hash>.json`, unless that file is there |
+| carried out, and filed into the library | the case in the disc's folder, `reelbarrow-<hash>.json` | the same, and the case folder's file rewritten to the same bytes |
+| carried out, deleting and filing nothing | nothing, and the report's last line says so | the case folder's file rewritten with what was done |
+| carried out in dry run, every change refused | nothing | nothing: the share didn't change |
+
+- **Rewritten once, atomically.** Carrying a plan out changes the share, so
+  the analysis changes, and the next plan of that manifest has a different
+  hash. A file therefore goes from planned to carried out at most once. The
+  rewrite is a temporary file in the same folder renamed over it, so an
+  interruption leaves the plan as it was.
+- **The library's copy is a duplicate**, byte for byte (Will, 2026-12-13).
+  One checksum compares the two.
+- **A plan's `record` becomes `case`, and names the disc's folder**, not
+  the file: `"case": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-…}"`. The
+  file's name is the case's hash, which only whoever writes it can compute,
+  since the planner never sees the providers' replies. The basis no longer
+  lists the file's path as absent. A filed job is still never filed twice: its
+  film's folder is in the library, and its files have left `import/`, so
+  its next plan fails the `library` and `recorded paths` checks.
+- **Setting the variable is the one way to keep a deletion's case.**
+  Will, 2026-12-11: *"Let's make setting that the one-way that enables
+  deletions capture."* When `reelbarrow file` carries out a deletion with it
+  unset, the report ends `deleted 3 folders; no case kept
+  (REELBARROW_CASE_DIR unset)`. In dry run it says `would delete 3
+  folders; no case would be kept (REELBARROW_CASE_DIR unset)`.
+
+### The case folder
+
+`REELBARROW_CASE_DIR`, unset by default. It holds cases, so it is named for
+them, as `REELBARROW_MANIFEST_DIR` is for what it holds (Will, 2026-12-13).
+It was drafted as `REELBARROW_RECORD_DIR`, and "record" is taken several
+times over: ARM's raw copy's record, TheDiscDB's release records,
+`disc_record`, and the filing record this replaces.
+
+- **Outside the video root**, refused at startup otherwise, both paths
+  resolved. Then it is writable in dry run, and the write guard allows one
+  module to write there, as it allows the exporter its `--out`.
+- **In the cluster it is `/data/cases`**, on the `/data` volume the
+  deployment already mounts (Will, 2026-12-11). Run from a laptop with it
+  unset, reelbarrow writes only what it files.
+- **Its size is no concern.** The largest analysis among the fixtures is
+  0.6 MB, a Blu-ray with 92 playlists. A pass over all 116 manifests writes
+  well under 100 MB at worst, and a pass with nothing changed writes
+  nothing. The volume is 5 GiB.
+
+### Versions
+
+A case is `schema` 1, as are the manifest and the analysis it holds. The
+design's rule for the manifest's `schema` (*The manifest*) becomes every
+document's: a field added leaves it as it is, and a field removed or a
+meaning changed raises it.
+
+- **Readers ignore fields they don't know**, so a case written by a newer
+  reelbarrow loads on an older one. Today `FilingRecord` forbids them. The
+  generated schema stays strict about what a writer may produce.
+- **A reader upgrades older versions.** When a document's `schema` is
+  first raised, its reader gains a function from the old JSON to the new,
+  run before validation. Upgrades chain, and writers write only the
+  current version. A case upgrades part by part, since its manifest and
+  analysis carry their own `schema`. Nothing is built for this until the
+  first version is raised.
+- **Each version keeps a frozen fixture.** Monte Carlo's 0.7.1 filing
+  record, as filed, is the first: it holds that a case written months ago
+  still loads. It is `captures/replay/filing-34.json` in the primary
+  checkout, and its manifest and analysis are already in
+  `tests/fixtures/dvd-film-raw-unrecorded/`.
+
+## Paths: what each check and step is about
+
+Every check and every step gains **`path`**: the share reference the item
+is about, or null where it is about the job or the plan as a whole. An
+operation already has `path`, or `source` and `target` for a rename. So a
+check, the operation it supports, and that operation's step share one
+value, and replay and the review UI line them up by it.
+
+- **A check's `path`** is the copy, folder, or raw file it judges.
+- **A step's `path`** is what its operation acted on: a rename's `source`,
+  the case's file for the step that writes it, the folder for a Plex scan, and null
+  for the basis. `Step.subject` goes, with its `source -> target` strings
+  and plan ids.
+- **Only a share reference.** Something a rule judges that has no share
+  path, such as a disc title inside an ISO, gets its own named field when
+  the rule that needs it is built (`disc_title`), as the manifest keeps a
+  path apart from every other field. A general reference such as
+  `source: "tmdb:535544"` was considered and dropped (2026-12-13): a small
+  language inside a string, which writers drift apart in.
+- **Rule and path are unique within a plan**, and a test holds it.
+
+### Checks split by copy
+
+A check whose verdict is about one copy is made once for each copy, with
+its path. A check whose verdict is about the set keeps `path: null`. Will
+agreed each split on 2026-12-13.
+
+| rule | was | becomes |
+|---|---|---|
+| `labels` | one check listing every copy's label | one for each copy; the release records' film stays a check with `path: null` |
+| `name` | the film's name, and one check listing every extra's | the film's name with `path: null`; one for each copy, the feature's file name included |
+| `matroska` | the feature's, and one for every extra | one for each copy; the roll-up goes |
+| `extras` | retired | **`extra`**, one for each copy besides the feature: its video unlike any other's, and shorter than a film's 40 min. **`wholes and parts`**, `path: null`: whether this set can hold a whole and its parts |
+| `runtime` | one check | unchanged, `path: null`: the set had one copy near TMDB's runtime |
+| the second `raw copy`, *its titles are recorded* | in `_backup` | a `pairing` check with `path: null`, the first line of `_pair_playlists`, still in join: *the manifest records no titles, so no transcode can be paired*. `raw copy` and `raw folder` then judge only the backup |
+
+A detail no longer repeats its copy's name, which `path` holds. Any failed
+check still sends the plan to review, and any failed `extra` or `wholes and
+parts` still keeps every extra unfiled.
+
+Downton Abbey's, with `C` for
+`import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)`
+here only:
+
+```json
+{"rule": "wholes and parts", "path": null,                    "passed": true, "detail": "the manifest's titles were compared for wholes and parts"},
+{"rule": "labels",           "path": null,                    "passed": true, "detail": "TheDiscDB's release records are of TMDB 535544"},
+{"rule": "name",             "path": null,                    "passed": true, "detail": "'Downton Abbey (2019)', from TMDB's 'Downton Abbey'"},
+{"rule": "labels",           "path": "C/title_57.mkv",        "passed": true, "detail": "the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does"},
+{"rule": "matroska",         "path": "C/title_57.mkv",        "passed": true, "detail": "Matroska, so it can carry its identity"},
+{"rule": "name",             "path": "C/title_57.mkv",        "passed": true, "detail": "Downton Abbey (2019).mkv"},
+{"rule": "extra",            "path": "C/extras/title_76.mkv", "passed": true, "detail": "7.4 min: its video unlike any other title's, and shorter than a film's 40 min"},
+{"rule": "labels",           "path": "C/extras/title_76.mkv", "passed": true, "detail": "the extra: Featurette 'Upstairs Cast' for 01227.mpls"},
+{"rule": "matroska",         "path": "C/extras/title_76.mkv", "passed": true, "detail": "Matroska, so it can carry its identity"},
+{"rule": "name",             "path": "C/extras/title_76.mkv", "passed": true, "detail": "Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'"}
+```
+
+A failing set, as printed:
+
+```
+  FAIL wholes and parts  3 titles, and the manifest's titles weren't compared
+  …/title_3.mkv
+    FAIL extra    95.0 min: as long as a film, so perhaps another cut or another work
+  …/title_4.mkv
+    FAIL extra    its video identical to title_5.mkv's
+  …/title_5.mkv
+    FAIL extra    its video identical to title_4.mkv's
+```
+
+A plan with the feature alone has no `extra` check, and passes `wholes and
+parts` with `1 title, too few for a whole and its parts`.
+
+### Checks printed grouped by path
+
+`reelbarrow plan`, `file`, and `replay` print a plan's checks about the
+whole plan first, then a group for each path, each path in full (Will,
+2026-12-13). The JSON keeps `Rule`'s order.
+
+```
+arm 79-…: automatic
+  ok   state             the job succeeded
+  ok   runtime           1 of title_57.mkv 121.7 min (-0.2%), title_76.mkv 7.4 min (-93.9%), … within 3% of TMDB's 122 min
+  ok   wholes and parts  the manifest's titles were compared for wholes and parts
+  ok   name              'Downton Abbey (2019)', from TMDB's 'Downton Abbey'
+  …
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv
+    ok   labels      the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does
+    ok   matroska    Matroska, so it can carry its identity
+    ok   subtitles   4 subtitle tracks, none forced
+    ok   pairing     00800.mpls's transcode: 7302.128 s against 7302.207 s predicted, 0.079 s apart
+    ok   name        Downton Abbey (2019).mkv
+  import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv
+    …
+```
+
+## The library, as a question
+
+The planner asks the library one thing: *which folders hold this film, by
+its name or by its TMDB id?* The library's client does the matching, by
+`_already_filed`'s rule today, and answers with the folders that match,
+usually none. It replaces `Library.movie_folders()`, the whole list, which
+the planner matched itself. Will agreed this on 2026-12-13.
+
+- **The case keeps the question and its answer** under `library.films`, as
+  it keeps TMDB's replies. Its hash then changes only when a folder for
+  this film appears or goes, which is when the plan should be made again.
+- **The basis keeps the answer**, and the executor asks the question again
+  before it changes anything, as it compares the paths. Today a folder of
+  the same film under another name appearing between planning and filing
+  goes unseen.
+- **How the client matches** is tested in its own unit tests, as TMDB's
+  trimming is. Replay can't test a change to it: an answer is replayed as
+  recorded.
+- **A path's state** (`Library.stat`) is answered from the basis, as now.
+
+## Monte Carlo, brought to the present
+
+Monte Carlo's library file is
+`movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/filing-arm-34-178993082181.json`.
+Its plan names the folder `[dvd-…]`, as 0.7.1 did. The folder was renamed
+by hand to braces after #40, unrecorded (`raw/`'s time is 03:36 on 12-01,
+the filing's 01:57). `disc.json`'s paths are relative to the disc's folder,
+so they survived the rename, and the edit, the NFO, and the artwork are as
+today's plan makes them.
+
+It is rewritten as a case of today's code: today's plan of its recorded
+inputs, its steps' paths as today's operations', `library` and `planned`
+added, and renamed `reelbarrow-<hash>.json`. The migration isn't recorded
+anywhere. Will, 2026-12-13: *"why would we care what the past had, if the
+present matches?"* The 0.7.1 file as filed survives only as the
+version fixture (*Versions*).
+
+The pod mounts the share read-only in dry run, so the branch makes the new
+file and checks it against today's plan, and Will puts it in place.
 
 ## Replay
 
 ```bash
-reelbarrow replay [path ...]
+reelbarrow replay [path ...] [--baseline <file>] [--json] [--all] [--brief] [--export <dir>]
 ```
 
-Each path is a filing record, a case file, or a case folder in
-`tests/fixtures/`'s layout, or a folder searched recursively for any of
-them. That covers the library root, the manifest directory, the record
-folder, and the pinned snapshot's copy of each. With no path, it reads
-`REELBARROW_RECORD_DIR`, and fails if that is unset.
+Each path is a case file, an older filing record, or a folder searched for
+either. With no path it reads `REELBARROW_CASE_DIR`, and fails if that is
+unset. Replay needs no token, asks no provider, and reads and writes
+nothing on the share.
 
-Each case is planned again from its recorded inputs. The providers answer
-from the recorded replies, and the library from the recorded folders and
-the basis's path states. Nothing on the share is read or written, and no
-provider is asked. A question the recording can't answer fails that case
-as `unanswerable`, naming what was asked. That is how a new rule wanting
-new input shows up, and it is reported, never guessed.
+Each case is planned again from its recorded inputs on the code replay
+runs:
 
-The comparison is with the plan recorded beside the inputs: the record's
-plan, the case file's, or a fixture's `plan.json`. Differences are
-expected, because improving a rule changes plans. So replay reports and
-classifies them, like a snapshot test, and doesn't simply fail:
+- **TMDB and TheDiscDB** answer from the case's replies.
+- **The library** answers its question from `library.films`, and a path's
+  state from the basis. A path under a folder recorded absent is absent: a
+  file can't exist inside a folder that didn't. A film folder for this
+  film's name and id, where the recorded answer held none, is absent.
+- **A case without `library`**, from before this work: where its plan's
+  `library` check passed, no folder held that film, so the same question
+  is answered none. Where it failed, the question is `unanswerable`.
+- **A question the case can't answer** fails the case as `unanswerable`,
+  naming what was asked. That is how a rule wanting new input shows up,
+  and it is reported, never guessed.
 
-- **gate changed to automatic**: listed first, since each is a new
-  automatic decision and a possible misfile;
-- **gate changed away from automatic**: automation lost;
-- **same gate, different plan**: the checks and operations that differ;
-- **same**;
-- **failed**: a case that won't load or can't be planned.
+### What it compares with
 
-Exit status 1 when any gate changes to automatic or any case fails. Exit
-status 0 otherwise, so a script can stop on the first two.
+Every comparison plans the case's recorded inputs. What differs is which
+plan the new one is compared with:
 
-`--json` gives each case's old and new plan. `--export <dir>` writes a
-case out as a fixture folder (`manifest.json`, `analysis.json`,
-`tmdb.json`, `fanart.json`, `thediscdb.json`, and `plan.json`), the
-existing promotion to a regression fixture done by a command. `<dir>`
-must be outside the video root, and the write guard holds that.
+- **By default, the plan recorded in the case**, made by the code that
+  captured it. This shows everything that has changed since capture, every
+  pull request merged since included.
+- **With `--baseline <file>`, the plan in an earlier `replay --json` run**
+  of the same case files, matched by each case's hash. Usually that run is
+  made on main at the branch's merge base, so the report shows only what
+  the branch changes. A baseline can be any earlier run: a release tag's,
+  or the branch's own before an experiment.
 
-The report, agreed with Will before it is built. A draft, from a real run
-of main at `e051a8e` over Monte Carlo's record from the pinned snapshot:
+Why the default isn't enough, as a timeline: on 12-14 the corpus is
+captured, and replay reports all 116 cases `same`. On 12-20 a pull request
+renames every extra's folder, changing the 40 cases with extras. On 01-05
+a branch adds a rule that should change 2 cases. Without a baseline it
+reports 42 changed, the 2 mixed in with the 40. With one, it reports 2.
+
+A baseline is compared with, never filtered by. Where main changed a
+check's detail from A to B and the branch to C, the comparison shows B → C.
+
+### Matching
+
+- **Checks** match by rule and path. A case whose checks have no path, one
+  written before this work, matches them by rule and order, and its block
+  says so once.
+- **Operations** match on fields they already have, with no new field
+  (Will, 2026-12-13, after the matching held on every fixture):
+
+  | operation | matched by |
+  |---|---|
+  | `edit` | its `path`, the copy as ARM left it |
+  | `rename` | its `source` |
+  | `write` | its `sidecar`, then the artwork's `kind` or the file's name |
+  | `make_folder`, `delete_folder`, `delete_file` | its `path` |
+
+  Where exactly one operation of a kind is left unmatched on each side,
+  the two are one changed operation. A matching that fails makes a change
+  noisier and never hides it: an unmatched operation is reported removed
+  and added.
+- **Order** is the longest run of matched operations in the same order on
+  both sides. Every other matched operation is reported as moved, with its
+  old and new positions, so the same two plans always report the same
+  moves.
+- **`same`** is decided only by the two plans being equal as canonical
+  JSON. Matching explains a difference and can't make one.
+
+### Classes
+
+Each case is in exactly one, tested in this order, so the counts add up:
+
+| class | the case | why it matters |
+|---|---|---|
+| **failed** | couldn't be planned again: unreadable, the planner raised, or `unanswerable` | the corpus has a hole |
+| **gate to automatic** | was review or hold, and is automatic | a new automatic decision: the goal of a rule, or a misfile, and only a check tells which |
+| **gate from automatic** | was automatic, and is review or hold | automation lost, at the cost of a person's time |
+| **plan changed** | anything else differs: a check, an operation, its order, the case's folder, or the basis. Review to hold is here, since neither files | the expected result of improving a rule |
+| **same** | nothing differs | |
+| **new** | with `--baseline`, a case the baseline doesn't hold | not compared |
+
+A field an older case lacks isn't a difference. Exit status 1 when any case
+is `gate to automatic` or `failed`, and 0 otherwise.
+
+### The report
+
+Monte Carlo's 0.7.1 filing record, replayed on this work's code. Agreed with
+Will, 2026-12-13.
 
 ```
-replay: 1 case on reelbarrow 0.9.0
+replay: 1 case on reelbarrow 0.10.0 (checkout 4f1c2ab), against each case's recorded plan
   gate to automatic      0
   gate from automatic    0
   plan changed           1
   same                   0
   failed                 0
 
-arm 34-178993082181  automatic, unchanged  (filing record, written by 0.7.1)
-  record        …/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/filing-arm-34-178993082181.json
-             →  …/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/filing-arm-34-178993082181.json
-  check         disc identity: a DVD, CRC64 ef68a3c769a42a4f
-             →  a DVD with no content hash, CRC64 ef68a3c769a42a4f
-  check         ignore markers: (none)
-             →  every raw/ filed into has .ignore before anything moves in
-  check         subtitles: s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced
-             →  Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv: s1 eng subrip, …
-  - make folder movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]
-  + make folder movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}
-  - write       …/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/disc.json
-  + write       …/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json
+arm 34-178993082181  automatic → automatic, plan changed
+  from          captures/replay/filing-34.json
+  written by    0.7.1, carried out 2026-12-01T01:57:46Z, filed
+  note          its checks have no paths, so they are matched by rule and order
+
+  checks
+    - extras            the feature alone
+    + wholes and parts  1 title, too few for a whole and its parts
+      disc identity     a DVD, CRC64 ef68a3c769a42a4f
+                     →  a DVD with no content hash, CRC64 ef68a3c769a42a4f
+    import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv
+      matroska          Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv is Matroska, so it can carry its identity
+                     →  Matroska, so it can carry its identity
+    + name              Monte Carlo or Bust! (1969).mkv
+    movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw
+    + ignore markers    .ignore written before anything moves in
+
+  operations
+      make folder       movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]
+                     →  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}
+        reason          disc THOSE_DARING_YOUNG_MEN, CRC64 ef68a3c769a42a4f
+                     →  disc THOSE_DARING_YOUNG_MEN, a DVD with no content hash, CRC64 ef68a3c769a42a4f
+      rename            import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv
+        target          movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/B1_t00.mkv
+                     →  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/B1_t00.mkv
+      write disc.json   movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/disc.json
+                     →  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json
+      order             write movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore    14th → 4th
+                        write movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia  15th → 5th
+      basis             4 paths added, 4 removed
+
+  case
+                        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/filing-arm-34-178993082181.json
+                     →  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}
 ```
 
-Verified 2026-12-11: the 0.7.1 record parses with main's models, and
-planned again on main it keeps its gate. The differences are the four
-above: the raw disc folder's brackets became braces, and three checks were
-reworded or added. That record is a fixture for this spec. It is Monte
-Carlo's, whose manifest and analysis are already in
-`tests/fixtures/dvd-film-raw-unrecorded/`, and it holds that a record from
-an older release keeps loading. The record is `schema` 1, and nothing else
-tests that its readers still accept one written months ago.
+- **The header** names the version, and the commit where replay runs from a
+  checkout (read from `.git`, without running git), and what each plan is
+  compared with: the recorded plans, or the baseline's file and commit.
+- **A block** is listed for each case in `gate to automatic`, then `gate
+  from automatic`, then `plan changed`. Cases that came out `same` are
+  only counted, and `--all` lists them too. Failures come last, one each
+  with the file read:
+
+  ```
+  failed
+    arm 12-17881…   unanswerable: TMDB movie/1234 is not among the case's replies
+                    /data/cases/arm-12-17881…/reelbarrow-04ad….json
+  ```
+
+- **Checks** come before operations: those about the whole plan, then a
+  group for each path with a change. A changed check shows old above `→
+  new`, and `ok → FAIL` or `FAIL → ok` where it turned. An added check is
+  `+`, a removed one `-`.
+- **Operations** show only a matched one's changed fields, `+` and `-` for
+  the unmatched, and an `order` line for those moved.
+- **Several copies changed alike** print the first in full, and a line
+  naming the rest.
+- **More than 10 operations added or removed** print a line counting them by
+  kind first, then each. `--brief` keeps only the count.
+
+The 5-minute experiment (2026-12-13: classify's `FEATURE_LENGTH` lowered
+from 40 minutes to 5) put Downton Abbey and The Great Race from automatic to
+review, dropping 30 of 40 and 13 of 23 operations, and left Monte Carlo
+unchanged. A replay of it, with `C` here only for the completed folder:
+
+```
+arm 79-17…  automatic → review
+  from          /data/cases/arm-79-17…/reelbarrow-9c1e….json
+  written by    0.10.0, planned 2026-12-14T03:12:09Z, not carried out
+
+  checks
+    C/extras/title_76.mkv
+      extra             ok → FAIL
+                        7.4 min: its video unlike any other title's, and shorter than a film's 40 min
+                     →  7.4 min: as long as a film, so perhaps another cut or another work
+    (3 more copies' extra checks changed alike: title_77.mkv, title_80.mkv, title_83.mkv)
+
+  operations            30 of 40 no longer planned: 8 edits, 11 renames, 4 make folders, 3 writes, 4 deletes
+    - edit              C/extras/title_76.mkv
+    …
+```
+
+### `--json`
+
+The structured diff the report is a view of, written out whole. Nothing in
+it is summarized: every case, every check and operation with `change`
+(`same`, `changed`, `added`, or `removed`) and `matched_by`, each
+operation whole on both sides, the basis, and both plans. A failure is
+structured. Monte Carlo's, shortened here only:
+
+```json
+{
+  "version": "0.10.0",
+  "commit": "4f1c2ab",
+  "against": "recorded",
+  "counts": {"to_automatic": 0, "from_automatic": 0, "changed": 1, "same": 0, "failed": 0, "new": 0},
+  "cases": [
+    {
+      "source": "arm",
+      "id": "34-178993082181",
+      "hash": "…",
+      "file": "captures/replay/filing-34.json",
+      "verdict": "changed",
+      "written": {
+        "version": "0.7.1",
+        "planned": null,
+        "carried_out": {"result": "filed", "started": "2026-12-01T01:57:46.344005Z", "finished": "2026-12-01T01:57:46.837082Z"}
+      },
+      "inputs": {"library": null, "replies": {"tmdb": 4, "fanart": 1, "thediscdb": 0}},
+      "gate": {"old": "automatic", "new": "automatic"},
+      "case": {"old": "movies/…/filing-arm-34-178993082181.json", "new": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}"},
+      "checks": [
+        {"change": "same", "matched_by": "rule", "fields": [],
+         "old": {"rule": "state", "passed": true, "detail": "the job succeeded"},
+         "new": {"rule": "state", "path": null, "passed": true, "detail": "the job succeeded"}},
+        {"change": "removed", "matched_by": null, "fields": [],
+         "old": {"rule": "extras", "passed": true, "detail": "the feature alone"}, "new": null}
+      ],
+      "operations": [
+        {"change": "changed", "matched_by": "only one left of its kind", "fields": ["path", "reason"],
+         "position": {"old": 3, "new": 6}, "moved": false,
+         "old": {"op": "make_folder", "path": "movies/…[dvd-ef68a3c769a42a4f]", "reason": "…"},
+         "new": {"op": "make_folder", "path": "movies/…{dvd-ef68a3c769a42a4f}", "reason": "…"}},
+        {"change": "same", "matched_by": "sidecar and path", "fields": [],
+         "position": {"old": 14, "new": 4}, "moved": true,
+         "old": {"op": "write", "path": "movies/…/raw/.ignore", "sidecar": "ignore_marker", "reason": "…", "content": null},
+         "new": {"op": "write", "path": "movies/…/raw/.ignore", "sidecar": "ignore_marker", "reason": "…", "content": null}}
+      ],
+      "basis": {
+        "manifest_sha256": "same",
+        "thediscdb": "same",
+        "library": "not recorded",
+        "paths": [
+          {"change": "added", "old": null,
+           "new": {"path": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}", "present": false},
+           "answered_by": "inside movies/Monte Carlo or Bust! (1969) {tmdb-38792}, recorded absent"}
+        ]
+      },
+      "plans": {"old": {"…": "the recorded plan, whole"}, "new": {"…": "today's plan, whole"}},
+      "error": null
+    }
+  ]
+}
+```
+
+A failure's `error`:
+
+```json
+{"kind": "unanswerable", "asked": {"service": "tmdb", "request": "movie/1234"},
+ "detail": "TMDB movie/1234 is not among the case's replies", "traceback": null}
+```
+
+Its `kind` is `unreadable`, `unanswerable`, or `planner_error`, the last
+with its traceback. A baseline run's `against` is `{"baseline": "<file>",
+"version": "…", "commit": "…"}`.
+
+### `--export <dir>`
+
+Writes one case as a fixture: `<dir>/reelbarrow.json`, the case without
+`result`, `started`, `finished`, and `steps`, and `<dir>/plan.txt`, its plan
+as `plan.render` prints it. `<dir>` must be outside the video root, which
+the write guard holds.
+
+- **`reelbarrow.json`** holds the inputs and the expected plan. The test
+  plans the inputs and requires the same JSON.
+- **`plan.txt`** holds nothing the JSON doesn't. It tests the renderer, a
+  person's view of a plan, byte for byte, and it makes a pull request that
+  changes a rule readable: its diff is in sentences.
+- **Nothing raw is kept.** A case holds what the planner reads. Parsing a
+  provider's or a tool's raw output is tested on its own, against fuller
+  replies (*captured with the rule that reads it*, *Testing*, layer 1). A
+  rule that reads a field no case kept meets `unanswerable`, and is fed by
+  the held snapshot, by asking the provider again, or by new cases.
+
+### The fixtures run through replay
+
+Each planner fixture in `tests/fixtures/<situation>/` becomes
+`reelbarrow.json` and `plan.txt`, converted by `--export` and checked by its
+plan coming out the same. `tests/cases.py` reads `Case`. The test that held
+each fixture's plan byte for byte becomes replay over `tests/fixtures/`,
+with every case `same`, and `plan.txt` as before. So the planner's
+regression tests and replay share one comparison, and CI exercises replay,
+which the corpus can't, since it names the library.
+`tests/fixtures/manifests/` stays for the exporter's tests.
+`test_any_order.py` finds its cases by `reelbarrow.json`.
+
+## Practices
+
+`docs/replay.md` holds these once built (Will, 2026-12-13).
+
+```
+captures/
+  corpus-2026-12-14/            a dated folder of case files
+    SOURCE                      one line: where it came from
+    SHA256SUMS
+    arm-34-178993082181/reelbarrow-<hash>.json
+  replays/
+    corpus-2026-12-14/
+      v0.10.0.json              a release tag's run; kept
+      4f1c2ab.json              a merge base's; deleted once its branch merges
+```
+
+Both are under `captures/`, which git ignores, since a corpus and a replay
+name the library's every film. A worktree reaches them by path, as
+`../../captures/…` (Will, 2026-12-13: no link into each worktree).
+
+**Capturing**
+
+1. **A corpus folder is never edited.** Older cases are read through their
+   upgrades, never rewritten.
+2. **Checksum twice**: in the pod, and after the copy. `SHA256SUMS` stays
+   with the folder.
+3. **Pull `/data/cases` into a new corpus** when a new kind of situation
+   has been ripped, or the newest pull is old. The case folder only grows,
+   so a new pull holds an older pull's cases. Check that by hash, then
+   delete the older pull. The pre-filing corpus is kept for good.
+4. **Count each pull against the manifest directory.** A finished job with
+   no case means something wasn't recorded.
+
+**Baselines**
+
+5. **A baseline is named by the code that made it**: a tag or a short
+   commit, never `main` or `latest`, which move.
+6. **It is made at the branch's merge base** (`git merge-base HEAD
+   origin/main`), not main's tip, so only the branch's changes show. It is
+   made again after a rebase. `scripts/replay-baseline <commit> <corpus>`
+   makes it: `git archive` of `src/reelbarrow` at the commit, built into a
+   zipapp in a temporary folder, run by the current environment's Python,
+   written to `captures/replays/<corpus>/<commit>.json`. A commit whose
+   dependencies differ from the environment's stops the script, which says
+   so.
+7. **A release's baseline is kept**, as what that release changed is
+   measured from it. A merge base's is deleted once its branch merges.
+
+**Developing and merging**
+
+8. **Every `gate to automatic` is checked**, whatever the gate's rules say.
+   Will, 2026-12-13: *"It is also potentially exactly what we're building
+   for"*: it is a rule's goal or a misfile, and only a check tells which.
+   Check each against its case first: the plan's evidence, its TMDB match,
+   runtimes, pairing, and labels, usually settle it. Go to the media, on
+   the share or the held snapshot, only when they can't.
+9. **Each newly handled situation is exported as a fixture**, named for the
+   situation, in the same pull request.
+10. **A pull request gives only the corpus's date, the baseline's commit,
+    and the counts.** No job ids and no titles. Will, 2026-12-13: *"I'd
+    rather not too much of my families media choices be publicly
+    published."* The case-by-case account is given in the session, before
+    Will approves the merge.
+11. **An `unanswerable` case means a rule reads something no case
+    recorded.** The new input is captured with the rule that reads it, and
+    old jobs are measured from a read-only clone of the snapshot.
+
+**Health**
+
+12. **When a feature pull request is ready to merge**, the newest corpus is
+    replayed without a baseline, and `failed` is 0 or explained in the
+    session. This is also how a schema upgrade is proven: every older case
+    still loads. A release pull request depends only on CI (Will,
+    2026-12-13: *"Ideally the release PRs only have CI checks and don't
+    depend on my local environment."*), where the fixtures' replay is CI's
+    part.
+
+## Pull requests
+
+In order, each landing on main with its docs. manifest-loop is changing the
+planner at the same time, so each is rebased on whatever of it has landed,
+and its plans and fixtures regenerated from there.
+
+1. **Checks and steps gain `path`.** The splits and the moved `pairing`
+   check (*Checks split by copy*), `Step.subject` to `path`, printing
+   grouped by path, and rule and path unique within a plan. The library as
+   a question, its answer in the basis and asked again by the executor.
+   Every fixture's `plan.json` and `plan.txt` regenerated, each change
+   explained in the pull request.
+2. **The case.** `Case` replaces `FilingRecord`, with `planned`, `library`,
+   and the optional outcome; `case.schema.json` replaces
+   `filing.schema.json`; the library's copy is `reelbarrow-<hash>.json` and
+   a plan's `record` becomes `case`, naming the folder. Readers ignore
+   unknown fields. "Situation" for the design's kinds. The 0.7.1 filing
+   record as a version fixture, and Monte Carlo's rewritten case prepared
+   for Will.
+3. **The case folder.** `REELBARROW_CASE_DIR`, refused under the video
+   root; a case for every plan made, rewritten once when carried out; the
+   report's line when a deletion keeps no case; the write guard's
+   exception.
+4. **Replay.** Planning a case again, matching, the classes, the report,
+   `--json`, `--baseline`, and `--export`. The fixtures converted and run
+   through it.
+5. **The practices.** `scripts/replay-baseline` and `docs/replay.md`.
+6. **The pre-filing corpus**, captured in the pod (below), and the design's
+   experiments table given its entry.
 
 ## The pre-filing corpus
 
@@ -260,50 +747,61 @@ Before `REELBARROW_DRY_RUN` goes to `false` (automatic-filing), capture
 every manifest as a case:
 
 - run the branch's `reelbarrow plan` in the pod as a zipapp, read-only, as
-  E58 did, with `REELBARROW_RECORD_DIR` set to a folder in the pod's `/tmp`;
+  E58 did, with `REELBARROW_CASE_DIR` set to a folder in the pod's `/tmp`;
 - checksum the folder in the pod and again after the copy;
-- store it in `captures/corpus-<date>/`, which stays out of the
-  repository because it names the whole library and every job.
+- store it in `captures/corpus-<date>/` with its `SOURCE` and `SHA256SUMS`.
 
 `reelbarrow replay captures/corpus-<date>/` on the code that captured it
-reports every case `same`. That is the baseline. Once the deployment sets
-`REELBARROW_RECORD_DIR`, the record folder carries the corpus on from
-there.
+reports every case `same`. Once the deployment sets
+`REELBARROW_CASE_DIR`, the case folder carries the corpus on.
+
+The cluster is reached through the environment in
+`~/repositories/vulcanus-proxmox` (`direnv exec`), whose `kubectl` reaches
+the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
 
 ## The deployment half
 
 - The deployment repository's backups documentation names the held
   snapshot and why it is held, so a cleanup there doesn't release it.
-- reelbarrow's Deployment sets `REELBARROW_RECORD_DIR` to `/data/records`,
-  no later than the commit that turns dry run off. The volume,
-  `reelbarrow-pvc`, is in the `apps` namespace, which has a K8up
-  Schedule, so restic backs it up. That was read from the manifests;
-  whether restic's snapshots hold it is unchecked, and is checked before
-  the switch, since a deletion's record has no other copy.
+- reelbarrow's Deployment sets `REELBARROW_CASE_DIR` to `/data/cases`,
+  no later than the commit that turns dry run off, and earlier is better:
+  in dry run it starts the corpus sooner and changes nothing on the share.
+  The volume, `reelbarrow-pvc`, is in the `apps` namespace, which has a
+  K8up Schedule, so restic backs it up. That was read from the manifests.
+  Whether restic's snapshots hold it is unchecked, and is checked before
+  the switch, since a deletion's case has no other copy.
+- Monte Carlo's rewritten case goes in place of its filing record, by Will
+  or a one-off job that mounts the share writable.
 
 ## Done when
 
-- A case carries `library`, and a test plans a record written by the
-  executor against that library to the plan carried out, with the library
-  holding a folder its check matches.
-- A failed job's empty folders, deleted live with `REELBARROW_RECORD_DIR`
-  set, leave their record in `/data/records`, and nothing new on the
-  share. Deleted with it unset, in a test, they leave no file, and the
-  report's last line says no record was kept.
-- With `REELBARROW_RECORD_DIR` set, a `reelbarrow plan` run in dry run
-  writes one case per manifest, and a second run with nothing changed
-  writes none.
-- `reelbarrow replay` over the pinned snapshot's `video/movies/` finds
-  Monte Carlo's record and reports what the draft above shows, or the
-  report Will agrees instead.
-- The pre-filing corpus is in `captures/`, with one case per manifest the
-  exporter wrote, counted against the manifest directory. Replay on the
-  capturing code reports all of them `same`.
+- A case carries `library`. A test plans a case written by the executor to
+  the plan carried out, with the library answering a folder the check
+  matches.
+- Every check about one copy names it in `path`, rule and path are unique
+  in every fixture's plan, and `plan` prints checks grouped by path.
+- A failed job's empty folders, deleted live with `REELBARROW_CASE_DIR`
+  set, leave their case in `/data/cases`, and nothing new on the share.
+  Deleted with it unset, in a test, they leave no file, and the report's
+  last line says no case was kept.
+- With `REELBARROW_CASE_DIR` set, a `reelbarrow plan` run in dry run
+  writes one case per finished manifest, and a second run with nothing
+  changed writes none.
+- Monte Carlo's library folder holds `reelbarrow-<hash>.json`, equal to
+  today's plan of its inputs, and no `filing-*.json`.
+- `reelbarrow replay` of the 0.7.1 filing record reports what *The report*
+  shows.
+- The pre-filing corpus is in `captures/`, with one case per finished
+  manifest the exporter wrote, counted against the manifest directory.
+  Replay on the capturing code reports all of them `same`.
 - A rule changed on purpose in a scratch branch shows up in the corpus's
-  replay as the cases it should change, and only those.
+  replay against a baseline as the cases it should change, and only those.
+- The fixtures run through replay in CI.
 - `tests/test_write_guard.py` passes. Replay writes nothing under the video
-  root, and the record folder is refused inside it.
+  root, and the case folder and `--export`'s folder are refused inside
+  it.
 - The design says what this makes true, in the pull request that builds
-  it: the *a failed job's folders are leftovers* row says its record goes
-  to the record folder when one is set, *The service* describes the
-  record folder, and *Testing* names `reelbarrow replay`.
+  each part: *The service* describes the case and the case folder, the
+  *a failed job's folders are leftovers* row says its case goes to the
+  case folder when one is set, *Testing* names `reelbarrow replay`, and
+  the schema rule covers every document.
