@@ -108,6 +108,29 @@ def test_recorded_folders_not_on_the_share_are_missing(share):
     )
 
 
+def test_a_recorded_folder_the_share_wont_tell_of_is_unreadable(share, monkeypatch):
+    """As SMB answers a name ending in a space with EIO, whether or not it
+    is there: neither found nor missing."""
+    raw = {
+        "form": "mkv-titles",
+        "folder": {"path": f"{ARM}/raw/Field of Dreams "},
+        "check": {"sizes": "passed", "hashes": "passed"},
+        "problems": [],
+    }
+    real = type(share).is_dir
+
+    def is_dir(path, **kwargs):
+        if path.name.endswith(" "):
+            raise OSError(5, "Input/output error", str(path))
+        return real(path, **kwargs)
+
+    monkeypatch.setattr(type(share), "is_dir", is_dir)
+    location = intake.locate(job(raw=raw), share, RawIndex(share, f"{ARM}/raw"))
+    assert location.raw == ()
+    assert location.missing == ()
+    assert location.unreadable == (f"{ARM}/raw/Field of Dreams ",)
+
+
 def test_a_job_still_running_has_no_window(share):
     written(share, "Film/B1_t00.mkv", START + timedelta(hours=1))
     running = job(state="running", finish_time=None)

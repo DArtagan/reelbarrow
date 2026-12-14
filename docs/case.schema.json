@@ -43,6 +43,15 @@
           },
           "title": "Missing",
           "type": "array"
+        },
+        "unreadable": {
+          "default": [],
+          "description": "Paths the manifest records whose state the share refuses to tell, such as a name ending in a space over SMB. Neither there nor missing, so the plan goes to review.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unreadable",
+          "type": "array"
         }
       },
       "required": [

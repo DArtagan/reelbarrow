@@ -249,7 +249,7 @@ reelbarrow runs, for replaying on a development machine.
    ```
 
    Each job printed has no case. A manifest left unplanned writes none:
-   one that can't be read, one whose files the share refuses to measure,
+   one that can't be read, one the share refused part way through measuring,
    or one whose service didn't answer. Plan it again to see why. Settle
    each one before relying on the corpus.
 7. **Replay it**, with `reelbarrow replay captures/corpus-<date>`.

@@ -1552,11 +1552,14 @@ plan [path]` prints steps 1–6's plan and gate for each manifest at `path`,
 which is a manifest or a folder of them. By default it plans every manifest in
 `REELBARROW_MANIFEST_DIR`.
 Neither changes anything on the share; `plan` keeps each plan's case where
-`REELBARROW_CASE_DIR` is set. A manifest whose files the share refuses to
-measure is left unplanned, saying why, and the others are planned. SMB
-answers a name ending in a space with `EIO`, whether or not it exists, and
-a measurement never guesses. Job 119's manifest records such a raw folder,
-`Field of Dreams `, which ARM failed to make. A rule the planner doesn't have yet
+`REELBARROW_CASE_DIR` is set. SMB answers a name ending in a space with
+`EIO`, whether or not it exists, and a measurement never guesses. So a
+recorded folder the share won't say the state of is the analysis's
+`unreadable`, neither there nor missing, and fails `recorded paths`, so
+the plan goes to review. Job 119's manifest records such a raw folder,
+`Field of Dreams `, which ARM failed to make. Its plan deletes its empty
+completed folder once a person accepts it. A refusal anywhere else while measuring leaves that
+manifest unplanned, saying why, and the others are planned. A rule the planner doesn't have yet
 fails a check, so a situation it can't plan goes to review, never files itself.
 `reelbarrow file [path]` plans the same manifests and hands each automatic
 plan to the executor, which carries out step 7, and prints each review or

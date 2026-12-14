@@ -61,6 +61,7 @@ def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
         completed=completed,
         raw=raw,
         missing=list(location.missing),
+        unreadable=list(location.unreadable),
     )
 
 

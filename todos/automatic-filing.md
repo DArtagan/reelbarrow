@@ -35,7 +35,9 @@ The pre-filing corpus is captured (E61, `captures/corpus-2026-12-14/`),
 since filing empties the folders it is planned from. It holds a case for
 every finished manifest but job 119. Its manifest records a raw folder,
 `Field of Dreams `, that ARM never made, and SMB answers a name ending in a
-space with `EIO` rather than as absent. The deployment sets `REELBARROW_CASE_DIR` to `/data/cases`, so the
+space with `EIO` rather than as absent. Job 119 now plans for review
+(`recorded paths`), so the case folder holds its case from the next plan
+of it on. The deployment sets `REELBARROW_CASE_DIR` to `/data/cases`, so the
 case folder carries the corpus on from there.
 
 Then confirm in the inbox that only *The Great Race* and *The Polar
