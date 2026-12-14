@@ -296,11 +296,11 @@ class LibraryAnswers(Model):
 
 
 class Basis(Model):
-    """The part of a plan's evidence the share can change before the plan is
-    carried out, which the executor asks again: if any of it differs, nothing
-    is done and the manifest is planned again. The rest of the evidence,
-    the providers' replies, is the case's (`executor.Case`), so each fact is
-    held once."""
+    """What must still hold when the plan is carried out: the manifest, by
+    its hash; every path the plan reads or writes, as it stood; and the
+    library's answer to which of its folders hold the film. The executor
+    checks each again immediately before changing anything, and if any
+    differs, nothing is done and the manifest is planned again."""
 
     manifest_sha256: str
     paths: list[PathState] = Field(
@@ -317,21 +317,16 @@ class Basis(Model):
 
 
 class Plan(Model):
+    """What a plan decided. Where its case is kept follows from its
+    operations, the one film folder they write into (`executor.film_folder`),
+    so the plan doesn't name it."""
+
     schema_: Literal[1] = Field(alias="schema", default=SCHEMA)
     source: str
     id: str
     gate: Gate
     checks: list[Check]
     operations: list[Operation]
-    case: str | None = Field(
-        default=None,
-        description="The disc's folder, where the executor writes the case, "
-        "`reelbarrow-<hash>.json`: what the plan was made from, the plan, and "
-        "what each operation did. The file's name is the case's hash, which "
-        "the gatherer computes once the plan is made. Null: the plan files nothing into the "
-        "library, so the library has nowhere to keep a case. Such a plan may "
-        "only delete empty folders.",
-    )
     basis: Basis
 
     model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)

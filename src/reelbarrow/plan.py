@@ -92,7 +92,6 @@ def plan(
             job,
             empty.checks,
             operations=layout.operations,
-            case=None,
             basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
         )
 
@@ -103,9 +102,7 @@ def plan(
     def stopped() -> Plan:
         """The plan where a stage has nothing to hand on: its checks, no
         operations, and the paths join read."""
-        return assemble(
-            job, checks, operations=[], case=None, basis=_basis(sha256, found)
-        )
+        return assemble(job, checks, operations=[], basis=_basis(sha256, found))
 
     identified = identify(job.identity, tmdb)
     checks += identified.checks
@@ -133,7 +130,6 @@ def plan(
         job,
         checks,
         operations=laid.value.operations,
-        case=laid.value.case,
         basis=_basis(
             sha256, found, written=laid.value.paths, library=laid.value.library
         ),
@@ -167,7 +163,6 @@ def assemble(
     checks: list[Check],
     *,
     operations: list[Operation],
-    case: str | None,
     basis: Basis,
 ) -> Plan:
     """The plan from what the stages made, and its gate from its checks.
@@ -192,7 +187,6 @@ def assemble(
         gate=gate(checks),
         checks=checks,
         operations=operations,
-        case=case,
         basis=basis,
     )
 

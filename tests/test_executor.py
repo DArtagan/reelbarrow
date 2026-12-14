@@ -32,12 +32,20 @@ from reelbarrow.executor import (
     Result,
     Writer,
     WriterError,
+    case_folder,
     case_name,
     case_schema,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
-from reelbarrow.model import Gate, Plan, Rename, SubtitleFlags, TargetTags
+from reelbarrow.model import (
+    Gate,
+    MakeFolder,
+    Plan,
+    Rename,
+    SubtitleFlags,
+    TargetTags,
+)
 from reelbarrow.plan import plan
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
@@ -220,13 +228,15 @@ def planned(root: Path, case: cases.Case) -> Plan:
         case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"), "movies"
     )
     assert made.gate is Gate.AUTOMATIC
-    assert made.case == DISC
+    assert case_folder(made, ["movies"]) == FOLDER
     return made
 
 
 def written(root: Path) -> Path:
-    """The case the filing wrote in the disc's folder: there is one."""
-    (found,) = (root / DISC).glob("reelbarrow-*.json")
+    """The case the filing wrote in the film's folder: there is one, and
+    none anywhere else."""
+    (found,) = root.rglob("reelbarrow-*.json")
+    assert found.parent == root / FOLDER
     return found
 
 
@@ -269,7 +279,7 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
         f"{FOLDER}/raw/.nomedia": 0,
         f"{DISC}/B1_t00.mkv": 4331224636,
         f"{DISC}/disc.json": None,
-        f"{DISC}/{case_name(run.given(made).hash)}": None,
+        f"{FOLDER}/{case_name(run.given(made).hash)}": None,
     }
     expected_folders = {
         "import",
@@ -330,7 +340,7 @@ def test_the_case_says_what_was_filed_from_what(root, case):
     # Named for the evidence the plan was made from.
     assert path.name == case_name(given.hash)
     step = next(s for s in report.steps if s.step == "case")
-    assert (step.outcome, step.path) == (Outcome.DONE, f"{DISC}/{path.name}")
+    assert (step.outcome, step.path) == (Outcome.DONE, f"{FOLDER}/{path.name}")
 
 
 def test_the_case_is_a_regression_fixture(root, case, tmp_path):
@@ -504,7 +514,7 @@ def test_each_step_names_the_path_its_operation_acted_on(root, case, edited):
     assert [step.path for step in operations] == [
         op.source if isinstance(op, Rename) else op.path for op in made.operations
     ]
-    assert (record.step, record.path) == ("case", f"{DISC}/{written(root).name}")
+    assert (record.step, record.path) == ("case", f"{FOLDER}/{written(root).name}")
     assert (scan.step, scan.path) == ("plex_scan", FOLDER)
 
 
@@ -631,10 +641,31 @@ def test_only_an_automatic_plan_is_carried_out(root, case):
         executor(root, case, dry_run=False).carry_out(made)
 
 
-def test_a_plan_with_no_place_for_its_case_is_not_carried_out(root, case):
-    made = planned(root, case).model_copy(update={"case": None})
+def test_a_plan_that_writes_into_no_film_folder_only_deletes(root, case):
+    """A plan with nowhere to keep its case is a failed job's deletions;
+    one that moves files out of the library's sight isn't carried out."""
+    made = planned(root, case)
+    elsewhere = made.model_copy(
+        update={
+            "operations": [
+                op.model_copy(update={"target": f"{ARM}/elsewhere.mkv"})
+                for op in made.operations
+                if isinstance(op, Rename)
+            ][:1]
+        }
+    )
     with pytest.raises(ValueError, match="no place for its case"):
-        executor(root, case, dry_run=False).carry_out(made)
+        executor(root, case, dry_run=False).carry_out(elsewhere)
+
+
+def test_a_plan_that_writes_into_two_film_folders_is_refused(root, case):
+    """Until two films on one disc are planned, there is no rule for which
+    folder keeps the case."""
+    made = planned(root, case)
+    other = MakeFolder(path="movies/Another (1970) {tmdb-1}", reason="")
+    two = made.model_copy(update={"operations": [*made.operations, other]})
+    with pytest.raises(ValueError, match="2 film folders"):
+        executor(root, case, dry_run=False).carry_out(two)
 
 
 def test_the_report_reads_for_a_person(root, case):

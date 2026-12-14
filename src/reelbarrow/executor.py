@@ -23,9 +23,9 @@ Carrying out a plan is step 7 of *The service*, in the design:
    attempted, and nothing is undone automatically: the report says what was
    done and what wasn't, so a person can resolve it.
 4. The case (`Case`), what the plan was made from with the same account,
-   is written into the disc's folder beside `disc.json` as
-   `reelbarrow-<hash>.json`, whether the filing finished or stopped, once
-   that folder has been made. It is the library's own history of the
+   is written into the film's folder as `reelbarrow-<hash>.json`
+   (`case_folder`), whether the filing finished or stopped, once that
+   folder has been made. It is the library's own history of the
    filing, kept with the film and in the share's snapshots. A filing that
    stops before the folder is made has put nothing in the library, and its
    report alone says why. A process that dies part way writes none, and the
@@ -496,20 +496,13 @@ def case_hash(
 
 
 class Case(Model):
-    """Everything about one unit of work, in one file: what the planner was
-    given, the plan it made, and, once the plan is carried out, what that
-    did. Its file is `reelbarrow-<hash>.json` (`case_hash`).
+    """Everything about one unit of work, in one file named
+    `reelbarrow-<hash>.json`: what the planner was given, the plan it made,
+    and, once the plan is carried out, what that did."""
 
-    The planner is a pure function of its evidence, so a case can be planned
-    again exactly, and a misfile turned into a regression fixture: the
-    manifest, the analysis of the job's files before they moved, the
-    providers' replies, which change over time and can't be asked again as
-    they were, and the plan, whose basis holds the library's answer and the
-    paths' states. Each fact is held once.
-
-    Written in the disc's folder, beside `disc.json`, when a plan carried out
-    has filed into the library, whether the filing finished or stopped.
-    With `disc.json` it is what undoing a misfile reads."""
+    # Why it holds what it does, where it is written, and how it is named are
+    # the design's (*What a case holds*, step 7 of *The service*): the
+    # docstring above is the schema's description, for a reader of the file.
 
     model_config = ConfigDict(
         extra="forbid",
@@ -677,6 +670,37 @@ def _path(op: Operation) -> str:
     return op.source if isinstance(op, Rename) else op.path
 
 
+def touched_folders(plan: Plan, libraries: Sequence[str]) -> list[str]:
+    """Each folder directly in a library that an operation writes into: the
+    film folders Plex scans once the plan is carried out."""
+    folders: dict[str, None] = {}
+    for op in plan.operations:
+        if isinstance(op, DeleteFile | DeleteFolder):
+            continue
+        path = op.target if isinstance(op, Rename) else op.path
+        for library in libraries:
+            if path.startswith(f"{library}/"):
+                name = path[len(library) + 1 :].split("/")[0]
+                folders[f"{library}/{name}"] = None
+    return list(folders)
+
+
+def case_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
+    """Where a plan's case is kept: the one film folder its operations write
+    into, so every filing into the library keeps one, with or without a
+    disc, and a fold that replaces a disc's folder keeps the case of the
+    filing before it. None: the plan writes into no library folder, as a
+    failed job's deletions don't. A plan that writes into two is refused
+    until a situation needs it (situation 6, two films on a disc)."""
+    folders = touched_folders(plan, libraries)
+    if len(folders) > 1:
+        raise ValueError(
+            f"{plan.id}'s plan writes into {len(folders)} film folders: "
+            + ", ".join(folders)
+        )
+    return folders[0] if folders else None
+
+
 class Executor:
     def __init__(
         self,
@@ -699,7 +723,8 @@ class Executor:
             raise ValueError(f"{plan.source} {plan.id} was carried out already")
         if plan.gate is not Gate.AUTOMATIC:
             raise ValueError(f"{plan.source} {plan.id} is for {plan.gate}")
-        if plan.case is None and not all(
+        folder = case_folder(plan, self.libraries)
+        if folder is None and not all(
             isinstance(op, DeleteFolder) for op in plan.operations
         ):
             raise ValueError(f"{plan.id}'s plan has no place for its case")
@@ -758,18 +783,18 @@ class Executor:
         steps += operations
 
         # Folders deleted, and nothing filed: no case, and nothing to scan.
-        if plan.case is None:
+        if folder is None:
             if failed:
                 return report(Result.INCOMPLETE)
             return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
 
-        # Stopped before the case's folder was made: nothing is in the
+        # Stopped before the film's folder was made: nothing is in the
         # library, so there is no history of a filing to keep there.
-        path = f"{plan.case}/{case_name(hash)}"
+        path = f"{folder}/{case_name(hash)}"
         unmade = [
             step.outcome is not Outcome.DONE
             for op, step in zip(plan.operations, operations, strict=True)
-            if isinstance(op, MakeFolder) and op.path == plan.case
+            if isinstance(op, MakeFolder) and op.path == folder
         ]
         if failed and any(unmade):
             steps.append(
@@ -803,7 +828,9 @@ class Executor:
         if failed:
             return report(Result.INCOMPLETE)
 
-        steps += [self._scan(folder) for folder in self._touched(plan)]
+        steps += [
+            self._scan(touched) for touched in touched_folders(plan, self.libraries)
+        ]
         return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED)
 
     def _case(self, path: str, case: Case) -> Step:
@@ -846,19 +873,6 @@ class Executor:
         except (WriterError, OSError, ValueError) as error:
             return Outcome.FAILED, str(error)
         return Outcome.DONE, detail
-
-    def _touched(self, plan: Plan) -> list[str]:
-        """Each folder directly in a library that an operation writes into."""
-        folders: dict[str, None] = {}
-        for op in plan.operations:
-            path = op.target if isinstance(op, Rename) else op.path
-            if isinstance(op, DeleteFile | DeleteFolder):
-                continue
-            for library in self.libraries:
-                if path.startswith(f"{library}/"):
-                    name = path[len(library) + 1 :].split("/")[0]
-                    folders[f"{library}/{name}"] = None
-        return list(folders)
 
     def _scan(self, folder: str) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:

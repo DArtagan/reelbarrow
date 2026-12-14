@@ -184,7 +184,7 @@ that way on 2026-12-13.
 | the plan | `REELBARROW_CASE_DIR` unset | set |
 |---|---|---|
 | made, by `plan` or `file`, in dry run too | nothing | `<dir>/<source>-<id>/reelbarrow-<hash>.json`, unless that file is there |
-| carried out, and filed into the library | the case in the disc's folder, `reelbarrow-<hash>.json` | the same, and the case folder's file rewritten to the same bytes |
+| carried out, and filed into the library | the case in the film's folder, `reelbarrow-<hash>.json` | the same, and the case folder's file rewritten to the same bytes |
 | carried out, deleting and filing nothing | nothing, and the report's last line says so | the case folder's file rewritten with what was done |
 | carried out in dry run, every change refused | nothing | nothing: the share didn't change |
 
@@ -195,13 +195,28 @@ that way on 2026-12-13.
   interruption leaves the plan as it was.
 - **The library's copy is a duplicate**, byte for byte (Will, 2026-12-13).
   One checksum compares the two.
-- **A plan's `record` becomes `case`, and names the disc's folder**, not
-  the file: `"case": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-…}"`. The
-  file's name is the case's hash, which the gatherer computes once the
-  plan is made. The planner can't: it asks TMDB through an interface and
-  never holds its replies as recorded. Once TMDB's questions are needs,
-  answered as evidence, the plan could name the file too. The basis no longer
-  lists the file's path as absent. A filed job is still never filed twice: its
+- **The case goes in the film's folder**, and the plan has no field for
+  it (Will, 2026-12-13). Its place follows from the operations: the one
+  film folder they write into (`executor.case_folder`). Every filing into
+  the library has one, with or without a disc, and a fold that later
+  replaces a disc's folder keeps the earlier filing's case. A plan writing
+  into two film folders is refused until situation 6 is planned. That
+  players take no `.json` for media is assumed, not checked; Will deals
+  with it if one does.
+  - **Wrong turns:** a plan's `record` became `case`, naming the disc's
+    folder, beside `disc.json`. That repeated what the operations said, and
+    a disc's folder is only there when a raw copy is filed.
+  - **The name isn't in the plan.** It is the case's hash, which the
+    gatherer computes once the plan is made. The planner can't, since it
+    asks TMDB through an interface and never holds its replies as recorded.
+    Even once it could, the name is derived from the evidence, and a plan
+    holding it would change with any change to how the evidence
+    serializes, though no decision did.
+  - **Replay takes a file's name as its identity**, and never computes it
+    again: `Case.hash` serializes the evidence through today's models, so a
+    field added to the analysis changes it for a case written before.
+
+  The basis no longer lists the file's path as absent. A filed job is still never filed twice: its
   film's folder is in the library, and its files have left `import/`, so
   its next plan fails the `library` and `recorded paths` checks.
 - **Setting the variable is the one way to keep a deletion's case.**
@@ -481,7 +496,7 @@ Each case is in exactly one, tested in this order, so the counts add up:
 | **failed** | couldn't be planned again: unreadable, the planner raised, or `unanswerable` | the corpus has a hole |
 | **gate to automatic** | was review or hold, and is automatic | a new automatic decision: the goal of a rule, or a misfile, and only a check tells which |
 | **gate from automatic** | was automatic, and is review or hold | automation lost, at the cost of a person's time |
-| **plan changed** | anything else differs: a check, an operation, its order, the case's folder, or the basis. Review to hold is here, since neither files | the expected result of improving a rule |
+| **plan changed** | anything else differs: a check, an operation, its order, or the basis. Review to hold is here, since neither files | the expected result of improving a rule |
 | **same** | nothing differs | |
 | **new** | with `--baseline`, a case the baseline doesn't hold | not compared |
 
@@ -535,10 +550,6 @@ arm 34-178993082181  automatic → automatic, plan changed
       order             write movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore    14th → 4th
                         write movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia  15th → 5th
       basis             4 paths added, 4 removed
-
-  case
-                        movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN [dvd-ef68a3c769a42a4f]/filing-arm-34-178993082181.json
-                     →  movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}
 ```
 
 - **The header** names the version, and the commit where replay runs from a
@@ -616,7 +627,6 @@ structured. Monte Carlo's, shortened here only:
       },
       "inputs": {"replies": {"tmdb": 2, "thediscdb": 0}},
       "gate": {"old": "automatic", "new": "automatic"},
-      "case": {"old": "movies/…/filing-arm-34-178993082181.json", "new": "movies/…/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}"},
       "checks": [
         {"change": "same", "matched_by": "rule", "fields": [],
          "old": {"rule": "state", "passed": true, "detail": "the job succeeded"},
@@ -811,8 +821,8 @@ and its plans and fixtures regenerated from there.
    keeps no copy, and the hash covers the basis.
 2. **The case.** `Case` replaces `FilingRecord`, with `planned` and the
    optional outcome; `case.schema.json` replaces `filing.schema.json`; the
-   library's copy is `reelbarrow-<hash>.json` and a plan's `record`
-   becomes `case`, naming the folder. TheDiscDB's reply moves from the
+   library's copy is `reelbarrow-<hash>.json`, in the film's folder, and a
+   plan's `record` goes. TheDiscDB's reply moves from the
    basis to the case's `replies`, and the hash covers the basis
    (*Evidence, held once*). Readers ignore unknown fields. "Situation" for
    the design's kinds. Monte Carlo's rewritten case prepared for Will, and
@@ -857,8 +867,10 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
   K8up Schedule, so restic backs it up. That was read from the manifests.
   Whether restic's snapshots hold it is unchecked, and is checked before
   the switch, since a deletion's case has no other copy.
-- Monte Carlo's rewritten case goes in place of its filing record, by Will
-  or a one-off job that mounts the share writable.
+- Monte Carlo's rewritten case goes into its film's folder, and its filing
+  record is deleted from the disc's folder, by a one-off pod that mounts
+  `video-reelbarrow-pvc` writable (agreed with Will on 2026-12-13, once
+  this is released).
 
 ## Done when
 
@@ -875,8 +887,8 @@ the `apps` and `automatic-ripping-machine` namespaces (checked 2026-12-13).
 - With `REELBARROW_CASE_DIR` set, a `reelbarrow plan` run in dry run
   writes one case per finished manifest, and a second run with nothing
   changed writes none.
-- Monte Carlo's library folder holds `reelbarrow-<hash>.json`, equal to
-  today's plan of its inputs, and no `filing-*.json`.
+- Monte Carlo's film folder holds `reelbarrow-<hash>.json`, equal to
+  today's plan of its inputs, and its disc's folder no `filing-*.json`.
 - `reelbarrow replay` of Monte Carlo's rewritten case reports `same`, and
   of a fixture's case with a rule changed on purpose reports in *The
   report*'s format.

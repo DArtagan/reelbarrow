@@ -362,10 +362,9 @@ def test_the_basis_holds_every_path_read_and_every_path_written(case):
             assert basis[target].present
         elif not isinstance(op, DeleteFolder):
             assert basis[target].present is False
-    # The case goes in the disc's folder, under a name only its writer can
-    # compute, so the basis lists no file of it.
-    assert made.case == DISC
-    assert not [path for path in basis if path.startswith(f"{DISC}/reelbarrow-")]
+    # The case's name is its hash, which the basis can't hold, so the basis
+    # lists no file of it.
+    assert not [path for path in basis if "/reelbarrow-" in path]
     assert re.fullmatch(r"[0-9a-f]{64}", made.basis.manifest_sha256)
 
 

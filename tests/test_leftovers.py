@@ -19,7 +19,7 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow.executor import Executor, Outcome, Result, Writer
+from reelbarrow.executor import Executor, Outcome, Result, Writer, case_folder
 from reelbarrow.fanart import Recorded as Fanart
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import State
@@ -58,7 +58,7 @@ def test_a_failed_jobs_empty_folder_is_deleted_automatically():
     assert made.operations == [
         DeleteFolder(path=COMPLETED, reason="the failed job's folder, empty")
     ]
-    assert made.case is None
+    assert case_folder(made, ["movies"]) is None
     assert [c.rule for c in made.checks] == [
         Rule.STATE,
         Rule.RECORDED_PATHS,

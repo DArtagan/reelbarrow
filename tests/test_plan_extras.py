@@ -40,7 +40,14 @@ from reelbarrow.analyse import (
     UnreadDisc,
 )
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import Case, Executor, Result, Writer, case_name
+from reelbarrow.executor import (
+    Case,
+    Executor,
+    Result,
+    Writer,
+    case_folder,
+    case_name,
+)
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
@@ -256,11 +263,15 @@ def test_an_extra_whose_mkv_isnt_its_source_is_reviewed_and_nothing_filed():
     assert not any(
         RACE_RAW in op.source for op in made.operations if isinstance(op, Rename)
     )
-    assert case_less(made)
+    assert raw_left(made)
 
 
-def case_less(made: Plan) -> bool:
-    return made.case is None and not any(
+def raw_left(made: Plan) -> bool:
+    """No disc's folder filed, and the raw copy left where it is."""
+    return not any(
+        isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
+        for op in made.operations
+    ) and not any(
         isinstance(op, DeleteFolder) and op.path.startswith(RACE_RAW)
         for op in made.operations
     )
@@ -912,15 +923,21 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     # Nothing of the job's is left in import/.
     assert not [p for p in after if p.startswith("import/")]
     assert len(edited) == len(case.analysis.completed.files)
-    assert made.case is not None
-    disc = Path(made.case)
+    film = case_folder(made, ["movies"])
+    assert film is not None
+    (disc,) = [
+        Path(op.path).parent
+        for op in made.operations
+        if isinstance(op, Write) and op.sidecar is Sidecar.DISC_JSON
+    ]
     record = DiscRecord.model_validate_json((root / disc / "disc.json").read_bytes())
     for title in record.titles:
         if title.transcode is not None:
             assert (root / disc / title.transcode.path).is_file()
         if title.extracted is not None:
             assert (root / disc / title.extracted.path).is_file()
-    (written,) = (root / disc).glob("reelbarrow-*.json")
+    (written,) = root.rglob("reelbarrow-*.json")
+    assert written.parent == root / film
     filed = Case.read(written.read_bytes())
     assert filed.replies.thediscdb == case.thediscdb_replies
     # Named for what the plan was made from, its evidence as given, and the
@@ -1015,8 +1032,9 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
     )
-    assert made.case is not None
-    (written,) = (root / made.case).glob("reelbarrow-*.json")
+    film = case_folder(made, ["movies"])
+    assert film is not None
+    (written,) = (root / film).glob("reelbarrow-*.json")
     assert cases.replanned(Case.read(written.read_bytes())) == made
 
 

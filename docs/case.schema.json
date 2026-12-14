@@ -58,7 +58,7 @@
     },
     "Basis": {
       "additionalProperties": false,
-      "description": "The part of a plan's evidence the share can change before the plan is\ncarried out, which the executor asks again: if any of it differs, nothing\nis done and the manifest is planned again. The rest of the evidence,\nthe providers' replies, is the case's (`executor.Case`), so each fact is\nheld once.",
+      "description": "What must still hold when the plan is carried out: the manifest, by\nits hash; every path the plan reads or writes, as it stood; and the\nlibrary's answer to which of its folders hold the film. The executor\nchecks each again immediately before changing anything, and if any\ndiffers, nothing is done and the manifest is planned again.",
       "properties": {
         "manifest_sha256": {
           "title": "Manifest Sha256",
@@ -799,6 +799,7 @@
     },
     "Plan": {
       "additionalProperties": false,
+      "description": "What a plan decided. Where its case is kept follows from its\noperations, the one film folder they write into (`executor.film_folder`),\nso the plan doesn't name it.",
       "properties": {
         "schema": {
           "const": 1,
@@ -860,19 +861,6 @@
           },
           "title": "Operations",
           "type": "array"
-        },
-        "case": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The disc's folder, where the executor writes the case, `reelbarrow-<hash>.json`: what the plan was made from, the plan, and what each operation did. The file's name is the case's hash, which the gatherer computes once the plan is made. Null: the plan files nothing into the library, so the library has nowhere to keep a case. Such a plan may only delete empty folders.",
-          "title": "Case"
         },
         "basis": {
           "$ref": "#/$defs/Basis"
@@ -1652,7 +1640,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Everything about one unit of work, in one file: what the planner was\ngiven, the plan it made, and, once the plan is carried out, what that\ndid. Its file is `reelbarrow-<hash>.json` (`case_hash`).\n\nThe planner is a pure function of its evidence, so a case can be planned\nagain exactly, and a misfile turned into a regression fixture: the\nmanifest, the analysis of the job's files before they moved, the\nproviders' replies, which change over time and can't be asked again as\nthey were, and the plan, whose basis holds the library's answer and the\npaths' states. Each fact is held once.\n\nWritten in the disc's folder, beside `disc.json`, when a plan carried out\nhas filed into the library, whether the filing finished or stopped.\nWith `disc.json` it is what undoing a misfile reads.",
+  "description": "Everything about one unit of work, in one file named\n`reelbarrow-<hash>.json`: what the planner was given, the plan it made,\nand, once the plan is carried out, what that did.",
   "properties": {
     "schema": {
       "const": 1,

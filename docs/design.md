@@ -237,7 +237,7 @@ Asked on 2026-10-04 whether FileBot offers anything that cannot be built:
 | Lookups (TMDB, TheTVDB, AniDB, OMDb) | TMDB API (free personal key) covers film and TV; the library already keys on TMDB IDs. FileBot's licence does bundle TheTVDB access, which is otherwise paid — not needed. |
 | Naming formats | String formatting, plus `ffprobe` for technical fields |
 | Artwork, NFO | TMDB + fanart.tv (free personal key), and writing XML |
-| History / revert | A record of each filing, kept in the library beside the disc's `disc.json` |
+| History / revert | A case of each filing, kept in the library in the film's folder |
 | Fuzzy matching of messy filenames | Its one real asset, and it matters only for the `youtube-dl` and legacy `import/` buckets. ARM supplies an IMDb ID, and TV needs content matching, which FileBot does not do. |
 
 Licence at the time: US$8/year or US$80 lifetime. Not bought.
@@ -1163,7 +1163,7 @@ reelbarrow's own, once resolved:
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
-| case | everything about one unit of work, in one file, `reelbarrow-<hash>.json`: what the planner was given, the plan, and what carrying it out did (`executor.Case`). Kept in the library beside `disc.json` once filed |
+| case | everything about one unit of work, in one file, `reelbarrow-<hash>.json`: what the planner was given, the plan, and what carrying it out did (`executor.Case`). Kept in the library, in the film's folder, once filed |
 | situation | a kind of unit an ingest must tell apart, numbered in *The situations an ingest must tell apart*: "situation 9" |
 | report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the case keeps the same steps where there is a library folder for it |
 
@@ -1325,7 +1325,7 @@ case beside it are authoritative; the service never moves or marks
 a manifest, whose directory is the exporter's. Intake takes every path as a
 claim and checks the file is there. Whether a unit was filed, the share says:
 its manifest's files are gone, its film is in the library, and its case
-is in its disc's folder. A manifest
+is in its film's folder. A manifest
 that changes after its unit was filed goes to review, never to a fresh plan,
 since its paths are stale and a job's `title` corrected in ARM afterwards is evidence
 the filing was wrong.
@@ -1433,7 +1433,7 @@ The pipeline, per ARM job (and later per backlog folder):
    can leave that metadata damaged past a second run's mending (E41). Edited
    first, a failure stops the filing with the library untouched, the
    damaged file out of Plex's sight and its raw copy still there to
-   transcode again. A filing that stops before its case's folder is made
+   transcode again. A filing that stops before the film's folder is made
    writes no case, and its report is the account. The file is checked
    before the edit and after: mkvinfo finds no fault, which catches damage
    ffprobe passes over in silence; ffprobe reads back the segment title,
@@ -1448,18 +1448,24 @@ The pipeline, per ARM job (and later per backlog folder):
    its plan goes to review rather than filing untagged. What each file is
    given is under *Sidecars and embedded metadata*.
 
-   **The case is written** into the disc's folder beside `disc.json`,
+   **The case is written** into the film's folder,
    `reelbarrow-<hash>.json`, once the operations have finished or
-   stopped. The plan names that folder (`case`). The file's name is the
-   case's hash, which the gatherer computes once the plan is made; the
-   planner can't, since it asks TMDB through an interface and never holds
-   the replies as recorded. It is the library's own
+   stopped (Will, 2026-12-13). That is the one library folder the plan's
+   operations write into (`executor.case_folder`), so every filing into the
+   library keeps one, with or without a disc, and a fold that later
+   replaces a disc's folder keeps each earlier filing's case. The plan
+   doesn't name the place, since its operations say it; a plan writing into
+   two film folders is refused until situation 6 is planned. Plex, Jellyfin,
+   and Kodi take no `.json` for media, which is assumed rather than
+   checked. The file's name is the case's hash, which the gatherer computes
+   once the plan is made; the planner can't, since it asks TMDB through an
+   interface and never holds the replies as recorded. It is the library's own
    history, kept with the film and in the share's snapshots, and it is what
    undoing a misfile reads. It is also a misfile's regression fixture,
    whole (Will, 2026-11-11: *"so that a regression can be fully
    inspected"*). Providers' data changes, and files once moved can't be
    measured as they arrived, so nothing else could rebuild it. Every folder
-   is made before anything moves, so once anything has, the disc's folder
+   is made before anything moves, so once anything has, the film's folder
    is there for it.
 
    **What a case holds.** A case is everything about one unit of work, in one file: what
@@ -1878,6 +1884,7 @@ movies/
   Robin Hood (2010) {tmdb-N}/
     <feature or edition files — see Editions>
     movie.nfo · poster.jpg · fanart.jpg · clearlogo.png · disc.png · …
+    reelbarrow-<hash>.json              each filing's case
     Featurettes/                        extras by extra type, as TheDiscDB names them — see Extras
       <TheDiscDB's name for it>.mkv
     Other/                              an extra TheDiscDB doesn't know

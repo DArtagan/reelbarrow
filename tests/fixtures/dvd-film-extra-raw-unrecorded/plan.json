@@ -390,7 +390,6 @@
       "reason": "the job's raw folder, emptied"
     }
   ],
-  "case": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}",
   "basis": {
     "manifest_sha256": "f44e2b26ee6036b484be004bfbcc4e72a657acd73424b6f29b96f22fc29f9454",
     "paths": [

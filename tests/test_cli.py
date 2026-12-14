@@ -345,7 +345,8 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     assert (share / FILM / "poster.jpg").exists()
     assert not (share / COMPLETED).exists()
     assert scanned == [f"/data/{FILM}"]
-    (record,) = (share / FILM / "raw").glob("*/reelbarrow-*.json")
+    (record,) = share.rglob("reelbarrow-*.json")
+    assert record.parent == share / FILM
     document = json.loads(record.read_text())
     assert document["result"] == "filed"
     # Planning's replies in the evidence and filing's in the outcome, from

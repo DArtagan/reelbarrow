@@ -1008,7 +1008,6 @@
       "reason": "the job's raw folder, emptied"
     }
   ],
-  "case": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}",
   "basis": {
     "manifest_sha256": "aa60a1f4906dc92f834ef4bbeeeeab5bf4570362ff4a140d76330e575bd74c40",
     "paths": [
