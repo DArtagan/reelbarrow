@@ -21,7 +21,6 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 7 | [extras](extras.md) | Built: TheDiscDB's content hash as the disc's identity, and extras named from TheDiscDB or by a fallback. Left: two rips checking ARM's recorded hash | — |
 | 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, in any order: the planner split into its stages, then extras filed, related copies chosen, and a pod run against the fixtures table; six pull requests | — |
 | 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
 | 9a | [replay](replay.md) | `reelbarrow replay` plans recorded cases again and reports what changed; `REELBARROW_RECORD_DIR` keeps every plan's case and every deletion's record; the pre-filing corpus captured | — |
@@ -32,7 +31,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 14 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Shrek the Third, Around the World's hold; wholes and parts no manifest records | automatic-filing, review-ui, editions |
 | 15 | [episode-matching](episode-matching.md) | Inspect harness, reference text, the LLM matcher; Tweety season 1 | automatic-filing, review-ui |
 | 16 | [case-photo](case-photo.md) | Photo at insert time, read by a vision model, used as evidence | review-ui, episode-matching |
-| 17 | [library-conformance](library-conformance.md) | The existing library, filed by hand years ago, brought to today's conventions, tagged, and its extras moved where Plex sees them | hard-movie-cases, editions, extras |
+| 17 | [library-conformance](library-conformance.md) | The existing library, filed by hand years ago, brought to today's conventions, tagged, and its extras moved where Plex sees them | hard-movie-cases, editions |
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
 
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
@@ -40,9 +39,8 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 editions, mutation-testing, and prose-clarity need nothing else and can run
 whenever there is a free session.
-extras came before manifest-loop, which plans the first films with extras
-(Will, 2026-11-11); manifest-loop began with only extras' check of two new
-rips left (Will, 2026-12-07).
+manifest-loop plans the first films with extras, named and filed as the
+design's *Extras* says.
 
 ## After these
 
