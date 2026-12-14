@@ -134,7 +134,7 @@ Recorded verbatim where Will gave words, so they are not relitigated.
   might be better, but the new transcode may be better (size does not
   immediately trump, when newer file formats are in play). We'd probably keep
   the newer transcode, as it follows our latest conventions. Maybe the two
-  copies need to be folded together?"* See *Case 9: folding into an existing
+  copies need to be folded together?"* See *Situation 9: folding into an existing
   entry*.
 - **Two films on one disc are split in the library; the disc's raw and extras
   stay with the first** (2026-10-05): *"Two films on one disc: should end up
@@ -156,7 +156,7 @@ Recorded verbatim where Will gave words, so they are not relitigated.
   non-ASCII name when the charset migration was measured, and ASCII keeps it
   so; the reasons are in `reelbarrow.names`. ARM's hook on a job's `title` in the deployment
   folds to ASCII too, for consistency.
-- **No ledger database: each filing's record is kept in the library**
+- **No ledger database: each filing's case is kept in the library**
   (2026-11-11): *"let's go with this reelbarrow-log-in-library-folder
   approach and jetison the database ledger."* A record of history is kept
   for two things: undoing a misfile, which needs what was deleted, and
@@ -237,7 +237,7 @@ Asked on 2026-10-04 whether FileBot offers anything that cannot be built:
 | Lookups (TMDB, TheTVDB, AniDB, OMDb) | TMDB API (free personal key) covers film and TV; the library already keys on TMDB IDs. FileBot's licence does bundle TheTVDB access, which is otherwise paid — not needed. |
 | Naming formats | String formatting, plus `ffprobe` for technical fields |
 | Artwork, NFO | TMDB + fanart.tv (free personal key), and writing XML |
-| History / revert | A record of each filing, kept in the library beside the disc's `disc.json` |
+| History / revert | A case of each filing, kept in the library in the film's folder |
 | Fuzzy matching of messy filenames | Its one real asset, and it matters only for the `youtube-dl` and legacy `import/` buckets. ARM supplies an IMDb ID, and TV needs content matching, which FileBot does not do. |
 
 Licence at the time: US$8/year or US$80 lifetime. Not bought.
@@ -391,7 +391,7 @@ What a manifest's raw-copy fields mean:
 - **A whole**, a title that two or more disjoint others play between them,
   carries those `parts`, each with `start`, the second of the whole at which it
   begins, in the playback time its transcode's chapters keep, a DVD's as a
-  Blu-ray's (*Case 9*), and `interleaved`. A series keeps the parts, so a
+  Blu-ray's (*Situation 9*), and `interleaved`. A series keeps the parts, so a
   play-all is skipped. A movie disc keeps a whole whose parts follow one
   another with a chapter at each join, a documentary in parts, and skips the
   parts; its transcode has a keyframe at each chapter, so a part can be cut
@@ -415,7 +415,7 @@ What a manifest's raw-copy fields mean:
   the disc's own. HandBrake's numbering, the *N* of `title_N.mkv`, stays inside
   the exporter: the transcode's path replaces it.
 
-Manifests exported from real records are test fixtures, one folder per case in
+Manifests exported from real records are test fixtures, one folder per situation in
 `tests/fixtures/manifests/`, each holding the exporter's input from ARM's
 database (`arm-db.json`) beside its output (`manifest.json`), with a test
 holding each rule above against them. A change to the record brings a
@@ -451,7 +451,7 @@ The ingest files whatever raw form arrives and must not assume one.
 ### ARM's current output — the fixtures
 
 These are the acceptance tests. Each row is what the ingest must conclude; the
-evidence is in *The cases*. "Leftovers" means deleted once filing succeeds.
+evidence is in *The situations*. "Leftovers" means deleted once filing succeeds.
 
 | ARM output (under `completed/`) | jobs | expected outcome |
 |---|---|---|
@@ -460,11 +460,11 @@ evidence is in *The cases*. "Leftovers" means deleted once filing succeeds.
 | `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra, → `The Great Race (1965) {tmdb-11575}`. `extras/title_2.mkv` → `Other/THE_GREAT_RACE_B2_t01.mkv` by the fallback, since there is no content hash to ask TheDiscDB by. Both raw MKVs go to `raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/`, each paired with its transcode (E56) |
 | `movies/The-Polar-Express (2004)` | 25 ok; 24 and 26 abandoned by hand | **auto**: film + 3 extras by the fallback, two of them play-alls of featurettes too short for ARM to transcode alone. The raw copy is the complete backup the manifest records, in `raw/The-Adventures-of-Mary-Kate-and-Ashley--…` (14.3 GB), the name job 24's misidentification gave it; its `hashes` is `not_run`, its record written afterwards. Pairs by the manifest's titles and each video's length (E59). `raw/The-Polar-Express`, a 0.4 GB partial, is job 26's, which no manifest names, so it is left for superseded-sources |
 | `movies/Field-of-Dreams (1989)` | 30, 31 — **both failed**; file recovered by hand | **review**: no successful job vouches for the file. Two raw copies whose video hashes match (disc-ripping, 2026-09-20): keep one |
-| `movies/Shrek-the-Third (2007)` | 28 | **fold** (case 9): ARM's AV1 transcode replaces the 2013 `.m4v`; the 2009 `.iso` is kept as raw and ARM's five per-title MKVs are leftovers, because the ISO is a decrypted superset of them (measured); the folder gains `{tmdb-N}` and fresh sidecars. Automatic only if every fold rule in *Confidence* holds |
-| `movies/Robin-Hood (2010)` | 35 | **review** for edition names: two cuts, verified as one film (case 5) |
+| `movies/Shrek-the-Third (2007)` | 28 | **fold** (situation 9): ARM's AV1 transcode replaces the 2013 `.m4v`; the 2009 `.iso` is kept as raw and ARM's five per-title MKVs are leftovers, because the ISO is a decrypted superset of them (measured); the folder gains `{tmdb-N}` and fresh sidecars. Automatic only if every fold rule in *Confidence* holds |
+| `movies/Robin-Hood (2010)` | 35 | **review** for edition names: two cuts, verified as one film (situation 5) |
 | `movies/Robin-Hood (2010)_178999705941` | 36, different `crc_id` | **review**: a bonus disc whose 62.7-minute documentary ARM named `Robin-Hood (2010).mkv`; it and two featurettes → Robin Hood's extras, and the documentary's three parts, also transcoded, are leftovers (*Title identity* 4) |
-| `movies/The Rescuers (1977)_178961349896` | 27; 5, 7, 8, 23 earlier | two films on one disc (case 6), split: the feature, the raw disc and the three extras → *The Rescuers (1977)*; `title_71` → *The Rescuers Down Under (1990)* with a pointer file. ARM never identified the second film, so it files automatically only if its identity meets the bar (transcript + runtime), else review. The four other raw backups are the same disc and are leftovers |
-| `movies/Around-the-World-in-80-Days (1956)` | 39 ok; 40, 41 (disc 2) failed empty | **hold**: probably one film split across two discs (case 4); disc 2 not yet ripped |
+| `movies/The Rescuers (1977)_178961349896` | 27; 5, 7, 8, 23 earlier | two films on one disc (situation 6), split: the feature, the raw disc and the three extras → *The Rescuers (1977)*; `title_71` → *The Rescuers Down Under (1990)* with a pointer file. ARM never identified the second film, so it files automatically only if its identity meets the bar (transcript + runtime), else review. The four other raw backups are the same disc and are leftovers |
+| `movies/Around-the-World-in-80-Days (1956)` | 39 ok; 40, 41 (disc 2) failed empty | **hold**: probably one film split across two discs (situation 4); disc 2 not yet ripped |
 | `tv/The-Sylvester-and-Tweety-Mysteries (1995-2002)` (+ two `_<stage>` siblings) | 21 (D1), 22 (D2), 33 (D2 again) | **auto** if the episode matcher meets the bar, else review: S01E01–E13; both play-alls dropped; job 33's six files are byte-identical duplicates of job 22's |
 | empty: `An-American-Tail…`, `Le Mans (1971)`, `Around-the-World…_<stage>`, `The-Sandlot…`, `Pinky-and-the-Brain (1995-1998)`, `The Rescuers (1977)_177666019980`, `Field-of-Dreams…_178986306879`'s | failed 2, 6, 19, 40–42, 45, 46, 73 | **auto**: each completed folder, empty, deleted (E55). Their `transcode/` twins and empty `raw/` folders, which no manifest names, are left for superseded-sources |
 | failed, a file left | 31 (`raw/Field-of-Dreams_178986306879/A1_t00.mkv`, 6336 s); 38, whose folder job 50 filled | **review**, on the job's state: a file is never a leftover by its job failing |
@@ -493,12 +493,12 @@ person supplies a name where ARM had none.
 
 ---
 
-## The cases an ingest must tell apart
+## The situations an ingest must tell apart
 
 Will named three on 2026-10-03; the evidence turned up six more. Each is
 something that has actually happened on this share.
 
-| # | case | example | how it is recognised |
+| # | situation | example | how it is recognised |
 |---|---|---|---|
 | 1 | **the same disc ripped again** | Tweety D2 (jobs 22, 33); Rescuers ×5; Hallelujah Trail ×4; Field of Dreams ×2 | same disc identity |
 | 2 | **a film plus its bonus disc** | Robin Hood job 36; Dark Knight bonus discs in the backlog | same film, different disc identity, no title of the film's runtime |
@@ -539,7 +539,7 @@ The lesson that matters for the design: **two titles of near-identical length
 told us nothing, and file size compares encodes only of identical content.**
 Content comparison is the only safe test.
 
-### Case 9: folding into an existing entry
+### Situation 9: folding into an existing entry
 
 Shrek the Third is the worked example. The library entry (2013–2017) holds a
 7.2 GB `Shrek the Third (2007).iso`, a 1.07 GB `.m4v` (tinyMediaManager tags it
@@ -785,7 +785,7 @@ episodes can share a recap and featurettes an intro.
 A DVD ripped before images (*What a raw folder holds*) keeps only per-title
 MKVs, and there fingerprints stand in: each part's audio is found inside the
 whole (2), and the offset it is found at is its start. Robin Hood's bonus disc,
-job 36, is that case. Its raw `E1` (3761.6 s, chapters at 0, 1086.1 and
+job 36, is that situation. Its raw `E1` (3761.6 s, chapters at 0, 1086.1 and
 2854.4 s) is `E2`, `E3` and `E4` (1086.1, 1768.3 and 907.2 s) end to end by
 length, each join on a chapter. Their audio has not been aligned.
 
@@ -835,8 +835,8 @@ after the extras spec showed what the first planner had wrong: deciding
 which titles are extras and naming them had ended up in one function,
 which could check TheDiscDB labels against the planner's choice of
 extras but never against its choice of feature. Each piece below is
-introduced by the case that first needs it (*Introduced when a case needs
-it*), as fixtures are captured with the rule that reads them.
+introduced by the situation that first needs it (*Introduced when a
+situation needs it*), as fixtures are captured with the rule that reads them.
 
 **Three parts: the gatherer, the planner, the executor.** The *gatherer*
 reads the world (the share, the analysis tools, TMDB, TheDiscDB, the
@@ -918,7 +918,7 @@ gate(checks, needs)                   -> Gate
 | stage | does |
 |---|---|
 | join | one `Copy` for each disc title on each disc, and each file already filed: the manifest's entry, its transcode, its raw source (*Confidence*, a transcode is raw title X), its measurements, and the TheDiscDB label of the entry matching it by number and length. No later stage goes back to the manifest or the analysis |
-| identify | each `Work` a disc holds: a film, a series, a second film (case 6), each through TMDB |
+| identify | each `Work` a disc holds: a film, a series, a second film (situation 6), each through TMDB |
 | classify | one `Role` for each copy, by rules in order, each a pure function claiming copies; two rules claiming one copy is a conflict, and a copy none claims is `Unresolved`, never an extra by default |
 | corroborate | every role against its TheDiscDB label, both ways. The plan goes to review, and the label is dropped, where TheDiscDB labels the feature other than `MainMovie` or an extra `MainMovie` or `Episode`. Agreement is a passing check. The release records' film is held against TMDB's |
 | choose | for each work, the best of its copies from this job, other jobs, and the library (*Confidence*: best copy, and which raw survives). The rest are leftovers |
@@ -1098,9 +1098,10 @@ and a filed name changes only through a person.
 **TheDiscDB is asked before planning.** The gatherer asks it about the
 content hash the disc is identified by (`stages.join.content_hash`), so the
 planner reads its reply and asks nothing. The reply (`thediscdb.Reply`) is
-kept, trimmed, in two places: the plan's basis and the filing record's
-`replies`. Both hold it by content hash, and the basis leaves it out where
-nothing was asked. So a filed plan replays with the labels it was named by. A disc with a content hash and no reply given goes to review
+kept, trimmed and by content hash, in the case's `replies`, beside TMDB's,
+and nowhere else: the executor never asks it again, so it isn't in the
+basis (*What a case holds*, step 7 of *The service*). So a filed plan replays with the labels it was named
+by. A disc with a content hash and no reply given goes to review
 (`thediscdb`): not asked is not an answer. Until plan-inbox holds,
 `reelbarrow plan` reports TheDiscDB failing, as it does TMDB, and plans
 nothing for that unit.
@@ -1162,15 +1163,17 @@ reelbarrow's own, once resolved:
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
-| filing record | reelbarrow's record of one filing, kept in the library beside `disc.json` |
-| report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the filing record keeps the same steps where there is a library folder for it |
+| case | everything about one unit of work, in one file, `reelbarrow-<hash>.json`: what the planner was given, the plan, and what carrying it out did (`executor.Case`). Kept in the library, in the film's folder, once filed |
+| situation | a kind of unit an ingest must tell apart, numbered in *The situations an ingest must tell apart*: "situation 9" |
+| report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the case keeps the same steps where there is a library folder for it |
 
 Outside formats keep their own words, qualified: the *Matroska segment
 title* and the *Matroska `TITLE` tag*. A recorded reply keeps its service's
 field names, TMDB's `title` and TheDiscDB's `Item.Title`, being the reply as
 it came.
 
-**Introduced when a case needs it**, as the case table (*The cases*) and
+**Introduced when a situation needs it**, as the situations' table (*The
+situations*) and
 the specs bring them:
 
 | piece | introduced by |
@@ -1183,9 +1186,9 @@ the specs bring them:
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |
 
-How the design's cases and later specs fit it:
+How the design's situations and later specs fit it:
 
-| case or spec | where | uses |
+| situation or spec | where | uses |
 |---|---|---|
 | 1, the same disc again | related by content hash; choose | related copies |
 | 2, a bonus disc | identify: no feature-length title; review unless decided | decisions |
@@ -1308,16 +1311,21 @@ why each field is as it is; the schema says exactly what it may hold.
 - **`schema`** other than 1 is refused, not guessed at. A field added leaves it
   at 1. Once reelbarrow's reader is deployed, removing a field or changing what
   one means raises it; until then the contract is still being settled and
-  stays at 1. A reader ignores fields it doesn't know.
+  stays at 1. A reader ignores fields it doesn't know. The rule is every
+  document's, the analysis's and the case's too (Will, 2026-12-13). When a
+  document's `schema` is first raised, its reader gains a function from the
+  old JSON to the new, run before validation, and a frozen document of the
+  old version is kept to hold that it still loads. Nothing is built for
+  that until the first raise.
 
 **After filing the manifest is out of date, and that is its nature.** It is the
 producer's account of what it made as of its last write, a delivery note.
 Filing moves the files, and from then on the library's `disc.json` and the
-filing's record beside it are authoritative; the service never moves or marks
+case beside it are authoritative; the service never moves or marks
 a manifest, whose directory is the exporter's. Intake takes every path as a
 claim and checks the file is there. Whether a unit was filed, the share says:
-its manifest's files are gone, its film is in the library, and its filing
-record, named for its `source` and `id`, is in its disc's folder. A manifest
+its manifest's files are gone, its film is in the library, and its case
+is in its film's folder. A manifest
 that changes after its unit was filed goes to review, never to a fresh plan,
 since its paths are stale and a job's `title` corrected in ARM afterwards is evidence
 the filing was wrong.
@@ -1425,8 +1433,8 @@ The pipeline, per ARM job (and later per backlog folder):
    can leave that metadata damaged past a second run's mending (E41). Edited
    first, a failure stops the filing with the library untouched, the
    damaged file out of Plex's sight and its raw copy still there to
-   transcode again. A filing that stops before its record's folder is made
-   writes no record, and its report is the account. The file is checked
+   transcode again. A filing that stops before the film's folder is made
+   writes no case, and its report is the account. The file is checked
    before the edit and after: mkvinfo finds no fault, which catches damage
    ffprobe passes over in silence; ffprobe reads back the segment title,
    every tag and each subtitle flag set, and every other track's flags as
@@ -1440,28 +1448,70 @@ The pipeline, per ARM job (and later per backlog folder):
    its plan goes to review rather than filing untagged. What each file is
    given is under *Sidecars and embedded metadata*.
 
-   **The filing's record** is written into the disc's folder beside
-   `disc.json`, `filing-<source>-<id>.json`, once the operations have
-   finished or stopped: the manifest as it was, the analysis of the job's
-   files before they moved, TMDB's and fanart.tv's replies as they were
-   then, the plan with its checks, and what each operation did. It is the
-   library's own history, kept with the film and in the share's snapshots,
-   and it is what undoing a misfile reads. It is also a misfile's regression
-   fixture, whole (Will, 2026-11-11: *"so that a regression can be fully
-   inspected"*): its manifest, analysis and replies are a case's files in
-   `tests/fixtures/`, which plan again to the plan carried out. Providers'
-   data changes, and files once moved can't be measured as they arrived, so
-   nothing else could rebuild it. Its format is
-   [`filing.schema.json`](filing.schema.json), generated from
-   `reelbarrow.executor.FilingRecord`. Every folder is made before
-   anything moves, so once anything has, the disc's folder is there for it.
+   **The case is written** into the film's folder,
+   `reelbarrow-<hash>.json`, once the operations have finished or
+   stopped (Will, 2026-12-13). That is the one library folder the plan's
+   operations write into (`executor.case_folder`), so every filing into the
+   library keeps one, with or without a disc, and a fold that later
+   replaces a disc's folder keeps each earlier filing's case. The plan
+   doesn't name the place, since its operations say it; a plan writing into
+   two film folders is refused until situation 6 is planned. Plex, Jellyfin,
+   and Kodi take no `.json` for media, which is assumed rather than
+   checked. The file's name is the case's hash, which the gatherer computes
+   once the plan is made; the planner can't, since it asks TMDB through an
+   interface and never holds the replies as recorded. It is the library's own
+   history, kept with the film and in the share's snapshots, and it is what
+   undoing a misfile reads. It is also a misfile's regression fixture,
+   whole (Will, 2026-11-11: *"so that a regression can be fully
+   inspected"*). Providers' data changes, and files once moved can't be
+   measured as they arrived, so nothing else could rebuild it. Every folder
+   is made before anything moves, so once anything has, the film's folder
+   is there for it.
+
+   **What a case holds.** A case is everything about one unit of work, in one file: what
+   the planner was given, the plan it made, and, once the plan is carried
+   out, what that did. The planner is a pure function of its evidence, so
+   a case is that evidence, the plan, and the outcome, and each fact is
+   held once (Will, 2026-12-13):
+
+   - **`manifest`** as it was, **`analysis`**, the job's files measured
+     before they moved, and **`replies`**, the replies the planner was
+     given, trimmed, by service and then by request: TMDB's and
+     TheDiscDB's. With needs, these are the needs answered.
+   - **`plan`**, whose basis holds the rest of the evidence: the paths'
+     states and the library's answer, which the executor asks again. A
+     plan doesn't repeat what the replies hold.
+   - **`version`** and **`planned`**: the reelbarrow that planned it, and
+     when.
+   - **The outcome**, present only once the plan has been carried out:
+     `result`, `started`, `finished`, `steps`, and **`sidecar_replies`**,
+     what the sidecars asked beyond the evidence (TMDB's credits and
+     images, and fanart.tv's art). A reply is the evidence's or the
+     outcome's, never both.
+
+   Its hash is SHA-256, as canonical JSON, of `analysis`, `replies`, and
+   the plan's basis (`executor.case_hash`): every answer the planner had,
+   each counted once, so planning the same evidence again names the same
+   file. The manifest is in it as the basis's `manifest_sha256`, and the
+   unit's `source` and `id` as the analysis's (Will, 2026-12-14). The name
+   keeps the hash's first 60 bits, as 12 characters of lowercase base32:
+   two of 100,000 cases share a name about 1 in 230 million times, so a
+   name can be matched across every job's cases. It is lowercase alone
+   because the share is SMB's, which takes two names differing only in
+   case for one. A shared name is never silent: the writer refuses to
+   write over a file, so the filing stops and says so. The outcome isn't hashed, so a case keeps its name once
+   carried out, and any case's name is computed again from its own
+   contents. Its format is
+   [`case.schema.json`](case.schema.json), generated from
+   `reelbarrow.executor.Case`. A reader ignores fields it doesn't know, so a
+   case written by a newer reelbarrow loads on an older one.
 
    **An operation that fails stops the rest**, and the report and the
-   record say what was done and what wasn't; nothing is undone
+   case say what was done and what wasn't; nothing is undone
    automatically, and no scan follows (Will, 2026-11-10, choosing *"Stop,
    record it as incomplete"* over undoing what was done, since undoing can
    fail too and is more code acting on the share). A process that dies part
-   way writes no record; the next plan finds the share part filed and goes
+   way writes no case; the next plan finds the share part filed and goes
    to review. The executor and the sidecars are `reelbarrow.executor` and
    `reelbarrow.sidecars`.
 8. **Notify.** Pushover to the brother: filed, or review needed, with a link.
@@ -1472,7 +1522,7 @@ plan [path]` prints steps 1–6's plan and gate for each manifest at `path`,
 which is a manifest or a folder of them. By default it plans every manifest in
 `REELBARROW_MANIFEST_DIR`.
 Neither records or changes anything. A rule the planner doesn't have yet
-fails a check, so a case it can't plan goes to review, never files itself.
+fails a check, so a situation it can't plan goes to review, never files itself.
 `reelbarrow file [path]` plans the same manifests and hands each automatic
 plan to the executor, which carries out step 7, and prints each review or
 hold plan and leaves it. In dry run it reports every change as refused, and
@@ -1498,7 +1548,7 @@ The gate gives a plan one of three outcomes:
 - **Review**: a person can decide it now, from the evidence the review page
   shows: a disc case's printed name, a runtime, a transcript.
 - **Hold**: no one can decide it yet, because what it needs hasn't been ripped:
-  Around the World's disc 2 (case 4). A held plan is replanned whenever a new
+  Around the World's disc 2 (situation 4). A held plan is replanned whenever a new
   manifest arrives, as well as when its basis changes, and Will can still
   decide it by hand.
 
@@ -1555,7 +1605,7 @@ When a disc is found, the service sends a Pushover link: *"Disc found: Robin
 Hood (2010). Tap to add a photo of the back of the case."* The page is a camera
 button and nothing else. A vision model reads the photo for the film's name, year, disc
 number ("Disc 2 of 2", "Bonus Disc"), edition names ("Includes the Unrated
-Director's Cut") and episode lists per disc. That is evidence for cases 2–6
+Director's Cut") and episode lists per disc. That is evidence for situations 2–6
 captured at the one moment it is cheap, which is Will's concern about *"not
 losing opportunity to access information (e.g. while the original disc is in
 hand)"*. Optional: a job with no photo proceeds on the other evidence.
@@ -1598,20 +1648,20 @@ read as a test case.
 
 | decision | automatic when | otherwise |
 |---|---|---|
-| this disc is film X | ARM's identification (OMDb hit, CRC64 hit, or confirmed in the manual wait) **and** exactly one title within ±3% of TMDB's runtime for X | review — this is what catches case 7 |
+| this disc is film X | ARM's identification (OMDb hit, CRC64 hit, or confirmed in the manual wait) **and** exactly one title within ±3% of TMDB's runtime for X | review — this is what catches situation 7 |
 | a title is a whole of others: a play-all, or a documentary in parts | the manifest's titles were compared and give it `parts`, **or** its raw keeps the disc's structure and ≥2 others each ≥95% inside it, overlapping one another by <5%, play ≥99% of it (*Title identity* 4), **or** its length within 0.5% of the sum of ≥2 others **and** each of those others' audio is found inside it | treat as an ordinary title |
 | … which of a whole and its parts is kept | as the deployment's ARM decides (Will, 2026-10-28): a series keeps the parts, and the whole's transcode is a leftover; a movie disc keeps the whole when each part after the first starts within 1 s of one of its chapters and the parts follow one another, and the parts' transcodes are leftovers; parts that interleave are kept, and the whole's transcode is a leftover | keep both |
 | a file is a duplicate | identical video MD5 to a file being kept | not a duplicate |
-| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the basis one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no filing record: its report is the account (Will, 2026-12-08). A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
+| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the basis one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library: its report is the account (Will, 2026-12-08). A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
 | best copy | rule 1: identical MD5 → the copies are equal, and the one filed stays. Rule 2: same disc identity, one copy incomplete (failed job, a raw copy whose `sizes` didn't pass or whose `hashes` failed, missing files other than titles with a `reason` for having no transcode, decoded length short of its raw title's) → keep the complete one. Rule 3: same disc identity, both complete, one raw copy's `hashes` `passed` and the other's `not_run` → keep the one checked (Will, 2026-12-11) | ask — never choose by size or bitrate |
 | a transcode is raw title X | by the raw's form. **DVD image:** the manifest's `titles` pair them **and** the image's `disc_title` matches the transcode as in *which raw survives*. **DVD MKVs:** the MKV, which is the transcode's source, matches it in length and chapters within 0.25 s, one to one, the MKV allowed one final chapter more where it starts within 1.5 s of its end, which HandBrake drops from an MKV as from a playlist (E38). **Blu-ray:** the manifest's `titles` pair them **and** the transcode's video stream's length is within 0.15 s of the one predicted from the playlist (the video's, not the file's, which is its longest stream's: job 25's `title_26.mkv` runs its audio 0.25 s past its video, E59); without a map, that prediction assigned one to one, playlists that differ only by clips of black silence counting as one. The prediction is HandBrake's (1.10 and 1.11): the playlist's length, except that where a chapter mark starts within 1.5 s of the end, the transcode stops at the keyframe at or before that mark, which the clip's `.clpi` lists (E35) | pair by fingerprint; candidates that share their audio, as featurette variants do, → review |
 | a title is an extra of film X | shorter than the feature, not another cut or another work (fingerprint), from a disc identified as X or as X's bonus disc | review |
 | two cuts of one film | fingerprint coverage ≥ 90% with a monotonic offset | edition **names** always need a source — the case photo, or TMDB/IMDb release data naming those exact runtimes |
 | a bonus disc | no title near the film's runtime **and** the disc says so (volume label, embedded disc name, or the case photo) | review — otherwise indistinguishable from a misidentified disc |
 | episode N | the LLM matcher assigns it with high confidence **and** an independent signal agrees (the TF-IDF baseline's assignment, the reference runtime, or the case photo's episode list) **and** the season assignment is one-to-one with no duplicates | review the disc's whole mapping |
-| filing into an existing folder (case 9) | the existing entry is the same work by TMDB ID **and** every role below resolves by its own rule | review the whole fold |
-| … which transcode is the film | same cut (fingerprint coverage ≥ 90%, lengths within 1%) **and** the newer is encoded from a source of equal or higher resolution → keep the newer, current-preset transcode (Will, 2026-10-05) | a different cut is an edition (case 5), not a replacement; a newer transcode from a *lower*-resolution source (a DVD rip beside a Blu-ray one) → review |
-| … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (its content hash, or `crc_id` against MKVs with no hash, or for an image without either its volume label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Case 9*). A DVD image whose `complete` is `true` and whose every file in `titles/` is an `extracted` of the manifest's `titles` → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
+| filing into an existing folder (situation 9) | the existing entry is the same work by TMDB ID **and** every role below resolves by its own rule | review the whole fold |
+| … which transcode is the film | same cut (fingerprint coverage ≥ 90%, lengths within 1%) **and** the newer is encoded from a source of equal or higher resolution → keep the newer, current-preset transcode (Will, 2026-10-05) | a different cut is an edition (situation 5), not a replacement; a newer transcode from a *lower*-resolution source (a DVD rip beside a Blu-ray one) → review |
+| … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (its content hash, or `crc_id` against MKVs with no hash, or for an image without either its volume label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Situation 9*). A DVD image whose `complete` is `true` and whose every file in `titles/` is an `extracted` of the manifest's `titles` → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
 
 **The episode matcher.** Whisper transcripts from two windows per episode (to
 survive a cold open or recap), plus reference text from several sources, given
@@ -1714,10 +1764,10 @@ AcoustID publishes millions of them under CC BY-SA
 ([AcoustID database](https://acoustid.org/database)). They are stored as
 fpcalc's `-raw -plain` text beside the container duration they are checked
 against, as in `tests/fixtures/fingerprints/`. Open films such as Blender's
-would avoid the question, but hold none of the cases: none has a second cut, and
+would avoid the question, but hold none of the situations: none has a second cut, and
 one made by splicing tests only the splice.
 
-A fixture is named for the case it holds, not for the job or file it was taken
+A fixture is named for the situation it holds, not for the job or file it was taken
 from. Filing empties the folders it came from, and a job number tells a reader of
 the tests nothing. Where it came from is in the commit that added it.
 
@@ -1841,6 +1891,7 @@ movies/
   Robin Hood (2010) {tmdb-N}/
     <feature or edition files — see Editions>
     movie.nfo · poster.jpg · fanart.jpg · clearlogo.png · disc.png · …
+    reelbarrow-<hash>.json              each filing's case
     Featurettes/                        extras by extra type, as TheDiscDB names them — see Extras
       <TheDiscDB's name for it>.mkv
     Other/                              an extra TheDiscDB doesn't know
@@ -1876,8 +1927,8 @@ would be wrong in the library four ways:
 - **Its identity is the producer's claim**, which can be wrong (job 34's is
   the US release's name for the film; job 24 named The Polar Express as another film).
   `disc.json` holds the identity decided, a TMDB id. It names the manifest it
-  was filed `from` by source, id, and content hash. The filing's record
-  beside it keeps the manifest itself.
+  was filed `from` by source, id, and content hash. The case beside it
+  keeps the manifest itself.
 - **It can be silent on what `disc.json` is for.** A job from before the raw
   copy's record has no `titles`; which raw title became which file is known
   only from the planner's pairing by content, recorded in the same shape, the
@@ -1915,7 +1966,7 @@ HandBrake opens directly, rather than against an MKV that no longer exists:
         disc.json
 ```
 
-**Two films on one disc** (case 6): the films are split into their own folders.
+**Two films on one disc** (situation 6): the films are split into their own folders.
 The disc's raw and its extras stay with the *first* film — the one ARM
 identified, unless the review says otherwise. The second film's `raw/` holds one
 plain text file named after the disc folder, so a listing of `raw/` reads the
@@ -1936,7 +1987,7 @@ fileserver itself. It would not survive a copy to exFAT, a Windows client, or
 most backup tools. A text file reads the same everywhere, and the first film's
 `disc.json` records both films for any program that needs it.
 
-**A film split across discs** (case 4): concatenate the parts losslessly with
+**A film split across discs** (situation 4): concatenate the parts losslessly with
 `mkvmerge` into one file, which every player handles, rather than relying on
 `- part1/part2` stacking. Unverified: it needs Around the World disc 2.
 
@@ -2064,7 +2115,7 @@ name from a wrong match is a misfile, and the fallback is always safe.
 - **An extra whose TheDiscDB label is `MainMovie` or `Episode`** sends the
   plan to review (Will, 2026-12-03: *"Yes, that's a conflict and should be
   reviewed."*): the planner and TheDiscDB disagree, and it may be a second
-  film (case 6), or another version of the feature, as Dredd's *Dredd (3D)*
+  film (situation 6), or another version of the feature, as Dredd's *Dredd (3D)*
   beside *Dredd*. *Corroborate*, in *The planner's structure*, makes this
   check both ways.
 - **The label's name is folded** as every library name is, and the tags
@@ -2285,7 +2336,7 @@ All read-only against the cluster and the share. Artefacts in
 | E19 | 10-04 | Chromaprint alignment: Robin Hood cuts, Rescuers pair, two controls | 94.9% vs 0.0% ×3; Whisper at 10:00/40:00 shows the Rescuers pair are two films. Two of the four fingerprints were truncated; see E30 |
 | E20 | 10-04 | video-stream MD5 of Tweety D2, jobs 22 vs 33 | 6/6 identical, all renumbered |
 | E21 | 10-04 | Plex editions and Jellyfin versions docs | the naming conflict in *Editions* |
-| E22 | 10-04 | library vs ARM output | Shrek the Third already filed (case 9) |
+| E22 | 10-04 | library vs ARM output | Shrek the Third already filed (situation 9) |
 | E23 | 10-05 | `video-pv` mount options; ARM track table for job 28 | CIFS without `mfsymlinks`; job 28's five long titles |
 | E24 | 10-05 | Shrek ISO: volume label, pydvdid, `lsdvd`, decode test (copied locally, then deleted) | same disc content, decrypted superset of ARM's raw; CRC64 differs because the image re-stamped every file |
 | E25 | 10-05 | streaming 7.2 GB through `kubectl exec` | 6 min 49 s, 17.6 MB/s — the service must read the share directly |

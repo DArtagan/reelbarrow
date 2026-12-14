@@ -362,9 +362,9 @@ def test_the_basis_holds_every_path_read_and_every_path_written(case):
             assert basis[target].present
         elif not isinstance(op, DeleteFolder):
             assert basis[target].present is False
-    # The filing's record too: its being there is what says it was filed.
-    assert made.record == f"{DISC}/filing-arm-34-178993082181.json"
-    assert basis[made.record].present is False
+    # The case's name is its hash, which the basis can't hold, so the basis
+    # lists no file of it.
+    assert not [path for path in basis if "/reelbarrow-" in path]
     assert re.fullmatch(r"[0-9a-f]{64}", made.basis.manifest_sha256)
 
 
@@ -603,8 +603,9 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
         manifest, analysis = with_hash(case, recorded=recorded, computed=computed)
         made = planned(case, manifest=manifest, analysis=analysis, thediscdb=UNKNOWN)
         assert made.gate is Gate.AUTOMATIC, render(made)
-        # TheDiscDB's answer is in the basis, as asked.
-        assert made.basis.thediscdb == UNKNOWN.to_json()
+        # TheDiscDB's answer is the case's, not the basis's: the executor
+        # never asks it again.
+        assert "thediscdb" not in made.to_json()["basis"]
         assert disc_folder(made) == HASHED
         disc_json = next(
             op.content
@@ -628,9 +629,8 @@ def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
 
 def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):
     made = planned(case)
-    assert made.basis.thediscdb == {}
-    # Left out of the JSON, so the plan reads as before TheDiscDB.
-    assert "thediscdb" not in made.to_json()["basis"]
+    assert failed(made) == []
+    assert "thediscdb" not in [check.rule for check in made.checks]
 
 
 def test_content_hashes_that_disagree_send_the_plan_to_review(case):

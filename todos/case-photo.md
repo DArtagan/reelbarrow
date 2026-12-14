@@ -9,7 +9,7 @@
 
 ## Why
 
-It captures evidence for cases 2–6 (disc numbers, bonus discs, edition names,
+It captures evidence for situations 2–6 (disc numbers, bonus discs, edition names,
 episode lists) at the one moment it is cheap. That answers Will's concern about
 *"not losing opportunity to access information (e.g. while the original disc is
 in hand)"*. A photo is welcome *"as long as the process is as straight-forward as

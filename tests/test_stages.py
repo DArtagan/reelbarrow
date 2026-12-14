@@ -102,7 +102,7 @@ def test_checks_made_in_any_order_are_listed_in_the_rules_order(case):
     """Every rule, its checks made in reverse, comes out in `Rule`'s order."""
     made = [Check(rule=rule, passed=True, detail="") for rule in reversed(Rule)]
     basis = Basis(manifest_sha256="", paths=[])
-    assembled = assemble(case.manifest, made, operations=[], record=None, basis=basis)
+    assembled = assemble(case.manifest, made, operations=[], basis=basis)
     assert rules(assembled.checks) == list(Rule)
 
 
@@ -159,7 +159,7 @@ def test_a_rule_and_a_path_are_made_once_in_a_plan(case):
     twice = [Check(rule=Rule.NAME, path="a.mkv", passed=True, detail="")] * 2
     basis = Basis(manifest_sha256="", paths=[])
     with pytest.raises(ValueError, match=r"two name checks of a\.mkv"):
-        assemble(case.manifest, twice, operations=[], record=None, basis=basis)
+        assemble(case.manifest, twice, operations=[], basis=basis)
 
 
 @pytest.mark.parametrize(

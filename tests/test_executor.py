@@ -4,15 +4,17 @@ dry run.
 
 The fixtures table's row: *Monte Carlo or Bust! (1969) {tmdb-38792}*, film
 only, its sidecars, `raw/` holding the disc's folder with `disc.json` and the
-filing's record, and nothing left behind of the job in `completed/` or `raw/`.
+case, and nothing left behind of the job in `completed/` or `raw/`.
 
 The case's files are sparse placeholders, with nothing for mkvpropedit to
 edit, so the writer's edit is a stand-in here (`edited`); `test_edit` and
 `test_cli` edit real MKVs.
 """
 
+import hashlib
 import json
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -24,19 +26,28 @@ import pytest
 from reelbarrow import fanart
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.executor import (
-    FILING_SCHEMA_FILE,
+    CASE_SCHEMA_FILE,
+    Case,
     Executor,
-    FilingRecord,
     Outcome,
     Refused,
     Result,
     Writer,
     WriterError,
-    filing_schema,
+    case_folder,
+    case_name,
+    case_schema,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
-from reelbarrow.model import Gate, Plan, Rename, SubtitleFlags, TargetTags
+from reelbarrow.model import (
+    Gate,
+    MakeFolder,
+    Plan,
+    Rename,
+    SubtitleFlags,
+    TargetTags,
+)
 from reelbarrow.plan import plan
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
@@ -51,7 +62,6 @@ RAW = f"{ARM}/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies"
 FOLDER = "movies/Monte Carlo or Bust! (1969) {tmdb-38792}"
 DISC = f"{FOLDER}/raw/THOSE_DARING_YOUNG_MEN {{dvd-ef68a3c769a42a4f}}"
 FILM = f"{FOLDER}/Monte Carlo or Bust! (1969).mkv"
-RECORD = f"{DISC}/filing-arm-34-178993082181.json"
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
 
 
@@ -154,7 +164,7 @@ def plex_server() -> PlexServer:
 
 class Run:
     """The executor and one unit's sources, as the CLI makes them: the TMDB
-    client the unit is planned with is the one its filing uses, so its record
+    client the unit is planned with is the one its filing uses, so its case
     holds every reply either read."""
 
     def __init__(self, executor: Executor, sources: Sources, root: Path, case):
@@ -162,14 +172,27 @@ class Run:
         self.sources = sources
         self.root = root
         self.case = case
+        # What TMDB had been asked when the plan was made, where it was made
+        # with this run's client; otherwise the case's replies stand in.
+        self.asked: dict[str, dict] | None = None
 
     def plan(self) -> Plan:
         library = ShareLibrary(self.root, "movies")
         case = self.case
-        return plan(case.manifest, case.analysis, self.sources.tmdb, library, "movies")
+        made = plan(case.manifest, case.analysis, self.sources.tmdb, library, "movies")
+        self.asked = dict(self.sources.tmdb.recorded)
+        return made
 
-    def carry_out(self, made: Plan, manifest):
-        return self.executor.carry_out(made, manifest, self.case.analysis, self.sources)
+    def given(self, made: Plan, manifest=None) -> Case:
+        """The plan as the gatherer gives it: as its case, with what TMDB
+        had been asked by then."""
+        given = self.case.planned(made, self.asked)
+        if manifest is not None:
+            given = given.model_copy(update={"manifest": manifest})
+        return given
+
+    def carry_out(self, made: Plan, manifest=None):
+        return self.executor.carry_out(self.given(made, manifest), self.sources)
 
 
 def executor(
@@ -207,8 +230,16 @@ def planned(root: Path, case: cases.Case) -> Plan:
         case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"), "movies"
     )
     assert made.gate is Gate.AUTOMATIC
-    assert made.record == RECORD
+    assert case_folder(made, ["movies"]) == FOLDER
     return made
+
+
+def written(root: Path) -> Path:
+    """The case the filing wrote in the film's folder: there is one, and
+    none anywhere else."""
+    (found,) = root.rglob("reelbarrow-*.json")
+    assert found.parent == root / FOLDER
+    return found
 
 
 def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
@@ -217,10 +248,9 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
         (root / COMPLETED / f"{COMPLETED.rsplit('/', 1)[-1]}.mkv").stat().st_ino
     )
     made = planned(root, case)
+    run = executor(root, case, dry_run=False, plex_server=plex_server)
 
-    report = executor(root, case, dry_run=False, plex_server=plex_server).carry_out(
-        made, case.manifest
-    )
+    report = run.carry_out(made)
 
     assert report.result is Result.FILED, render_report(report)
     # Edited where ARM left it, before anything moved.
@@ -251,7 +281,7 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
         f"{FOLDER}/raw/.nomedia": 0,
         f"{DISC}/B1_t00.mkv": 4331224636,
         f"{DISC}/disc.json": None,
-        RECORD: None,
+        f"{FOLDER}/{case_name(run.given(made).hash)}": None,
     }
     expected_folders = {
         "import",
@@ -288,37 +318,51 @@ def test_job_34_files_into_its_rows_layout(root, case, plex_server, edited):
     assert "plex-token" not in str(scan.url)
 
 
-def test_the_record_says_what_was_filed_from_what(root, case):
+def test_the_case_says_what_was_filed_from_what(root, case):
     run = executor(root, case, dry_run=False)
     made = run.plan()
-    report = run.carry_out(made, case.manifest)
+    given = run.given(made)
+    report = run.carry_out(made)
 
-    record = FilingRecord.model_validate_json((root / RECORD).read_bytes())
+    path = written(root)
+    record = Case.read(path.read_bytes())
     assert record.result is Result.FILED
-    assert (record.started, record.finished) == (NOW, NOW)
+    assert (record.planned, record.started, record.finished) == (
+        cases.PLANNED,
+        NOW,
+        NOW,
+    )
     # The manifest as it was, which disc.json doesn't keep, and the plan with
     # the evidence its checks passed on.
     assert record.manifest.to_json() == case.manifest.to_json()
     assert record.plan == made
+    assert record.steps is not None
     assert len(record.steps) == len(made.operations)
     assert {s.outcome for s in record.steps} <= {Outcome.DONE, Outcome.SKIPPED}
-    recorded = next(s for s in report.steps if s.step == "record")
-    assert recorded.outcome is Outcome.DONE
+    # Named for the evidence the plan was made from: 60 bits of its SHA-256,
+    # in lowercase base32, so a share that ignores case keeps names apart.
+    assert path.name == case_name(given.hash)
+    assert re.fullmatch(r"reelbarrow-[a-z2-7]{12}\.json", path.name)
+    step = next(s for s in report.steps if s.step == "case")
+    assert (step.outcome, step.path) == (Outcome.DONE, f"{FOLDER}/{path.name}")
 
 
-def test_the_record_holds_the_case_a_regression_fixture_is(root, case, tmp_path):
-    """Everything the plan was made from, as it was: written out as a case's
-    files, it loads and plans again to the plan that was carried out."""
+def test_the_case_is_a_regression_fixture(root, case, tmp_path):
+    """Everything the plan was made from, as it was: written out as a
+    fixture's files, it loads and plans again to the plan that was carried
+    out."""
     run = executor(root, case, dry_run=False)
     made = run.plan()
-    run.carry_out(made, case.manifest)
-    record = FilingRecord.model_validate_json((root / RECORD).read_bytes())
+    run.carry_out(made)
+    record = Case.read(written(root).read_bytes())
 
-    # Exactly the case's own files: TMDB's four replies, planning's and
-    # filing's both, and fanart.tv's one.
+    # Exactly the case's own files: TMDB's four replies, planning's two in
+    # the evidence and the sidecars' two in the outcome, and fanart.tv's one.
     assert record.analysis == case.analysis
-    assert record.replies.tmdb == case.tmdb_replies
-    assert record.replies.fanart == case.fanart_replies
+    assert record.sidecar_replies is not None
+    assert set(record.replies.tmdb) == {"find/tt0064688", "movie/38792"}
+    assert record.replies.tmdb | record.sidecar_replies.tmdb == case.tmdb_replies
+    assert record.sidecar_replies.fanart == case.fanart_replies
 
     rebuilt = tmp_path / "fixtures" / "from-the-record"
     rebuilt.mkdir(parents=True)
@@ -326,7 +370,6 @@ def test_the_record_holds_the_case_a_regression_fixture_is(root, case, tmp_path)
         ("manifest.json", record.manifest.to_json()),
         ("analysis.json", record.analysis.to_json()),
         ("tmdb.json", record.replies.tmdb),
-        ("fanart.json", record.replies.fanart),
     ]:
         (rebuilt / name).write_text(json.dumps(document))
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
@@ -340,28 +383,83 @@ def test_the_record_holds_the_case_a_regression_fixture_is(root, case, tmp_path)
     assert again == record.plan
 
 
-def test_the_record_keeps_the_manifest_in_its_own_form(root, case):
+def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
     run = executor(root, case, dry_run=False)
-    run.carry_out(run.plan(), case.manifest)
-    written = json.loads((root / RECORD).read_bytes())
+    run.carry_out(run.plan())
+    document = json.loads(written(root).read_bytes())
     # Exactly as the manifest's own JSON: fields never recorded stay absent.
-    assert written["manifest"] == case.manifest.to_json()
-    assert "raw" not in written["manifest"]
+    assert document["manifest"] == case.manifest.to_json()
+    assert "raw" not in document["manifest"]
+    # Each fact once: the library's answer is the basis's alone, and
+    # TheDiscDB's reply the replies' alone.
+    assert "library" not in document
+    assert "thediscdb" not in document["plan"]["basis"]
+    assert document["plan"]["basis"]["library"]["films"][0]["folders"] == []
 
 
-def test_the_filing_schema_file_is_current():
-    committed = json.loads(FILING_SCHEMA_FILE.read_text())
-    assert committed == filing_schema(), "run: python -m reelbarrow.executor"
+def test_a_case_from_a_newer_reelbarrow_loads(root, case):
+    """A reader ignores fields it doesn't know, at any depth, so a case a
+    newer reelbarrow wrote loads here. The schema stays strict about what
+    this one writes."""
+    run = executor(root, case, dry_run=False)
+    made = run.plan()
+    run.carry_out(made)
+    document = json.loads(written(root).read_bytes())
+    document["later"] = 1
+    document["plan"]["later"] = 1
+    document["plan"]["checks"][0]["later"] = 1
+    document["plan"]["basis"]["paths"][0]["later"] = 1
+    document["steps"][0]["later"] = 1
+    assert Case.read(json.dumps(document)).plan == made
+    assert case_schema()["additionalProperties"] is False
+
+
+def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
+    run = executor(root, case, dry_run=False)
+    run.carry_out(run.plan())
+    document = json.loads(written(root).read_bytes())
+    document["sidecar_replies"]["tmdb"]["movie/38792"] = {}
+    with pytest.raises(ValueError, match="the plan's evidence"):
+        Case.read(json.dumps(document))
+
+
+def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
+    """Each character is 5 bits of the digest, in order: the name is the
+    digest's prefix, so two names agree only as far as two digests do."""
+    case = cases.load("dvd-film-raw-unrecorded")
+    made = plan(case.manifest, case.analysis, case.tmdb, cases.Library(), "movies")
+    given = case.planned(made)
+    evidence = {
+        "analysis": given.analysis.to_json(),
+        "replies": given.replies.model_dump(mode="json"),
+        "basis": given.plan.basis.model_dump(mode="json"),
+    }
+    canonical = json.dumps(
+        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    digest = int.from_bytes(hashlib.sha256(canonical.encode()).digest())
+    alphabet = "abcdefghijklmnopqrstuvwxyz234567"
+    first_60 = digest >> (256 - 60)
+    expected = "".join(
+        alphabet[(first_60 >> (5 * (11 - place))) & 0b11111] for place in range(12)
+    )
+    assert given.hash == expected
+
+
+def test_the_case_schema_file_is_current():
+    committed = json.loads(CASE_SCHEMA_FILE.read_text())
+    assert committed == case_schema(), "run: python -m reelbarrow.executor"
 
 
 def test_a_unit_filed_is_not_filed_again(root, case):
     made = planned(root, case)
     run = executor(root, case, dry_run=False)
-    run.carry_out(made, case.manifest)
+    run.carry_out(made)
 
-    again = run.carry_out(made, case.manifest)
+    again = run.carry_out(made)
     assert again.result is Result.BASIS_CHANGED
-    assert f"{RECORD} appeared" in again.steps[0].detail
+    assert f"{FOLDER} appeared" in again.steps[0].detail
+    assert f"{COMPLETED} went" in again.steps[0].detail
 
 
 def test_dry_run_refuses_every_change_and_the_share_is_unchanged(
@@ -373,9 +471,7 @@ def test_dry_run_refuses_every_change_and_the_share_is_unchanged(
     }
     made = planned(root, case)
 
-    report = executor(root, case, dry_run=True, plex_server=plex_server).carry_out(
-        made, case.manifest
-    )
+    report = executor(root, case, dry_run=True, plex_server=plex_server).carry_out(made)
 
     assert report.result is Result.DRY_RUN, render_report(report)
     after = {
@@ -394,7 +490,7 @@ def test_dry_run_refuses_every_change_and_the_share_is_unchanged(
         )
         assert set(seen) <= allowed, name
     assert steps["edit"] == [Outcome.REFUSED]
-    assert len(steps["record"]) == 1
+    assert len(steps["case"]) == 1
     assert len(steps["plex_scan"]) == 1
     assert plex_server.scanned == []
 
@@ -404,7 +500,7 @@ def test_a_basis_that_changed_does_nothing(root, case):
     raw = root / RAW / "B1_t00.mkv"
     os.utime(raw, ns=(0, 0))
 
-    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.BASIS_CHANGED
     assert f"{RAW}/B1_t00.mkv changed" in report.steps[0].detail
     assert not (root / FOLDER).exists()
@@ -414,7 +510,7 @@ def test_a_target_that_appeared_since_planning_does_nothing(root, case):
     made = planned(root, case)
     (root / FOLDER).mkdir()
 
-    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.BASIS_CHANGED
     assert f"{FOLDER} appeared" in report.steps[0].detail
 
@@ -428,7 +524,7 @@ def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(
     made = planned(root, case)
     (root / "movies" / "Those Daring Young Men (1969) {tmdb-38792}").mkdir()
 
-    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.BASIS_CHANGED
     assert report.steps[0].detail == (
         "changed since planned: the library's folders for Monte Carlo or Bust! (1969)"
@@ -438,14 +534,14 @@ def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(
 
 def test_each_step_names_the_path_its_operation_acted_on(root, case, edited):
     made = planned(root, case)
-    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.FILED, render_report(report)
     basis, *operations, record, scan = report.steps
     assert (basis.step, basis.path) == ("basis", None)
     assert [step.path for step in operations] == [
         op.source if isinstance(op, Rename) else op.path for op in made.operations
     ]
-    assert (record.step, record.path) == ("record", RECORD)
+    assert (record.step, record.path) == ("case", f"{FOLDER}/{written(root).name}")
     assert (scan.step, scan.path) == ("plex_scan", FOLDER)
 
 
@@ -464,7 +560,7 @@ def test_a_provider_that_cant_be_reached_stops_the_filing_before_anything_moves(
     before = tree(root)
     report = executor(
         root, case, dry_run=False, fanart_replies={"movies/1": {}}
-    ).carry_out(made, case.manifest)
+    ).carry_out(made)
 
     assert report.result is Result.NOT_RENDERED
     assert "no recorded reply" in report.steps[-1].detail
@@ -493,11 +589,11 @@ def test_an_operation_that_fails_stops_the_rest_and_the_record_says_so(
 
     monkeypatch.setattr(Writer, "rename", rename)
     report = executor(root, case, dry_run=False, plex_server=plex_server).carry_out(
-        made, case.manifest
+        made
     )
 
     assert report.result is Result.INCOMPLETE
-    operations = [step for step in report.steps if step.step not in ("basis", "record")]
+    operations = [step for step in report.steps if step.step not in ("basis", "case")]
     seen = [step.outcome for step in operations]
     failed = seen.index(Outcome.FAILED)
     assert set(seen[:failed]) == {Outcome.DONE}
@@ -508,11 +604,11 @@ def test_an_operation_that_fails_stops_the_rest_and_the_record_says_so(
     assert (root / RAW / "B1_t00.mkv").exists()
     assert not (root / FOLDER / "movie.nfo").exists()
     assert plex_server.scanned == []
-    # The record, in the disc's folder made before anything moved, says the
+    # The case, in the disc's folder made before anything moved, says the
     # same.
-    assert report.steps[-1].step == "record"
+    assert report.steps[-1].step == "case"
     assert report.steps[-1].outcome is Outcome.DONE
-    record = FilingRecord.model_validate_json((root / RECORD).read_bytes())
+    record = Case.read(written(root).read_bytes())
     assert record.result is Result.INCOMPLETE
     assert record.steps == operations
 
@@ -526,14 +622,14 @@ def test_a_filing_that_stops_before_its_folders_are_made_says_so(
         raise PermissionError(13, "Permission denied", path)
 
     monkeypatch.setattr(Writer, "make_folder", make_folder)
-    report = executor(root, case, dry_run=False).carry_out(made, case.manifest)
+    report = executor(root, case, dry_run=False).carry_out(made)
 
     assert report.result is Result.INCOMPLETE
     # The film was edited, nothing was filed, and the report says both.
     outcomes = [step.outcome for step in report.steps[1:-1]]
     assert outcomes[:2] == [Outcome.DONE, Outcome.FAILED]
     assert set(outcomes[2:]) == {Outcome.NOT_RUN}
-    assert report.steps[-1].step == "record"
+    assert report.steps[-1].step == "case"
     assert report.steps[-1].outcome is Outcome.NOT_RUN
     assert "nothing was filed" in report.steps[-1].detail
     assert not (root / FOLDER).exists()
@@ -550,7 +646,7 @@ def test_an_edit_that_fails_stops_the_filing_with_nothing_moved(
 
     monkeypatch.setattr(Writer, "edit", edit)
     report = executor(root, case, dry_run=False, plex_server=plex_server).carry_out(
-        made, case.manifest
+        made
     )
 
     assert report.result is Result.INCOMPLETE
@@ -559,9 +655,9 @@ def test_an_edit_that_fails_stops_the_filing_with_nothing_moved(
     assert (first.step, first.outcome) == ("edit", Outcome.FAILED)
     assert "mkvinfo finds fault" in first.detail
     assert {step.outcome for step in rest} == {Outcome.NOT_RUN}
-    # The library is untouched, so there is no record there: the report is
+    # The library is untouched, so there is no case there: the report is
     # the account.
-    assert (record.step, record.outcome) == ("record", Outcome.NOT_RUN)
+    assert (record.step, record.outcome) == ("case", Outcome.NOT_RUN)
     assert tree(root) == before
     assert plex_server.scanned == []
 
@@ -569,19 +665,38 @@ def test_an_edit_that_fails_stops_the_filing_with_nothing_moved(
 def test_only_an_automatic_plan_is_carried_out(root, case):
     made = planned(root, case).model_copy(update={"gate": Gate.REVIEW})
     with pytest.raises(ValueError, match="review"):
-        executor(root, case, dry_run=False).carry_out(made, case.manifest)
+        executor(root, case, dry_run=False).carry_out(made)
 
 
-def test_a_plan_with_no_place_for_its_record_is_not_carried_out(root, case):
-    made = planned(root, case).model_copy(update={"record": None})
-    with pytest.raises(ValueError, match="record"):
-        executor(root, case, dry_run=False).carry_out(made, case.manifest)
+def test_a_plan_that_writes_into_no_film_folder_only_deletes(root, case):
+    """A plan with nowhere to keep its case is a failed job's deletions;
+    one that moves files out of the library's sight isn't carried out."""
+    made = planned(root, case)
+    elsewhere = made.model_copy(
+        update={
+            "operations": [
+                op.model_copy(update={"target": f"{ARM}/elsewhere.mkv"})
+                for op in made.operations
+                if isinstance(op, Rename)
+            ][:1]
+        }
+    )
+    with pytest.raises(ValueError, match="no place for its case"):
+        executor(root, case, dry_run=False).carry_out(elsewhere)
+
+
+def test_a_plan_that_writes_into_two_film_folders_is_refused(root, case):
+    """Until two films on one disc are planned, there is no rule for which
+    folder keeps the case."""
+    made = planned(root, case)
+    other = MakeFolder(path="movies/Another (1970) {tmdb-1}", reason="")
+    two = made.model_copy(update={"operations": [*made.operations, other]})
+    with pytest.raises(ValueError, match="2 film folders"):
+        executor(root, case, dry_run=False).carry_out(two)
 
 
 def test_the_report_reads_for_a_person(root, case):
-    report = executor(root, case, dry_run=True).carry_out(
-        planned(root, case), case.manifest
-    )
+    report = executor(root, case, dry_run=True).carry_out(planned(root, case))
     text = render_report(report)
     assert text.startswith("arm 34-178993082181: dry_run")
     assert f"refused  rename        {COMPLETED}" in text

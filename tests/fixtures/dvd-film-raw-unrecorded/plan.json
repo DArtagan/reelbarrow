@@ -305,7 +305,6 @@
       "reason": "the job's raw folder, emptied"
     }
   ],
-  "record": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/filing-arm-34-178993082181.json",
   "basis": {
     "manifest_sha256": "e121082792925666b3c35fe8436b268f31d640eaa7453e58eefb47fca1f83ba5",
     "paths": [
@@ -419,12 +418,6 @@
       },
       {
         "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json",
-        "present": false,
-        "size": null,
-        "mtime": null
-      },
-      {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/filing-arm-34-178993082181.json",
         "present": false,
         "size": null,
         "mtime": null

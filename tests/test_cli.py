@@ -12,6 +12,7 @@ import pytest
 
 from reelbarrow import cli, fanart, plex, sidecars
 from reelbarrow.analysis.probe import probe
+from reelbarrow.executor import Case, case_name
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import client as tmdb
 
@@ -194,9 +195,9 @@ def hashed(share: Path) -> None:
     path.write_text(json.dumps(manifest))
 
 
-def test_plan_asks_theDiscDB_and_keeps_its_reply_in_the_basis(
-    share, monkeypatch, capsys
-):
+def test_plan_asks_theDiscDB_and_plans_from_its_reply(share, monkeypatch, capsys):
+    """Its reply is the case's evidence, not the basis's: the executor never
+    asks it again."""
     hashed(share)
     monkeypatch.setattr(
         thediscdb, "Client", lambda: thediscdb.Recorded({HASH: UNKNOWN})
@@ -204,7 +205,9 @@ def test_plan_asks_theDiscDB_and_keeps_its_reply_in_the_basis(
     code, out, _ = run(monkeypatch, capsys, "plan", "--json")
     (plan,) = json.loads(out)
     assert code == 0
-    assert plan["basis"]["thediscdb"] == {HASH: UNKNOWN}
+    (asked,) = [check for check in plan["checks"] if check["rule"] == "thediscdb"]
+    assert asked["passed"], asked
+    assert "thediscdb" not in plan["basis"]
 
 
 def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
@@ -244,7 +247,7 @@ def test_file_in_dry_run_reports_every_change_refused(share, monkeypatch, capsys
     assert "arm 34-178993082181: dry_run" in out
     assert f"refused  edit          {COMPLETED}/A-Film (1969).mkv" in out
     assert f"refused  make_folder   {FILM}" in out
-    assert "refused  record" in out
+    assert "refused  case" in out
     assert f"refused  plex_scan     {FILM}" in out
     assert "arm 35-1: running, not planned yet" in out
     assert listing(share) == before
@@ -342,12 +345,20 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     assert (share / FILM / "poster.jpg").exists()
     assert not (share / COMPLETED).exists()
     assert scanned == [f"/data/{FILM}"]
-    (record,) = (share / FILM / "raw").glob("*/filing-arm-34-178993082181.json")
+    (record,) = share.rglob("reelbarrow-*.json")
+    assert record.parent == share / FILM
     document = json.loads(record.read_text())
     assert document["result"] == "filed"
-    # Planning's replies and filing's, from the unit's one client.
-    assert set(document["replies"]["tmdb"]) == set(REPLIES)
+    # Planning's replies in the evidence and filing's in the outcome, from
+    # the unit's one client.
+    assert set(document["replies"]["tmdb"]) == {"find/tt0064688", "movie/38792"}
+    assert {
+        *document["replies"]["tmdb"],
+        *document["sidecar_replies"]["tmdb"],
+    } == set(REPLIES)
     assert document["analysis"]["id"] == "34-178993082181"
+    # Named for what the plan was made from, which the file holds.
+    assert record.name == case_name(Case.read(record.read_bytes()).hash)
 
     # A second run finds the share says it was filed: its manifest's files
     # have moved and its film is in the library, so its plan is for review.

@@ -9,10 +9,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    from reelbarrow.analyse import Analysis
     from reelbarrow.config import Settings
+    from reelbarrow.executor import Case
     from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
-    from reelbarrow.manifest import Manifest
     from reelbarrow.model import Plan
 
 
@@ -153,14 +152,15 @@ def _missing(*names: str) -> int:
 
 @dataclass(frozen=True)
 class Planned:
-    """One manifest planned: the plan, what it was made from, and the TMDB
-    client that recorded its replies. Filing's sidecars ask that client
-    again."""
+    """One manifest planned, as its case, and the TMDB client that recorded
+    its replies. Filing's sidecars ask that client again."""
 
-    job: "Manifest"
-    analysis: "Analysis"
-    plan: "Plan"
+    case: "Case"
     tmdb: "TmdbSidecars"
+
+    @property
+    def plan(self) -> "Plan":
+        return self.case.plan
 
 
 @dataclass(frozen=True)
@@ -194,10 +194,13 @@ def _planned(
     made from is never a guess. The other manifests are planned regardless.
     `tmdb` makes a client for each manifest, so what one records is its own
     replies."""
+    from datetime import UTC, datetime
+
     from pydantic import ValidationError
 
     from reelbarrow import intake, plan
     from reelbarrow.analyse.measure import analyse
+    from reelbarrow.executor import planned_case
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
     from reelbarrow.model import ServiceError
@@ -234,7 +237,16 @@ def _planned(
         except ServiceError as error:
             yield Unplanned(f"{job.source} {job.id}", str(error))
             continue
-        yield Planned(job, analysis, made, unit_tmdb)
+        case = planned_case(
+            made,
+            job,
+            analysis,
+            # A copy: what the sidecars ask later isn't the plan's evidence.
+            tmdb=dict(unit_tmdb.recorded),
+            thediscdb={} if reply is None else reply.to_json(),
+            planned=datetime.now(UTC),
+        )
+        yield Planned(case, unit_tmdb)
 
 
 def _not_planned(outcome: Unplanned | Running, as_json: bool) -> bool:
@@ -336,9 +348,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             sources = sidecars.Sources(
                 tmdb=outcome.tmdb, fanart=fanart.Client(fanart_key), images=images
             )
-            report = carrying_out.carry_out(
-                made, outcome.job, outcome.analysis, sources
-            )
+            report = carrying_out.carry_out(outcome.case, sources)
             failed = failed or not report.succeeded
         if as_json:
             documents.append(

@@ -296,22 +296,16 @@ class LibraryAnswers(Model):
 
 
 class Basis(Model):
-    """What the plan was made from: if any of it differs when the plan is
-    carried out, nothing is done and the manifest is planned again."""
+    """What must still hold when the plan is carried out: the manifest, by
+    its hash; every path the plan reads or writes, as it stood; and the
+    library's answer to which of its folders hold the film. The executor
+    checks each again immediately before changing anything, and if any
+    differs, nothing is done and the manifest is planned again."""
 
     manifest_sha256: str
     paths: list[PathState] = Field(
         description="Every path it reads, and every library path it writes, "
         "renames onto or deletes, absent ones included."
-    )
-    thediscdb: dict[str, dict] = Field(
-        default_factory=dict,
-        # Left out where nothing was asked, so a plan of a disc without a
-        # content hash reads as it did before TheDiscDB was asked at all.
-        exclude_if=lambda replies: not replies,
-        description="TheDiscDB's reply for the disc, trimmed, by content "
-        "hash, as its client records it. Left out: not asked, the disc having "
-        "no content hash.",
     )
     library: LibraryAnswers | None = Field(
         default=None,
@@ -323,20 +317,16 @@ class Basis(Model):
 
 
 class Plan(Model):
+    """What a plan decided. Where its case is kept follows from its
+    operations, the one film folder they write into (`executor.film_folder`),
+    so the plan doesn't name it."""
+
     schema_: Literal[1] = Field(alias="schema", default=SCHEMA)
     source: str
     id: str
     gate: Gate
     checks: list[Check]
     operations: list[Operation]
-    record: str | None = Field(
-        default=None,
-        description="Where the executor writes the filing's record: what it "
-        "was given and what each operation did. Null: the plan files nothing "
-        "into the library, so there is nowhere to keep a record. Such a plan "
-        "may only delete empty folders, and the executor's report is all "
-        "that is kept of it.",
-    )
     basis: Basis
 
     model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)

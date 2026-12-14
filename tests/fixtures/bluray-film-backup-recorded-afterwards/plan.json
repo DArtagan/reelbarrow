@@ -541,7 +541,6 @@
       "reason": "the job's raw folder, emptied"
     }
   ],
-  "record": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/filing-arm-25-178850716455.json",
   "basis": {
     "manifest_sha256": "a50f73a925224a6499b62072f7518e6618652bab537d97b56df05809b8b0fdf6",
     "paths": [
@@ -1942,23 +1941,8 @@
         "present": false,
         "size": null,
         "mtime": null
-      },
-      {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/filing-arm-25-178850716455.json",
-        "present": false,
-        "size": null,
-        "mtime": null
       }
     ],
-    "thediscdb": {
-      "99A2FE4CD098CF02A7368BB007F882B1": {
-        "data": {
-          "mediaItems": {
-            "nodes": []
-          }
-        }
-      }
-    },
     "library": {
       "films": [
         {

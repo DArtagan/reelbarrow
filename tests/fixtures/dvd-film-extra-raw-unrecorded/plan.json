@@ -390,7 +390,6 @@
       "reason": "the job's raw folder, emptied"
     }
   ],
-  "record": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/filing-arm-29-178977980949.json",
   "basis": {
     "manifest_sha256": "f44e2b26ee6036b484be004bfbcc4e72a657acd73424b6f29b96f22fc29f9454",
     "paths": [
@@ -540,12 +539,6 @@
       },
       {
         "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json",
-        "present": false,
-        "size": null,
-        "mtime": null
-      },
-      {
-        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/filing-arm-29-178977980949.json",
         "present": false,
         "size": null,
         "mtime": null

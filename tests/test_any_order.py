@@ -132,10 +132,15 @@ def run(root: Path, loaded: dict[str, cases.Case], order: list[str]) -> list[str
         )
         if made.gate is not Gate.AUTOMATIC or not made.operations:
             continue
-        report = executor.carry_out(
-            made,
+        given = cases.Case(
             case.manifest,
             analysis,
+            case.tmdb_replies,
+            case.fanart_replies,
+            case.thediscdb_replies,
+        ).planned(made)
+        report = executor.carry_out(
+            given,
             Sources(
                 tmdb=Recorded(case.tmdb_replies),
                 fanart=fanart.Recorded(case.fanart_replies),

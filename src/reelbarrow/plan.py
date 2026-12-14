@@ -92,7 +92,6 @@ def plan(
             job,
             empty.checks,
             operations=layout.operations,
-            record=None,
             basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
         )
 
@@ -103,9 +102,7 @@ def plan(
     def stopped() -> Plan:
         """The plan where a stage has nothing to hand on: its checks, no
         operations, and the paths join read."""
-        return assemble(
-            job, checks, operations=[], record=None, basis=_basis(sha256, found)
-        )
+        return assemble(job, checks, operations=[], basis=_basis(sha256, found))
 
     identified = identify(job.identity, tmdb)
     checks += identified.checks
@@ -133,7 +130,6 @@ def plan(
         job,
         checks,
         operations=laid.value.operations,
-        record=laid.value.record,
         basis=_basis(
             sha256, found, written=laid.value.paths, library=laid.value.library
         ),
@@ -151,7 +147,6 @@ def _basis(
 
     - the manifest;
     - every path join read;
-    - TheDiscDB's reply;
     - every library path lay out writes, renames onto, or deletes, and the
       library's answer to which of its folders hold the film (only a plan
       that reached lay out has these).
@@ -159,7 +154,6 @@ def _basis(
     return Basis(
         manifest_sha256=sha256,
         paths=[*found.paths, *written],
-        thediscdb={} if found.thediscdb is None else found.thediscdb.to_json(),
         library=library,
     )
 
@@ -169,7 +163,6 @@ def assemble(
     checks: list[Check],
     *,
     operations: list[Operation],
-    record: str | None,
     basis: Basis,
 ) -> Plan:
     """The plan from what the stages made, and its gate from its checks.
@@ -194,7 +187,6 @@ def assemble(
         gate=gate(checks),
         checks=checks,
         operations=operations,
-        record=record,
         basis=basis,
     )
 

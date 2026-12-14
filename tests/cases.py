@@ -28,17 +28,20 @@ for the executor to carry its plan out on.
 import json
 import os
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
+from reelbarrow import executor
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.library import film_folders
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import FilmFolders, PathState
+from reelbarrow.model import Basis, FilmFolders, PathState, Plan
+from reelbarrow.plan import plan
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
 FIXTURES = Path(__file__).parent / "fixtures"
+PLANNED = datetime(2026, 11, 10, 11, 59, tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,24 @@ class Case:
     @property
     def tmdb(self) -> Recorded:
         return Recorded(self.tmdb_replies)
+
+    def planned(
+        self,
+        made: Plan,
+        tmdb: dict[str, dict] | None = None,
+        when: datetime = PLANNED,
+    ) -> executor.Case:
+        """A plan of this case, as the gatherer gives it to the executor:
+        `tmdb` is what the plan's TMDB client recorded (by default all the
+        case's replies), and TheDiscDB's reply is the case's."""
+        return executor.planned_case(
+            made,
+            self.manifest,
+            self.analysis,
+            tmdb=self.tmdb_replies if tmdb is None else tmdb,
+            thediscdb=self.thediscdb_replies,
+            planned=when,
+        )
 
     @property
     def thediscdb(self) -> Reply | None:
@@ -138,3 +159,33 @@ class Library:
         if path in self.present:
             return PathState(path=path, present=True, mtime=self.present[path])
         return PathState(path=path, present=False)
+
+
+@dataclass
+class Answered:
+    """A library answering as a plan's basis recorded: its folders for the
+    film, and each path's state. A question the basis doesn't hold is a
+    test's mistake."""
+
+    basis: Basis
+
+    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
+        answers = self.basis.library.films if self.basis.library else []
+        (answer,) = [a for a in answers if (a.name, a.tmdb_id) == (name, tmdb_id)]
+        return answer
+
+    def stat(self, path: str) -> PathState:
+        (state,) = [state for state in self.basis.paths if state.path == path]
+        return state
+
+
+def replanned(case: executor.Case) -> Plan:
+    """A case planned again from its evidence alone."""
+    replies = case.replies.thediscdb
+    return plan(
+        case.manifest,
+        case.analysis,
+        Recorded(case.replies.tmdb),
+        Answered(case.plan.basis),
+        thediscdb=Reply(*next(iter(replies.items()))) if replies else None,
+    )
