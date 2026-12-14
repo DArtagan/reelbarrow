@@ -446,21 +446,29 @@ def test_a_name_shared_with_other_evidence_fails_the_run(
     share, tmp_path, monkeypatch, capsys
 ):
     """The first case kept as it was, the unit unplanned, and both files
-    named."""
+    named. The other manifests are planned and kept regardless, and the run
+    fails."""
     cases = tmp_path / "cases"
     monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
     run(monkeypatch, capsys, "plan")
     (path,) = kept(cases)
+    failed(share)
     other = json.loads(path.read_text())
     other["replies"]["tmdb"]["movie/1"] = {}
     path.write_text(json.dumps(other))
 
     before = listing(share)
-    code, _, err = run(monkeypatch, capsys, "file")
+    code, out, err = run(monkeypatch, capsys, "file")
     assert code == 1
     assert f"arm 34-178993082181: {path} holds" in err
     assert "isn't written" in err
     assert json.loads(path.read_text()) == other
+    # The failed job's plan, refused in dry run, and its case kept.
+    assert "arm 36-1: dry_run" in out
+    assert [p.parent.name for p in kept(cases)] == [
+        "arm-34-178993082181",
+        "arm-36-1",
+    ]
     assert listing(share) == before
 
 

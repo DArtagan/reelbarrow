@@ -916,7 +916,11 @@ and its plans and fixtures regenerated from there.
    - **Written wherever it is set**, the video root included. Refusing it
      there was dropped (*The case folder*).
    - **A shared name leaves the unit unplanned**, naming both files, so
-     a plan whose case can't be kept is never carried out.
+     a plan whose case can't be kept is never carried out. Will: *"planning
+     cannot continue. If there are other plans (e.g. `reelbarrow plan
+     /some-directory`) that could be written, that's fine - those can
+     continue. But the original one under planning cannot and the CLI
+     should return a non-zero exit code."*
    - **The rewrite follows any operation attempted**, the filing finished
      or stopped: either may have changed the share. A basis changed, a
      sidecar not rendered, or every change refused in dry run leaves the
