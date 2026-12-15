@@ -9,8 +9,8 @@ The share each order ends in is the same: every path, each file filing
 wrote by its bytes, and each media file, sparse here, by its size.
 
 The cases share no folder, so nothing here yet makes one plan depend on
-another's outcome: no manifest's disc is filed by another (manifest-loop,
-*Related copies wait for their first case*). It holds the property as cases
+another's outcome: no manifest's disc is filed by another, since related
+copies wait for their first case (hard-movie-cases). It holds the property as cases
 that do are added, and catches a plan that depends on what an unrelated one
 did, such as a folder listed or a name taken.
 """

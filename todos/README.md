@@ -21,14 +21,14 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 8 | [manifest-loop](manifest-loop.md) | Every manifest planned, in any order: the planner split into its stages, then extras filed, related copies chosen, and a pod run against the fixtures table; six pull requests | — |
-| 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | manifest-loop |
+| 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | — |
 | 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox |
 | 11 | [metrics](metrics.md) | What the service exports, so the cluster can alert on the absence of success | automatic-filing |
 | 12 | [review-ui](review-ui.md) | Review page and Pushover for the inbox's review and hold plans: accept, correct, defer | automatic-filing |
 | 13 | [editions](editions.md) | Prove the editions naming in Plex and Jellyfin before using it | — |
-| 14 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Shrek the Third, Around the World's hold; wholes and parts no manifest records | automatic-filing, review-ui, editions |
-| 15 | [episode-matching](episode-matching.md) | Inspect harness, reference text, the LLM matcher; Tweety season 1 | automatic-filing, review-ui |
+| 13a | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json`; *The Princess Bride* first | — |
+| 14 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Shrek the Third, Around the World across two discs, Spider-Verse's split feature; related copies; wholes and parts no manifest records | automatic-filing, review-ui, editions, dvd-images |
+| 15 | [episode-matching](episode-matching.md) | Inspect harness, reference text, the LLM matcher; Tweety season 1 | automatic-filing, review-ui, dvd-images |
 | 16 | [case-photo](case-photo.md) | Photo at insert time, read by a vision model, used as evidence | review-ui, episode-matching |
 | 17 | [library-conformance](library-conformance.md) | The existing library, filed by hand years ago, brought to today's conventions, tagged, and its extras moved where Plex sees them | hard-movie-cases, editions |
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
@@ -36,10 +36,9 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
 | — | [prose-clarity](prose-clarity.md) | The repository's prose brought to *How it is phrased*: one job per comma, a list ending its clause, sentences with verbs. `docs/design.md` first | — |
 
-editions, mutation-testing, and prose-clarity need nothing else and can run
-whenever there is a free session.
-manifest-loop plans the first films with extras, named and filed as the
-design's *Extras* says.
+editions, dvd-images, mutation-testing, and prose-clarity need nothing else
+and can run whenever there is a free session. dvd-images waits on *The
+Princess Bride* being ripped for its acceptance case.
 
 ## After these
 

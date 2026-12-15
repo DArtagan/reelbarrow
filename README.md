@@ -10,7 +10,11 @@ It is built for one home server's Kubernetes cluster, and is in its dry-run
 phase: it plans, records, and changes nothing. One film has been filed for real,
 by a deliberate run with dry run turned off for it, to prove the write path.
 
+- [docs/usage.md](docs/usage.md): its commands and settings, and how to read a
+  plan
 - [docs/design.md](docs/design.md): what it does and why, with the evidence
+- [docs/architecture.md](docs/architecture.md): the code's modules, and how
+  far the design is built
 - [docs/exporter.md](docs/exporter.md): the sidecar that copies ARM's jobs out as
   manifests
 - [docs/replay.md](docs/replay.md): planning recorded cases again, and the
@@ -46,6 +50,8 @@ docker compose exec reelbarrow reelbarrow plan    # every manifest's plan
 docker compose exec reelbarrow reelbarrow file    # each automatic plan carried out;
                                                   # in dry run, every change refused
 ```
+
+Every command, setting, and exit status is in [docs/usage.md](docs/usage.md).
 
 ### Plex's token
 
