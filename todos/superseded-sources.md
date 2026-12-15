@@ -28,7 +28,7 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
   for the backlog. Empty folders are leftovers, among them the empty
   `transcode/` and `raw/` folders of ARM's failed jobs, which no manifest
   names; a failed job's empty folders that its manifest names are
-  manifest-loop's (*Confidence*, a failed job's folders). On 2026-12-08
+  already planned for deletion (*Confidence*, a failed job's folders). On 2026-12-08
   each such folder had last changed during exactly one job's run (E55).
 - **No identification of new work.** A folder whose content isn't in the
   library is not this spec's: filing it is the backlog's.

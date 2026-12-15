@@ -8,6 +8,9 @@ tell apart, the identity techniques that were measured to work, the confidence
 gate, the testing strategy, and the target layout. Read the sections a spec names
 before changing behaviour; most rules there exist because the obvious approach
 was tried on real discs and failed.
+[`docs/architecture.md`](docs/architecture.md) is the code as it stands, and
+how far the design is built; [`docs/usage.md`](docs/usage.md) is how to run
+it, including a branch's code in the deployed pod.
 
 ## Development environment
 

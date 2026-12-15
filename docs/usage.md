@@ -1,0 +1,225 @@
+# Using reelbarrow
+
+How to run each command, what it reads, and how to read what it prints.
+What it decides, and why, is the [design](design.md). How the code is laid
+out is [architecture.md](architecture.md).
+
+## Commands
+
+```bash
+reelbarrow plan    [path] [--json]   # plan and gate manifests; change nothing in the library
+reelbarrow file    [path] [--json]   # plan, then carry out each automatic plan
+reelbarrow analyse <manifest>        # measure a manifest's files, as JSON
+reelbarrow replay  [path ...] …      # plan recorded cases again: docs/replay.md
+reelbarrow arm-export-manifests …    # ARM's jobs as manifests: docs/exporter.md
+reelbarrow serve   [--host] [--port] # the web UI, on :8000
+```
+
+`path` is a manifest, or a folder searched for `manifest-*.json`. Given no
+path, `plan` and `file` take every manifest in `REELBARROW_MANIFEST_DIR`.
+
+### `plan`
+
+Each manifest is planned in turn:
+
+1. Its files are measured, as `analyse` does.
+2. TheDiscDB is asked about the disc's content hash, where there is one.
+3. The planner runs, asking TMDB.
+
+Each plan is printed, or with `--json` they are printed as one JSON array.
+With `REELBARROW_CASE_DIR` set, each plan's case is written there before
+it is printed. Nothing in the library is changed, in dry run or not.
+
+A manifest is left unplanned, with the reason on standard error, where:
+
+- it can't be read;
+- the share refuses to measure its files part way;
+- TMDB or TheDiscDB doesn't answer;
+- its case would be written over another case's file.
+
+The rest are planned regardless, and the next run plans it again. A job
+still `running` is reported and not planned, and isn't a failure.
+
+| exit | |
+|---|---|
+| 0 | every manifest planned or running |
+| 1 | at least one left unplanned |
+| 2 | `REELBARROW_TMDB_TOKEN` isn't set |
+
+### `file`
+
+`file` plans as `plan` does, then carries out each automatic plan. A review or hold plan
+is printed, followed by `left for review`. In dry run, which is the default,
+every change is refused before it touches the share, and the report says
+so step by step: `refused  edit …`, `refused  make_folder …`. The first line
+says which mode it is in: `Dry run: every change is refused.` or `Filing is
+live.`
+
+It needs `REELBARROW_TMDB_TOKEN` and `REELBARROW_FANART_KEY`, since every
+sidecar is rendered before the first operation. Live, it also needs the
+three Plex settings, so that a filing ends with Plex scanning the folder.
+With `--json`, each manifest gives `{"plan", "report", "case_kept"}`.
+
+A report's `result`:
+
+| result | |
+|---|---|
+| `filed` | every operation done, the case written, Plex asked to scan |
+| `dry_run` | every change refused; the share as it was |
+| `basis_changed` | the share changed since planning, so nothing was done; plan again |
+| `not_rendered` | a sidecar couldn't be rendered, so nothing was done |
+| `incomplete` | an operation failed; each step says whether it was done, and nothing is undone |
+
+Exit 1 where a plan was left unplanned or a filing didn't succeed, 2 where a
+setting it needs is missing, and 0 otherwise.
+
+A plan that only deletes a failed job's empty folders files nothing into
+the library, so it writes no case there. Its report ends `no case kept`
+unless `REELBARROW_CASE_DIR` is set.
+
+### `analyse`
+
+`analyse` prints the document the planner reads for one manifest. It holds
+the completed folder and each raw folder intake found, every file's size
+and modification time, and for each video:
+
+- its length, and its video stream's length;
+- its chapter starts and its subtitle tracks;
+- its video MD5;
+- for a disc's structure, its content hash and a Blu-ray's playlists.
+
+It reads every byte of each transcode, for the MD5s and the subtitle counts,
+so a whole pass over the share takes most of an hour (E58). It writes
+nothing. A planner fixture's `analysis` is this document.
+
+### `serve`
+
+`serve` runs the web UI: a page saying the version and whether filing is live, and
+`/healthz`, which answers `{"status": "ok", "dry_run": …}` for the probe.
+
+## Settings
+
+All of them are read from the environment, prefixed `REELBARROW_`
+(`reelbarrow.config.Settings`). An empty value counts as unset.
+
+| variable | default | |
+|---|---|---|
+| `DRY_RUN` | `true` | anything but `false` keeps every change to the share refused |
+| `VIDEO_ROOT` | `/video` | the share: ARM's output and the libraries, one filesystem, since filing is `rename()` |
+| `MANIFEST_DIR` | `/video/import/automatic-ripping-machine/manifests` | where the exporter writes manifests |
+| `ARM_RAW` | `import/automatic-ripping-machine/raw` | ARM's raw folders, from `VIDEO_ROOT`; searched for a job whose manifest records no raw copy |
+| `MOVIES` | `movies` | the film library, from `VIDEO_ROOT` |
+| `CASE_DIR` | unset | keeps a case for every plan made, in dry run too: the corpus replay reads ([replay.md](replay.md)) |
+| `DATA_DIR` | `/data` | the service's own state; nothing reads it yet |
+| `TMDB_TOKEN` | unset | TMDB's API Read Access Token; `plan` and `file` need it |
+| `FANART_KEY` | unset | fanart.tv's personal API key; `file` needs it |
+| `PLEX_URL`, `PLEX_TOKEN` | unset | Plex, asked to scan each filed folder; live filing needs them. The token is made as the [README](../README.md#plexs-token) says |
+| `PLEX_PATHS` | `{}` | JSON, each library's path under `VIDEO_ROOT` to where Plex's container mounts it: `{"movies": "/data/movies"}` |
+
+Locally, the secrets come from the system keyring through `secretspec`
+(see the README). The deployment's come from its own repository.
+
+**Going live** takes two changes together: `REELBARROW_DRY_RUN=false`, and
+the video mount made writable. While dry run is on, the deployment mounts the
+share read-only, so a bug in the flag's handling meets `EROFS`.
+
+## Reading a plan
+
+A plan opens with its unit and its gate:
+
+```
+arm 29-178977980949: automatic
+```
+
+| gate | |
+|---|---|
+| `automatic` | every check passed; `file` carries it out without a person |
+| `review` | a check failed; a person decides |
+| `hold` | something it needs can't be had yet, such as a disc not yet ripped |
+
+Then the checks: first those about the whole plan, then a group for each
+share path a check is about, in the order the paths first appear. Each check
+is `ok` or `FAIL`, its rule, and a sentence:
+
+```
+  ok   runtime             1 of The-Great-Race (1965).mkv 160.0 min (-0.0%), title_2.mkv 15.5 min (-90.3%) within 3% of TMDB's 160 min
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv
+    ok   extra             15.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           THE GREAT RACE-B2_t01.mkv is its source: lengths 0.009 s apart, 1 chapters within 0.000 s
+    ok   name              Other/THE_GREAT_RACE_B2_t01.mkv, by its disc title's number
+```
+
+One failed check sends the whole plan to review. A plan that stops early,
+at a stage that has nothing to hand on, has only the checks made until
+then and no operations. The rules, in the order a plan's JSON lists them,
+are `model.Rule`:
+
+| rule | judges |
+|---|---|
+| `state` | the job succeeded; or, for nothing to file, failed and left no file |
+| `recorded paths` | every path the manifest records is on the share, and the share says so |
+| `completed folder` | the completed folder holds videos and nothing else |
+| `kind` | ARM says movie; a series isn't planned yet |
+| `identified` | ARM has an IMDb id, looked up or set by a person |
+| `tmdb`, `tmdb record` | TMDB has one film for it, with a year and a runtime |
+| `runtime` | exactly one title within 3% of TMDB's runtime: the feature |
+| `wholes and parts` | no whole and its parts left to decide among the titles |
+| `extra` | each other title is an extra: not a duplicate, and shorter than a film |
+| `labels` | each copy agrees with its TheDiscDB label |
+| `matroska` | a copy can carry its identity inside the file |
+| `subtitles` | each subtitle track's flags, a full track not forced |
+| `disc identity` | the disc's content hash, or a DVD's CRC64 |
+| `thediscdb` | TheDiscDB answered for the content hash, known or not |
+| `raw copy`, `raw folder` | the job's raw copy, found and whole, holding nothing else |
+| `pairing` | each copy is its raw title's transcode |
+| `name` | the film's folder name, and each copy's name in it |
+| `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
+| `library` | the film isn't in the library already |
+| `leftovers` | a failed job's folders are empty |
+
+Then the operations, in the order the executor carries them out:
+
+| operation | |
+|---|---|
+| `edit` | the copy's segment title, tags, and subtitle flags, set where ARM left it, before anything moves |
+| `make folder` | a folder in the library |
+| `rename` | a file or folder moved into the library, `to` its place |
+| `write` | a sidecar: `movie.nfo`, artwork, `raw/`'s markers, or `disc.json` |
+| `delete` | a leftover: an emptied folder, or a stamp `disc.json` supersedes |
+
+`--json` gives the same plan as data, its `basis` included: the manifest's
+hash, the size and time of every path read or changed, and the library's
+answer. `file` compares the basis with the share before the first
+operation.
+
+## Running a branch's code in the pod
+
+To measure or plan the share with code not yet released, run the branch's
+`src/reelbarrow` as a zipapp in the deployed pod, whose environment already
+has its dependencies. It is read-only against the share, and the pod's
+read-only mount holds that.
+
+```bash
+work=$(mktemp -d)
+cp -r src/reelbarrow "$work/"
+printf 'from reelbarrow.cli import main\n\nmain()\n' > "$work/__main__.py"
+python -m zipapp "$work" --output "$work/rb.pyz"
+sha256sum "$work/rb.pyz"
+kubectl -n apps exec -i deploy/reelbarrow -- sh -c 'cat > /tmp/rb.pyz && sha256sum /tmp/rb.pyz'
+kubectl -n apps exec deploy/reelbarrow -- python /tmp/rb.pyz plan --json > plans.json
+kubectl -n apps exec deploy/reelbarrow -- rm /tmp/rb.pyz
+```
+
+The two checksums must agree. Checksum what comes out the same way: hash it
+in the pod, then again after the copy, since a stream through `kubectl
+exec` has been cut short before (E30). A dependency the image doesn't have
+yet can't be used this way. Results go under `captures/<topic>/`, which git
+ignores. Any measurement copied out is checked against a fresh listing from
+the pod, with file counts, sizes, and durations, before anything rests on
+it.
+
+`REELBARROW_CASE_DIR` is `/data/cases` in the deployment, so a branch's
+`plan` there writes its cases among the service's. For a one-off corpus,
+point it at an empty folder in `/tmp` instead
+(`REELBARROW_CASE_DIR=/tmp/corpus python /tmp/rb.pyz plan`), as
+[replay.md](replay.md)'s *Capturing* says.

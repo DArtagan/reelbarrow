@@ -456,20 +456,24 @@ evidence is in *The situations*. "Leftovers" means deleted once filing succeeds.
 | ARM output (under `completed/`) | jobs | expected outcome |
 |---|---|---|
 | `movies/The-Hallelujah-Trail (1965)_178824223068` | 18 ok; 15–17 failed | **review**: the feature runs 155.5 min against TMDB's 165 (`23194`), −5.7%, outside the runtime bar (E38). Otherwise film → `The Hallelujah Trail (1965) {tmdb-23194}`; raw `raw/The-Hallelujah-Trail/B1_t00.mkv`, its pairing within 0.13 s; leftovers: jobs 15–17's three empty completed folders, each planned **automatic** by its own manifest (*Confidence*, a failed job's folders), and their `transcode/` twins, which no manifest names, left for [superseded-sources](../todos/superseded-sources.md) |
-| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49) |
+| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49). Its manifest now plans review, its files having left `import/`; knowing a unit is filed is [plan-inbox](../todos/plan-inbox.md)'s (E62) |
 | `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra, → `The Great Race (1965) {tmdb-11575}`. `extras/title_2.mkv` → `Other/THE_GREAT_RACE_B2_t01.mkv` by the fallback, since there is no content hash to ask TheDiscDB by. Both raw MKVs go to `raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/`, each paired with its transcode (E56) |
 | `movies/The-Polar-Express (2004)` | 25 ok; 24 and 26 abandoned by hand | **auto**: film + 3 extras by the fallback, two of them play-alls of featurettes too short for ARM to transcode alone. The raw copy is the complete backup the manifest records, in `raw/The-Adventures-of-Mary-Kate-and-Ashley--…` (14.3 GB), the name job 24's misidentification gave it; its `hashes` is `not_run`, its record written afterwards. Pairs by the manifest's titles and each video's length (E59). `raw/The-Polar-Express`, a 0.4 GB partial, is job 26's, which no manifest names, so it is left for superseded-sources |
 | `movies/Field-of-Dreams (1989)` | 30, 31 — **both failed**; file recovered by hand | **review**: no successful job vouches for the file. Two raw copies whose video hashes match (disc-ripping, 2026-09-20): keep one |
+| `movies/Field-of-Dreams (1989)_…` | 60 ok, 120 ok (a DVD image); 119 failed | **review**: each disc holds an 88.8-minute title beside the feature, 4:3 with 31 chapters, perhaps another cut, which classify's 40-minute stand-in sends to review until fingerprints decide it. Job 120's image isn't planned yet ([dvd-images](../todos/dvd-images.md)). Job 119's backup failed its `sizes` and named a raw folder ending in a space, which the share won't say the state of |
 | `movies/Shrek-the-Third (2007)` | 28 | **fold** (situation 9): ARM's AV1 transcode replaces the 2013 `.m4v`; the 2009 `.iso` is kept as raw and ARM's five per-title MKVs are leftovers, because the ISO is a decrypted superset of them (measured); the folder gains `{tmdb-N}` and fresh sidecars. Automatic only if every fold rule in *Confidence* holds |
 | `movies/Robin-Hood (2010)` | 35 | **review** for edition names: two cuts, verified as one film (situation 5) |
 | `movies/Robin-Hood (2010)_178999705941` | 36, different `crc_id` | **review**: a bonus disc whose 62.7-minute documentary ARM named `Robin-Hood (2010).mkv`; it and two featurettes → Robin Hood's extras, and the documentary's three parts, also transcoded, are leftovers (*Title identity* 4) |
 | `movies/The Rescuers (1977)_178961349896` | 27; 5, 7, 8, 23 earlier | two films on one disc (situation 6), split: the feature, the raw disc and the three extras → *The Rescuers (1977)*; `title_71` → *The Rescuers Down Under (1990)* with a pointer file. ARM never identified the second film, so it files automatically only if its identity meets the bar (transcript + runtime), else review. The four other raw backups are the same disc and are leftovers |
-| `movies/Around-the-World-in-80-Days (1956)` | 39 ok; 40, 41 (disc 2) failed empty | **hold**: probably one film split across two discs (situation 4); disc 2 not yet ripped |
+| `movies/Around-the-World-in-80-Days (1956)` | 39 and 123 (disc 1, the second an image), 48 (disc 2) ok; 40–42 (disc 2) failed empty | **review**: one film split across two discs (situation 4). Disc 1's feature runs 112.7 min and disc 2's 69.1, together 181.8 against TMDB's 182 (E62). Each disc fails the runtime bar alone, which is review until situation 4 is planned ([hard-movie-cases](../todos/hard-movie-cases.md)) |
 | `tv/The-Sylvester-and-Tweety-Mysteries (1995-2002)` (+ two `_<stage>` siblings) | 21 (D1), 22 (D2), 33 (D2 again) | **auto** if the episode matcher meets the bar, else review: S01E01–E13; both play-alls dropped; job 33's six files are byte-identical duplicates of job 22's |
-| empty: `An-American-Tail…`, `Le Mans (1971)`, `Around-the-World…_<stage>`, `The-Sandlot…`, `Pinky-and-the-Brain (1995-1998)`, `The Rescuers (1977)_177666019980`, `Field-of-Dreams…_178986306879`'s | failed 2, 6, 19, 40–42, 45, 46, 73 | **auto**: each completed folder, empty, deleted (E55). Their `transcode/` twins and empty `raw/` folders, which no manifest names, are left for superseded-sources |
+| empty: `An-American-Tail…`, `Le Mans (1971)`, `Around-the-World…_<stage>`, `The-Sandlot…`, `Pinky-and-the-Brain (1995-1998)`, `The Rescuers (1977)_177666019980`, `Field-of-Dreams…_178986306879`'s | failed 2, 6, 19, 40–42, 45, 46, 73, 114, 117, 118 | **auto**: each completed folder, empty, deleted (E55); 117's and 118's raw folders too (E62). Their `transcode/` twins and empty `raw/` folders, which no manifest names, are left for superseded-sources |
 | failed, a file left | 31 (`raw/Field-of-Dreams_178986306879/A1_t00.mkv`, 6336 s); 38, whose folder job 50 filled | **review**, on the job's state: a file is never a leftover by its job failing |
 | succeeded, nothing left | 3 | **review** until related copies: its one survivor, `raw/Le Mans_177654944116/B1_t00.mkv`, is the size of job 61's raw copy of the same disc (CRC64 `d9a43894ee1dbac3`), which size can't decide |
-| `completed/Everything Everywhere All At Once {av1,h264}.mkv` | none — hand encodes, 2024-02 | not ARM output; leave for the backlog |
+| films with extras, from 2026-10 | 43, 47, 55, 56, 62, 68, 79, 121 | **auto** (E58, E62): a DVD's film and its extras by the fallback, or a Blu-ray's with TheDiscDB's labels (79's eight, *Downton Abbey*; 121, *Across the Spider-Verse*, film only) |
+| `movies/Downton-Abbey--A-New-Era (2022)` | 78, re-encoded 2026-12-11 | **review**: its disclaimer card, `00010.mpls`, one clip played as about forty stretches, came out of HandBrake 5.5 s long against 330.3 s predicted, so it isn't paired (E61). It is a title ARM shouldn't have kept; [hard-movie-cases](../todos/hard-movie-cases.md) |
+| `movies/Spider-Man--Into-the-Spider-Verse (2018)` | 113 | **review** on runtime, 105.4 min against TMDB's 117 (−9.9%). The disc splits the film: ARM kept its body (`00001.mpls`) and its two end-credits variants (`00247`, `00248`), and recorded the whole (`00249.mpls`, 116.8 min), which TheDiscDB labels `MainMovie`, as played by them. The feature as a whole and its parts is [hard-movie-cases](../todos/hard-movie-cases.md)' |
+| `completed/Everything Everywhere All At Once {av1,h264}.mkv` | none — hand encodes, 2024-02 | not ARM output; leave for the backlog. Job 122, its Blu-ray, failed mid-backup: **review**, on its state |
 
 ### The backlog, roughly
 
@@ -503,7 +507,7 @@ something that has actually happened on this share.
 | 1 | **the same disc ripped again** | Tweety D2 (jobs 22, 33); Rescuers ×5; Hallelujah Trail ×4; Field of Dreams ×2 | same disc identity |
 | 2 | **a film plus its bonus disc** | Robin Hood job 36; Dark Knight bonus discs in the backlog | same film, different disc identity, no title of the film's runtime |
 | 3 | **a TV season across discs** | Tweety D1, D2 | same series, different disc identity |
-| 4 | **one film split across discs** | Around the World disc 1 holds a 112.7-minute feature of a ~175-minute film | feature far shorter than the film's runtime, and a "disc 1" name — **unverified** until disc 2 rips |
+| 4 | **one film split across discs** | Around the World: disc 1's feature runs 112.7 min and disc 2's 69.1, together 181.8 against TMDB's 182 (E62) | each disc's feature far shorter than the film's runtime, a "disc 1" name, and the discs' features summing to it. Until every disc is ripped, a hold |
 | 5 | **two cuts of one film on one disc** | Robin Hood job 35: 155.9 min and 140.5 min | audio of the shorter is found, in order, inside the longer |
 | 6 | **two films on one disc** | The Rescuers job 27: `title_71` is *The Rescuers Down Under* | two feature-length titles whose audio does not overlap at all |
 | 7 | **a misidentified disc** | job 24 named The Polar Express "The Adventures of Mary-Kate and Ashley" (D12 in disc-ripping) | the runtime check; disc identity shared with a correctly named job |
@@ -929,7 +933,9 @@ gate(checks, needs)                   -> Gate
 | gate | automatic, review, or hold, from every check and any need left |
 
 Each stage is a module of `reelbarrow.stages`, and `reelbarrow.plan` runs
-them in order. Choose is still to come, with related copies. A check's
+them in order. The signatures above are the target; the stages' signatures
+as they stand, and what of this section is still to come, are in
+[architecture.md](architecture.md). A check's
 `rule` is one of `model.Rule`, a fixed set. A plan lists its checks in that
 set's order whichever stage made each, so moving a check between stages
 doesn't change a plan.
@@ -1183,10 +1189,10 @@ the specs bring them:
 
 | piece | introduced by |
 |---|---|
-| the model module, the stages with `Step`, these words | [manifest-loop](../todos/manifest-loop.md), first, with job 34's plan unchanged byte for byte |
+| the model module, the stages with `Step`, these words | built ([architecture.md](architecture.md)) |
 | a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
-| needs, `Measure` | manifest-loop: the first pairing by fingerprint |
+| needs, `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
 | the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
 | decisions | [review-ui](../todos/review-ui.md) |
@@ -1594,7 +1600,7 @@ The gate gives a plan one of three outcomes:
 - **Review**: a person can decide it now, from the evidence the review page
   shows: a disc case's printed name, a runtime, a transcript.
 - **Hold**: no one can decide it yet, because what it needs hasn't been ripped:
-  Around the World's disc 2 (situation 4). A held plan is replanned whenever a new
+  a film's second disc, not yet ripped (situation 4). A held plan is replanned whenever a new
   manifest arrives, as well as when its basis changes, and Will can still
   decide it by hand.
 
@@ -1847,11 +1853,8 @@ fixture is the analyse command's output.
 - **Captured by the branch's code, before it is released**, since a case's
   fixture lands with the rule that reads it. The pod's environment already
   has reelbarrow's dependencies, so the branch's `src/reelbarrow` as a zipapp
-  (`python -m zipapp`, its `__main__` calling `reelbarrow.cli.main`) streamed
-  into the pod's `/tmp` with `kubectl exec -i … sh -c 'cat > /tmp/rb.pyz'`
-  runs as `python /tmp/rb.pyz analyse <manifest>`, read-only against the
-  share. Delete it afterwards. A dependency the image doesn't have yet can't
-  be used this way.
+  runs there read-only against the share, as *Running a branch's code in
+  the pod* in [usage.md](usage.md) says.
 - **Checked against a fresh listing** from the pod: its file count, sizes and
   durations. That catches a truncated capture.
 - **No Whisper transcripts** until [episode-matching](../todos/episode-matching.md),
@@ -1898,6 +1901,15 @@ recorded, and the tests require every fixture `same` and each `plan.txt` byte
 for byte. The corpus the case folder keeps is replayed the same way, against
 a baseline made at a branch's merge base, so a rule's change shows as the
 cases it changes ([`replay.md`](replay.md)).
+
+**Any order, as a test.** `tests/test_any_order.py` lays every planner
+fixture out on one synthetic share and files it as `reelbarrow file` would,
+in six shuffled orders. Each order is run again until a run changes
+nothing, and every order must end in the same library: every path, each
+file filing wrote by its bytes, and each media file by its size. No
+fixture's disc is filed by another yet, so it holds the property as related
+copies arrive, and catches a plan that depends on an unrelated one's
+outcome, such as a folder listed or a name taken.
 
 **4. Production feeds the eval set.** Every reviewer correction in the web UI is
 a gate catch, logged with its evidence and turned into an eval sample. Every
@@ -2045,7 +2057,7 @@ most backup tools. A text file reads the same everywhere, and the first film's
 
 **A film split across discs** (situation 4): concatenate the parts losslessly with
 `mkvmerge` into one file, which every player handles, rather than relying on
-`- part1/part2` stacking. Unverified: it needs Around the World disc 2.
+`- part1/part2` stacking. Unverified: Around the World's two discs (jobs 39 and 48) are its first case.
 
 ### TV
 
@@ -2436,6 +2448,7 @@ All read-only against the cluster and the share. Artefacts in
 | E59 | 12-11 | ffprobe of the 113 Blu-ray transcodes 25 manifests pair with a playlist, each stream's length against HandBrake's predicted length, in the reelbarrow pod as a zipapp, the results checksummed there and after the copy; job 25's backup's `00027.mpls` and its five clips copied out (checksummed in the pod and after the copy) and encoded three times on the workstation by ARM's image (`automatic-ripping-machine:2.25.0`, HandBrake 1.11.2) with ARM's preset and arguments; ARM's `notifications` table for jobs 24–26; then the branch's `reelbarrow analyse` of jobs 25 and 79 in the pod, checked against a fresh listing (935 entries) and each video's container and stream lengths | One transcode of 113, job 25's `title_26.mkv`, has a file length more than 0.1 s from its video's: its audio runs 0.249 s past its video, the file 0.201 s past the prediction, its video 0.048 s short of it. Every re-encode did the same, 0.268–0.296 s, each video within 0.06 s of the prediction and all three byte-identical. Jobs 24 and 26 were abandoned by hand in ARM's UI, 24 before its rip and 26 112 s into its backup. Both analyses match the listing in every entry, size, time, and length; job 79's equals its fixture but for the new field |
 | E58 | 12-11 | the branch's `reelbarrow plan --json`, in dry run, over every manifest the branch's exporter wrote from a fresh copy of `arm.db` (checksummed in the sidecar and after the copy); run in the reelbarrow pod as a zipapp, with the manifests and the plans checksummed there and after the copy | 116 manifests: 78 succeeded, 37 failed, and 1 running (116), which isn't planned. 115 plans: 32 automatic and 83 review. Nine automatic plans file a film: jobs 29, 43, 47, 55, 56, 62, 68, 78, and 79. Jobs 29 and 43 file one extra each by the fallback name, job 78 two, and job 79 eight by TheDiscDB's labels. The other 23 automatic plans are failed jobs: 13 delete their empty completed folder, and 10 have nothing to do. Of the review plans, 41 fail on their kind (series and the like), 9 on classify's stand-ins for fingerprints, 8 at TMDB, and 8 on the runtime bar. Every job E56 planned has the same gate and fails the same checks. The three new jobs are 113 (*Spider-Man: Into the Spider-Verse*), review on runtime at −9.9%; 114 (*Cowboy Bebop*), failed, its empty folder deleted; and 115, failed again, review. The run took about 45 minutes, most of it taking video MD5s |
 | E61 | 12-14 | the pre-filing corpus: the branch's `reelbarrow plan --json` (0.10.0, with a manifest whose files the share refuses to measure left unplanned), in dry run with `REELBARROW_CASE_DIR` in the pod's `/tmp`, over every manifest the deployed exporter (0.10.0) wrote; run in the reelbarrow pod as a zipapp checksummed there and after the copy, the cases checksummed there and after the copy, and counted against the manifests; then `reelbarrow replay` of the corpus on the capturing code, a baseline made at `v0.10.0` by `scripts/replay-baseline`, and two rules changed on purpose in a scratch checkout, replayed against it | 123 manifests, none running: 82 succeeded and 41 failed. 122 cases, 19.8 MB, the largest 1.5 MB; job 119 left unplanned: its manifest records a raw folder, `Field of Dreams `, that ARM failed to make, and SMB answers that name with `EIO`, not as absent. 35 automatic and 87 review. Ten automatic plans file a film: jobs 25, 29, 43, 47, 55, 56, 62, 68, 79, and 121. The other 25 are failed jobs: 15 delete their empty completed folder, and 10 have nothing to do. Job 78, automatic in E58, is review: its 00010.mpls transcode's video is 5.5 s against 330.3 s predicted (E59's pairing). The corpus replays 122 `same`, against its recorded plans and against `v0.10.0`. `FEATURE_LENGTH` at 5 minutes changed the 13 cases holding an extra shorter than 40 minutes, and only those, 4 from automatic to review. `RUNTIME_TOLERANCE` at 10% reached the 44 cases with a runtime check, and only those: it changed 42 and failed 2, jobs 18 and 113, as `unanswerable`: each now lays out a film folder whose state no case recorded, since a plan stopped at classify records none. The run took 35 minutes |
+| E62 | 12-14 | the deployed service's case folder (0.10.1, `/data/cases`, written by one `plan` pass in dry run over every manifest), checksummed in the pod and after the copy and counted against the manifests; `reelbarrow replay` of it on `main`; each plan compared with the fixtures table, row by row | 123 manifests, none running, and 123 cases: 82 succeeded and 41 failed. All replay `same`. 35 automatic and 88 review: ten film plans (jobs 25, 29, 43, 47, 55, 56, 62, 68, 79, and 121), 15 failed jobs' empty folders deleted, and 10 failed jobs with nothing to do. Every row of the table that was planned matches, with no misfile. Three rows had fallen behind: job 34, filed, now plans review on its files having left `import/`; Around the World's disc 2 was ripped as job 48 (69.1 min beside disc 1's 112.7, 181.8 against TMDB's 182); and later jobs (60, 78, 113, 114, 117–123) had no row. 12 manifests record a DVD image, which join doesn't plan yet; each fails on something else as well. Review's commonest checks: `kind` 42, `pairing` 23, `raw copy` 22, `runtime` 19 |
 | E60 | 12-13 | the content hash ARM's patch recorded at insert, in the raw copy's record and the manifest, for jobs 110–113 (Blu-ray) and 120 (DVD image), against `analysis.content_hash` from `main` over their raw copies in the reelbarrow pod; job 120's hash at TheDiscDB | all five equal, job 112's partial backup included; every manifest since the exporter's 0.8.0 carries it. Job 120, *Field of Dreams*, `8A2FD246…`, is unknown to TheDiscDB, whose one DVD of the film is its 2012 release. Job 119, the same disc failed earlier, has a raw folder named with a trailing space, `Field of Dreams `, whose image reads over the share as an I/O error |
 
 ---
