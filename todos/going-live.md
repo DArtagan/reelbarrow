@@ -81,12 +81,23 @@ here builds toward it beyond keeping `case.schema.json` the contract.
     snapshots. It is read only where the case folder holds no carried-out
     case **and** the manifest's recorded paths are gone from `import/`,
     which is how a filed unit looks. A unit not yet filed still has its
-    files, so the library isn't searched for it every run. Then the
-    gatherer reads the cases in the film library's folders and keeps
-    those whose `source` and `id` are the manifest's. It reads every
-    folder, not only the film's by the manifest's identity, since a
-    manifest whose identity was corrected after filing names another
-    film and still has to be found.
+    files, so the library isn't read for it every run. Only the film's
+    folder is read, never the whole library (Will, 2026-12-14). Which
+    folder that is comes from the plan that filed it:
+    - **Where the case folder holds that plan's case without its
+      outcome** (the rewrite failed), its operations name the folder
+      (`executor.case_folder`).
+    - **Otherwise**, from the manifest's identity: the library's
+      existing question, which of its folders hold this film by name or
+      TMDB id (`Library.film_folders`). The replan can't name the folder
+      itself, since with its files gone it stops before lay out.
+
+    Then the gatherer keeps the cases in that folder whose `source` and
+    `id` are the manifest's. A manifest whose identity was corrected in
+    ARM after filing names another film's folder and finds nothing, so
+    it plans review on its missing files. That is the outcome *The
+    manifest* asks for, since a corrected identity is evidence the
+    filing was wrong.
   - **The planner is given the carried-out cases naming its manifest**,
     as evidence: each one's path, where it was found (the case folder or
     the library), its `result`, and its manifest hash. The basis records it as
