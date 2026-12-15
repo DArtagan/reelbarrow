@@ -7,7 +7,8 @@
 > turned off so that each automatic plan is filed. Read
 > `todos/going-live.md`, then *The service*, *The manifest*, and
 > *Confidence* in `docs/design.md`, and `docs/usage.md`. It builds on
-> [planner-needs](planner-needs.md)' loop, which must have merged first.
+> the planner's needs loop (`reelbarrow.gather`, in
+> `docs/architecture.md`).
 > Check every automatic plan with Will before the switch. The
 > deployment's half is in the deployment repository, which has its own
 > rules for changing it.
@@ -20,7 +21,11 @@ On branch `going-live`, not yet merged:
 - `serve`, `reelbarrow.web`, `REELBARROW_DATA_DIR`, and the `fastapi`
   and `uvicorn` dependencies, removed.
 
-The rest waits on planner-needs, whose loop the nothing-left check uses.
+The rest builds on planner-needs, now retired, whose loop the
+nothing-left check uses. It adds two kinds of need, `CarriedOut` and
+`FiledCase`, to `reelbarrow.needs`, answered by a case-folder answerer in
+`reelbarrow.answerers` and, in replay, by the case's own recording. Rebase
+the branch on `main` once planner-needs has merged.
 The deployment's half has not been started.
 
 ## Decided 2026-12-15
@@ -33,7 +38,7 @@ decision in place. In brief:
 | how nothing-left plans read and are listed | as the examples under *Nothing left*: *"Those look right."* |
 | how the planner learns of carried-out cases | as evidence, recorded in `replies.cases`: *"Sounds reasonable."* |
 | a manifest that changes after filing | decided by replay, through needs, not by its hash (*A changed manifest*) |
-| needs | built in full first, as [planner-needs](planner-needs.md) |
+| needs | built in full first, as planner-needs (retired) |
 | reelbarrow's alert | the deployment's existing `CronJobNotSucceeding`, at its daily budget of 26 hours: *"26 hours is fine."* |
 | the exporter's liveness | a CronJob that checks `exporter.json`: *"That exporter liveness check sounds fine."* |
 | when it runs | 03:00 America/Denver: *"Sounds fine."* |
@@ -215,9 +220,10 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   2. The planner plans the filed case's evidence twice on today's code:
      with the manifest the case recorded, and with today's in its place.
      The case's analysis, replies, and library answers are used for
-     both. Nothing is asked of a provider or the share. This needs the
-     planner to plan from evidence alone, which is
-     [planner-needs](planner-needs.md).
+     both. Nothing is asked of a provider or the share. The planner plans
+     from evidence alone, so this is the filed case's evidence with
+     today's manifest in place, planned by the gatherer's loop over the
+     case's own recording.
   3. The two plans equal, apart from the basis's manifest hash: nothing
      left, **filed**. They differ, or the second can't be made because it
      asks something the case never recorded: **review**, naming the

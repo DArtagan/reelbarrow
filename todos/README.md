@@ -19,11 +19,6 @@ schedule rather than build a service:
 > can go pretty far with just that, and pinning down each new hard case
 > that comes in - expanding reelbarrow to handle it.
 
-planner-needs was put first on 2026-12-15, when going-live's check of a
-filed unit's changed manifest needed the planner to plan from evidence
-alone (Will: *"Yes, let's do the full move now as its own PR, with
-going-live building on it."*).
-
 Live and fast first, for *"high throughput of new cases get filed into the
 library"*; then the library weighed against new copies; then TV; then the
 library and the backlog as inputs. A plan that isn't automatic waits
@@ -34,8 +29,7 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 8 | [planner-needs](planner-needs.md) | The planner asks nothing: TMDB, TheDiscDB, and the library become needs, answered in a loop that stops on its own | — |
-| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; a manifest with nothing left planned so, decided by replay where its manifest changed; every automatic plan checked, then dry run off | planner-needs |
+| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; a manifest with nothing left planned so, decided by replay where its manifest changed; every automatic plan checked, then dry run off | — |
 | 10 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing; the CronJob then runs hourly | going-live |
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
 | 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
