@@ -58,16 +58,43 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   `docs/architecture.md` lose the web UI.
 - **A filed unit is known as filed.** Every run plans every manifest, so
   once a film is filed its manifest is planned again every run. Today that
-  plan is review, its files having left `import/` (job 34's, E62), which
-  would bury the hard cases among the finished. The design already says
-  how to tell (*The manifest*): its files are gone from `import/`, and its
-  film's folder holds a case whose `source` and `id` are the manifest's.
-  Such a unit plans as **filed**, with no operations, and is listed
-  apart. Agree with Will whether that is a fourth gate or a check with its
-  own outcome. A filed unit whose manifest changed after its case was
-  written goes to review, as *The manifest* says. A failed job's plan that
-  only deleted its folders has its case in the case folder alone, so that
-  is where it is found.
+  plan is review: job 34's fails four checks (`recorded paths`, `completed
+  folder`, `runtime`, and `raw copy`), its files having left `import/`
+  (E62). Left so, every film filed would join the review plans, and the
+  hard cases would be lost among the finished. How it is told, proposed:
+  - **The evidence is the library's cases.** Filing writes
+    `reelbarrow-<hash>.json` into the film's folder, and a case records
+    its unit's `source` and `id`, its manifest's hash
+    (`plan.basis.manifest_sha256`), and its `result`. The gatherer reads
+    every case in the film library's folders once a run, about a hundred
+    folders' listings, and indexes them by `source` and `id`. Every case,
+    not only the film's folder by the manifest's identity: a manifest
+    whose identity was corrected after filing names another film, and
+    still has to be found.
+  - **The planner is given the cases naming its manifest**, as evidence:
+    each one's path, `result`, and manifest hash. The basis records it as
+    the library's answer, as it does `film_folders`, so replay answers it
+    and the executor asks it again.
+  - **Join decides it first.** A case whose `result` is `filed`, of the
+    same manifest hash, makes the plan a filed one: a passing `filed`
+    check, gate automatic, and no operations, which `file` and `plan`
+    print as `filed`, not with the automatic plans that do something.
+    A fourth gate, `filed`, is the alternative: plainer to read, but a
+    new value for `Gate`, the case's schema, and replay's classes. Settle
+    which with Will. A case of another manifest hash goes to review, since a
+    manifest that changed after filing is evidence the filing was wrong
+    (*The manifest*). A case whose `result` is `incomplete` goes to
+    review, naming it.
+  - **A failed job's deletions need none of this.** Its folders are gone,
+    so its next plan finds nothing left and is already automatic with no
+    operations, as the corpus' ten such plans are.
+  - **Job 34 has no case.** It was filed on 0.7.1, which wrote a filing
+    record, in its film's
+    `raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/` folder as
+    `filing-arm-34-178993082181.json`, before the case
+    replaced it. It is the only one. Either the index also reads a
+    `filing-<source>-<id>.json` by its name, or job 34 is left planning
+    review. Agree with Will.
 - **The exporter's liveness checked by the run.** Without it, a dead
   exporter looks like no new discs, and no alert can fire. `reelbarrow
   file` reads `exporter.json` from the manifest folder, as *Reading the
@@ -82,12 +109,14 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   one run fails that run, and that the next run plans the manifest again.
   That is the error policy for now: *A service that doesn't answer is not
   an answer*, in the design, with the next run as the retry.
-- **One run at a time.** The CronJob forbids overlap, but a run started by
-  hand beside it isn't stopped by that. Decide with Will whether `file`
-  takes a lock in the case folder, or whether the basis check before every
-  filing is enough. Two runs filing one plan is the risk. The second finds
-  its basis changed and does nothing, which is measured in
-  `tests/test_executor.py` and not on the share.
+- **One run at a time, without a lock** (Will, 2026-12-14: *"No
+  locking"*). The CronJob forbids overlap. A run started by hand beside it
+  isn't stopped by that, and two `file` runs could both pass one plan's
+  basis check within the seconds its sidecars take to render, then both
+  edit the same transcode. So while filing is live, a run by hand is
+  `plan`, which changes nothing in the library, or the CronJob is
+  suspended first. `docs/usage.md` says so where it says how to run a
+  branch's code.
 - **Running a branch's code in the cluster.** *Running a branch's code in
   the pod*, in `docs/usage.md`, does `kubectl exec deploy/reelbarrow`, and
   there is no Deployment left to exec into. Write its replacement: a

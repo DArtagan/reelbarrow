@@ -16,15 +16,3 @@ request(s). It is the registry that stops a retired slug from being reused.
 | extras | 2026-12-13 | #40, #41 |
 | replay | 2026-12-14 | #54, #56, #58, #59, #60 |
 | manifest-loop | 2026-12-14 | #45, #46, #47, #48, #49, #52, #62 |
-
-Specs withdrawn unfinished, when reelbarrow became a command on a schedule
-rather than a service with a review page (*The service*, in the design).
-Their slugs are retired too.
-
-| slug | withdrawn | replaced by |
-|---|---|---|
-| plan-inbox | 2026-12-14 | going-live, plan-cache |
-| automatic-filing | 2026-12-14 | going-live |
-| metrics | 2026-12-14 | going-live |
-| review-ui | 2026-12-14 | *Future work*, in the design |
-| case-photo | 2026-12-14 | *Future work*, in the design |
