@@ -34,7 +34,7 @@ Specs are referred to by name, not number, so finishing one renumbers nothing.
 | 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
 
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
-| — | [prose-clarity](prose-clarity.md) | The repository's prose brought to *How it is phrased*: one job per comma, a list ending its clause, sentences with verbs. `docs/design.md` first | — |
+| — | [prose-clarity](prose-clarity.md) | `docs/design.md` split into the design, its evidence, and the fixtures table, Will's quotes left in the specs; then the prose brought to *How it is phrased*: one job per comma, a list ending its clause, sentences with verbs | — |
 
 editions, mutation-testing, and prose-clarity need nothing else and can run
 whenever there is a free session.
@@ -53,7 +53,8 @@ remains.
 
 - **State what was verified and when.** Anything not checked says so.
 - **Record why, not just what**, and record decisions Will made verbatim, so they
-  are not relitigated.
+  are not relitigated. When the spec is retired, `docs/` takes the decision
+  and its reason, not the quote (*How it is phrased*, in `AGENTS.md`).
 - **Point at the design rather than restating it.** Two copies drift.
 - **Show an example of each new thing the spec writes**, to the share or for a
   person to read: a file's contents, a folder's layout, a report. Agree it with

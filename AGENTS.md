@@ -120,6 +120,11 @@ Comments and docs describe what is, in present tense, and carry the reason where
 a reader could otherwise reintroduce a bug. Dates and history belong in specs and
 commit messages. A fact lives in one place.
 
+**Will's words stay in specs.** A spec quotes Will's decisions, since a
+project spans sessions and the quote stops a settled question being
+reopened. `docs/` states what was decided, plainly, and needs no quote of
+him: once a spec is retired, its decisions are rules, not conversations.
+
 - **The serial comma.** A list of three or more takes a comma before its
   `and` or `or`: "a rename, a write, and a delete".
 - **One job per comma.** A sentence uses its commas for one job: to separate
