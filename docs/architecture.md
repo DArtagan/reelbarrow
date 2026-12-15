@@ -22,9 +22,9 @@ cli (the gatherer)
     sidecars, Writer, plex
 ```
 
-There is no loop of its own. `reelbarrow plan` and `reelbarrow file` are
-the gatherer, run over every manifest, by hand or by the CronJob that
-[going-live](../todos/going-live.md) makes.
+`reelbarrow plan` and `reelbarrow file` are the gatherer. Each run goes
+over every manifest once, started by hand until
+[going-live](../todos/going-live.md) runs it as a CronJob.
 
 ## Modules
 
@@ -95,7 +95,7 @@ Where the code still falls short of the design's target:
 | classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip; no title beside the feature is 40 minutes or longer |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup the manifest records. A recorded DVD image plans for review ([dvd-images](../todos/dvd-images.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
-| a check's copies and evidence | a check is its rule, its path, whether it passed, and its sentence (the first reader of the rest adds it) |
+| a check's copies and evidence | a check is its rule, its path, whether it passed, and its sentence |
 
 ## Tests that hold the architecture
 
