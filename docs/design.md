@@ -824,7 +824,7 @@ I-picture times libbluray finds a mark by, so it needs no video read (E36).
 ## Architecture
 
 ```
-  ┌────────── reelbarrow file, an hourly CronJob ────────────┐
+  ┌────────── reelbarrow file, a daily CronJob ──────────────┐
   │ intake → analyse → identify → plan → gate → file         │
   │ a case per plan, in /data/cases                          │
   └──┬──────────────▲───────────────────────┬────────────────┘

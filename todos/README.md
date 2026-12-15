@@ -29,8 +29,8 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 1 | [going-live](going-live.md) | `reelbarrow file` as an hourly CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
-| 2 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing | going-live |
+| 1 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
+| 2 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing; the CronJob then runs hourly | going-live |
 | 3 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
 | 4 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
 | 5 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |

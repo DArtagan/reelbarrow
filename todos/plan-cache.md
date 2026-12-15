@@ -4,8 +4,8 @@
 
 > Make a run of `reelbarrow plan` or `file` reuse the measurements that
 > earlier cases in `REELBARROW_CASE_DIR` hold for files that haven't
-> changed, so that an hourly run over every manifest reads no media
-> unless something is new. A plan that would be filed is measured afresh
+> changed, so that a run over every manifest reads no media unless
+> something is new, and the CronJob can run hourly. A plan that would be filed is measured afresh
 > first. Read `todos/plan-cache.md`, then *The service* (step 2, and *The
 > case folder* under step 7) in `docs/design.md`, and `docs/replay.md`.
 > Agree the report's example with Will before building it.
@@ -26,6 +26,10 @@ Once [going-live](going-live.md) has made reelbarrow a CronJob, each run
 plans every manifest, and each plan measures the share again. A pass over
 123 manifests took 35 minutes on 2026-12-14 (E61), and most of it went on
 video MD5s and subtitle counts, which read every byte of each transcode.
+So going-live runs it daily (Will, 2026-12-14: *"the later spec can
+increase the cadence to hourly"*), and this spec, once a run reads no
+media, moves the CronJob to hourly and its alert from two days to a few
+hours. That is a change in the deployment repository.
 
 ## What is reused, and what isn't
 
@@ -65,12 +69,21 @@ can't leave its job.
 
 **Not when the measuring has changed.** A measurement written by code
 that measured differently is not one to reuse. That covers a field added
-to the analysis, and a fix to how a length is read. Proposed: a
-`MEASURE_VERSION` in `reelbarrow.analyse`, raised by any change to what
-`analyse.measure` records, and recorded in the analysis. A case of another
-version is measured afresh whole. Its alternative is the reelbarrow version
-that wrote the case, which re-measures everything at every release. Agree
-which with Will.
+to the analysis, and a fix to how a length is read. So the analysis
+records a `measure_version`, an integer from `reelbarrow.analyse`, raised
+by any change to what `analyse.measure` records or how. A case of another
+version is measured afresh whole (Will, 2026-12-14, choosing it over the
+reelbarrow version that wrote the case, which would re-measure everything
+at every release). A case written before the field has none, and counts as
+another version.
+
+Raising it by hand is the risk: a change to measuring that forgets to
+raise it reuses stale measurements silently. Guard it with a test that
+hashes `analyse/measure.py`, `analyse/__init__.py`, and `analysis/` against
+a value recorded beside `MEASURE_VERSION`. Any change to them fails the
+test until the version is raised or the change is declared not to affect
+measurements, by updating the recorded hash alone. Either way it is a
+deliberate act in the diff.
 
 **Not before a live filing.** Will's double-check. Where filing is live
 and a plan from cached measurements gates automatic, the gatherer measures
@@ -119,6 +132,8 @@ With `--json`, each manifest's entry gains `"measured": {"videos": [..paths],
   measured no video and no disc, by its own report, and took a few minutes,
   not 35. That is measured from the Job's start and end times, not from
   reelbarrow's report.
+- The CronJob runs hourly, and its alert fires after a few hours without
+  a success.
 - The cases the second run wrote, if any, replay `same` against the first
   run's.
 - A manifest whose transcode was replaced in a test share is measured for

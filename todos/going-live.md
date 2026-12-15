@@ -57,7 +57,7 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   can't be laid out there. The README, `docs/usage.md`, and
   `docs/architecture.md` lose the web UI.
 - **A filed unit is known as filed.** Every run plans every manifest, so
-  once a film is filed its manifest is planned again each hour. Today that
+  once a film is filed its manifest is planned again every run. Today that
   plan is review, its files having left `import/` (job 34's, E62), which
   would bury the hard cases among the finished. The design already says
   how to tell (*The manifest*): its files are gone from `import/`, and its
@@ -97,16 +97,22 @@ here builds toward it beyond keeping `case.schema.json` the contract.
 ### In the deployment repository
 
 - **The Deployment replaced by a CronJob** that runs `reelbarrow file`:
-  hourly, `concurrencyPolicy: Forbid`, `backoffLimit: 0`, and a few
-  finished Jobs kept so their logs can be read. The first runs take most of
-  an hour until plan-cache is built (35 minutes for the 123 manifests on
-  2026-12-14), so hourly with no overlap is enough. The same environment,
-  secrets, and `REELBARROW_CASE_DIR=/data/cases` as the Deployment.
+  daily, `concurrencyPolicy: Forbid`, `backoffLimit: 0`, and a few
+  finished Jobs kept so their logs can be read. Daily, because until
+  plan-cache is built each run reads every byte of every transcode (35
+  minutes for the 123 manifests on 2026-12-14). Will, 2026-12-14: *"given
+  that filing is very io intensive until the `plan-cache` spec lands,
+  let's have it only run daily. And the later spec can increase the
+  cadence to hourly."* Schedule it at night, when nothing is ripping or
+  streaming. The same environment, secrets, and
+  `REELBARROW_CASE_DIR=/data/cases` as the Deployment.
 - **The data volume.** Check how the Deployment's `/data` is provisioned
   (access mode and node), and that a Job's pod can mount it wherever it is
   scheduled.
 - **The alert**: the CronJob's last successful run, from kube-state-metrics'
-  `kube_cronjob_status_last_successful_time`, older than a few hours. It
+  `kube_cronjob_status_last_successful_time`, older than two days, so a
+  single failed night alerts by the next evening. plan-cache shortens it
+  with the cadence. It
   covers a run that fails, a run that never starts, and, through the check
   above, the exporter. Match how the deployment's other scheduled jobs are
   alerted on.
