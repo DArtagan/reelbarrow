@@ -62,17 +62,34 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   folder`, `runtime`, and `raw copy`), its files having left `import/`
   (E62). Left so, every film filed would join the review plans, and the
   hard cases would be lost among the finished. How it is told, proposed:
-  - **The evidence is the library's cases.** Filing writes
-    `reelbarrow-<hash>.json` into the film's folder, and a case records
-    its unit's `source` and `id`, its manifest's hash
-    (`plan.basis.manifest_sha256`), and its `result`. The gatherer reads
-    every case in the film library's folders once a run, about a hundred
-    folders' listings, and indexes them by `source` and `id`. Every case,
-    not only the film's folder by the manifest's identity: a manifest
-    whose identity was corrected after filing names another film, and
-    still has to be found.
-  - **The planner is given the cases naming its manifest**, as evidence:
-    each one's path, `result`, and manifest hash. The basis records it as
+  - **The evidence is a carried-out case's outcome.** Carrying a plan
+    out rewrites its case with its `result`, `filed` or `incomplete`,
+    beside the unit's `source` and `id` and its manifest's hash
+    (`plan.basis.manifest_sha256`). The case is written in two places:
+    into the film's folder in the library, and over the plan's file in
+    the case folder (*The case folder*, in the design).
+  - **The case folder first** (Will, 2026-12-14: *"part of that outcome
+    should be whether something was successfully filed. As a fall-back,
+    we can also check the contents of the case file in the library."*).
+    The gatherer reads `<case dir>/<source>-<id>/`, the manifest's own
+    folder, so finding it costs one listing on `/data` and nothing on the
+    share. A case there with a `result` is the unit carried out.
+  - **The library as the fallback**, for a filed unit whose case the case
+    folder doesn't hold: a case folder unset, or lost, or its rewrite
+    after filing failed (`its case isn't kept`, in the report). The
+    library's copy is the authority, since it is the one in the share's
+    snapshots. It is read only where the case folder holds no carried-out
+    case **and** the manifest's recorded paths are gone from `import/`,
+    which is how a filed unit looks. A unit not yet filed still has its
+    files, so the library isn't searched for it every run. Then the
+    gatherer reads the cases in the film library's folders and keeps
+    those whose `source` and `id` are the manifest's. It reads every
+    folder, not only the film's by the manifest's identity, since a
+    manifest whose identity was corrected after filing names another
+    film and still has to be found.
+  - **The planner is given the carried-out cases naming its manifest**,
+    as evidence: each one's path, where it was found (the case folder or
+    the library), its `result`, and its manifest hash. The basis records it as
     the library's answer, as it does `film_folders`, so replay answers it
     and the executor asks it again.
   - **Join decides it first.** A case whose `result` is `filed`, of the
@@ -92,7 +109,8 @@ here builds toward it beyond keeping `case.schema.json` the contract.
     record, in its film's
     `raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/` folder as
     `filing-arm-34-178993082181.json`, before the case
-    replaced it. It is the only one. Either the index also reads a
+    replaced it. It is the only one, and neither the case folder nor the
+    library's fallback finds it. Either the fallback also reads a
     `filing-<source>-<id>.json` by its name, or job 34 is left planning
     review. Agree with Will.
 - **The exporter's liveness checked by the run.** Without it, a dead
