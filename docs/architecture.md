@@ -12,11 +12,11 @@ exporter ──► manifests/manifest-arm-<id>.json
                  │
 cli (the gatherer)
   intake         where the job's folders are
-  analyse        what they hold, measured            ─► the analysis
-  thediscdb      the disc's labels, by content hash  ─► the reply
-  plan           the planner: pure, but for TMDB and the library
-    join → identify → classify → corroborate → name → lay out → gate
-                                                       ─► the plan
+  analyse        what they hold, measured            ─► the evidence
+  gather         plan, answer its needs, plan again  ─► the plan
+    plan         the planner: pure, its evidence alone
+      join → identify → classify → corroborate → name → lay out → gate
+    answerers    TMDB, TheDiscDB, and the library, answering needs
   case_dir       the case kept, where REELBARROW_CASE_DIR is set
   executor       an automatic plan carried out, by `file` alone
     sidecars, Writer, plex
@@ -30,7 +30,10 @@ over every manifest once, started by hand until
 
 | module | what it is |
 |---|---|
-| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, asks TheDiscDB, calls the planner, keeps cases, and carries plans out |
+| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, keeps cases, and carries plans out |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need, each reading its own answer. Types alone, which the planner imports |
+| `gather` | the loop: `Gatherer` plans, has an `Answerer` meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap; `Answerers` routes each need to the answerer for its kind |
+| `answerers` | one answerer for each source, over its interface: TMDB, TheDiscDB, and the library. The gatherer gives them clients, and replay recordings of a case |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
@@ -39,7 +42,7 @@ over every manifest once, started by hand until
 | `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
-| `interfaces` | a `Protocol` for each outside service: `Tmdb`, `TheDiscDb`, `Library`, and those the sidecars ask |
+| `interfaces` | a `Protocol` for each outside service: `Tmdb`, `TheDiscDb`, `Library`, and those the sidecars ask. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, makes the basis, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
@@ -59,8 +62,9 @@ write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 
 ## The planner, as built
 
-`plan.plan(job, analysis, tmdb, library, movies, thediscdb)` plans one
-manifest. It plans two kinds of unit, and sends everything else to review
+`plan.plan(evidence, movies)` plans one manifest from its evidence alone,
+and returns a plan (`Planned`) or the needs its evidence doesn't answer
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans two kinds of unit, and sends everything else to review
 with the checks that say why:
 
 - **a film** whose copies are its feature and its extras, its raw copy
@@ -72,14 +76,26 @@ with the checks that say why:
 The stages, as their signatures stand:
 
 ```python
-join(job, analysis, reply)                  -> Step[Joined]
-identify(identity, tmdb)                    -> Step[Work | None]
+join(job, analysis, answers)                -> Step[Joined | None]
+identify(identity, answers)                 -> Step[Work | None]
 classify(copies, movie, titles_compared)    -> Step[list[Classified]]
 corroborate(classified, movie, records)     -> Step[list[Classified]]
 name(classified, movie, volume_label)       -> Step[Placed | None]
-lay_out(job, movie, placed, joined, sha256, library, movies) -> Step[Layout]
+lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | None]
 gate(checks)                                -> Gate
 ```
+
+Three stages need answers: join TheDiscDB's reply for a disc with a
+content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
+the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
+library path it writes and the library's folders for the film, all at once
+(`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
+and planning stops there. A film's plan takes four passes, and a failed
+job's leftovers one, since they need nothing.
+
+The case keeps every answer where it always has: TMDB's and TheDiscDB's
+replies in `replies`, by request, and the library's in the plan's basis.
+So a case written before needs replays through them unchanged.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
@@ -89,8 +105,7 @@ Where the code still falls short of the design's target:
 
 | the design | as built |
 |---|---|
-| the planner asks nothing; needs go back to the gatherer | `identify` asks `Tmdb`, and `lay_out` asks `Library`, through their interfaces. `tests/test_planner_imports.py` names these two exceptions, and fails once either is unused |
-| needs, `Measure`, hold | none yet: no stage returns a need, and no plan is held. A service that doesn't answer leaves the unit unplanned (`ServiceError`) |
+| `Measure`, hold | not built: the analysis is measured whole before planning, and no plan is held. A service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
 | classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip; no title beside the feature is 40 minutes or longer |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup the manifest records. A recorded DVD image plans for review ([dvd-images](../todos/dvd-images.md)) |
@@ -103,7 +118,10 @@ Where the code still falls short of the design's target:
   each where it is allowed, and only `analysis/tools.py` and the executor
   start a process. A test that builds a share takes the `guarded` fixture.
 - `test_planner_imports.py`: the planner and its stages import only
-  types, never a client, a measurement, or the executor.
+  types, never a client, a service interface, the gatherer's loop, a
+  measurement, or the executor.
+- `test_gather.py`: the loop answers until a plan needs nothing, and each
+  of its guards stops a planner written to misbehave.
 - `test_replay.py`: every planner fixture in `tests/fixtures/<situation>/`
   replays `same`, and its `plan.txt` byte for byte.
 - `test_any_order.py`: every fixture's manifest laid out on one synthetic

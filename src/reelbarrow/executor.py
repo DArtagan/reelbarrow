@@ -83,6 +83,7 @@ from reelbarrow.model import (
     TargetTags,
     Write,
 )
+from reelbarrow.needs import Evidence
 from reelbarrow.plan import manifest_sha256
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
@@ -620,27 +621,22 @@ class Case(Model):
         ).encode()
 
 
-def planned_case(
-    plan: Plan,
-    manifest: Manifest,
-    analysis: Analysis,
-    tmdb: dict[str, dict],
-    thediscdb: dict[str, dict],
-    planned: datetime,
-) -> Case:
+def planned_case(plan: Plan, evidence: Evidence, planned: datetime) -> Case:
     """A plan made, as its case: computed by the gatherer once the plan is
-    made, its hash included. `tmdb` and `thediscdb` are the replies the
-    planner was given, as recorded when the plan was made: a copy, so what
-    the sidecars ask the same client later isn't among them."""
+    made, its hash included. `evidence` is what it was made from: the
+    services' replies among its answers are the case's `replies`, and the
+    library's are in the plan's basis already."""
+    answers = evidence.answers
     return Case(
         source=plan.source,
         id=plan.id,
         version=version("reelbarrow"),
         planned=planned,
-        manifest=manifest,
-        analysis=analysis,
+        manifest=evidence.manifest,
+        analysis=evidence.analysis,
         replies=Replies(
-            tmdb=dict(sorted(tmdb.items())), thediscdb=dict(sorted(thediscdb.items()))
+            tmdb=dict(sorted(answers.replies("tmdb").items())),
+            thediscdb=dict(sorted(answers.replies("thediscdb").items())),
         ),
         plan=plan,
     )

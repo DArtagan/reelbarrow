@@ -45,6 +45,7 @@ from reelbarrow.model import (
     Rule,
     Step,
 )
+from reelbarrow.needs import Answers, DiscLabels
 from reelbarrow.stages import Checks
 from reelbarrow.thediscdb import Label, ReleaseRecord, Reply
 
@@ -175,10 +176,9 @@ class Joined:
     identity: DiscIdentity | Unidentified
     # Every path read, for the plan's basis.
     paths: list[PathState]
-    # TheDiscDB's release records of the disc, and its reply: None where it
-    # wasn't asked, the disc having no content hash.
+    # TheDiscDB's release records of the disc: none where it doesn't know
+    # the disc, or the disc has no content hash to ask by.
     records: list[ReleaseRecord] = field(default_factory=list)
-    thediscdb: Reply | None = None
 
 
 @dataclass(frozen=True)
@@ -189,9 +189,9 @@ class Leftovers:
     paths: list[PathState]
 
 
-def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]:
-    """`reply` is TheDiscDB's for the disc's content hash, as the gatherer
-    asked it before planning; None: not asked."""
+def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | None]:
+    """Needs TheDiscDB's reply for the disc's content hash, where it has
+    one; None until it is answered."""
     if (analysis.source, analysis.id) != (job.source, job.id):
         raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     check = Checks()
@@ -228,10 +228,11 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
     records: list[ReleaseRecord] = []
     content_hash = identity.content_hash if isinstance(identity, DiscIdentity) else None
     if content_hash:
-        records = check.take(_thediscdb(content_hash, reply))
+        labels = DiscLabels(content_hash)
+        if labels not in answers:
+            return Step(None, check.checks, frozenset({labels}))
+        records = check.take(_thediscdb(content_hash, answers[labels]))
         copies = _labelled(copies, thediscdb.agreed(records))
-    else:
-        reply = None
 
     paths: list[PathState] = []
     if completed is not None:
@@ -248,7 +249,6 @@ def join(job: Manifest, analysis: Analysis, reply: Reply | None) -> Step[Joined]
             identity=identity,
             paths=paths,
             records=records,
-            thediscdb=reply,
         ),
         check.checks,
     )
@@ -607,13 +607,9 @@ def _pair_playlists(
     return Step((out, paired_all), check.checks)
 
 
-def _thediscdb(content_hash: str, reply: Reply | None) -> Step[list[ReleaseRecord]]:
-    """TheDiscDB's release records of the disc, from the reply the gatherer
-    was given. Not asked is a question unanswered, never "unknown"."""
+def _thediscdb(content_hash: str, reply: Reply) -> Step[list[ReleaseRecord]]:
+    """TheDiscDB's release records of the disc, from its reply."""
     check = Checks()
-    if reply is None or reply.content_hash != content_hash:
-        check(Rule.THEDISCDB, False, f"TheDiscDB wasn't asked about {content_hash}")
-        return Step([], check.checks)
     try:
         records = reply.records()
     except (ValueError, KeyError, TypeError) as error:
@@ -790,15 +786,6 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
         + (f" ({'; '.join(unhashed)})" if unhashed else "")
         + (", and no CRC64" if disc.type == "dvd" else "")
     )
-
-
-def content_hash(job: Manifest, analysis: Analysis) -> str | None:
-    """The content hash the disc is identified by, if any: what the gatherer
-    asks TheDiscDB about before planning."""
-    identity = disc_identity(job, analysis)
-    if isinstance(identity, DiscIdentity):
-        return identity.content_hash
-    return None
 
 
 def _entries(folder: Folder) -> list[PathState]:

@@ -14,7 +14,7 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow import cli, replay
+from reelbarrow import cli, gather, replay
 from reelbarrow.executor import Case, case_name
 from reelbarrow.model import Basis, FilmFolders, LibraryAnswers, PathState
 from reelbarrow.plan import render
@@ -256,7 +256,7 @@ def test_an_unreadable_file_and_a_planner_error_are_failures(tmp_path, monkeypat
 
     document = replay.replay([broken], CODE)
     assert document["cases"][0]["error"]["kind"] == "unreadable"
-    monkeypatch.setattr(replay.planner, "plan", raises)
+    monkeypatch.setattr(gather, "plan", raises)
     document = replay.replay([fixture(EMPTY)], CODE)
     error = document["cases"][0]["error"]
     assert error["kind"] == "planner_error"

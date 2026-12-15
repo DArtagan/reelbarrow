@@ -892,7 +892,13 @@ sequenceDiagram
 ```
 
 Evidence only grows and an answered need is never asked again, so the loop
-ends; a cap on its passes turns a bug into a failure that says so. A need
+ends. A planner that breaks that is a bug, which the loop stops and names
+rather than spinning (`reelbarrow.gather`): every pass's outcome, its plan
+or its set of needs, is kept, so a pass repeating any earlier one stops it,
+a cycle of any length included; a need answered and asked again stops it a
+pass sooner; and a cap on its passes, well above any plan's depth, stops a
+planner that asks something new forever. The manifest is left unplanned,
+and the run fails. A need
 nobody can meet yet, disc 2 of a film split across discs, is exactly a
 **hold**. An answer from a model is cached by its inputs (the transcript's
 hash, the prompt's version, the model), so a replan reuses it rather than
@@ -1015,17 +1021,14 @@ flowchart TB
   sources', never a service interface or a client: they ask nothing, needs
   carrying their questions out. So nothing the planner runs can reach the network or `Writer`. A
   test, `test_planner_imports.py`, reads the imports and holds that, as
-  `test_write_guard.py` holds the one writer. Its one exception, named
-  there, is the `Tmdb` and `Library` interfaces, taken by identify, which
-  asks TMDB, and lay out, which stats the library's paths and asks it
-  which of its folders hold the film, and passed
-  through `plan.py`, until those questions become needs; the test fails
-  when one is no longer used, so the exception only shrinks.
+  `test_write_guard.py` holds the one writer. It names no exception.
 - **Each outside service has an interface** (a small `Protocol`) **and two
   implementations**: a client that calls it, and a recording that replays
   its replies. `Tmdb`, `TheDiscDb`, `Library`, and fanart.tv have them
   already, and the analysis tools become one too (`Measure`). Only the
-  gatherer uses them.
+  gatherer and the executor use them: the gatherer through an answerer
+  for each, which replay gives a recording of a case in place of the
+  client, so a case plans again through the code it was planned by.
 
 Why this shape, from what this codebase has met rather than from a
 textbook:
@@ -1099,16 +1102,16 @@ TMDB down and TheDiscDB down both hold a plan, since filing without the
 answer would file extras under names a later answer would have bettered,
 and a filed name changes only by a plan of its own.
 
-**TheDiscDB is asked before planning.** The gatherer asks it about the
-content hash the disc is identified by (`stages.join.content_hash`), so the
-planner reads its reply and asks nothing. The reply (`thediscdb.Reply`) is
-kept, trimmed and by content hash, in the case's `replies`, beside TMDB's,
-and nowhere else: the executor never asks it again, so it isn't in the
-basis (*What a case holds*, step 7 of *The service*). So a filed plan replays with the labels it was named
-by. A disc with a content hash and no reply given goes to review
-(`thediscdb`): not asked is not an answer. `reelbarrow plan` reports
-TheDiscDB failing, as it does TMDB, and plans nothing for that unit. The
-next run asks again.
+**TheDiscDB is asked as a need.** Join needs its reply for the content
+hash the disc is identified by, and plans nothing until it has one: not
+asked is not an answer. A disc with no content hash, and a failed job with
+nothing to file, ask it nothing. The reply (`thediscdb.Reply`) is kept,
+trimmed and by content hash, in the case's `replies`, beside TMDB's, and
+nowhere else: the executor never asks it again, so it isn't in the basis
+(*What a case holds*, step 7 of *The service*). So a filed plan replays
+with the labels it was named by. `reelbarrow plan` reports TheDiscDB
+failing, as it does TMDB, and plans nothing for that unit. The next run
+asks again.
 
 **A unit's states**, as each run of `reelbarrow file` finds it:
 
@@ -1184,7 +1187,7 @@ the specs bring them:
 | the model module, the stages with `Step`, these words | built ([architecture.md](architecture.md)) |
 | a check's copies and evidence | the first reader of them; until then a check is its rule, whether it passed, and its sentence |
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
-| needs | [planner-needs](../todos/planner-needs.md): TMDB, TheDiscDB, and the library as needs, in a loop that stops on its own |
+| needs | built: TMDB, TheDiscDB, and the library are needs, answered in a loop that stops on its own ([architecture.md](architecture.md)) |
 | `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
 | nothing left | [going-live](../todos/going-live.md): a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't |

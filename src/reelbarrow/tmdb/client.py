@@ -26,6 +26,9 @@ from reelbarrow.tmdb import (
     Images,
     Movie,
     TmdbError,
+    find_request,
+    movie_ids,
+    movie_request,
 )
 
 API = "https://api.themoviedb.org/3"
@@ -93,22 +96,22 @@ class Replies:
         raise NotImplementedError
 
     def movie_ids_for_imdb(self, imdb_id: str) -> list[int]:
-        request = f"find/{imdb_id}"
+        request = find_request(imdb_id)
         reply = _trim_find(self.get(request))
         self.recorded[request] = reply
-        return [int(result["id"]) for result in reply["movie_results"]]
+        return movie_ids(reply)
 
     def movie(self, tmdb_id: int) -> Movie:
         return Movie.model_validate(self.details(tmdb_id).model_dump())
 
     def details(self, tmdb_id: int) -> Details:
-        return self._parsed(f"movie/{tmdb_id}", _trim_movie, Details)
+        return self._parsed(movie_request(tmdb_id), _trim_movie, Details)
 
     def credits(self, tmdb_id: int) -> Credits:
-        return self._parsed(f"movie/{tmdb_id}/credits", _trim_credits, Credits)
+        return self._parsed(f"{movie_request(tmdb_id)}/credits", _trim_credits, Credits)
 
     def images(self, tmdb_id: int) -> Images:
-        return self._parsed(f"movie/{tmdb_id}/images", _trim_images, Images)
+        return self._parsed(f"{movie_request(tmdb_id)}/images", _trim_images, Images)
 
     def _parsed[T: BaseModel](self, request: str, trim, model: type[T]) -> T:
         try:

@@ -6,6 +6,7 @@ without a cycle, and the planner can import it without reaching a client
 (*The planner's structure*, in the design).
 """
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -151,14 +152,31 @@ class ExtractedTitle:
 type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
+class Need[T](ABC):
+    """Evidence the planner is missing, as a value: what a stage asks for
+    rather than asking (*Needs*, in the design). The gatherer answers it,
+    and the planner reads the answer through `read`.
+
+    A need is frozen, hashable, and equal to another of its type with the
+    same fields, so a set of needs is a fact the gatherer can compare from
+    one pass to the next. The kinds of need are in `reelbarrow.needs`."""
+
+    @abstractmethod
+    def read(self, answer: object) -> T:
+        """The answer as the planner reads it, from the form an answerer
+        gives it and a case records it in."""
+
+
 @dataclass(frozen=True)
 class Step[T]:
-    """What one of the planner's stages returns: its value, and the checks
-    it made on the way (*The planner's structure*, in the design). Needs
-    join them with the first stage that has one."""
+    """What one of the planner's stages returns: its value, the checks it
+    made on the way, and the needs it has no answer to (*The planner's
+    structure*, in the design). A stage with needs has no value the next
+    stage can use, so the planner stops at it and returns its needs."""
 
     value: T
     checks: list[Check] = field(default_factory=list)
+    needs: frozenset[Need] = frozenset()
 
 
 class Sidecar(StrEnum):

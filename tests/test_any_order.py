@@ -29,7 +29,6 @@ from reelbarrow.executor import Executor, Result, Writer
 from reelbarrow.intake import FoundBy
 from reelbarrow.library import ShareLibrary
 from reelbarrow.model import Gate
-from reelbarrow.plan import plan
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.tmdb.client import Recorded
 
@@ -119,22 +118,17 @@ def run(root: Path, loaded: dict[str, cases.Case], order: list[str]) -> list[str
     for name in order:
         case = loaded[name]
         analysis = seen(root, case.analysis)
-        made = plan(
-            case.manifest,
-            analysis,
-            case.tmdb,
-            library,
-            thediscdb=case.thediscdb,
-        )
-        if made.gate is not Gate.AUTOMATIC or not made.operations:
-            continue
-        given = cases.Case(
+        gathered = cases.Case(
             case.manifest,
             analysis,
             case.tmdb_replies,
             case.fanart_replies,
             case.thediscdb_replies,
-        ).planned(made)
+        ).gathered(library)
+        made = gathered.planned.plan
+        if made.gate is not Gate.AUTOMATIC or not made.operations:
+            continue
+        given = case.planned(gathered)
         report = executor.carry_out(
             given,
             Sources(

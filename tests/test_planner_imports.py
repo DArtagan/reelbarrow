@@ -34,26 +34,20 @@ REFUSED = {
     # What writes, and what runs it.
     "reelbarrow.executor": "the executor",
     "reelbarrow.cli": "the command line",
+    # The loop that answers needs, and the answerers it is given.
+    "reelbarrow.gather": "the gatherer's loop",
+    "reelbarrow.answerers": "the answerers",
+    "reelbarrow.replay": "replay",
     "reelbarrow.web": "the web UI",
     "reelbarrow.exporter": "the exporter",
     "httpx": "an HTTP client",
 }
 
-# Imports the planner makes today that the design moves to the gatherer,
-# each by the name it imports: (importer, module) to names. Each goes when
-# the gatherer asks the question before planning; the test below fails on
-# one no longer used, so the list only shrinks.
-ALLOWED = {
-    # TMDB is asked while identifying, and the library while laying out (its
-    # targets' states, and which folders hold the film), until those
-    # questions are needs the gatherer meets. One entry
-    # for each module that imports an interface, since each import is
-    # checked where it is made: the two stages that ask, and `plan`, which
-    # only names both in its signature to pass them on.
-    ("reelbarrow.plan", "reelbarrow.interfaces"): frozenset({"Tmdb", "Library"}),
-    ("reelbarrow.stages.identify", "reelbarrow.interfaces"): frozenset({"Tmdb"}),
-    ("reelbarrow.stages.lay_out", "reelbarrow.interfaces"): frozenset({"Library"}),
-}
+# Imports the planner may make of what is refused: (importer, module) to
+# names. None: the planner asks nothing, needs carrying its questions out
+# (*Needs*, in the design). Kept, empty, so an exception has one place to be
+# named and the test below fails once it is unused.
+ALLOWED: dict[tuple[str, str], frozenset[str]] = {}
 
 
 def _path(module: str) -> Path | None:

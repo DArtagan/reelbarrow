@@ -14,20 +14,19 @@ The stages are in `reelbarrow.stages` (*The planner's structure*): join,
 identify, classify, corroborate, name, lay out, and gate. This runs them in
 order, gives each what it reads, and gathers their checks into the plan.
 
-The planner reads the manifest, its analysis (`reelbarrow.analyse`),
-TheDiscDB's reply for the disc, and the library. It measures nothing
-itself, so a fixture plans exactly as the share does.
+The planner reads its evidence (`reelbarrow.needs.Evidence`) and nothing
+else: the manifest, its analysis (`reelbarrow.analyse`), and the needs
+answered. A stage missing an answer returns a need, and the planner
+returns the needs (`Needed`) for the gatherer to answer. It measures and
+asks nothing itself, so a case's evidence plans exactly as the share and
+the services did.
 """
 
 import hashlib
 import json
 from collections.abc import Sequence
+from dataclasses import dataclass
 
-from reelbarrow.analyse import Analysis
-
-# Asked while planning, until the gatherer asks them before it: the
-# interfaces the planner imports, which `tests/test_planner_imports.py` names.
-from reelbarrow.interfaces import Library, Tmdb
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import (
     Basis,
@@ -37,6 +36,7 @@ from reelbarrow.model import (
     Edit,
     LibraryAnswers,
     MakeFolder,
+    Need,
     Operation,
     PathState,
     Plan,
@@ -44,6 +44,7 @@ from reelbarrow.model import (
     Rule,
     Write,
 )
+from reelbarrow.needs import Evidence
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -51,7 +52,6 @@ from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import Joined, join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 from reelbarrow.stages.name import name
-from reelbarrow.thediscdb import Reply
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -63,48 +63,73 @@ def manifest_sha256(job: Manifest) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-def plan(
-    job: Manifest,
-    analysis: Analysis,
-    tmdb: Tmdb,
-    library: Library,
-    movies: str = "movies",
-    thediscdb: Reply | None = None,
-) -> Plan:
-    """Plan one manifest's unit of work.
+@dataclass(frozen=True)
+class Planned:
+    """Planning's end: a plan, needing nothing more."""
 
-    The stages run in order on the manifest, its analysis, and TheDiscDB's
-    reply for its disc. The plan gathers their checks, their operations, and
-    what it was made from. It is gated automatic only where every check
-    passed.
+    plan: Plan
+
+
+@dataclass(frozen=True)
+class Needed:
+    """Planning stopped at a stage with needs the evidence doesn't answer.
+    The gatherer answers them and plans again."""
+
+    needs: frozenset[Need]
+
+    def __post_init__(self) -> None:
+        if not self.needs:
+            raise ValueError("needed, and nothing named")
+
+
+type Outcome = Planned | Needed
+
+
+def plan(evidence: Evidence, movies: str = "movies") -> Outcome:
+    """Plan one manifest's unit of work from its evidence alone.
+
+    The stages run in order on the manifest, its analysis, and the needs
+    answered. The plan gathers their checks, their operations, and what it
+    was made from. It is gated automatic only where every check passed.
 
     Planning stops at the first stage that has nothing to hand on, so a plan
-    holds operations only where every stage made its part. `thediscdb` is
-    None where the gatherer didn't ask; a disc with a content hash goes to
-    review for that."""
+    holds operations only where every stage made its part. It stops too at
+    the first stage with needs the evidence doesn't answer, and returns
+    them: nothing of a plan is made from a question unanswered. `movies` is
+    the film library's folder, as `Settings.movies` names it."""
+    job, analysis, answers = evidence.manifest, evidence.analysis, evidence.answers
     sha256 = manifest_sha256(job)
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
     empty = nothing_to_file(job, analysis)
     if empty is not None:
         layout = lay_out_leftovers(empty.value)
-        return assemble(
-            job,
-            empty.checks,
-            operations=layout.operations,
-            basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
+        return Planned(
+            assemble(
+                job,
+                empty.checks,
+                operations=layout.operations,
+                basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
+            )
         )
 
-    joined = join(job, analysis, thediscdb)
+    joined = join(job, analysis, answers)
+    if joined.needs:
+        return Needed(joined.needs)
     found = joined.value
+    assert found is not None
     checks = list(joined.checks)
 
-    def stopped() -> Plan:
+    def stopped() -> Planned:
         """The plan where a stage has nothing to hand on: its checks, no
         operations, and the paths join read."""
-        return assemble(job, checks, operations=[], basis=_basis(sha256, found))
+        return Planned(
+            assemble(job, checks, operations=[], basis=_basis(sha256, found))
+        )
 
-    identified = identify(job.identity, tmdb)
+    identified = identify(job.identity, answers)
+    if identified.needs:
+        return Needed(identified.needs)
     checks += identified.checks
     work = identified.value
     if work is None:
@@ -124,15 +149,19 @@ def plan(
     if named.value is None:
         return stopped()
 
-    laid = lay_out(job, work.movie, named.value, found, sha256, library, movies)
+    laid = lay_out(job, work.movie, named.value, found, sha256, answers, movies)
+    if laid.needs:
+        return Needed(laid.needs)
+    layout = laid.value
+    assert layout is not None
     checks += laid.checks
-    return assemble(
-        job,
-        checks,
-        operations=laid.value.operations,
-        basis=_basis(
-            sha256, found, written=laid.value.paths, library=laid.value.library
-        ),
+    return Planned(
+        assemble(
+            job,
+            checks,
+            operations=layout.operations,
+            basis=_basis(sha256, found, written=layout.paths, library=layout.library),
+        )
     )
 
 

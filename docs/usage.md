@@ -23,8 +23,10 @@ path, `plan` and `file` take every manifest in `REELBARROW_MANIFEST_DIR`.
 Each manifest is planned in turn:
 
 1. Its files are measured, as `analyse` does.
-2. TheDiscDB is asked about the disc's content hash, where there is one.
-3. The planner runs, asking TMDB.
+2. The planner runs, and each pass's needs are answered: TheDiscDB for
+   the disc's content hash, where there is one, TMDB for the film, and the
+   library for the paths a filing would write. It plans again until it
+   needs nothing.
 
 Each plan is printed, or with `--json` they are printed as one JSON array.
 With `REELBARROW_CASE_DIR` set, each plan's case is written there before
@@ -35,6 +37,7 @@ A manifest is left unplanned, with the reason on standard error, where:
 - it can't be read;
 - the share refuses to measure its files part way;
 - TMDB or TheDiscDB doesn't answer;
+- the planner doesn't settle, which is a bug in it, named;
 - its case would be written over another case's file.
 
 The rest are planned regardless, and the next run plans it again. A job

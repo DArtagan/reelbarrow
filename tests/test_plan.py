@@ -9,7 +9,6 @@ Cases are loaded by `cases.load`; each is named for what it holds:
 
 import re
 from datetime import UTC, datetime
-from typing import Literal
 
 import cases
 import pytest
@@ -29,7 +28,7 @@ from reelbarrow.model import (
     SubtitleFlags,
     Write,
 )
-from reelbarrow.plan import plan, render
+from reelbarrow.plan import render
 from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
 from reelbarrow.thediscdb import Reply
@@ -63,16 +62,18 @@ def planned(
     analysis: Analysis | None = None,
     tmdb: dict | None = None,
     library: cases.Library | None = None,
-    thediscdb: Reply | Literal["case"] | None = "case",
+    thediscdb: Reply | None = None,
 ) -> Plan:
+    """The case planned, with what is given in place of its own: TMDB's
+    replies, the library, and TheDiscDB's reply."""
     from reelbarrow.tmdb.client import Recorded
 
-    return plan(
-        manifest or case.manifest,
-        analysis or case.analysis,
-        Recorded(tmdb or case.tmdb_replies),
-        library or cases.Library(),
-        thediscdb=case.thediscdb if thediscdb == "case" else thediscdb,
+    return case.plan(
+        library,
+        manifest=manifest,
+        analysis=analysis,
+        tmdb=None if tmdb is None else Recorded(tmdb),
+        thediscdb=None if thediscdb is None else thediscdb.to_json(),
     )
 
 
@@ -605,13 +606,15 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
         assert disc_json["disc"]["crc64"] == "ef68a3c769a42a4f"
 
 
-def test_a_content_hash_theDiscDB_wasnt_asked_about_is_reviewed(case):
+def test_a_content_hash_needs_theDiscDBs_answer_before_any_plan(case):
     """Not asked is no answer: filing without it could name extras a later
-    answer would have bettered."""
+    answer would have bettered. So the planner plans nothing until it is
+    answered."""
+    from reelbarrow.needs import DiscLabels, Evidence
+    from reelbarrow.plan import Needed, plan
+
     manifest, analysis = with_hash(case, recorded=HASH)
-    made = planned(case, manifest=manifest, analysis=analysis, thediscdb=None)
-    assert failed(made) == ["thediscdb"]
-    assert "thediscdb" not in made.to_json()["basis"]
+    assert plan(Evidence(manifest, analysis)) == Needed(frozenset({DiscLabels(HASH)}))
 
 
 def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):

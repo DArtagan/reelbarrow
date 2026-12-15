@@ -11,10 +11,12 @@ alone, and compared with the plan each recorded or with a baseline's.
 `export(case, folder, video_root)` writes one case as a test fixture. It is
 the one write replay makes, and it refuses a folder inside the video root.
 
-A case is planned again exactly as the gatherer planned it (`replan`).
-Each question the planner asks is answered from the case:
+A case is planned again exactly as the gatherer planned it (`replan`): by
+the gatherer's loop, with the same answerers, each given a recording of
+the case in place of its source. Each need is answered from the case:
 
-- TMDB and TheDiscDB answer from the case's replies (`RecordedTmdb`).
+- TMDB and TheDiscDB answer from the case's replies (`RecordedTmdb`,
+  `RecordedTheDiscDb`).
 - The library answers from the plan's basis (`RecordedLibrary`). It says
   which of its folders hold the film from `library.films`, and a path's
   state from `paths`. A path inside a folder recorded absent is absent.
@@ -48,11 +50,13 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from reelbarrow import answerers
 from reelbarrow import plan as planner
 from reelbarrow.executor import Case
+from reelbarrow.gather import Gatherer
 from reelbarrow.library import holds_film
 from reelbarrow.model import Basis, FilmFolders, Gate, PathState, Plan, Rule
-from reelbarrow.stages.join import content_hash
+from reelbarrow.needs import Evidence
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
 
@@ -66,7 +70,7 @@ MANY = 10
 
 class Unanswerable(Exception):
     """A question the case holds no answer to, raised by `RecordedTmdb`,
-    `RecordedLibrary`, and `replan`.
+    `RecordedTheDiscDb`, and `RecordedLibrary`.
 
     `service` is who was asked (`tmdb`, `thediscdb`, or `library`),
     `request` is what was asked, and `detail` says it in a sentence. The
@@ -95,6 +99,28 @@ class RecordedTmdb(Recorded):
                 "tmdb", request, f"TMDB {request} is not among the case's replies"
             )
         return super().get(request)
+
+
+class RecordedTheDiscDb:
+    """TheDiscDB for the planner, answering from a case's replies alone.
+
+    Its client asks, and keys its reply, in capitals. A reply is given as
+    it was kept, so join judges it as it did then. A disc the case holds no
+    reply for raises `Unanswerable`.
+    """
+
+    def __init__(self, replies: Mapping[str, dict]) -> None:
+        self._replies = {key.upper(): body for key, body in replies.items()}
+
+    def reply(self, content_hash: str) -> Reply:
+        asked = content_hash.upper()
+        if asked not in self._replies:
+            raise Unanswerable(
+                "thediscdb",
+                asked,
+                f"TheDiscDB's reply for {asked} is not among the case's replies",
+            )
+        return Reply(asked, self._replies[asked])
 
 
 # One of `RecordedLibrary`'s ways to answer a path's state: the state and
@@ -194,39 +220,13 @@ def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
     planner raises is passed on.
     """
     library = RecordedLibrary(case.plan.basis, movies)
-    made = planner.plan(
-        case.manifest,
-        case.analysis,
+    recorded = answerers.sources(
         RecordedTmdb(case.replies.tmdb),
+        RecordedTheDiscDb(case.replies.thediscdb),
         library,
-        movies=movies,
-        thediscdb=_thediscdb_reply(case),
     )
-    return made, library.answered_by
-
-
-def _thediscdb_reply(case: Case) -> Reply | None:
-    """TheDiscDB's reply for the case's disc, as the planner is given it.
-
-    Returns None for a disc with no content hash, since TheDiscDB was
-    never asked about it. Raises `Unanswerable` if the case holds no reply
-    for the hash.
-    """
-    asked = content_hash(case.manifest, case.analysis)
-    if asked is None:
-        return None
-    # Its client asks, and keys its reply, in capitals; the reply is given as
-    # it was kept, so join judges it as it did then.
-    kept = next(
-        (key for key in case.replies.thediscdb if key.upper() == asked.upper()), None
-    )
-    if kept is None:
-        raise Unanswerable(
-            "thediscdb",
-            asked,
-            f"TheDiscDB's reply for {asked} is not among the case's replies",
-        )
-    return Reply(kept, case.replies.thediscdb[kept])
+    gathered = Gatherer(recorded, movies).plan(Evidence(case.manifest, case.analysis))
+    return gathered.planned.plan, library.answered_by
 
 
 # --- Comparing two plans ---------------------------------------------------

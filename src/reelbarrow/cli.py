@@ -288,13 +288,14 @@ def _planned(
     path: Path | None,
 ) -> "Iterator[Planned | Unplanned | Running]":
     """Gather and plan each manifest at `path` (by default, every one in the
-    manifest folder). Gathering measures the manifest's files and asks
-    TheDiscDB about its disc; the planner then runs on those.
+    manifest folder). Gathering measures the manifest's files, then plans
+    them, answering what the planner needs from TMDB, TheDiscDB, and the
+    library until it needs nothing (`gather.Gatherer`).
 
     A job still running is left until it ends. A manifest that can't be read
-    is left unplanned, as are one whose files the share refuses to measure
-    and one whose service doesn't answer: what a plan is made from is never a
-    guess. The other manifests are planned regardless. A refusal is an
+    is left unplanned, as are one whose files the share refuses to measure,
+    one whose service doesn't answer, and one the planner doesn't settle
+    on: what a plan is made from is never a guess. The other manifests are planned regardless. A refusal is an
     `OSError` the analysis doesn't record: a recorded folder the share won't
     say the state of is recorded (`Analysis.unreadable`) and sent to review,
     but one refused part way through a walk is not.
@@ -304,13 +305,14 @@ def _planned(
 
     from pydantic import ValidationError
 
-    from reelbarrow import intake, plan
+    from reelbarrow import answerers, intake
     from reelbarrow.analyse.measure import analyse
     from reelbarrow.executor import planned_case
+    from reelbarrow.gather import Gatherer, Unsettled
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
     from reelbarrow.model import ServiceError
-    from reelbarrow.stages.join import content_hash
+    from reelbarrow.needs import Evidence
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
@@ -329,32 +331,19 @@ def _planned(
         except OSError as error:
             yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
             continue
-        disc_content_hash = content_hash(job, analysis)
+        gatherer = Gatherer(
+            answerers.sources(unit_tmdb, thediscdb, library), settings.movies
+        )
         try:
-            reply = (
-                None
-                if disc_content_hash is None
-                else thediscdb.reply(disc_content_hash)
-            )
-            made = plan.plan(
-                job,
-                analysis,
-                unit_tmdb,
-                library,
-                movies=settings.movies,
-                thediscdb=reply,
-            )
+            gathered = gatherer.plan(Evidence(job, analysis))
         except ServiceError as error:
             yield Unplanned(f"{job.source} {job.id}", str(error))
             continue
+        except Unsettled as error:
+            yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
+            continue
         case = planned_case(
-            made,
-            job,
-            analysis,
-            # A copy: what the sidecars ask later isn't the plan's evidence.
-            tmdb=dict(unit_tmdb.recorded),
-            thediscdb={} if reply is None else reply.to_json(),
-            planned=datetime.now(UTC),
+            gathered.planned.plan, gathered.evidence, planned=datetime.now(UTC)
         )
         yield Planned(case, unit_tmdb)
 

@@ -20,7 +20,9 @@ token, asks no provider, and reads and writes nothing on the share.
 
 ## Planning a case again
 
-Each question the planner asks is answered from the case:
+A case plans again through the gatherer's loop, as `reelbarrow plan`
+plans it, its answerers given recordings of the case in place of the
+services and the share. Each need is answered from the case:
 
 - **TMDB and TheDiscDB** answer from the case's `replies`.
 - **The library** answers which of its folders hold the film from the

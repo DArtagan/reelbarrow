@@ -1,9 +1,11 @@
-"""The outside services, as the gatherer and the executor ask them: one
-`Protocol` each, met by a client that calls the service and by a recording
-that replays its replies (*The planner's structure*, in the design).
+"""The outside services, as the gatherer's answerers and the executor ask
+them: one `Protocol` each, met by a client that calls the service and by a
+recording that replays its replies (*The planner's structure*, in the
+design).
 
-The planner and its stages never import these: they ask nothing, so nothing
-they run can reach the network. `tests/test_planner_imports.py` holds that.
+The planner and its stages never import these: they ask nothing, needs
+carrying their questions out, so nothing they run can reach the network.
+`tests/test_planner_imports.py` holds that.
 """
 
 from typing import Protocol
@@ -21,13 +23,17 @@ class Tmdb(Protocol):
     def movie(self, tmdb_id: int) -> Movie: ...
 
 
-class TmdbSidecars(Tmdb, Protocol):
-    """What filing asks TMDB besides what planning does, and every reply it
-    gave, trimmed, by request: a unit's own client holds that unit's."""
+class TmdbRecording(Tmdb, Protocol):
+    """TMDB as a unit's own client is: every reply it gave, trimmed, by
+    request. The planner's answers are read from it."""
 
     recorded: dict[str, dict]
 
     def details(self, tmdb_id: int) -> Details: ...
+
+
+class TmdbSidecars(TmdbRecording, Protocol):
+    """What filing asks TMDB besides what planning does."""
 
     def credits(self, tmdb_id: int) -> Credits: ...
 

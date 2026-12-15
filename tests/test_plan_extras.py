@@ -25,7 +25,6 @@ import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Literal
 
 import cases
 import pytest
@@ -61,7 +60,7 @@ from reelbarrow.model import (
     Sidecar,
     Write,
 )
-from reelbarrow.plan import grouped, plan, render
+from reelbarrow.plan import grouped, render
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb.client import Recorded
@@ -103,17 +102,16 @@ def planned(
     *,
     manifest: Manifest | None = None,
     analysis: Analysis | None = None,
-    thediscdb: Reply | Literal["case"] | None = "case",
+    thediscdb: Reply | None = None,
     library=None,
 ) -> Plan:
-    """The case planned, with what is given in place of its own; TheDiscDB's
-    reply its own unless given, and None: not asked."""
-    return plan(
-        manifest or case.manifest,
-        analysis or case.analysis,
-        case.tmdb,
-        library or cases.Library(),
-        thediscdb=case.thediscdb if thediscdb == "case" else thediscdb,
+    """The case planned, with what is given in place of its own: TheDiscDB's
+    reply, and the library."""
+    return case.plan(
+        library,
+        manifest=manifest,
+        analysis=analysis,
+        thediscdb=None if thediscdb is None else thediscdb.to_json(),
     )
 
 
@@ -743,11 +741,6 @@ def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
     ]
 
 
-def test_theDiscDB_not_asked_is_reviewed():
-    made = planned(cases.load(DOWNTON), thediscdb=None)
-    assert failed(made) == ["thediscdb"]
-
-
 def with_raw(case: cases.Case, **update) -> Manifest:
     raw = case.manifest.raw.model_copy(update=update)
     return case.manifest.model_copy(update={"raw": raw})
@@ -881,17 +874,12 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     (root / "movies").mkdir()
     guarded(root)
     tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    gathered = case.gathered(ShareLibrary(root, "movies"), tmdb=tmdb)
+    made = gathered.planned.plan
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
     # What the planner was given; the sidecars ask the same client more.
-    given = case.planned(made, dict(tmdb.recorded))
+    given = case.planned(gathered)
     report = Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
@@ -967,13 +955,7 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
     (root / "movies").mkdir()
     guarded(root)
     tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    gathered = case.gathered(ShareLibrary(root, "movies"), tmdb=tmdb)
     (root / ABBEY_RAW / "arm-job.json").write_text("{}")
     report = Executor(
         writer=Writer(root, dry_run=False),
@@ -981,7 +963,7 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        case.planned(made, dict(tmdb.recorded)),
+        case.planned(gathered),
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
@@ -1002,20 +984,15 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
     (root / "movies").mkdir()
     guarded(root)
     tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    gathered = case.gathered(ShareLibrary(root, "movies"), tmdb=tmdb)
+    made = gathered.planned.plan
     Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        case.planned(made, dict(tmdb.recorded)),
+        case.planned(gathered),
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
@@ -1032,12 +1009,11 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     case = cases.load(DOWNTON)
     other = "Downton Abbey (2019) {edition-theatrical}"
     library = cases.Library(folders=[other])
-    made = plan(
-        case.manifest, case.analysis, case.tmdb, library, thediscdb=case.thediscdb
-    )
+    gathered = case.gathered(library)
+    made = gathered.planned.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
-    again = cases.replanned(case.planned(made))
+    again = cases.replanned(case.planned(gathered))
     assert again == made
     assert again.basis.library is not None
     assert again.basis.library.films[0].folders == [f"movies/{other}"]

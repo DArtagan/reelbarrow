@@ -48,7 +48,6 @@ from reelbarrow.model import (
     SubtitleFlags,
     TargetTags,
 )
-from reelbarrow.plan import plan
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.stages.lay_out import ARTWORK
@@ -172,21 +171,14 @@ class Run:
         self.sources = sources
         self.root = root
         self.case = case
-        # What TMDB had been asked when the plan was made, where it was made
-        # with this run's client; otherwise the case's replies stand in.
-        self.asked: dict[str, dict] | None = None
 
     def plan(self) -> Plan:
-        library = ShareLibrary(self.root, "movies")
-        case = self.case
-        made = plan(case.manifest, case.analysis, self.sources.tmdb, library, "movies")
-        self.asked = dict(self.sources.tmdb.recorded)
-        return made
+        return self.case.plan(ShareLibrary(self.root, "movies"), tmdb=self.sources.tmdb)
 
     def given(self, made: Plan, manifest=None) -> Case:
-        """The plan as the gatherer gives it: as its case, with what TMDB
-        had been asked by then."""
-        given = self.case.planned(made, self.asked)
+        """The plan as the gatherer gives it: as its case, its evidence the
+        unit's own, answered from the case's replies."""
+        given = self.case.planned(self.case.gathered(), plan=made)
         if manifest is not None:
             given = given.model_copy(update={"manifest": manifest})
         return given
@@ -226,9 +218,7 @@ def executor(
 
 
 def planned(root: Path, case: cases.Case) -> Plan:
-    made = plan(
-        case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"), "movies"
-    )
+    made = case.plan(ShareLibrary(root, "movies"))
     assert made.gate is Gate.AUTOMATIC
     assert case_folder(made, ["movies"]) == FOLDER
     return made
@@ -368,14 +358,7 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
     assert replayed.tmdb_replies == case.tmdb_replies
     assert replayed.fanart_replies == case.fanart_replies
-    again = plan(
-        replayed.manifest,
-        replayed.analysis,
-        replayed.tmdb,
-        cases.Library(),
-        "movies",
-    )
-    assert again == record.plan
+    assert replayed.plan() == record.plan
 
 
 def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
@@ -422,8 +405,7 @@ def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
     """Each character is 5 bits of the digest, in order: the name is the
     digest's prefix, so two names agree only as far as two digests do."""
     case = cases.load("dvd-film-raw-unrecorded")
-    made = plan(case.manifest, case.analysis, case.tmdb, cases.Library(), "movies")
-    given = case.planned(made)
+    given = case.planned(case.gathered())
     evidence = {
         "analysis": given.analysis.to_json(),
         "replies": given.replies.model_dump(mode="json"),

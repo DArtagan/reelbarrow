@@ -25,11 +25,6 @@ from reelbarrow.disc_record import (
     FiledTitle,
     Film,
 )
-
-# Asked while laying out, until both questions are needs the gatherer meets:
-# each target path's state, and which folders hold the film. The one
-# interface this stage imports, which `tests/test_planner_imports.py` names.
-from reelbarrow.interfaces import Library
 from reelbarrow.manifest import Disc, Manifest, RawForm
 from reelbarrow.model import (
     DeleteFile,
@@ -46,6 +41,7 @@ from reelbarrow.model import (
     Step,
     Write,
 )
+from reelbarrow.needs import Answers, LibraryFolders, LibraryPath
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import STAMP, DiscIdentity, Joined, Leftovers, RawCopy
 from reelbarrow.stages.name import Placed, Placement
@@ -81,16 +77,26 @@ def lay_out(
     placed: Placed,
     joined: Joined,
     manifest_sha256: str,
-    library: Library,
+    answers: Answers,
     movies: str,
-) -> Step[Layout]:
+) -> Step[Layout | None]:
     """The raw copy is filed only under a disc's identity, with every copy
     paired with its disc title and placed; otherwise it is left where it
-    is, and the checks that failed say why."""
-    check = Checks()
+    is, and the checks that failed say why.
+
+    Needs the state of every library path the operations write, and the
+    library's folders for the film, all at once; None until they are
+    answered."""
     operations, targets = _operations(
         job, movie, placed, joined, manifest_sha256, movies
     )
+    film = placed.film
+    folders = LibraryFolders(film, movie.id)
+    paths = [LibraryPath(path) for path in targets]
+    missing = answers.missing(frozenset([folders, *paths]))
+    if missing:
+        return Step(None, needs=missing)
+    check = Checks()
     for raw, marked in ignore_markers(operations).items():
         check(
             Rule.IGNORE_MARKERS,
@@ -100,10 +106,9 @@ def lay_out(
             else "something moves in before .ignore is written",
             path=raw,
         )
-    film = placed.film
-    states = [library.stat(path) for path in targets]
+    states = [answers[path] for path in paths]
     there = [state.path for state in states if state.present]
-    answer = library.film_folders(film, movie.id)
+    answer = answers[folders]
     check(
         Rule.LIBRARY,
         not there and not answer.folders,

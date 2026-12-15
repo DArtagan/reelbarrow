@@ -24,9 +24,9 @@ from reelbarrow.fanart import Recorded as Fanart
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import State
 from reelbarrow.model import DeleteFolder, Gate, Plan, Rule
-from reelbarrow.plan import plan, render
+from reelbarrow.needs import Evidence, TmdbFind
+from reelbarrow.plan import Needed, plan, render
 from reelbarrow.sidecars import Sources
-from reelbarrow.tmdb import TmdbError
 from reelbarrow.tmdb.client import Recorded
 
 EMPTY = "dvd-failed-rip-empty"
@@ -37,7 +37,7 @@ COMPLETED = (
 
 def planned(case: cases.Case, library: cases.Library | None = None) -> Plan:
     # No reply recorded: TMDB asked anything fails the plan.
-    return plan(case.manifest, case.analysis, case.tmdb, library or cases.Library())
+    return case.plan(library)
 
 
 def test_every_case_in_the_docstring_has_a_fixture():
@@ -90,7 +90,7 @@ def test_a_folder_under_an_empty_one_goes_first():
     analysis = case.analysis.model_copy(
         update={"completed": completed.model_copy(update={"folders": [extras]})}
     )
-    made = plan(case.manifest, analysis, case.tmdb, cases.Library())
+    made = case.plan(analysis=analysis)
     assert [op.path for op in made.operations] == [f"{COMPLETED}/extras", COMPLETED]
     assert made.gate is Gate.AUTOMATIC
 
@@ -127,7 +127,7 @@ def test_a_recorded_folder_gone_from_the_share_is_reviewed():
     analysis = case.analysis.model_copy(
         update={"completed": None, "missing": [COMPLETED]}
     )
-    made = plan(case.manifest, analysis, case.tmdb, cases.Library())
+    made = case.plan(analysis=analysis)
     assert made.gate is Gate.REVIEW
     assert made.operations == []
 
@@ -138,8 +138,8 @@ def test_only_a_failed_job_is_a_leftover(state):
     manifest says; one running may yet fill its folders."""
     case = cases.load(EMPTY)
     manifest = case.manifest.model_copy(update={"state": state})
-    with pytest.raises(TmdbError, match="no recorded reply"):
-        plan(manifest, case.analysis, Recorded({}), cases.Library())
+    needed = plan(Evidence(manifest, case.analysis))
+    assert needed == Needed(frozenset({TmdbFind("tt0059250")}))
 
 
 # Carried out, on a tree laid out as the share is.
@@ -164,7 +164,7 @@ def root(tmp_path, guarded) -> Path:
 
 def carry_out(root: Path, *, dry_run: bool):
     case = cases.load(EMPTY)
-    made = plan(case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"))
+    gathered = case.gathered(ShareLibrary(root, "movies"))
     executor = Executor(
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
@@ -172,7 +172,7 @@ def carry_out(root: Path, *, dry_run: bool):
         clock=lambda: NOW,
     )
     sources = Sources(tmdb=Recorded({}), fanart=Fanart({}), images=NoImages())
-    return executor.carry_out(case.planned(made), sources)
+    return executor.carry_out(case.planned(gathered), sources)
 
 
 def test_the_empty_folder_is_deleted_and_the_report_is_the_account(root):

@@ -14,7 +14,6 @@ from reelbarrow.case_dir import SharedName, keep, path
 from reelbarrow.executor import Case, Executor, Outcome, Result, Writer, case_name
 from reelbarrow.fanart import Recorded as Fanart
 from reelbarrow.library import ShareLibrary
-from reelbarrow.plan import plan
 from reelbarrow.sidecars import Sources
 from reelbarrow.tmdb.client import Recorded
 
@@ -40,8 +39,7 @@ def root(tmp_path, guarded) -> Path:
 
 def planned(root: Path) -> Case:
     case = cases.load(EMPTY)
-    made = plan(case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"))
-    return case.planned(made)
+    return case.planned(case.gathered(ShareLibrary(root, "movies")))
 
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):

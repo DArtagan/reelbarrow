@@ -7,12 +7,9 @@ classify's runtime check (*Confidence*, this disc is film X).
 
 from dataclasses import dataclass
 
-# Asked while identifying, until the gatherer asks TMDB before planning: the
-# one interface this stage imports, which `tests/test_planner_imports.py`
-# names.
-from reelbarrow.interfaces import Tmdb
 from reelbarrow.manifest import Identity, IdentityReason
 from reelbarrow.model import Rule, Step
+from reelbarrow.needs import Answers, TmdbFind, TmdbMovie
 from reelbarrow.stages import Checks
 from reelbarrow.tmdb import Movie
 
@@ -29,7 +26,9 @@ class Work:
     movie: Movie
 
 
-def identify(identity: Identity | None, tmdb: Tmdb) -> Step[Work | None]:
+def identify(identity: Identity | None, answers: Answers) -> Step[Work | None]:
+    """The film ARM's identity names, as TMDB has it. Needs TMDB's films
+    for the IMDb id, then TMDB's record of the one film."""
     check = Checks()
     if not check(
         Rule.KIND,
@@ -50,7 +49,10 @@ def identify(identity: Identity | None, tmdb: Tmdb) -> Step[Work | None]:
     ):
         return Step(None, check.checks)
     assert imdb.value is not None
-    ids = tmdb.movie_ids_for_imdb(imdb.value)
+    find = TmdbFind(imdb.value)
+    if find not in answers:
+        return Step(None, check.checks, frozenset({find}))
+    ids = answers[find]
     if not check(
         Rule.TMDB,
         len(ids) == 1,
@@ -59,7 +61,10 @@ def identify(identity: Identity | None, tmdb: Tmdb) -> Step[Work | None]:
         else f"{imdb.value} is TMDB {ids[0]}",
     ):
         return Step(None, check.checks)
-    movie = tmdb.movie(ids[0])
+    record = TmdbMovie(ids[0])
+    if record not in answers:
+        return Step(None, check.checks, frozenset({record}))
+    movie = answers[record]
     check(
         Rule.TMDB_RECORD,
         bool(movie.runtime) and movie.year is not None,
