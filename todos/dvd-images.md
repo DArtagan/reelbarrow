@@ -85,12 +85,17 @@ what plays (`analysis/dvd.py`). So labels need the image's titles either way.
 
 ## The cases
 
-- ***The Princess Bride*, the 2001 special-edition DVD**, which TheDiscDB
-  knows (`tests/fixtures/thediscdb/princess-bride-dvd.json`, content hash
-  `94EDDB33072489939EC479567207637B`): the acceptance case, filing
-  automatically with its extras named from TheDiscDB. It isn't ripped yet.
-  Will is asking for it to be. Its fixture is captured from its job, by the
-  branch's `reelbarrow analyse` in the pod.
+- **The acceptance case: a DVD film ripped to an image, which TheDiscDB
+  knows, and which has extras.** It files automatically, its extras named
+  from TheDiscDB. None of the share's images is one yet. The hope is *The
+  Princess Bride*'s 2001 special-edition DVD, which TheDiscDB knows
+  (`tests/fixtures/thediscdb/princess-bride-dvd.json`, content hash
+  `94EDDB33072489939EC479567207637B`). Will is asking for it to be ripped,
+  but another disc may come first: any new image rip meeting the three
+  conditions will do. Check each new image's content hash against TheDiscDB
+  (`python -m reelbarrow.thediscdb.client <hash>`) as it arrives. Its
+  fixture is captured from its job by the branch's `reelbarrow analyse` in
+  the pod.
 - **Field of Dreams, job 120**: still review, on its 88.8-minute title
   (classify's feature-length stand-in), but its pairing and raw copy pass.
 - **Shrek the Third, job 105**: still review, on the fold (situation 9);
@@ -110,7 +115,9 @@ from the share, which still holds them, or from the held snapshot
 
 *The Princess Bride*, filed against an empty library, as its TheDiscDB
 reply names it. Which titles ARM transcodes depends on its rip, so this is
-what the reply gives where ARM transcodes disc titles 1–4:
+what the reply gives where ARM transcodes disc titles 1–4. If another disc
+becomes the acceptance case, its example replaces this one and is agreed
+again:
 
 ```
 movies/The Princess Bride (1987) {tmdb-2493}/
@@ -144,8 +151,8 @@ folder, its `titles/` and their MKVs, and its raw folder are leftovers.
 
 ## Done when
 
-- *The Princess Bride* plans automatic from its fixture, laid out as the
-  agreed example.
+- The acceptance case, *The Princess Bride* or the disc found in its place,
+  plans automatic from its fixture, laid out as the agreed example.
 - Jobs 76, 89, 105, 119, and 120 plan for review, each on the check named
   above and no other image check.
 - Each fixture's file count, sizes, and durations matched a fresh listing
