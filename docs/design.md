@@ -59,8 +59,10 @@ Recorded verbatim where Will gave words, so they are not relitigated.
   It will go in a new repo."* Named **`reelbarrow`** (2026-10-05) — a
   wheelbarrow for reels. Asked first whether FileBot offers anything that
   cannot be attained independently — the answer, in *Why not FileBot*, was no.
-- **A separate service with its own small web UI** (2026-10-04), fed by ARM,
-  rather than a fork of ARM's UI or a chat bot. See *Architecture*.
+- **A command run on a schedule.** A Kubernetes CronJob runs `reelbarrow
+  file`. A plan the gate doesn't pass waits unfiled as a hard case, until
+  a new rule or a source's new data lets a later run file it. See *The
+  service*.
 - **Transcoding stays in ARM** (2026-10-03): *"I currently like having
   Transcode as part of ARM because it provides a way to surface to the user
   what's going on. The wasted time is currently not of concern, though maybe a
@@ -72,11 +74,6 @@ Recorded verbatim where Will gave words, so they are not relitigated.
   *"Let's design for the present realities, but I'll take for the separate
   `disc-ripping` project the task of how to also rip DVDs to ISO."* The ingest
   files whatever raw form ARM produced and must not assume it.
-- **Reviews are done by Will's brother where possible** (2026-10-03):
-  *"Preferably my brother at his house - as he'll be the one inserting the discs
-  and will have the cases on-hand for easy identification"*, on *"Phone, desktop
-  or laptop"*. A photo of the case back is welcome *"as long as the process is
-  as straight-forward as possible."*
 - **Automation is binary, and a misfile is a bug** (2026-10-04): *"Either a
   thing is sufficiently trusted to be filed without human intervention or it is
   not. If, in the future, we find that something was incorrectly automatically
@@ -456,7 +453,7 @@ evidence is in *The situations*. "Leftovers" means deleted once filing succeeds.
 | ARM output (under `completed/`) | jobs | expected outcome |
 |---|---|---|
 | `movies/The-Hallelujah-Trail (1965)_178824223068` | 18 ok; 15–17 failed | **review**: the feature runs 155.5 min against TMDB's 165 (`23194`), −5.7%, outside the runtime bar (E38). Otherwise film → `The Hallelujah Trail (1965) {tmdb-23194}`; raw `raw/The-Hallelujah-Trail/B1_t00.mkv`, its pairing within 0.13 s; leftovers: jobs 15–17's three empty completed folders, each planned **automatic** by its own manifest (*Confidence*, a failed job's folders), and their `transcode/` twins, which no manifest names, left for [superseded-sources](../todos/superseded-sources.md) |
-| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49). Its manifest now plans review, its files having left `import/`; knowing a unit is filed is [plan-inbox](../todos/plan-inbox.md)'s (E62) |
+| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49). Its manifest now plans review, its files having left `import/`; knowing a unit is filed is [going-live](../todos/going-live.md)'s (E62) |
 | `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra, → `The Great Race (1965) {tmdb-11575}`. `extras/title_2.mkv` → `Other/THE_GREAT_RACE_B2_t01.mkv` by the fallback, since there is no content hash to ask TheDiscDB by. Both raw MKVs go to `raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/`, each paired with its transcode (E56) |
 | `movies/The-Polar-Express (2004)` | 25 ok; 24 and 26 abandoned by hand | **auto**: film + 3 extras by the fallback, two of them play-alls of featurettes too short for ARM to transcode alone. The raw copy is the complete backup the manifest records, in `raw/The-Adventures-of-Mary-Kate-and-Ashley--…` (14.3 GB), the name job 24's misidentification gave it; its `hashes` is `not_run`, its record written afterwards. Pairs by the manifest's titles and each video's length (E59). `raw/The-Polar-Express`, a 0.4 GB partial, is job 26's, which no manifest names, so it is left for superseded-sources |
 | `movies/Field-of-Dreams (1989)` | 30, 31 — **both failed**; file recovered by hand | **review**: no successful job vouches for the file. Two raw copies whose video hashes match (disc-ripping, 2026-09-20): keep one |
@@ -819,13 +816,9 @@ I-picture times libbluray finds a mark by, so it needs no video read (E36).
 ## Architecture
 
 ```
-           brother's phone / laptop
-                │  ▲
-     case photo │  │ Pushover: "review needed" / "filed", with a link
-                ▼  │
-  ┌──────────────────────────── reelbarrow ──────────────────┐
-  │ web UI ── job state (SQLite on a PVC)                    │
-  │ worker: intake → analyse → identify → plan → gate → file │
+  ┌────────────── reelbarrow file, a CronJob ────────────────┐
+  │ intake → analyse → identify → plan → gate → file         │
+  │ a case per plan, in /data/cases                          │
   └──┬──────────────▲───────────────────────┬────────────────┘
      │ reads/moves  │ manifests             │ partial scan
      ▼              │                       ▼
@@ -1058,8 +1051,8 @@ has the rules importing HTTP clients, as `plan.py` importing `Movie` once
 imported `httpx`.
 
 **Checks are data**: the rule, the copies it concerns, the evidence it
-read, whether it passed, and a sentence for a person. The review UI and
-the metrics read the fields; the sentence is for reading.
+read, whether it passed, and a sentence for a person. A program reads
+the fields; the sentence is for reading.
 
 A check's `path` is the share path its verdict is about: the copy,
 folder, or raw file it judges. It is null where the verdict is about the
@@ -1104,7 +1097,7 @@ judge: TheDiscDB not knowing a disc is an answer, which gives no labels, and
 reelbarrow's naming gives each extra without one its fallback name. So
 TMDB down and TheDiscDB down both hold a plan, since filing without the
 answer would file extras under names a later answer would have bettered,
-and a filed name changes only through a person.
+and a filed name changes only by a plan of its own.
 
 **TheDiscDB is asked before planning.** The gatherer asks it about the
 content hash the disc is identified by (`stages.join.content_hash`), so the
@@ -1113,11 +1106,11 @@ kept, trimmed and by content hash, in the case's `replies`, beside TMDB's,
 and nowhere else: the executor never asks it again, so it isn't in the
 basis (*What a case holds*, step 7 of *The service*). So a filed plan replays with the labels it was named
 by. A disc with a content hash and no reply given goes to review
-(`thediscdb`): not asked is not an answer. Until plan-inbox holds,
-`reelbarrow plan` reports TheDiscDB failing, as it does TMDB, and plans
-nothing for that unit.
+(`thediscdb`): not asked is not an answer. `reelbarrow plan` reports
+TheDiscDB failing, as it does TMDB, and plans nothing for that unit. The
+next run asks again.
 
-**A unit's states**, which the inbox, the executor, and the review UI share:
+**A unit's states**, as each run of `reelbarrow file` finds it:
 
 ```mermaid
 stateDiagram-v2
@@ -1126,13 +1119,12 @@ stateDiagram-v2
   Planned --> Review
   Planned --> Held
   Held --> Planned: evidence arrives
-  Review --> Planned: a person decides
+  Review --> Planned: a rule or a source changes
   Automatic --> Filing: dry run off
   Filing --> Filed
   Filing --> Incomplete: stopped part way
   Incomplete --> Review
   Automatic --> Planned: basis changed
-  Review --> Planned: basis changed
   Filed --> [*]
 ```
 
@@ -1190,33 +1182,32 @@ the specs bring them:
 | piece | introduced by |
 |---|---|
 | the model module, the stages with `Step`, these words | built ([architecture.md](architecture.md)) |
-| a check's copies and evidence | [review-ui](../todos/review-ui.md), the first reader of them; until then a check is its rule, whether it passed, and its sentence (Will, 2026-12-07) |
+| a check's copies and evidence | the first reader of them; until then a check is its rule, whether it passed, and its sentence |
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
 | needs, `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
-| the error policy | [plan-inbox](../todos/plan-inbox.md), the first long-running service; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB |
-| the states | plan-inbox and [automatic-filing](../todos/automatic-filing.md) |
-| decisions | [review-ui](../todos/review-ui.md) |
+| the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
+| nothing left | [going-live](../todos/going-live.md): a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't |
 
 How the design's situations and later specs fit it:
 
 | situation or spec | where | uses |
 |---|---|---|
 | 1, the same disc again | related by content hash; choose | related copies |
-| 2, a bonus disc | identify: no feature-length title; review unless decided | decisions |
+| 2, a bonus disc | identify: no feature-length title, and the disc saying so | — |
 | 3, a season across discs | related by series; episodes per disc | related copies |
 | 4, a film across discs | a need for disc 2, a hold; both discs in one plan once it arrives | needs, related copies |
-| 5, editions | classify: `Edition`, its name decided or from TMDB's release data | decisions |
+| 5, editions | classify: `Edition`, its name from a source: TMDB's release data or TheDiscDB | — |
 | 6, two films on a disc | identify: a second work, TMDB asked as a need; two folders | needs |
 | 7, a misidentified disc | identify: the runtime check | — |
 | 8, a play-all | classify: `Whole` | — |
 | 9, already in the library | the library entry's files as copies; choose | related copies |
+| series-by-thediscdb | identify: a series by content hash; classify: `Episode` by TheDiscDB's label and TMDB's runtime | related copies |
 | episode-matching | classify: `Episode`; transcripts and the LLM as needs, cached | needs |
-| case-photo | the vision model's reading, recorded | decisions |
-| library-conformance | a source with no manifest: a folder scan | — |
+| library-source, library-conformance | a source with no manifest: a folder scan | — |
 | superseded-sources | a unit over one work's copies, with nothing new: choose alone | related copies |
 
 Two things it leaves to others: related manifests planned as one unit, so
-their plans don't overlap, is plan-inbox's grouping; and evidence too large
+their plans don't overlap, is the first spec's that needs it; and evidence too large
 to copy into every plan (fingerprints, transcripts) is stored once and
 referred to by its hash.
 
@@ -1349,7 +1340,7 @@ when its job has changed. It is the one place that knows ARM's schema: it
 reads the `job` row and the raw copy's record, and nothing else, not the track
 table nor the `config` table, which holds API keys. A job's row exists before
 ARM's "Found disc" notification, so its manifest appears within one interval
-of it, while the disc is still in the drive (the case photo depends on that),
+of it, while the disc is still in the drive,
 and the last rewrite carries the status ARM ends the job with, which no
 notification hook can see (*What ARM knows*). ARM's `success` and `fail` are
 `succeeded` and `failed`; every other status is `running`, including `active`,
@@ -1370,24 +1361,22 @@ manifest for every job in the database.
 
 ### The service
 
-The service is built from four parts:
-
-- Python, where ARM, beets, and the ffmpeg, chromaprint, and Whisper
-  bindings all live;
-- a server-rendered web UI (FastAPI + HTMX: phone-first, with no SPA build);
-- SQLite for job state;
-- one worker process.
-
-The library's history isn't kept there: what was filed, and how, is recorded
-in the library. This repository's CI
-builds and releases the image; Flux deploys it from the deployment repository
-([releasing.md](releasing.md)).
+The service is `reelbarrow file`, run on a schedule as a Kubernetes
+CronJob, one run at a time. It is written in Python, where ARM, beets, and
+the ffmpeg, chromaprint, and Whisper bindings all live. Each run plans
+every manifest and files each automatic plan. Its state is the case
+folder (step 7): what was filed, and how, is recorded in the library, and
+every plan's case is in the case folder. The next run is the retry for
+anything a run couldn't do. A plan that isn't automatic is a hard case,
+solved by a new rule or by a source learning the disc. This repository's
+CI builds and releases the image; Flux deploys it from the deployment
+repository ([releasing.md](releasing.md)).
 
 **Dry run** (Will, 2026-10-18): *"Initially we won't want to make actual changes,
 just do dry-runs and collect data - might be worth an flag."* `REELBARROW_DRY_RUN`
 is true unless the deployment sets it to `false`, so a missing variable can only
-fail safe. In dry run the service plans and records every job and changes nothing
-on the share. The deployment also mounts the share read-only for as long as dry
+fail safe. In dry run each run plans and keeps a case for every job, and
+changes nothing in the library. The deployment also mounts the share read-only for as long as dry
 run is on, so a bug in the flag's handling meets `EROFS` rather than the library.
 
 The pipeline, per ARM job (and later per backlog folder):
@@ -1418,7 +1407,7 @@ The pipeline, per ARM job (and later per backlog folder):
    Where they weren't, the raw's structure or the fingerprints find them, and
    the same rule decides which to keep.
 4. **Identify.** Film: ARM's IMDb ID → TMDB, checked against the feature's
-   runtime. Series: episodes by transcript. Evidence from a case photo, if any.
+   runtime. Series: episodes by TheDiscDB's labels, or by transcript.
 5. **Plan.** A complete list of operations — renames, sidecar writes,
    deletions — each with its reasons.
 6. **Gate.** Execute automatically only if every item in the plan meets the bar
@@ -1553,7 +1542,6 @@ The pipeline, per ARM job (and later per backlog folder):
    carrying a plan out changes the share, so the next plan of its manifest
    has another name. The rewrite follows any operation attempted, the
    filing finished or stopped, since either may have changed the share.
-8. **Notify.** Pushover to the brother: filed, or review needed, with a link.
 
 By hand, `reelbarrow analyse <manifest>` prints steps 1 and 2's result for one
 manifest as JSON: the document a fixture is (*Testing*, layer 1). `reelbarrow
@@ -1583,7 +1571,7 @@ recorded plan or a baseline's. It asks no provider and reads nothing on the
 share. [`replay.md`](replay.md) describes it, and how a corpus of cases is
 captured and used.
 
-**Plans, their basis, and the inbox** (Will, 2026-11-09). A plan is what steps
+**Plans and their basis.** A plan is what steps
 1–6 make of one manifest: every operation with its reasons, and the gate's
 outcome. It records its **basis**, the state it was made from. That is the
 manifest's content, and the size and modification time of every path the plan
@@ -1591,29 +1579,30 @@ reads, writes, renames onto, or deletes. Absent paths are included. It also
 holds the library's answer to which of its folders hold the film (*The
 library, as a question*).
 The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
-analysis, cached against the same size and time.
+analysis, which a later run reuses from an earlier case where a file's size
+and time are unchanged ([plan-cache](../todos/plan-cache.md)).
 
 The gate gives a plan one of three outcomes:
 
 - **Automatic**: every item meets its bar in *Confidence*, and the plan files
   without a person.
-- **Review**: a person can decide it now, from the evidence the review page
-  shows: a disc case's printed name, a runtime, a transcript.
-- **Hold**: no one can decide it yet, because what it needs hasn't been ripped:
-  a film's second disc, not yet ripped (situation 4). A held plan is replanned whenever a new
-  manifest arrives, as well as when its basis changes, and Will can still
-  decide it by hand.
+- **Review**: a rule failed, or one the planner doesn't have yet was needed.
+  The plan waits unfiled, its case saying why, until a release's new rule
+  or a source's new answer lets a later run file it.
+- **Hold**: nothing can decide it yet, because what it needs hasn't been
+  ripped: a film's second disc (situation 4), or a service that didn't
+  answer. A later run plans it again.
 
-Plans wait in the **inbox**, the service's record of plans not yet executed:
+Every run plans every manifest again:
 
-- In dry run every plan stays there, which is the data the dry run collects.
-- Otherwise an automatic plan goes straight to the executor, and a review or
-  hold plan waits for the review UI. The UI is never a confirmation step for
-  what the gate passed (*Confidence*).
+- In dry run, every plan is kept as its case, which is the data the dry
+  run collects.
+- Otherwise an automatic plan goes straight to the executor, with no
+  confirmation step (*Confidence*).
 - The executor compares the basis with the share immediately before a plan's
-  first operation. If anything differs it executes nothing, and the manifest is
-  replanned and its new plan goes back into the inbox. Once a unit is filed, a
-  change to its manifest goes to review instead (*The manifest*).
+  first operation. If anything differs it executes nothing, and the next run
+  plans the manifest again. Once a unit is filed, a change to its manifest
+  goes to review instead (*The manifest*).
 
 **Any order** (Will, 2026-11-09): *"the rules should ensure that manifests can
 be processable in any order, with the library eventually being filled with the
@@ -1642,29 +1631,9 @@ replaced, and how many plans go to review. A misidentified job planned after
 its disc is filed can be matched to it by `crc_id`; planned before, it goes to
 review.
 
-### The review UI
-
-One page per job, usable on a phone: what ARM thought, the proposed plan in plain
-language ("Episode 5 – Something Fishy Around Here, from title_0"), and for each
-uncertain item the evidence that made it uncertain — a frame grab, a transcript
-excerpt, the runtime comparison. Actions: accept, correct (search TMDB, pick an
-episode, name an edition), or "not sure — leave for Will". The page links into
-ARM's job page for context. LAN-only, like ARM's own web UI.
-
-### The case photo
-
-When a disc is found, the service sends a Pushover link: *"Disc found: Robin
-Hood (2010). Tap to add a photo of the back of the case."* The page is a camera
-button and nothing else. A vision model reads the photo for the film's name, year, disc
-number ("Disc 2 of 2", "Bonus Disc"), edition names ("Includes the Unrated
-Director's Cut") and episode lists per disc. That is evidence for situations 2–6
-captured at the one moment it is cheap, which is Will's concern about *"not
-losing opportunity to access information (e.g. while the original disc is in
-hand)"*. Optional: a job with no photo proceeds on the other evidence.
-
 ### The LLM
 
-Used for two things: matching transcripts to episodes, and reading case photos.
+Used for matching transcripts to episodes.
 Volume is small — a handful of calls per disc. Will has Claude Pro, not an API
 account. The options, as of 2026-10-05:
 
@@ -1683,11 +1652,9 @@ discs to review rather than misfiling them.
 
 ### Secrets
 
-TMDB and fanart.tv keys, the LLM API key, Pushover keys (ARM's pair, or a new
-app token), and a Plex token, all read from the environment. They are
-SOPS-encrypted in the deployment repository; none is ever committed here.
-Pushover and Plex keys may already exist there, with ARM's keys and the
-dashboard's respectively.
+TMDB and fanart.tv keys, the LLM API key, and a Plex token, all read from
+the environment. They are SOPS-encrypted in the deployment repository; none
+is ever committed here.
 
 ---
 
@@ -1710,7 +1677,7 @@ read as a test case.
 | a title is an extra of film X | shorter than the feature, not another cut or another work (fingerprint), from a disc identified as X or as X's bonus disc | review |
 | two cuts of one film | fingerprint coverage ≥ 90% with a monotonic offset | edition **names** always need a source — the case photo, or TMDB/IMDb release data naming those exact runtimes |
 | a bonus disc | no title near the film's runtime **and** the disc says so (volume label, embedded disc name, or the case photo) | review — otherwise indistinguishable from a misidentified disc |
-| episode N | the LLM matcher assigns it with high confidence **and** an independent signal agrees (the TF-IDF baseline's assignment, the reference runtime, or the case photo's episode list) **and** the season assignment is one-to-one with no duplicates | review the disc's whole mapping |
+| episode N | the LLM matcher assigns it with high confidence **and** an independent signal agrees (the TF-IDF baseline's assignment, the reference runtime, or a case photo's episode list) **and** the season assignment is one-to-one with no duplicates | review the disc's whole mapping |
 | filing into an existing folder (situation 9) | the existing entry is the same work by TMDB ID **and** every role below resolves by its own rule | review the whole fold |
 | … which transcode is the film | same cut (fingerprint coverage ≥ 90%, lengths within 1%) **and** the newer is encoded from a source of equal or higher resolution → keep the newer, current-preset transcode (Will, 2026-10-05) | a different cut is an edition (situation 5), not a replacement; a newer transcode from a *lower*-resolution source (a DVD rip beside a Blu-ray one) → review |
 | … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (its content hash, or `crc_id` against MKVs with no hash, or for an image without either its volume label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Situation 9*). A DVD image whose `complete` is `true` and whose every file in `titles/` is an `extracted` of the manifest's `titles` → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
@@ -1721,7 +1688,7 @@ to an LLM that must return a one-to-one mapping with per-item confidence and
 quoted evidence. References: Wikipedia episode lists (which had all 13 Tweety
 synopses), TMDB (which had 2), IMDb plots, and OpenSubtitles text where
 available (dialogue-to-dialogue is the strongest signal, but free accounts allow
-5–20 downloads a day). The quoted evidence is what the review page shows.
+5–20 downloads a day). The quoted evidence is kept in the case.
 
 Measured on 2026-10-05 with Claude Haiku 4.5 over the 13 Tweety transcripts
 (through `claude -p` with a JSON schema):
@@ -1911,10 +1878,11 @@ fixture's disc is filed by another yet, so it holds the property as related
 copies arrive, and catches a plan that depends on an unrelated one's
 outcome, such as a folder listed or a name taken.
 
-**4. Production feeds the eval set.** Every reviewer correction in the web UI is
-a gate catch, logged with its evidence and turned into an eval sample. Every
-misfile found later becomes an eval sample **and** a layer-1 regression fixture,
-per Will's rule that a misfile is a bug.
+**4. Production feeds the eval set.** Every case the gate sent to review
+and a later rule or source decided is a gate catch, and its case becomes
+an eval sample with the answer that decided it. Every misfile found later
+becomes an eval sample **and** a layer-1 regression fixture, per Will's
+rule that a misfile is a bug.
 
 ### The eval set has to be bigger than Tweety
 
@@ -1935,9 +1903,7 @@ useful), and ground truth is free. Two cautions:
   not overfit Tweety or whatever set it was developed on.
 
 Movies: the misidentified Polar Express, the two Rescuers films, Robin Hood's
-cuts and its bonus disc, and the backlog's labelled-by-hand films. Case photos:
-Will's brother photographs a dozen cases of films already filed, whose answers
-are known.
+cuts and its bonus disc, and the backlog's labelled-by-hand films.
 
 ### How this sets the gate
 
@@ -2360,6 +2326,28 @@ subtitles off, those lines alone should show.
 ## Future work
 
 Kept so it is not lost, each deliberately outside the specs in `todos/`:
+
+- **An explorer of the unfiled cases**: a separate service, perhaps
+  another repository, that reads the case folder through
+  `case.schema.json` and shows why each unit waits. Where a source lacks a
+  fact (TheDiscDB not knowing a disc), it helps file that fact upstream,
+  and the next run of reelbarrow files the disc. A case holds what a
+  TheDiscDB submission is built from: the content hash and each disc
+  title's structure.
+- **A review page**, for hard cases no rule or source can settle: one page
+  per job, phone-first, for whoever has the disc case in hand. It shows
+  what ARM thought, the plan in plain language, and the evidence that
+  made each item uncertain: a frame grab, a transcript excerpt, a
+  runtime. Its actions are accept, correct (search TMDB, pick an episode,
+  name an edition), or leave for Will. A correction is evidence, recorded
+  with when and why, that a replan reads; the gate still decides.
+- **The case photo**: when a disc is found, a Pushover link to a page that
+  is a camera button and nothing else. A vision model reads the photo of
+  the case's back for the film's name, year, disc number ("Disc 2 of 2",
+  "Bonus Disc"), edition names, and the episode list. It is evidence for
+  situations 2–6, captured while the disc is in hand. It is optional and
+  never enough to file on alone. The exporter's manifest appears within
+  one interval of "Found disc", which is the trigger.
 
 - **The `unidentified/` + `raw/` backlog** — Will's stated next project. The same
   pipeline, with a name supplied by a person where there is no manifest, and the 2024

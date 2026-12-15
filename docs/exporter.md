@@ -104,7 +104,8 @@ exported, each named for its case.
 `passed_at` is the end of the last pass that read the database and wrote every
 manifest that changed, in UTC. A pass that failed doesn't rewrite it, so a
 `passed_at` older than two intervals means the exporter is stopped or failing,
-which the service can't otherwise tell from no discs. `skipped_jobs` lists, by
+which a run of reelbarrow can't tell from no discs. The exporter's own
+deployment alerts on it. `skipped_jobs` lists, by
 ARM's job id, the jobs the pass couldn't export. Intake reads only
 `manifest-*.json`.
 
@@ -136,8 +137,8 @@ job moved (2026-11-09). The mount is SMB 3.1.1 with `cache=strict`,
 So a reader opens a manifest, reads it whole, and closes it, and the node
 opens each file no more often than once per `closetimeo`, counting every
 process on it. A mount with `closetimeo=0` should remove the second
-condition, but is untested. The reader that has to keep this is the
-service's scan ([plan-inbox](../todos/plan-inbox.md)).
+condition, but is untested. The reader that has to keep this is
+`reelbarrow plan` and `file`, each run of which opens each manifest once.
 
 ## Mounts and permissions
 

@@ -20,9 +20,9 @@ be measured from its files.
 
 ## Scope
 
-- **A source with no manifest.** Intake builds the record from a scan of the
-  entry, as *The manifest* allows for a folder with no producer. Each library
-  entry is one unit of work.
+- **A source with no manifest**, built by [library-source](library-source.md):
+  each library entry is one unit of work, planned from a scan. This spec
+  decides what those plans do.
 - **`.ignore` in every `raw/` before Jellyfin sees the library.** Jellyfin
   keeps an item once indexed: a raw MKV it scanned without `.ignore` stayed
   a film after `.ignore` was written, through rescans and the library
@@ -133,7 +133,10 @@ folder; and *X-Men: First Class*'s 15% surplus.
   or a content signal first (a title card, the film's name on screen, read by a vision model, or a
   dialogue window against OpenSubtitles), neither measured.
 - **TV entries**, whose layout is *Target layout*'s TV section and whose
-  episodes were matched by hand.
+  episodes were matched by hand. By the time this spec is started,
+  [series-by-thediscdb](series-by-thediscdb.md) and
+  [episode-matching](episode-matching.md) have filed series, so how a TV
+  entry is confirmed can follow theirs.
 
 ## When done
 
