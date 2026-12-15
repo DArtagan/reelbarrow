@@ -25,11 +25,18 @@ Twelve manifests on the share are images (2026-12-14): Pinky and the Brain
 76, 77, and 89–92; Robin Hood 87 and 88; Shrek the Third 105; Field of
 Dreams 119 and 120; Around the World 123. Each also fails on something else
 (a series, the runtime bar, a feature-length extra, a fold, or a failed
-backup), so building this makes none of them automatic, and no spec has
-needed it yet. But every later rip of a DVD is an image, and the hard
-films' newest rips are images, so
-[hard-movie-cases](hard-movie-cases.md) and
-[episode-matching](episode-matching.md) can't file without it.
+backup), so building this makes none of them automatic. But every DVD
+ripped from now on is an image. Will put this third, after going-live and
+plan-cache (2026-12-14), for the throughput of new discs filed: without
+it no new DVD files at all. [library-reconciliation](library-reconciliation.md)'s
+first case, *Shrek the Third*, holds an image (job 105), as do the hard
+films' newest rips and *Pinky and the Brain*'s discs for
+[episode-matching](episode-matching.md).
+
+If no DVD image TheDiscDB knows has been ripped when this is started,
+build it on what is: the five cases below, each planning to review on
+the check named. The acceptance case then lands as its own pull request
+once such a disc arrives, so new DVDs aren't held back by one title.
 
 ## What exists
 

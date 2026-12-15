@@ -8,6 +8,21 @@
 > *Confidence* (the episode row and *The episode matcher*) and all of *Testing*
 > in `docs/design.md`.
 
+## Why
+
+It is for the series discs TheDiscDB doesn't label. [series-by-thediscdb](series-by-thediscdb.md)
+files those it does, and builds what this spec reuses: identifying a
+series, TMDB's TV client, the layout under `shows/`, and filing a disc into
+a series already in the library. In the 2026-12-14 corpus that leaves 17
+manifests: *The Sylvester & Tweety Mysteries* (21, 22, 33), *Pinky and the
+Brain* (74–77, 89–92), *Sherlock Holmes in the 22nd Century* (50, 51, 53,
+54), *Sherlock* (49), and *The Mummy* (63).
+
+There is no review page (Will, 2026-12-14, in [going-live](going-live.md)),
+so where the matcher and its second signal don't agree, the disc waits
+unfiled. Its case keeps the transcripts and the matcher's answer, ready for
+a better reference source or a better rule.
+
 ## Scope
 
 1. **Transcripts.** `whisper.cpp` with `ggml-base.en`, over two windows per disc title

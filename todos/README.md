@@ -11,43 +11,53 @@ name the sections they depend on rather than restating them.
 
 ## In order
 
-The order is Will's (2026-11-09): the smallest loop that runs end to end first,
-then wider. One manifest planned, then filed, then every manifest, then the
-service and its inbox, then the review UI, each *"building up from very simple
-cases toward progressively harder ones"*. The design's fixtures table (*What is
-waiting*) is the acceptance test, each spec taking the rows it names. Dry run
-stays on until automatic-filing.
-Specs are referred to by name, not number, so finishing one renumbers nothing.
+The order is Will's (2026-12-14), set once the first films had filed and
+the corpus replayed, when he chose to keep reelbarrow a command run on a
+schedule rather than build a service:
+
+> reelbarrow staying as a CLI tool may be perfectly sufficient. I think we
+> can go pretty far with just that, and pinning down each new hard case
+> that comes in - expanding reelbarrow to handle it.
+
+Live and fast first, for *"high throughput of new cases get filed into the
+library"*; then the library weighed against new copies; then TV; then the
+library and the backlog as inputs. A plan that isn't automatic waits
+unfiled until a rule or a source decides it: there is no review page. The
+design's fixtures table (*What is waiting*) is the acceptance test, each
+spec taking the rows it names. Specs are referred to by name, not number,
+so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 9 | [plan-inbox](plan-inbox.md) | The service: a plan and its basis per manifest in the inbox, replanned when the basis changes, listed in the web UI | — |
-| 10 | [automatic-filing](automatic-filing.md) | Dry run off: the service files what the gate passes, the table's other two films | plan-inbox |
-| 11 | [metrics](metrics.md) | What the service exports, so the cluster can alert on the absence of success | automatic-filing |
-| 12 | [review-ui](review-ui.md) | Review page and Pushover for the inbox's review and hold plans: accept, correct, defer | automatic-filing |
-| 13 | [editions](editions.md) | Prove the editions naming in Plex and Jellyfin before using it | — |
-| 13a | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json`; accepted on a DVD image TheDiscDB knows, *The Princess Bride* or another | — |
-| 14 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Shrek the Third, Around the World across two discs, Spider-Verse's split feature; related copies; wholes and parts no manifest records | automatic-filing, review-ui, editions, dvd-images |
-| 15 | [episode-matching](episode-matching.md) | Inspect harness, reference text, the LLM matcher; Tweety season 1 | automatic-filing, review-ui, dvd-images |
-| 16 | [case-photo](case-photo.md) | Photo at insert time, read by a vision model, used as evidence | review-ui, episode-matching |
-| 17 | [library-conformance](library-conformance.md) | The existing library, filed by hand years ago, brought to today's conventions, tagged, and its extras moved where Plex sees them | hard-movie-cases, editions |
-| 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | hard-movie-cases |
-
+| 1 | [going-live](going-live.md) | `reelbarrow file` as an hourly CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
+| 2 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing | going-live |
+| 3 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
+| 4 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
+| 5 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
+| 6 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |
+| 7 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Around the World across two discs, Spider-Verse's split feature; wholes and parts no manifest records | library-reconciliation, editions |
+| 8 | [library-source](library-source.md) | A second kind of input: a library entry or a backlog folder, planned from a scan with no manifest | plan-cache |
+| 9 | [library-conformance](library-conformance.md) | The existing library brought to today's conventions, tagged, and its extras moved where Plex sees them | library-source, editions |
+| 10 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | library-source, library-reconciliation |
+| — | [editions](editions.md) | Prove the editions naming in Plex and Jellyfin before using it | — |
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
-| — | [prose-clarity](prose-clarity.md) | `docs/design.md` split into the design, its evidence, and the fixtures table, Will's quotes left in the specs; then the prose brought to *How it is phrased*: one job per comma, a list ending its clause, sentences with verbs | — |
+| — | [prose-clarity](prose-clarity.md) | `docs/design.md` split into the design, its evidence, and the fixtures table, Will's quotes left in the specs; then the prose brought to *How it is phrased* | — |
 
-editions, dvd-images, mutation-testing, and prose-clarity need nothing else
-and can run whenever there is a free session. dvd-images waits on a DVD
-image TheDiscDB knows being ripped for its acceptance case: *The Princess
-Bride*, or another that arrives first.
+hard-movie-cases is worked a row at a time, between the others, whenever
+a row's rule is ready: each row is a hard case, and solving hard cases one
+by one is the work from here on. editions, mutation-testing, and
+prose-clarity need nothing else and can run whenever there is a free
+session.
 
 ## After these
 
-The `unidentified/` and `raw/` backlog is Will's stated next project; see *The
-backlog, roughly* and *Future work* in the design. It gets a spec once
-hard-movie-cases has proven the pipeline on hard cases. superseded-sources
-clears what of it the library already holds better, so the backlog is what
-remains.
+superseded-sources clears what of the backlog the library already holds
+better, so the backlog is what remains: `unidentified/` and `raw/`, filed
+by the same pipeline, with library-source's scan as their input. Further
+out, in the design's *Future work*: a separate service to explore the
+unfiled cases, and to help file a disc's facts upstream with TheDiscDB, so
+that the next run files it; and media not ripped from a disc, such as
+`youtube-dl`'s.
 
 ## Writing a spec
 
@@ -63,7 +73,7 @@ remains.
   ledger, and the filing record. Once something is in the library, changing its
   format is a migration.
 - **End with done-when conditions measured on the share or in Plex**, never
-  inferred from the service's own report.
+  inferred from reelbarrow's own report.
 - **Include the opening prompt.**
 - **Correct in place.** When a finding is overturned, rewrite the passage and
   note the wrong turn if it could be repeated.

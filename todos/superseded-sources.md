@@ -19,8 +19,11 @@ that have no manifest. `raw/` holds 2.14 TB, and `LOGICAL_VOLUME_ID` alone has
 
 ## Scope
 
-- **A source with no manifest.** Intake builds the record from a scan of each
-  folder under `raw/` and `completed/unidentified/`, as *The manifest* allows.
+- **A source with no manifest**, built by [library-source](library-source.md):
+  each folder under `raw/` and `completed/unidentified/` is a unit planned
+  from a scan. The weighing of one copy against another is
+  [library-reconciliation](library-reconciliation.md)'s *choose*, which this
+  spec uses with nothing new to file.
 - **Deletion only, and only of the fully superseded.** A folder is deleted
   when every file in it has its place in the library (work, cut and disc, by
   *Confidence*'s identity rows) filled by a copy equal or better by *Any

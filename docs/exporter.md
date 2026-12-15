@@ -136,8 +136,8 @@ job moved (2026-11-09). The mount is SMB 3.1.1 with `cache=strict`,
 So a reader opens a manifest, reads it whole, and closes it, and the node
 opens each file no more often than once per `closetimeo`, counting every
 process on it. A mount with `closetimeo=0` should remove the second
-condition, but is untested. The reader that has to keep this is the
-service's scan ([plan-inbox](../todos/plan-inbox.md)).
+condition, but is untested. The reader that has to keep this is
+`reelbarrow plan` and `file`, each run of which opens each manifest once.
 
 ## Mounts and permissions
 

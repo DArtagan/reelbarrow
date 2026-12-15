@@ -1,71 +1,44 @@
-# hard-movie-cases: bonus discs, cuts, two films, failed jobs, folds
+# hard-movie-cases: bonus discs, cuts, two films, split features, failed jobs
 
 ## Opening prompt
 
 > File the fixtures table's hard movie rows through reelbarrow: Robin Hood
-> (situations 2 and 5), The Rescuers (situation 6), Field of Dreams (failed jobs) and
-> Shrek the Third (situation 9). Read `todos/hard-movie-cases.md`, then each
-> situation's evidence in *The situations* and its rows in *Confidence*, in `docs/design.md`.
-> Around the World in 80 Days (situation 4) is planned as two discs of one
-> film.
+> (situations 2 and 5), The Rescuers (situation 6), Field of Dreams (failed
+> jobs), Around the World in 80 Days (situation 4, two discs of one film),
+> and Spider-Verse's split feature. Read `todos/hard-movie-cases.md`, then
+> each situation's evidence in *The situations* and its rows in
+> *Confidence*, in `docs/design.md`. Take one row at a time: each is its
+> own pull request.
+
+## How this is worked
+
+There is no review page (Will, 2026-12-14, in [going-live](going-live.md)).
+A plan that isn't automatic stays unfiled until a rule or a source decides
+it, and a case that seems undecidable is a hard case not yet solved (Will,
+2026-12-14: *"these are just another form of hard cases that we will
+eventually solve for. No reason to decide now what's a 'case nothing can
+decide'"*). So each row below is done when it files automatically, or when
+its plan goes to review on the one check that names what is still missing,
+with that missing piece written into this spec. Where the missing piece is
+a fact a source lacks, the row names the source and what it would need,
+so that once the source has it, a run files the disc.
+
+The weighing of a manifest's copies against the library's, and against
+other jobs', is [library-reconciliation](library-reconciliation.md)'s, which
+comes first. Rows here that have several jobs of one disc (The Rescuers'
+backups, Field of Dreams' two raws) use what it builds.
 
 ## What each needs
 
 | job | outcome expected by the table | depends on |
 |---|---|---|
-| Robin Hood, job 35 | two cuts, verified as one film by fingerprint; **edition names need a source** (the case photo, or release data naming those exact runtimes) | [editions](editions.md), [review-ui](review-ui.md) |
-| Robin Hood, job 36 | a bonus disc; its documentary and two featurettes go to Robin Hood's extras (*Extras* in the design), and the documentary's three parts are leftovers (*Confidence*, which of a whole and its parts is kept) | review-ui, since nothing but the case can confirm it's a bonus disc |
+| Robin Hood, job 35 | two cuts, verified as one film by fingerprint; **edition names need a source** (release data naming those exact runtimes, or TheDiscDB's labels once it knows the disc: jobs 87 and 88, the DVD images, are unknown to it on 2026-12-14) | [editions](editions.md) |
+| Robin Hood, job 36 | a bonus disc; its documentary and two featurettes go to Robin Hood's extras (*Extras* in the design), and the documentary's three parts are leftovers (*Confidence*, which of a whole and its parts is kept) | a source saying it's a bonus disc: its volume label, its embedded name, or TheDiscDB |
 | The Rescuers, job 27 | split into two films; raw and extras stay with *The Rescuers (1977)*; `title_71` becomes *The Rescuers Down Under (1990)*, with a pointer `.txt` | identity of the second film by transcript plus runtime, or review |
-| Field of Dreams, jobs 30–31 | review: no successful job vouches for the file; keep one of two identical raws | review-ui |
+| Field of Dreams, jobs 30–31 | review: no successful job vouches for the file; keep one of two identical raws | library-reconciliation's equal raw copies; then a rule for a failed job whose file is the same as a successful job's (job 60's) |
 | Around the World in 80 Days, jobs 39 and 123 (disc 1), 48 (disc 2) | one film split across two discs (situation 4): disc 1's feature 112.7 min, disc 2's 69.1, together 181.8 against TMDB's 182 (E62). Both discs are ripped; a film whose later disc isn't is a **hold**, which needs and the hold bring | the discs as one unit, related by the film; *A film split across discs*, in *Target layout*, unverified until here |
 | Spider-Man: Into the Spider-Verse, job 113 | the feature is a whole and its parts: ARM kept the body (`00001.mpls`, 105.4 min) and its two end-credits variants, and recorded the whole (`00249.mpls`, 116.8 min, TheDiscDB's `MainMovie`) as played by them. Its runtime check, against the parts, fails at −9.9% | the runtime check taken from the whole the manifest records, where TheDiscDB labels it `MainMovie`, or another rule for a feature split into parts; and which parts file |
 | Downton Abbey: A New Era, job 78 | its disclaimer card, `00010.mpls` (one clip of one card played as about forty stretches, 330.3 s), came out of HandBrake 5.5 s long, so it isn't paired, and the plan goes to review (E61). Its film and the rest pair | a transcode much shorter than its playlist predicts: a rule for what HandBrake makes of a playlist repeating one stretch, or ARM not keeping such a title |
-| Shrek the Third, job 28 | fold: ARM's transcode replaces the `.m4v`; the ISO becomes the raw; ARM's MKVs and the old files are leftovers | the fold rules; scanning a renamed folder's old path as well, which keeps Plex's watched state (E48) |
-
-## Related copies and choose, built here
-
-Deferred to their first case: on 2026-12-11 no manifest's disc was in the
-library (every manifest's content hash against the library's 101 discs,
-E50 and E54), so the rule would have changed no plan, and it would have
-had to guess what makes two raw copies equal. The Rescuers' other backups
-(jobs 7, 8, and 23, beside job 27) and Field of Dreams' raws are among the
-first.
-
-The design is settled (*Related copies*, in the design's *Introduced when a
-situation needs it*): a plan reads one manifest and the library, never
-another job's folders. A copy whose equal is filed, or that is worse than
-what is filed, is a leftover. One whose equal is in another job not yet
-filed plans as it does today, and a later run of `reelbarrow file`, which
-plans every manifest afresh, reaches it once the other is filed. Nothing
-here replans a stored plan: that is plan-inbox's.
-Still to decide, with an example agreed before building it:
-
-- **What makes two raw copies equal.** Analysis takes no raw copy's video
-  MD5, as it reads every byte of the disc; the filing record keeps the
-  transcodes' MD5s. Le Mans' two raw MKVs (jobs 3 and 61) have equal MD5s,
-  measured by hand on 2026-12-11. Two complete backups of one disc by
-  content hash being interchangeable is a rule the design doesn't have.
-- **The library looked up by disc identity**, from each filed `disc.json`.
-- **A failed job's empty folder that a `running` manifest also names** is
-  left, not deleted, since it reads another manifest. The gap it closes:
-  a new job given the folder a failed job named, as jobs 2 and 3 were both
-  given `completed/movies/Le Mans (1971)`, between ARM choosing it and
-  writing into it. A deletion landing there fails that job and loses
-  nothing, so the rule waits for related copies.
-- **Le Mans, job 3**: it succeeded, but all that is left is
-  `raw/Le Mans_177654944116/B1_t00.mkv`, 7,431,779,485 bytes, the size of
-  job 61's raw copy of the same disc (CRC64 `d9a43894ee1dbac3`), and its
-  video MD5 equals job 61's (`a0af7ae5…`, measured in the pod on
-  2026-12-11). It is a leftover once job 61 is filed, which waits on TMDB
-  having no film for job 61's IMDb id.
-- **Choose ranks a backup's checks**: `hashes` `passed` above `not_run`
-  (*Confidence*, best copy, rule 3), so a later checked re-rip can be
-  preferred to a backup recorded afterwards, once replacing a library copy
-  is built.
-
-The first pairing by fingerprint, here, also brings needs and `Measure`
-(*The planner's structure*): a fingerprint is too costly to take for
-every title, so a stage asks for it.
 
 ## Fingerprints in place of classify's two stand-ins
 
@@ -164,6 +137,8 @@ and the planner reads it.
 
 ## Done when
 
-Each job's outcome on the share matches its row, verified in Plex and by
-listing the folders. Every review in this step went through the review page,
-not a database edit.
+Each row is done when its jobs are filed as the row expects, verified in
+Plex and by listing the folders. Or its plan goes to review on one named
+check, and this spec records what would decide it. The spec is retired
+once every row is one or the other and the rows still waiting have each
+been moved to a spec of their own, or to *Future work* in the design.
