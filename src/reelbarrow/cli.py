@@ -20,10 +20,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="reelbarrow")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    serve = commands.add_parser("serve", help="run the web UI")
-    serve.add_argument("--host", default="0.0.0.0")
-    serve.add_argument("--port", type=int, default=8000)
-
     export = commands.add_parser(
         "arm-export-manifests",
         help="copy ARM's jobs out of its database as manifests, on an interval",
@@ -136,13 +132,7 @@ def main() -> None:
     )
 
     args = parser.parse_args()
-    if args.command == "serve":
-        import uvicorn
-
-        from reelbarrow.web import create_app
-
-        uvicorn.run(create_app(), host=args.host, port=args.port)
-    elif args.command == "arm-export-manifests":
+    if args.command == "arm-export-manifests":
         from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
         from reelbarrow.config import Settings

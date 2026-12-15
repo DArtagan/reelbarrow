@@ -38,7 +38,6 @@ REFUSED = {
     "reelbarrow.gather": "the gatherer's loop",
     "reelbarrow.answerers": "the answerers",
     "reelbarrow.replay": "replay",
-    "reelbarrow.web": "the web UI",
     "reelbarrow.exporter": "the exporter",
     "httpx": "an HTTP client",
 }

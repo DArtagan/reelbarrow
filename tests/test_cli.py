@@ -106,7 +106,6 @@ def share(tmp_path, ffmpeg, monkeypatch, guarded):
     monkeypatch.setenv("REELBARROW_MANIFEST_DIR", str(manifests))
     monkeypatch.setenv("REELBARROW_TMDB_TOKEN", "eyJ-not-a-real-token")
     monkeypatch.setenv("REELBARROW_FANART_KEY", "not-a-real-key")
-    monkeypatch.setenv("REELBARROW_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.delenv("REELBARROW_DRY_RUN", raising=False)
     monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded(REPLIES))
     monkeypatch.setattr(
