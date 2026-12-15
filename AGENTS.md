@@ -41,7 +41,7 @@ starts it to check that it serves, in dry run (`image-smoke.sh`).
   `direnv exec . <command>` from the worktree. A shell started in another
   checkout carries that checkout's devenv, whose venv installs *its* `src/`, so
   `pytest` there quietly tests the wrong code.
-- **Edit files with the Edit tool**, not `sed` or a script. A bulk `sed` once
+- **Edit files with the Edit tool**, not `sed` or a (Python) script. A bulk `sed` once
   rewrote compiled `.pyc` files along with the source.
 - **Verify with `devenv test`, not by printing files back.**
 - **Filter noisy commands** down to the lines that carry the result.
