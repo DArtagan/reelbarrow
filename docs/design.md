@@ -1194,7 +1194,7 @@ the specs bring them:
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
 | needs, `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
-| filed, as a state | [going-live](../todos/going-live.md), once every run plans every filed unit's manifest again |
+| nothing left, as an outcome | [going-live](../todos/going-live.md): a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't |
 | decisions | none planned: a person's decision is *Future work* |
 
 How the design's situations and later specs fit it:

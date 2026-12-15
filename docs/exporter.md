@@ -104,7 +104,8 @@ exported, each named for its case.
 `passed_at` is the end of the last pass that read the database and wrote every
 manifest that changed, in UTC. A pass that failed doesn't rewrite it, so a
 `passed_at` older than two intervals means the exporter is stopped or failing,
-which the service can't otherwise tell from no discs. `skipped_jobs` lists, by
+which a run of reelbarrow can't tell from no discs. So the exporter's own
+deployment alerts on it, not reelbarrow. `skipped_jobs` lists, by
 ARM's job id, the jobs the pass couldn't export. Intake reads only
 `manifest-*.json`.
 

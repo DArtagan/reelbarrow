@@ -40,7 +40,7 @@ What they were for is met another way:
 | the inbox, the record of plans not yet carried out | the case folder, `/data/cases`, which already keeps a case for every plan made, each with its gate and its checks' sentences |
 | replanning when a basis changes | every run plans every manifest again; plan-cache makes that cheap |
 | the review UI | none. A plan that isn't automatic stays unfiled: it is a hard case, solved by a new rule or by a source learning the disc, after which a later run files it. On cases nothing seems to decide, Will said (2026-12-14): *"these are just another form of hard cases that we will eventually solve for. No reason to decide now"* |
-| `/metrics` and its alerts | the CronJob's last success, which the cluster already measures |
+| `/metrics` and its alerts | the CronJob's last success, which the cluster already measures; the exporter's liveness, alerted on in its own deployment |
 
 A visual explorer of the unfiled cases may come later as a separate
 service that reads the case folder (*Future work*, in the design). Nothing
@@ -56,81 +56,49 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   share, or whatever smaller command proves the image runs, if a fixture
   can't be laid out there. The README, `docs/usage.md`, and
   `docs/architecture.md` lose the web UI.
-- **A filed unit is known as filed.** Every run plans every manifest, so
-  once a film is filed its manifest is planned again every run. Today that
-  plan is review: job 34's fails four checks (`recorded paths`, `completed
-  folder`, `runtime`, and `raw copy`), its files having left `import/`
-  (E62). Left so, every film filed would join the review plans, and the
-  hard cases would be lost among the finished. How it is told, proposed:
-  - **The evidence is a carried-out case's outcome.** Carrying a plan
-    out rewrites its case with its `result`, `filed` or `incomplete`,
-    beside the unit's `source` and `id` and its manifest's hash
-    (`plan.basis.manifest_sha256`). The case is written in two places:
-    into the film's folder in the library, and over the plan's file in
-    the case folder (*The case folder*, in the design).
-  - **The case folder first** (Will, 2026-12-14: *"part of that outcome
-    should be whether something was successfully filed. As a fall-back,
-    we can also check the contents of the case file in the library."*).
-    The gatherer reads `<case dir>/<source>-<id>/`, the manifest's own
-    folder, so finding it costs one listing on `/data` and nothing on the
-    share. A case there with a `result` is the unit carried out.
-  - **The library as the fallback**, for a filed unit whose case the case
-    folder doesn't hold: a case folder unset, or lost, or its rewrite
-    after filing failed (`its case isn't kept`, in the report). The
-    library's copy is the authority, since it is the one in the share's
-    snapshots. It is read only where the case folder holds no carried-out
-    case **and** the manifest's recorded paths are gone from `import/`,
-    which is how a filed unit looks. A unit not yet filed still has its
-    files, so the library isn't read for it every run. Only the film's
-    folder is read, never the whole library (Will, 2026-12-14). Which
-    folder that is comes from the plan that filed it:
-    - **Where the case folder holds that plan's case without its
-      outcome** (the rewrite failed), its operations name the folder
-      (`executor.case_folder`).
-    - **Otherwise**, from the manifest's identity: the library's
-      existing question, which of its folders hold this film by name or
-      TMDB id (`Library.film_folders`). The replan can't name the folder
-      itself, since with its files gone it stops before lay out.
+- **Nothing left: a manifest whose files are all gone.** Every run plans
+  every manifest, so once a film is filed its manifest is planned again
+  every run. Today that plan is review: job 34's fails four checks
+  (`recorded paths`, `completed folder`, `runtime`, and `raw copy`), its
+  files having left `import/` (E62). Left so, every film filed would join
+  the review plans, and the hard cases would be lost among the finished.
+  So a manifest none of whose files is left on the share plans **nothing
+  left**: gate automatic, no operations, and a passing check that says
+  why. It widens what `stages.join.nothing_to_file` does for a failed
+  job's empty folders to any manifest, whatever its state. A plan with no
+  operations can't change the library, so it is safe to pass: a share
+  that only seemed empty is planned again, in full, by the next run that
+  sees the files. Agreed with Will, 2026-12-14, over a fourth gate and
+  over rewriting job 34's old filing record as a case.
 
-    Then the gatherer keeps the cases in that folder whose `source` and
-    `id` are the manifest's. A manifest whose identity was corrected in
-    ARM after filing names another film's folder and finds nothing, so
-    it plans review on its missing files. That is the outcome *The
-    manifest* asks for, since a corrected identity is evidence the
-    filing was wrong.
+  What the run finds decides how the check reads:
+
+  | the run finds | plan |
+  |---|---|
+  | a carried-out case of this manifest, the same manifest hash | nothing left: **filed** |
+  | a carried-out case, the manifest changed since | review: a manifest that changed after filing is evidence the filing was wrong (*The manifest*) |
+  | a carried-out case whose `result` is `incomplete` | review, naming it |
+  | no carried-out case, and every file gone | nothing left: **gone**, with no record of where. Job 34 is one: filed on 0.7.1, before the case, its filing record (`filing-arm-34-178993082181.json`) stays in its film's `raw/` folder as history |
+  | some files gone, some not | review, as now |
+
+  - **Where the case is found: the case folder alone.** Carrying a plan
+    out rewrites its case there with its `result` (*The case folder*, in
+    the design). The gatherer lists `<case dir>/<source>-<id>/`, the
+    manifest's own folder, which costs one listing on `/data` and nothing
+    on the share. There is no fallback to the library's copy (Will,
+    2026-12-14): without the case folder, a filed unit plans **gone**,
+    which is still nothing left and buries nothing.
   - **The planner is given the carried-out cases naming its manifest**,
-    as evidence: each one's path, where it was found (the case folder or
-    the library), its `result`, and its manifest hash. The basis records it as
-    the library's answer, as it does `film_folders`, so replay answers it
-    and the executor asks it again.
-  - **Join decides it first.** A case whose `result` is `filed`, of the
-    same manifest hash, makes the plan a filed one: a passing `filed`
-    check, gate automatic, and no operations, which `file` and `plan`
-    print as `filed`, not with the automatic plans that do something.
-    A fourth gate, `filed`, is the alternative: plainer to read, but a
-    new value for `Gate`, the case's schema, and replay's classes. Settle
-    which with Will. A case of another manifest hash goes to review, since a
-    manifest that changed after filing is evidence the filing was wrong
-    (*The manifest*). A case whose `result` is `incomplete` goes to
-    review, naming it.
-  - **A failed job's deletions need none of this.** Its folders are gone,
-    so its next plan finds nothing left and is already automatic with no
-    operations, as the corpus' ten such plans are.
-  - **Job 34 has no case.** It was filed on 0.7.1, which wrote a filing
-    record, in its film's
-    `raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/` folder as
-    `filing-arm-34-178993082181.json`, before the case
-    replaced it. It is the only one, and neither the case folder nor the
-    library's fallback finds it. Either the fallback also reads a
-    `filing-<source>-<id>.json` by its name, or job 34 is left planning
-    review. Agree with Will.
-- **The exporter's liveness checked by the run.** Without it, a dead
-  exporter looks like no new discs, and no alert can fire. `reelbarrow
-  file` reads `exporter.json` from the manifest folder, as *Reading the
-  manifests* in `docs/exporter.md` says. Where its `passed_at` is older
-  than a setting (proposed: 10 minutes, twenty of the exporter's
-  intervals), the run plans as usual and exits non-zero, naming the age.
-  A missing `exporter.json` is the same failure.
+    as evidence: each one's `result` and manifest hash. The case records
+    them, so replay answers them.
+  - **`file` and `plan` list nothing-left plans apart**, counted by
+    reason, not among the automatic plans that do something.
+  - **A failed job's empty folders** plan as they do now: their deletion
+    is its operations. Once deleted, the next run finds nothing left,
+    as the corpus' ten such plans already do.
+  - **"Nothing left" is the general outcome for dead-end manifests**, so
+    old, failed, and abandoned jobs whose output has gone stop being
+    planned for review, and the review plans are the hard cases.
 - **Exit statuses, so that a failed run means something.** As they stand
   (`docs/usage.md`): 1 where a manifest was left unplanned or a filing
   didn't succeed, 2 where a setting is missing, 0 otherwise. A review plan
@@ -171,9 +139,17 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   `kube_cronjob_status_last_successful_time`, older than two days, so a
   single failed night alerts by the next evening. plan-cache shortens it
   with the cadence. It
-  covers a run that fails, a run that never starts, and, through the check
-  above, the exporter. Match how the deployment's other scheduled jobs are
-  alerted on.
+  covers a run that fails and a run that never starts. Match how the
+  deployment's other scheduled jobs are alerted on.
+- **The exporter's liveness, alerted on in its own deployment** (Will,
+  2026-12-14). A reelbarrow run can't tell a dead exporter from no new
+  discs: it plans the manifests there are, and succeeds. And the exporter's
+  container staying up doesn't mean it works, since a pass that fails (an
+  ARM upgrade dropping a column it reads) logs and tries again. Its
+  `exporter.json`'s `passed_at` is the measure (*Liveness*, in
+  `docs/exporter.md`): older than two intervals means stopped or failing.
+  How the deployment alerts on it (a probe on the sidecar reading the
+  file, or its logs) is the deployment repository's to choose.
 
 ### The switch
 
@@ -220,10 +196,10 @@ Measured on the share and in Plex, not read from reelbarrow's report:
   Express*' raw folder is where *Target layout* puts it.
 - Each failed job's empty folders are gone, and its case in `/data/cases`
   records what was done.
-- The next run plans each of those units as filed, and none of them for
-  review.
-- The CronJob's runs since the switch all succeeded. The alert was made to
-  fire once by stopping the exporter, or by suspending the CronJob, and
-  then cleared.
+- The next run plans each of those units nothing left, the films as
+  filed, and none of them for review. Job 34 plans nothing left, gone.
+- The CronJob's runs since the switch all succeeded. Its alert was made to
+  fire once by suspending the CronJob, and then cleared. The exporter's
+  alert was made to fire once by stopping it, and then cleared.
 - A branch's code ran against the share by the new *Running a branch's
   code* recipe.
