@@ -29,16 +29,16 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 1 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
-| 2 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing; the CronJob then runs hourly | going-live |
-| 3 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
-| 4 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
-| 5 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
-| 6 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |
-| 7 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Around the World across two discs, Spider-Verse's split feature; wholes and parts no manifest records | library-reconciliation, editions |
-| 8 | [library-source](library-source.md) | A second kind of input: a library entry or a backlog folder, planned from a scan with no manifest | plan-cache |
-| 9 | [library-conformance](library-conformance.md) | The existing library brought to today's conventions, tagged, and its extras moved where Plex sees them | library-source, editions |
-| 10 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | library-source, library-reconciliation |
+| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
+| 10 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing; the CronJob then runs hourly | going-live |
+| 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
+| 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
+| 13 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
+| 14 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |
+| 15 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Around the World across two discs, Spider-Verse's split feature; wholes and parts no manifest records | library-reconciliation, editions |
+| 16 | [library-source](library-source.md) | A second kind of input: a library entry or a backlog folder, planned from a scan with no manifest | plan-cache |
+| 17 | [library-conformance](library-conformance.md) | The existing library brought to today's conventions, tagged, and its extras moved where Plex sees them | library-source, editions |
+| 18 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | library-source, library-reconciliation |
 | — | [editions](editions.md) | Prove the editions naming in Plex and Jellyfin before using it | — |
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
 | — | [prose-clarity](prose-clarity.md) | `docs/design.md` split into the design, its evidence, and the fixtures table, Will's quotes left in the specs; then the prose brought to *How it is phrased* | — |
