@@ -1,12 +1,12 @@
-# prose-clarity: the repository's prose brought to *How it is phrased*
+# prose-clarity: the design split from its evidence, and the prose brought to *How it is phrased*
 
 ## Opening prompt
 
-> Rewrite the repository's prose to the rules in `AGENTS.md`'s *How it is
-> phrased*, `docs/design.md` first. Read
-> `todos/prose-clarity.md`. Change the wording only, never what a sentence
-> says; a fact that reads wrong once untangled goes to Will, not into the
-> rewrite.
+> Split `docs/design.md` into the design and its evidence, then rewrite the
+> repository's prose to the rules in `AGENTS.md`'s *How it is phrased*.
+> Read `todos/prose-clarity.md`. Move and reword only, never change what a
+> sentence says; a fact that reads wrong once untangled goes to Will, not
+> into the rewrite.
 
 ## Why
 
@@ -29,6 +29,52 @@ The list runs on into an aside about the reader, two lines back. Rewritten:
 
 Pull request 49 rewrote the prose it touched. This spec is the rest.
 
+`docs/design.md` is also three kinds of writing in one file, about 2,450
+lines on 2026-12-14, and only one of them is the design:
+
+- **the design**: each rule, its threshold, the layout, and why, in a
+  sentence or two;
+- **the evidence**: the experiments log (E1–E62), and the measurements,
+  surveys, and corrections behind each rule, each true as of a date;
+- **status**: the fixtures table, *What exists today*, and the history of
+  the raw copy's record.
+
+A rule is hard to find among the paragraphs that justify it, and the
+evidence only grows. `docs/architecture.md` already took what is built
+out of it (manifest-loop, 2026-12-14). The deployment repository keeps
+the same split as `disc-ripping.md` and `disc-ripping.evidence.md`.
+
+The split comes first, so the rewrite is done once, on the smaller
+document.
+
+## The split
+
+- **`docs/design.md`** keeps each rule, its threshold, and the reason a
+  reader would otherwise undo it, citing the experiment it rests on as
+  `(E38)`.
+- **`docs/design.evidence.md`** takes the experiments table, and under a
+  heading for each rule it supports, the measurements and narratives:
+  *Disc identity*'s surveys, *Title identity*'s coverage tables,
+  *Run-to-run variance*, *Correction: the Rescuers "duplicate"*,
+  *Situation 9*'s investigation, the counts behind *Extras* and *Subtitle
+  flags*. Its sections are named for the design's, so each rule's evidence
+  is found by name.
+- **`docs/fixtures.md`** takes *What is waiting*: the fixtures table and
+  the backlog. It is acceptance status, compared against by each pod run.
+- **Will's words leave `docs/`** (*How it is phrased*, in `AGENTS.md`). The
+  design has about 46 quoted decisions. Each becomes the decision stated
+  plainly, with its reason where a reader needs it. The date goes only
+  where it says when something was true, which is evidence.
+- **Links follow the moves.** Every reference to a moved section, in
+  `docs/`, `todos/`, `AGENTS.md`, `README.md`, and the code's comments and
+  docstrings, points at its new file. lychee checks the Markdown's.
+
+Nothing is dropped in the split: each paragraph is moved, or merged with
+the sentence that already says it. A sentence that the move leaves
+meaning something else goes to Will.
+
+Its own pull request, before the rewrite's.
+
 ## How much there is
 
 Counted on 2026-12-11, once pull request 49's rewrite was done, over the
@@ -41,8 +87,7 @@ rows were left out of the count, since a cell is often data:
 | a list followed by another comma in its clause | 39 |
 
 `docs/design.md` holds most of them: 70 and 15. The specs in `todos/` hold
-about 45, most in `manifest-loop`, `mutation-testing`, and
-`library-conformance`. The tests hold about 25. Of the other files,
+about 45, most in `mutation-testing` and `library-conformance`. The tests hold about 25. Of the other files,
 `docs/exporter.md` holds 11 and `src/reelbarrow/executor.py` 8.
 
 A count finds candidates; it doesn't judge them. "Jobs 4, 15, 31, 38, and 41"
@@ -147,15 +192,16 @@ print(f"{total['commas']:6} {total['list']:4}  total")
 
 ## How
 
-- **Wording only.** A rewrite keeps every fact, figure, quotation, and
-  reference. Will's quoted words are never reworded. A sentence that turns
-  out ambiguous once split, where either reading could be meant, is asked
+- **Wording only.** A rewrite keeps every fact, figure, and reference. A
+  quote of Will's in `docs/` is replaced by the decision, as the split
+  does; in a spec it is kept and never reworded. A sentence that turns out
+  ambiguous once split, where either reading could be meant, is asked
   about, not decided.
 - **The experiments table** (`docs/design.md`, the E rows) is a record. Its
   cells are rewritten into sentences where they read garbled, and their
   figures are left exactly as they are.
 - **Specs about to be deleted** are skipped: a spec whose pull request is
-  open rewrites its own prose, as manifest-loop's did.
+  open rewrites its own prose.
 - **Whether to check it in CI is decided at the end.** A hook on comma counts
   would block good text. Once the tree is clean, a check on the narrower
   pattern alone, a serial list followed by a comma in its clause, may be
@@ -163,6 +209,11 @@ print(f"{total['commas']:6} {total['list']:4}  total")
   proposing it.
 
 ## Done when
+
+- `docs/design.md` holds the design alone; its evidence is in
+  `docs/design.evidence.md`, the fixtures table in `docs/fixtures.md`, and
+  no quote of Will's is left in `docs/`. Every link to a moved section
+  resolves.
 
 - Every candidate the checker finds has been read, and rewritten or judged
   fine. It looks in `AGENTS.md`, `README.md`, `docs/`, `todos/`, `src/`, and
