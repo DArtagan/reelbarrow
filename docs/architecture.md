@@ -13,10 +13,11 @@ exporter ──► manifests/manifest-arm-<id>.json
 cli (the gatherer)
   intake         where the job's folders are
   analyse        what they hold, measured            ─► the evidence
-  gather         plan, answer its needs, plan again  ─► the plan
+  gather         plan, answer its needs, plan again  ─► the plan, its evidence
     plan         the planner: pure, its evidence alone
       join → identify → classify → corroborate → name → lay out → gate
     answerers    TMDB, TheDiscDB, and the library, answering needs
+  case           the plan and its evidence recorded  ─► the case
   case_dir       the case kept, where REELBARROW_CASE_DIR is set
   executor       an automatic plan carried out, by `file` alone
     sidecars, Writer, plex
@@ -30,10 +31,10 @@ over every manifest once, started by hand until
 
 | module | what it is |
 |---|---|
-| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, keeps cases, and carries plans out |
-| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need. Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, and reads it into the planner's form |
-| `gather` | the loop: `Gatherer` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap |
-| `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`: live ones over each source's interface (`live`), for `reelbarrow plan`; and a case's `Recording`, its replies and its plan's basis, for replay, for going-live's replan of a filed case, and for the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
+| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, records each plan as its case (`Case.made`), keeps cases, and carries plans out |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need. Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, reads it into the planner's form, and says how it was come by (`how`) |
+| `gather` | the loop: `Gatherer.settle` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap. It gives the plan and its evidence, and records nothing |
+| `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`. A service's replies by request, asked of its client or read from a case, behind one `ReplyAnswers`; the library, the share's (`LibraryAnswers`) or a case's plan's basis (`BasisAnswers`). `live` routes them for `reelbarrow plan`; a case's `Recording` for replay, going-live's replan of a filed case, and the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
@@ -42,7 +43,7 @@ over every manifest once, started by hand until
 | `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
-| `interfaces` | a `Protocol` for each outside service: `Tmdb`, `TheDiscDb`, `Library`, and those the sidecars ask. The answerers and the executor use them, never the planner |
+| `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, makes the basis, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
@@ -64,9 +65,10 @@ write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 ## The planner, as built
 
 `plan.plan(evidence, movies)` plans one manifest from its evidence alone,
-and returns a plan (`Planned`) or the needs its evidence doesn't answer
-(`Needed`). `gather.Gatherer` answers them and plans again. It plans two kinds of unit, and sends everything else to review
-with the checks that say why:
+and returns its `Plan`, or the needs its evidence doesn't answer
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans two
+kinds of unit, and sends everything else to review with the checks that
+say why:
 
 - **a film** whose copies are its feature and its extras, its raw copy
   either MKVs written while the job ran or a whole Blu-ray backup its

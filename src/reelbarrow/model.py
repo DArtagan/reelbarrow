@@ -152,6 +152,11 @@ class ExtractedTitle:
 type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
+# How an answer was come by (`Answer.how`), where it is one of these two.
+ASKED = "asked"
+RECORDED = "recorded"
+
+
 class Need[T](ABC):
     """Evidence the planner is missing, as a value: what a stage asks for
     rather than asking (*Needs*, in the design). An answerer meets it with
@@ -169,12 +174,12 @@ class Need[T](ABC):
         answer to one kind of question has one form; `Answer.value` calls
         it."""
 
-    def answered(self, given: object) -> "Answer[T]":
-        """This need's answer: `given`, as the source gave it. Read once
-        here, so an answer of the wrong form fails where it is made, not
-        where a stage first reads it."""
+    def answered(self, given: object, how: str = ASKED) -> "Answer[T]":
+        """This need's answer: `given`, as the source gave it, and `how` the
+        source came by it. Read once here, so an answer of the wrong form
+        fails where it is made, not where a stage first reads it."""
         self.read(given)
-        return Answer(self, given)
+        return Answer(self, given, how)
 
 
 @dataclass(frozen=True)
@@ -187,6 +192,10 @@ class Answer[T]:
 
     need: Need[T]
     given: object
+    # How the source came by it: `ASKED` of a live source, `RECORDED` from a
+    # case, or how a case's basis implies it ("inside movies/A (1), recorded
+    # absent"). Replay reports it; the planner never reads it.
+    how: str = ASKED
 
     @property
     def value(self) -> T:

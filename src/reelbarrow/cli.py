@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from reelbarrow.case import Case
     from reelbarrow.config import Settings
     from reelbarrow.executor import Report
-    from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
+    from reelbarrow.interfaces import TheDiscDb, Tmdb
     from reelbarrow.model import Plan
 
 
@@ -259,7 +259,7 @@ class Planned:
     its replies. Filing's sidecars ask that client again."""
 
     case: "Case"
-    tmdb: "TmdbSidecars"
+    tmdb: "Tmdb"
 
     @property
     def plan(self) -> "Plan":
@@ -284,7 +284,7 @@ class Running:
 
 def _planned(
     settings: "Settings",
-    tmdb: "Callable[[], TmdbSidecars]",
+    tmdb: "Callable[[], Tmdb]",
     thediscdb: "TheDiscDb",
     path: Path | None,
 ) -> "Iterator[Planned | Unplanned | Running]":
@@ -308,6 +308,7 @@ def _planned(
 
     from reelbarrow import answerers, intake
     from reelbarrow.analyse.measure import analyse
+    from reelbarrow.case import Case
     from reelbarrow.gather import Gatherer, Unsettled
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
@@ -335,14 +336,14 @@ def _planned(
             answerers.live(unit_tmdb, thediscdb, library), settings.movies
         )
         try:
-            gathered = gatherer.plan(Evidence(job, analysis))
+            made, evidence = gatherer.settle(Evidence(job, analysis))
         except ServiceError as error:
             yield Unplanned(f"{job.source} {job.id}", str(error))
             continue
         except Unsettled as error:
             yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
             continue
-        yield Planned(gathered.case(planned=datetime.now(UTC)), unit_tmdb)
+        yield Planned(Case.made(made, evidence, datetime.now(UTC)), unit_tmdb)
 
 
 def _kept(

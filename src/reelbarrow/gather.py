@@ -1,9 +1,15 @@
 """The gatherer's loop: plan, answer what the plan needs, and plan again,
 until a plan needs nothing (*Needs*, in the design).
 
-`Gatherer(answerer).plan(evidence)` is the whole of it. The planner is
-pure and asks nothing; an answerer (`reelbarrow.answerers`) meets its
-needs, live or from a case's recording.
+`Gatherer(answerer).settle(evidence)` gives the plan, and the evidence it
+was made from with every need answered. The planner is pure and asks
+nothing; an answerer (`reelbarrow.answerers`) meets its needs, live or
+from a case's recording.
+
+Its business is evidence to a plan, and no more. Recording the two as a
+case, with the reelbarrow that made it and when, is the caller's
+(`Case.made`): the command line records every plan it makes, and replay
+none.
 
 The loop stops on its own. Evidence only grows, so a planner that behaves
 never repeats itself; one that does is a bug, and the loop says so rather
@@ -26,17 +32,19 @@ import hashlib
 import json
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import datetime
 
 from reelbarrow.answerers import Answerer
-from reelbarrow.case import Case
 from reelbarrow.model import Need, Plan
 from reelbarrow.needs import Evidence
-from reelbarrow.plan import Needed, Outcome, Planned, plan
+from reelbarrow.plan import Needed, plan
 
 # More passes than any real plan takes: today's deepest asks TheDiscDB,
 # TMDB twice, and the library once, four passes in all.
 MAX_PASSES = 32
+
+# What the planner gives each pass: a plan, or the needs it is waiting on.
+type Outcome = Plan | Needed
+type Planner = Callable[[Evidence], Outcome]
 
 
 class Unsettled(Exception):
@@ -50,23 +58,6 @@ class Unsettled(Exception):
 
 
 @dataclass(frozen=True)
-class Gathered:
-    """A plan, and the evidence it was made from: every need answered on
-    the way, which the case records."""
-
-    plan: Plan
-    evidence: Evidence
-
-    def case(self, planned: datetime) -> Case:
-        """This plan as its case, planned at `planned`: what the case
-        folder keeps and the executor carries out."""
-        return Case.made(self.plan, self.evidence, planned)
-
-
-type Planner = Callable[[Evidence], Outcome]
-
-
-@dataclass(frozen=True)
 class Gatherer:
     answerer: Answerer
     movies: str = "movies"
@@ -74,23 +65,23 @@ class Gatherer:
     # The planner, for a test to give a misbehaving one.
     planner: Planner | None = None
 
-    def plan(self, evidence: Evidence) -> Gathered:
-        """Plan `evidence`, answering what it needs until it needs nothing.
-        Raises `Unsettled` where the planner doesn't settle, and passes on
-        what the answerer raises."""
-        planner = self.planner or (lambda given: plan(given, self.movies))
+    def settle(self, evidence: Evidence) -> tuple[Plan, Evidence]:
+        """Plan `evidence`, answering what it needs until it needs nothing:
+        the plan, and the evidence with every need answered. Raises
+        `Unsettled` where the planner doesn't settle, and passes on what
+        the answerer raises."""
         passes: list[Outcome] = []
         seen: set[str] = set()
         while True:
-            outcome = planner(evidence)
+            outcome = self._planner(evidence)
             passes.append(outcome)
             key = _key(outcome)
             if key in seen:
                 raise Unsettled("a pass repeated an earlier one", passes)
             seen.add(key)
             match outcome:
-                case Planned(plan=made):
-                    return Gathered(made, evidence)
+                case Plan():
+                    return outcome, evidence
                 case Needed(needs=needs):
                     again = [need for need in needs if need in evidence.answers]
                     if again:
@@ -101,12 +92,17 @@ class Gatherer:
                         raise Unsettled(f"{self.max_passes} passes", passes)
                     evidence = evidence.answered(self.answerer.answer(needs))
 
+    def _planner(self, evidence: Evidence) -> Outcome:
+        if self.planner is not None:
+            return self.planner(evidence)
+        return plan(evidence, self.movies)
+
 
 def _key(outcome: Outcome) -> str:
     """A pass's outcome, as a value two passes can be compared by."""
     match outcome:
-        case Planned(plan=made):
-            document: object = {"plan": made.to_json()}
+        case Plan():
+            document: object = {"plan": outcome.to_json()}
         case Needed(needs=needs):
             document = {"needs": sorted(repr(need) for need in needs)}
     canonical = json.dumps(document, sort_keys=True, separators=(",", ":"))
@@ -119,7 +115,7 @@ def _named(needs: Iterable[Need]) -> str:
 
 def _described(outcome: Outcome) -> str:
     match outcome:
-        case Planned(plan=made):
-            return f"a plan, {made.gate}"
+        case Plan():
+            return f"a plan, {outcome.gate}"
         case Needed(needs=needs):
             return f"needs {_named(needs)}"

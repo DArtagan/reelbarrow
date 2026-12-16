@@ -117,7 +117,7 @@ def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
     for name in order:
         case = loaded[name]
         now = cases.with_(case, analysis=seen(root, case.analysis))
-        given = cases.planned(now, library)
+        given = cases.made(now, library)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
         report = executor.carry_out(given, cases.sidecars(case, Images()))

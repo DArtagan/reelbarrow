@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath
 import cases
 import pytest
 
+from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
@@ -866,7 +867,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    given = cases.planned(case, ShareLibrary(root, "movies"))
+    given = cases.made(case, ShareLibrary(root, "movies"))
     made = given.plan
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
@@ -939,7 +940,7 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
     cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    given = cases.planned(case, ShareLibrary(root, "movies"))
+    given = cases.made(case, ShareLibrary(root, "movies"))
     (root / ABBEY_RAW / "arm-job.json").write_text("{}")
     report = Executor(
         writer=Writer(root, dry_run=False),
@@ -962,7 +963,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
     cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    given = cases.planned(case, ShareLibrary(root, "movies"))
+    given = cases.made(case, ShareLibrary(root, "movies"))
     made = given.plan
     Executor(
         writer=Writer(root, dry_run=False),
@@ -973,7 +974,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
     film = case_folder(made, ["movies"])
     assert film is not None
     (written,) = (root / film).glob("reelbarrow-*.json")
-    assert cases.replanned(Case.read(written.read_bytes())) == made
+    assert replay.replan(Case.read(written.read_bytes())) == made
 
 
 def test_a_case_plans_again_with_the_library_answering_as_it_did():
@@ -981,11 +982,11 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     keeps that answer, and planning it again fails the check as before."""
     case = cases.load(DOWNTON)
     other = "Downton Abbey (2019) {edition-theatrical}"
-    given = cases.planned(case, cases.Library(folders=[other]))
+    given = cases.made(case, cases.Library(folders=[other]))
     made = given.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
-    again = cases.replanned(given)
+    again = replay.replan(given)
     assert again == made
     assert again.basis.library is not None
     assert again.basis.library.films[0].folders == [f"movies/{other}"]

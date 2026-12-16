@@ -706,9 +706,13 @@ def test_names_are_folded_for_the_share(case):
 
 
 def test_an_analysis_of_another_job_is_refused(case):
+    """Evidence holds a manifest's own analysis, so no stage is handed
+    another job's."""
+    from reelbarrow.needs import Evidence
+
     other = case.analysis.model_copy(update={"id": "35-178994616115"})
     with pytest.raises(ValueError, match="35-178994616115"):
-        planned(case, analysis=other)
+        Evidence(case.manifest, other)
 
 
 # The pairing rule, at its edges.

@@ -36,7 +36,7 @@ def root(tmp_path, guarded) -> Path:
 
 
 def planned(root: Path) -> Case:
-    return cases.planned(cases.load(EMPTY), ShareLibrary(root, "movies"))
+    return cases.made(cases.load(EMPTY), ShareLibrary(root, "movies"))
 
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):

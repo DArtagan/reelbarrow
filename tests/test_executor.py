@@ -175,8 +175,8 @@ class Run:
 
     def planned(self) -> Case:
         """The case planned on the test's share, as `reelbarrow file`
-        would plan it."""
-        return cases.planned(self.case, ShareLibrary(self.root, "movies"))
+        would record it."""
+        return cases.made(self.case, ShareLibrary(self.root, "movies"))
 
     def plan(self) -> Plan:
         return self.planned().plan
@@ -405,7 +405,7 @@ def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
 def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
     """Each character is 5 bits of the digest, in order: the name is the
     digest's prefix, so two names agree only as far as two digests do."""
-    given = cases.planned(cases.load("dvd-film-raw-unrecorded"))
+    given = cases.made(cases.load("dvd-film-raw-unrecorded"))
     hashed = {
         "analysis": given.analysis.to_json(),
         "replies": given.replies.model_dump(mode="json"),

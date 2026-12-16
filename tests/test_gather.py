@@ -5,6 +5,7 @@ written to misbehave in the way it catches."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from itertools import count
 
 import cases
@@ -12,8 +13,8 @@ import pytest
 
 from reelbarrow.answerers import Answerers, Recording, Unanswered
 from reelbarrow.case import Case
-from reelbarrow.gather import Gatherer, Unsettled
-from reelbarrow.model import Answer, Need, ServiceError
+from reelbarrow.gather import Gatherer, Outcome, Unsettled
+from reelbarrow.model import RECORDED, Answer, Need, ServiceError
 from reelbarrow.needs import (
     Evidence,
     LibraryFolders,
@@ -21,7 +22,7 @@ from reelbarrow.needs import (
     TmdbFind,
     TmdbMovie,
 )
-from reelbarrow.plan import Needed, Outcome
+from reelbarrow.plan import Needed
 
 
 @pytest.fixture
@@ -60,14 +61,28 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
             return recorded.answer(needs)
 
     answerer = Watched()
-    gathered = Gatherer(answerer).plan(evidence)
-    assert gathered.plan == case.plan
+    made, settled = Gatherer(answerer).settle(evidence)
+    assert made == case.plan
     first, second, third = answerer.asked
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})
     assert all(isinstance(need, LibraryPath | LibraryFolders) for need in third)
-    # Every answer is kept with the plan, for its case.
-    assert {a.need for a in gathered.evidence.answers} == first | second | third
+    # Every answer is kept with the plan, saying how it was come by.
+    assert {a.need for a in settled.answers} == first | second | third
+    assert {a.how for a in settled.answers} == {RECORDED}
+
+
+def test_what_the_loop_settles_records_as_the_case_it_came_from(case, evidence):
+    """The plan and its evidence, recorded as `reelbarrow plan` records
+    them (`Case.made`), are the case they were planned from: the same
+    replies, the same plan, and so the same name."""
+    when = datetime(2026, 12, 16, 3, 0, tzinfo=UTC)
+    made, settled = Gatherer(Recording(case).answerer()).settle(evidence)
+    recorded = Case.made(made, settled, when)
+    assert recorded.plan == case.plan
+    assert recorded.replies == case.replies
+    assert recorded.planned == when
+    assert recorded.hash == case.hash
 
 
 def test_two_passes_alike_stop_it(evidence):
@@ -75,7 +90,7 @@ def test_two_passes_alike_stop_it(evidence):
     pass is the first again."""
     same = Needed(frozenset({TmdbFind("tt1")}))
     with pytest.raises(Unsettled, match="repeated an earlier one") as error:
-        Gatherer(Counting(), planner=lambda given: same).plan(evidence)
+        Gatherer(Counting(), planner=lambda given: same).settle(evidence)
     assert len(error.value.passes) == 2
 
 
@@ -89,7 +104,7 @@ def test_a_cycle_of_any_length_is_caught_when_it_comes_round(evidence):
         return Needed(cycle[next(passes) % len(cycle)])
 
     with pytest.raises(Unsettled, match="repeated an earlier one") as error:
-        Gatherer(Counting(), planner=planner).plan(evidence)
+        Gatherer(Counting(), planner=planner).settle(evidence)
     assert len(error.value.passes) == 4
 
 
@@ -103,7 +118,7 @@ def test_a_need_answered_and_asked_again_stops_it(evidence):
         ]
     )
     with pytest.raises(Unsettled, match="asked again, answered already") as error:
-        Gatherer(Counting(), planner=lambda given: next(outcomes)).plan(evidence)
+        Gatherer(Counting(), planner=lambda given: next(outcomes)).settle(evidence)
     assert "tt1" in str(error.value)
 
 
@@ -116,7 +131,7 @@ def test_a_planner_asking_something_new_every_pass_stops_at_the_cap(evidence):
     answerer = Counting()
     gatherer = Gatherer(answerer, planner=planner, max_passes=5)
     with pytest.raises(Unsettled, match="5 passes") as error:
-        gatherer.plan(evidence)
+        gatherer.settle(evidence)
     assert len(error.value.passes) == 5
     # The cap stops it before answering a fifth time.
     assert len(answerer.asked) == 4
@@ -128,7 +143,7 @@ def test_a_service_that_doesnt_answer_is_passed_on(evidence):
             raise ServiceError("TMDB's find/tt0064688: HTTP 503")
 
     with pytest.raises(ServiceError, match="503"):
-        Gatherer(Down()).plan(evidence)
+        Gatherer(Down()).settle(evidence)
 
 
 def test_a_need_no_answerer_takes_is_a_programming_error():

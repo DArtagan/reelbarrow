@@ -104,6 +104,11 @@ class Replies:
             ) from error
         return reply
 
+    def trimmed(self, content_hash: str) -> dict:
+        """TheDiscDB's reply for a content hash, trimmed, as a case records
+        it."""
+        return self.reply(content_hash).body
+
 
 class Client(Replies):
     def __init__(self, transport: httpx.BaseTransport | None = None) -> None:

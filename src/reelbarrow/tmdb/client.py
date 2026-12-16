@@ -10,7 +10,7 @@ in the environment.
 
 import json
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import httpx
@@ -86,8 +86,20 @@ def _trim_images(reply: Mapping[str, Any]) -> dict:
     }
 
 
+def _trim(request: str) -> Callable[[Mapping[str, Any]], dict]:
+    """How a request's reply is trimmed, by its kind."""
+    if request.startswith("find/"):
+        return _trim_find
+    if request.endswith("/credits"):
+        return _trim_credits
+    if request.endswith("/images"):
+        return _trim_images
+    return _trim_movie
+
+
 class Replies:
-    """TMDB's replies, by the request that gave each, parsed one way."""
+    """TMDB's replies, by the request that gave each: trimmed, recorded,
+    and parsed one way."""
 
     def __init__(self) -> None:
         self.recorded: dict[str, dict] = {}
@@ -95,28 +107,34 @@ class Replies:
     def get(self, request: str) -> Mapping[str, Any]:
         raise NotImplementedError
 
+    def trimmed(self, request: str) -> dict:
+        """TMDB's reply to `request`, trimmed, as a case records it; asked
+        once, and recorded."""
+        if request not in self.recorded:
+            try:
+                self.recorded[request] = _trim(request)(self.get(request))
+            except (ValueError, KeyError, TypeError) as error:
+                raise TmdbError(f"TMDB's {request} not understood: {error}") from error
+        return self.recorded[request]
+
     def movie_ids_for_imdb(self, imdb_id: str) -> list[int]:
-        request = find_request(imdb_id)
-        reply = _trim_find(self.get(request))
-        self.recorded[request] = reply
-        return movie_ids(reply)
+        return movie_ids(self.trimmed(find_request(imdb_id)))
 
     def movie(self, tmdb_id: int) -> Movie:
         return Movie.model_validate(self.details(tmdb_id).model_dump())
 
     def details(self, tmdb_id: int) -> Details:
-        return self._parsed(movie_request(tmdb_id), _trim_movie, Details)
+        return self._parsed(movie_request(tmdb_id), Details)
 
     def credits(self, tmdb_id: int) -> Credits:
-        return self._parsed(f"{movie_request(tmdb_id)}/credits", _trim_credits, Credits)
+        return self._parsed(f"{movie_request(tmdb_id)}/credits", Credits)
 
     def images(self, tmdb_id: int) -> Images:
-        return self._parsed(f"{movie_request(tmdb_id)}/images", _trim_images, Images)
+        return self._parsed(f"{movie_request(tmdb_id)}/images", Images)
 
-    def _parsed[T: BaseModel](self, request: str, trim, model: type[T]) -> T:
+    def _parsed[T: BaseModel](self, request: str, model: type[T]) -> T:
+        reply = self.trimmed(request)
         try:
-            reply = trim(self.get(request))
-            self.recorded[request] = reply
             return model.model_validate(reply)
         except (ValueError, KeyError, TypeError) as error:
             raise TmdbError(f"TMDB's {request} not understood: {error}") from error

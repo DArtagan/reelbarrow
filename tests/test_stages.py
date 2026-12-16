@@ -12,7 +12,7 @@ import pytest
 
 from reelbarrow.analyse import File, Video
 from reelbarrow.case import Case
-from reelbarrow.model import Basis, BlurayPlaylist, Check, Gate, Role, Rule
+from reelbarrow.model import Basis, BlurayPlaylist, Check, Gate, Plan, Role, Rule
 from reelbarrow.needs import (
     Answers,
     DiscLabels,
@@ -22,7 +22,7 @@ from reelbarrow.needs import (
     TmdbMovie,
     WrongAnswer,
 )
-from reelbarrow.plan import Needed, Planned, assemble, plan
+from reelbarrow.plan import Needed, assemble, plan
 from reelbarrow.stages.classify import Classified, classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -45,7 +45,7 @@ def rules(checks: list[Check]) -> list[Rule]:
 def answered(case: Case) -> Answers:
     """Every need the case's plan has, answered from its recording: TMDB's
     replies, TheDiscDB's, and an empty library."""
-    return cases.gathered(case).evidence.answers
+    return cases.settled(case).answers
 
 
 def test_join_reads_the_manifest_and_its_analysis_alone(case):
@@ -233,9 +233,9 @@ def test_lay_out_needs_every_target_and_the_films_folders_at_once(case):
 
 
 def test_planning_one_evidence_twice_plans_the_same(case):
-    evidence = cases.gathered(case).evidence
+    evidence = cases.settled(case)
     first, second = plan(evidence), plan(evidence)
-    assert isinstance(first, Planned)
+    assert isinstance(first, Plan)
     assert first == second
 
 

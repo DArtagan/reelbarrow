@@ -23,7 +23,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from reelbarrow import fanart, tmdb
-from reelbarrow.interfaces import TmdbSidecars
+from reelbarrow.interfaces import Tmdb
 from reelbarrow.model import Sidecar, Write
 
 TMDB_IMAGES = "https://image.tmdb.org/t/p/original"
@@ -81,7 +81,7 @@ class Candidate:
 
 @dataclass
 class Sources:
-    tmdb: TmdbSidecars
+    tmdb: Tmdb
     fanart: fanart.Fanart
     images: ImageFetcher
     # One reply per film, however many sidecars read it.

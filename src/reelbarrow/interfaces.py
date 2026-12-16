@@ -12,35 +12,35 @@ from typing import Protocol
 
 from reelbarrow.model import FilmFolders, PathState
 from reelbarrow.thediscdb import Reply
-from reelbarrow.tmdb import Credits, Details, Images, Movie
+from reelbarrow.tmdb import Credits, Details, Images
 
 
-class Tmdb(Protocol):
-    def movie_ids_for_imdb(self, imdb_id: str) -> list[int]:
-        """TMDB's ids of the films with this IMDb id."""
+class TrimmedReplies(Protocol):
+    """A service's replies, by request, trimmed as a case records them:
+    what an answerer gives a need (`answerers.ReplyAnswers`), whether the
+    service is asked or a case's recording read."""
+
+    def trimmed(self, request: str, /) -> dict:
+        """The reply to `request`, as `ServiceReply.recorded_as` names it:
+        TMDB's API path, or TheDiscDB's content hash. A service that can't
+        be asked raises `ServiceError`."""
         ...
 
-    def movie(self, tmdb_id: int) -> Movie: ...
 
-
-class TmdbRecording(Tmdb, Protocol):
-    """TMDB as a unit's own client is: every reply it gave, trimmed, by
-    request. The planner's answers are read from it."""
+class Tmdb(TrimmedReplies, Protocol):
+    """TMDB, as a unit's own client is: every reply it gave, trimmed, by
+    request (`recorded`), and each parsed for what filing asks of it."""
 
     recorded: dict[str, dict]
 
     def details(self, tmdb_id: int) -> Details: ...
-
-
-class TmdbSidecars(TmdbRecording, Protocol):
-    """What filing asks TMDB besides what planning does."""
 
     def credits(self, tmdb_id: int) -> Credits: ...
 
     def images(self, tmdb_id: int) -> Images: ...
 
 
-class TheDiscDb(Protocol):
+class TheDiscDb(TrimmedReplies, Protocol):
     def reply(self, content_hash: str) -> Reply:
         """Its reply for the disc with this content hash: every release
         record of the disc, none if TheDiscDB doesn't know it."""

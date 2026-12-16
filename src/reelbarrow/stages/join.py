@@ -191,9 +191,8 @@ class Leftovers:
 
 def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | None]:
     """Needs TheDiscDB's reply for the disc's content hash, where it has
-    one; None until it is answered."""
-    if (analysis.source, analysis.id) != (job.source, job.id):
-        raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
+    one; None until it is answered. `analysis` is `job`'s, as `Evidence`
+    holds."""
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
     check.extend(_recorded_paths(analysis))
@@ -267,8 +266,6 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
     later job can be given the same folder, as jobs 2 and 3 were, and the
     basis holds each folder's modification time, so one written into since
     planning isn't deleted."""
-    if (analysis.source, analysis.id) != (job.source, job.id):
-        raise ValueError(f"{analysis.source} {analysis.id}'s analysis, not {job.id}'s")
     if job.state is not State.FAILED:
         return None
     folders: list[Folder] = [analysis.completed] if analysis.completed else []

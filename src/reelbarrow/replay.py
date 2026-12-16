@@ -53,7 +53,8 @@ from reelbarrow import plan as planner
 from reelbarrow.answerers import Recording, Unanswerable
 from reelbarrow.case import Case
 from reelbarrow.gather import Gatherer
-from reelbarrow.model import Gate, Plan, Rule
+from reelbarrow.model import RECORDED, Gate, Plan, Rule
+from reelbarrow.needs import Evidence, LibraryPath
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -63,18 +64,33 @@ FIXTURE_FILE = "reelbarrow.json"
 MANY = 10
 
 
-def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
-    """Plan `case` again on today's code, from its recorded inputs alone.
+def settled(case: Case, movies: str = "movies") -> tuple[Plan, Evidence]:
+    """Plan `case` again on today's code, from its recorded inputs alone:
+    the plan, and its evidence with every need answered, each answer saying
+    how the case gave it.
 
     `movies` is the film library's folder, as `Settings.movies` names it.
-    Returns the plan made and `Recording.answered_by`, which maps each
-    path whose state was asked to how it was answered. Raises
-    `Unanswerable` for a question the case can't answer. Whatever else the
-    planner raises is passed on.
+    Raises `Unanswerable` for a question the case can't answer. Whatever
+    else the planner raises is passed on.
     """
-    recording = Recording(case, movies)
-    gathered = Gatherer(recording.answerer(), movies).plan(case.evidence)
-    return gathered.plan, recording.answered_by
+    answerer = Recording(case, movies).answerer()
+    return Gatherer(answerer, movies).settle(case.evidence)
+
+
+def replan(case: Case, movies: str = "movies") -> Plan:
+    """`case`'s plan, made again as `settled` makes it."""
+    made, _ = settled(case, movies)
+    return made
+
+
+def how_paths_were_answered(evidence: Evidence) -> dict[str, str]:
+    """How each library path whose state the plan asked was answered
+    (`Answer.how`), by path: each path's `answered_by` in `--json`."""
+    return {
+        answer.need.path: answer.how
+        for answer in evidence.answers
+        if isinstance(answer.need, LibraryPath)
+    }
 
 
 # --- Comparing two plans ---------------------------------------------------
@@ -343,8 +359,8 @@ def compare_basis(
 
     Returns the change to the manifest's hash, the change to the library's
     answer (`not recorded` if neither plan holds one), and an entry for
-    each path of either basis, matched by path. `answered_by` is
-    `replan`'s, and gives each new path's `answered_by`. A path it doesn't
+    each path of either basis, matched by path. `answered_by` gives each
+    new path's `answered_by` (`how_paths_were_answered`). A path it doesn't
     name was answered as `recorded`.
     """
     answered_by = answered_by or {}
@@ -365,7 +381,7 @@ def compare_basis(
                 "change": _change(old_paths.get(path), new_paths.get(path)),
                 "old": old_paths.get(path),
                 "new": new_paths.get(path),
-                "answered_by": answered_by.get(path, "recorded")
+                "answered_by": answered_by.get(path, RECORDED)
                 if path in new_paths
                 else None,
             }
@@ -535,10 +551,14 @@ def _described(case: Case, named: str) -> dict:
 
 
 def _replanned(case: Case, movies: str) -> tuple[Plan, dict[str, str]]:
-    """`replan`, with any failure raised as `_Failed`: `unanswerable` for
-    a question the case can't answer, `planner_error` for anything else."""
+    """The case planned again (`settled`), and how each library path was
+    answered (`how_paths_were_answered`), with any failure raised as
+    `_Failed`:
+    `unanswerable` for a question the case can't answer, `planner_error`
+    for anything else."""
     try:
-        return replan(case, movies)
+        made, evidence = settled(case, movies)
+        return made, how_paths_were_answered(evidence)
     except Unanswerable as error:
         asked = {"service": error.service, "request": error.request}
         raise _Failed(_error("unanswerable", error.detail, asked=asked)) from error
@@ -572,7 +592,8 @@ def compared(
     Returns the two plans, the case's `verdict`, and its `gate` on each
     side. Where there is an old plan, it also returns the comparison of
     their `checks`, `operations`, and `basis`. `old` is None for a case a
-    baseline doesn't hold. `answered_by` is `replan`'s.
+    baseline doesn't hold. `answered_by` is how each library path was
+    answered (`how_paths_were_answered`).
     """
     differences = (
         {}

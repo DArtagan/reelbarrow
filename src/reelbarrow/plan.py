@@ -64,13 +64,6 @@ def manifest_sha256(job: Manifest) -> str:
 
 
 @dataclass(frozen=True)
-class Planned:
-    """Planning's end: a plan, needing nothing more."""
-
-    plan: Plan
-
-
-@dataclass(frozen=True)
 class Needed:
     """Planning stopped at a stage with needs the evidence doesn't answer.
     The gatherer answers them and plans again."""
@@ -82,10 +75,7 @@ class Needed:
             raise ValueError("needed, and nothing named")
 
 
-type Outcome = Planned | Needed
-
-
-def plan(evidence: Evidence, movies: str = "movies") -> Outcome:
+def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     """Plan one manifest's unit of work from its evidence alone.
 
     The stages run in order on the manifest, its analysis, and the needs
@@ -104,13 +94,11 @@ def plan(evidence: Evidence, movies: str = "movies") -> Outcome:
     empty = nothing_to_file(job, analysis)
     if empty is not None:
         layout = lay_out_leftovers(empty.value)
-        return Planned(
-            assemble(
-                job,
-                empty.checks,
-                operations=layout.operations,
-                basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
-            )
+        return assemble(
+            job,
+            empty.checks,
+            operations=layout.operations,
+            basis=Basis(manifest_sha256=sha256, paths=empty.value.paths),
         )
 
     joined = join(job, analysis, answers)
@@ -120,12 +108,10 @@ def plan(evidence: Evidence, movies: str = "movies") -> Outcome:
     assert found is not None
     checks = list(joined.checks)
 
-    def stopped() -> Planned:
+    def stopped() -> Plan:
         """The plan where a stage has nothing to hand on: its checks, no
         operations, and the paths join read."""
-        return Planned(
-            assemble(job, checks, operations=[], basis=_basis(sha256, found))
-        )
+        return assemble(job, checks, operations=[], basis=_basis(sha256, found))
 
     identified = identify(job.identity, answers)
     if identified.needs:
@@ -155,13 +141,11 @@ def plan(evidence: Evidence, movies: str = "movies") -> Outcome:
     layout = laid.value
     assert layout is not None
     checks += laid.checks
-    return Planned(
-        assemble(
-            job,
-            checks,
-            operations=layout.operations,
-            basis=_basis(sha256, found, written=layout.paths, library=layout.library),
-        )
+    return assemble(
+        job,
+        checks,
+        operations=layout.operations,
+        basis=_basis(sha256, found, written=layout.paths, library=layout.library),
     )
 
 

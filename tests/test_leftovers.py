@@ -164,7 +164,7 @@ def carry_out(root: Path, *, dry_run: bool):
         clock=lambda: NOW,
     )
     return executor.carry_out(
-        cases.planned(case, ShareLibrary(root, "movies")),
+        cases.made(case, ShareLibrary(root, "movies")),
         cases.sidecars(case, NoImages()),
     )
 

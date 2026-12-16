@@ -27,8 +27,13 @@ things differ from replay, each the test's to give:
   changes its manifest, analysis, or replies with `model_copy`, and plans
   that.
 
-`plan` gives the plan, and `planned` the case `reelbarrow plan` would
-write, for a test that carries it out with `sidecars`.
+Three helpers, each named for what it gives, all through one
+`Gatherer.settle`:
+
+- `plan`: the plan, which most tests read;
+- `settled`: the evidence the plan was made from, every need answered;
+- `made`: the case `reelbarrow plan` would record of the two
+  (`Case.made`), for a test that carries it out with `sidecars`.
 """
 
 import os
@@ -36,15 +41,16 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from reelbarrow import fanart, replay
+from reelbarrow import fanart
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.answerers import Recording
 from reelbarrow.case import Case
-from reelbarrow.gather import Gathered, Gatherer
+from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
 from reelbarrow.library import film_folders
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import FilmFolders, PathState, Plan
+from reelbarrow.needs import Evidence
 from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.sidecars import ImageFetcher, Sources
 from reelbarrow.tmdb.client import Recorded as RecordedTmdb
@@ -89,23 +95,31 @@ class Library:
         return PathState(path=path, present=False)
 
 
-def gathered(case: Case, library: LibraryInterface | None = None) -> Gathered:
-    """`case` planned as `reelbarrow plan` plans it, its needs answered
+def _settle(case: Case, library: LibraryInterface | None) -> tuple[Plan, Evidence]:
+    """`case` planned as `reelbarrow plan` plans one, its needs answered
     from its recording, the library from `library` (by default, an empty
     one)."""
     answerer = Recording(case).answerer(library or Library())
-    return Gatherer(answerer).plan(case.evidence)
+    return Gatherer(answerer).settle(case.evidence)
 
 
 def plan(case: Case, library: LibraryInterface | None = None) -> Plan:
-    """`case`'s plan, as `gathered` makes it."""
-    return gathered(case, library).plan
+    """`case`'s plan, made afresh."""
+    made, _ = _settle(case, library)
+    return made
 
 
-def planned(case: Case, library: LibraryInterface | None = None) -> Case:
-    """`case` planned afresh, as the case `reelbarrow plan` would write: what
-    the executor carries out."""
-    return gathered(case, library).case(PLANNED)
+def settled(case: Case, library: LibraryInterface | None = None) -> Evidence:
+    """The evidence `case`'s plan is made from, every need answered: for
+    a test of what a stage is given."""
+    _, evidence = _settle(case, library)
+    return evidence
+
+
+def made(case: Case, library: LibraryInterface | None = None) -> Case:
+    """`case` planned afresh, as the case `reelbarrow plan` would record:
+    what the executor carries out, planned at `PLANNED`."""
+    return Case.made(*_settle(case, library), PLANNED)
 
 
 def with_(
@@ -187,11 +201,3 @@ def _ns(when: datetime) -> int:
     # Exact, where a float timestamp would round the microseconds.
     delta = when - datetime.fromtimestamp(0, when.tzinfo)
     return (delta.days * 86_400 + delta.seconds) * 10**9 + delta.microseconds * 1000
-
-
-def replanned(case: Case) -> Plan:
-    """`case` planned again from its recorded inputs alone, by
-    `replay.replan`, its library answered from its plan's basis. A
-    question the case can't answer raises `answerers.Unanswerable`."""
-    made, _ = replay.replan(case)
-    return made
