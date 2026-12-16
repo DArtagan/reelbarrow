@@ -272,6 +272,42 @@ def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
     assert "arm 35-1: running, not planned yet" in out
 
 
+def test_a_provider_down_fails_that_run_and_the_next_plans_it_again(
+    share, tmp_path, monkeypatch, capsys
+):
+    """The error policy: a service that doesn't answer is no answer, so
+    the unit is left unplanned and the night's run fails, which alerts.
+    Nothing of it is kept, so the next run, the retry, plans it afresh."""
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded({}))
+    code, _, err = run(monkeypatch, capsys, "file")
+    assert code == 1
+    assert "arm 34-178993082181: no recorded reply to find/tt0064688" in err
+    assert kept(cases) == []
+
+    run_cache.clear()  # the next run, a new process
+    monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded(REPLIES))
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    assert "arm 34-178993082181: dry_run" in out
+
+
+def test_a_planner_that_never_settles_fails_the_run(share, monkeypatch, capsys):
+    """A planner bug, its loop stopped by a guard: the unit is left
+    unplanned, the rest planned, and the run fails, so it alerts."""
+    from reelbarrow import gather
+
+    def unsettled(self, evidence):
+        raise gather.Unsettled("a need answered and asked again", [])
+
+    monkeypatch.setattr(gather.Gatherer, "settle", unsettled)
+    code, out, err = run(monkeypatch, capsys, "file")
+    assert code == 1
+    assert "arm 34-178993082181: the planner: a need answered and asked again" in err
+    assert "arm 35-1: running, not planned yet" in out
+
+
 def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
     share, monkeypatch, capsys
 ):
