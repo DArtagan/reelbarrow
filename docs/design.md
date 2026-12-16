@@ -1488,7 +1488,10 @@ The pipeline, per ARM job (and later per backlog folder):
      before filing.
    - **`plan`**: the decision alone, its gate, checks, and operations.
    - **`version`** and **`planned`**: the reelbarrow that planned it, and
-     when.
+     when. A release records its version, `0.10.1`; code after one, a
+     checkout or a branch's zipapp, records the release and its commit,
+     `0.10.1+gfee1b67`, since that release didn't write it and the next
+     one's number isn't known until it is made (`reelbarrow.provenance`).
    - **The outcome**, present only once the plan has been carried out:
      `result`, `started`, `finished`, `steps`, and **`sidecar_replies`**,
      what the sidecars asked beyond the evidence (TMDB's credits and

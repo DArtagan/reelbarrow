@@ -1661,7 +1661,7 @@
       "type": "string"
     },
     "version": {
-      "description": "reelbarrow's, that planned it.",
+      "description": "The reelbarrow that planned it: a release, `0.10.1`, or code after one, the release with its commit, `0.10.1+gfee1b67`.",
       "title": "Version",
       "type": "string"
     },

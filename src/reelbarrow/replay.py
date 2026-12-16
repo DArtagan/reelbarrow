@@ -42,13 +42,13 @@ from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from pydantic import ValidationError
 
 from reelbarrow import plan as planner
+from reelbarrow import provenance
 from reelbarrow.answerers import Recording, Unanswerable
 from reelbarrow.case import Case, Recorded
 from reelbarrow.gather import Gatherer
@@ -608,10 +608,10 @@ def _error(
 class Code:
     """The code a replay runs on, which the report's header names.
 
-    `version` is reelbarrow's version, and `commit` is the short commit of
-    the checkout it runs from (None where it isn't run from a checkout).
-    `Code.running()` gives the code running now. A test passes fixed values,
-    so the report doesn't change with the checkout.
+    `version` is reelbarrow's release, and `commit` is the short commit of
+    the code where it isn't a release (`provenance`). `Code.running()`
+    gives the code running now. A test passes fixed values, so the report
+    doesn't change with the checkout.
     """
 
     version: str
@@ -619,48 +619,8 @@ class Code:
 
     @classmethod
     def running(cls) -> "Code":
-        """The code running now: the installed package's version, or
-        `unknown`, and the commit of the checkout this module is in."""
-        try:
-            installed = version("reelbarrow")
-        except PackageNotFoundError:
-            installed = "unknown"
-        return cls(installed, checkout_commit(Path(__file__).resolve().parents[2]))
-
-
-def checkout_commit(root: Path) -> str | None:
-    """The short commit checked out at `root`, or None if `root` isn't a
-    checkout.
-
-    It reads `.git` directly, without running git. It follows a
-    worktree's `.git` file, a branch's ref, and `packed-refs`.
-    """
-    dot_git = root / ".git"
-    try:
-        if dot_git.is_file():
-            pointer = dot_git.read_text().strip()
-            git_dir = (root / pointer.removeprefix("gitdir:").strip()).resolve()
-        else:
-            git_dir = dot_git
-        head = (git_dir / "HEAD").read_text().strip()
-        if not head.startswith("ref:"):
-            return head[:7]
-        ref = head.removeprefix("ref:").strip()
-        common = git_dir
-        if (git_dir / "commondir").is_file():
-            common = (git_dir / (git_dir / "commondir").read_text().strip()).resolve()
-        for folder in (git_dir, common):
-            if (folder / ref).is_file():
-                return (folder / ref).read_text().strip()[:7]
-        packed = common / "packed-refs"
-        if packed.is_file():
-            for line in packed.read_text().splitlines():
-                sha, _, name = line.partition(" ")
-                if name == ref:
-                    return sha[:7]
-    except OSError:
-        return None
-    return None
+        """The code running now."""
+        return cls(provenance.release(), provenance.commit())
 
 
 def replay(

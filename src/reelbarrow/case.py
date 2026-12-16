@@ -23,7 +23,6 @@ import json
 from collections.abc import Iterable
 from datetime import datetime
 from enum import StrEnum
-from importlib.metadata import version
 from pathlib import Path
 from typing import Literal, Self
 
@@ -38,6 +37,7 @@ from pydantic import (
     model_validator,
 )
 
+from reelbarrow import provenance
 from reelbarrow.analyse import Analysis
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, Plan
@@ -155,7 +155,10 @@ class Case(Model):
     schema_: Literal[2] = Field(alias="schema", default=2)
     source: str
     id: str
-    version: str = Field(description="reelbarrow's, that planned it.")
+    version: str = Field(
+        description="The reelbarrow that planned it: a release, `0.10.1`, or "
+        "code after one, the release with its commit, `0.10.1+gfee1b67`."
+    )
     planned: AwareDatetime
     manifest: Manifest = Field(description="As it was when it was planned.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
@@ -285,7 +288,7 @@ class Case(Model):
         return cls(
             source=plan.source,
             id=plan.id,
-            version=version("reelbarrow"),
+            version=provenance.version(),
             planned=planned,
             manifest=evidence.manifest,
             analysis=evidence.analysis,

@@ -207,6 +207,7 @@ read-only mount holds that.
 ```bash
 work=$(mktemp -d)
 cp -r src/reelbarrow "$work/"
+git rev-parse --short=7 HEAD > "$work/reelbarrow/COMMIT"
 printf 'from reelbarrow.cli import main\n\nmain()\n' > "$work/__main__.py"
 python -m zipapp "$work" --output "$work/rb.pyz"
 sha256sum "$work/rb.pyz"
@@ -214,6 +215,11 @@ kubectl -n apps exec -i deploy/reelbarrow -- sh -c 'cat > /tmp/rb.pyz && sha256s
 kubectl -n apps exec deploy/reelbarrow -- python /tmp/rb.pyz plan --json > plans.json
 kubectl -n apps exec deploy/reelbarrow -- rm /tmp/rb.pyz
 ```
+
+`COMMIT` names the code, so a case the zipapp writes records it as
+`0.10.1+gfee1b67`, its commit after the image's release, and not as the
+release, which can't have written it (`reelbarrow.provenance`). Commit
+first: a change not committed isn't in the name.
 
 The two checksums must agree. Checksum what comes out the same way: hash it
 in the pod, then again after the copy, since a stream through `kubectl

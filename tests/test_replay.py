@@ -402,22 +402,3 @@ def test_replay_writes_nothing_under_the_video_root(tmp_path, monkeypatch, guard
         cli.main()
     assert exited.value.code == 0
     assert sorted(root.rglob("*")) == before
-
-
-def test_the_commit_is_read_from_a_checkout_without_git(tmp_path):
-    git = tmp_path / ".git"
-    (git / "refs" / "heads").mkdir(parents=True)
-    (git / "HEAD").write_text("ref: refs/heads/main\n")
-    (git / "refs" / "heads" / "main").write_text("4f1c2abdeadbeef\n")
-    assert replay.checkout_commit(tmp_path) == "4f1c2ab"
-    (git / "refs" / "heads" / "main").unlink()
-    (git / "packed-refs").write_text("# pack\n0123456789ab refs/heads/main\n")
-    assert replay.checkout_commit(tmp_path) == "0123456"
-    worktree = tmp_path / "worktree"
-    worktree.mkdir()
-    (git / "worktrees" / "w").mkdir(parents=True)
-    (git / "worktrees" / "w" / "HEAD").write_text("ref: refs/heads/main\n")
-    (git / "worktrees" / "w" / "commondir").write_text("../..\n")
-    (worktree / ".git").write_text(f"gitdir: {git / 'worktrees' / 'w'}\n")
-    assert replay.checkout_commit(worktree) == "0123456"
-    assert replay.checkout_commit(tmp_path / "nowhere") is None

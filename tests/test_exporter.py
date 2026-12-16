@@ -706,7 +706,7 @@ def test_liveness_is_rewritten_each_pass(db, export, out):
     assert (out / "exporter.json").stat().st_ino != first_inode
     assert second["passed_at"] >= first["passed_at"]
     assert second["passed_at"].endswith("+00:00")
-    assert second["version"] == exporter.version("reelbarrow")
+    assert second["version"] == exporter.provenance.version()
     assert second["jobs"] == 1
     assert second["skipped_jobs"] == []
     # Intake reads only manifests.
