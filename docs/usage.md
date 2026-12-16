@@ -25,6 +25,18 @@ in the library, in dry run or not. Each plan is printed as
 printed as one JSON array. With `REELBARROW_CASE_DIR` set, each plan's
 case is written there before it is printed.
 
+A manifest none of whose files is left on the share plans **nothing
+left**, filed or gone, with nothing to do. Those plans aren't printed;
+the text ends with a line that counts them by why:
+
+```
+Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (arm 1, arm 4, …).
+```
+
+`--json` gives each in full. Filed means a case in `REELBARROW_CASE_DIR`
+carried the manifest out, so without the case folder every finished unit
+is gone.
+
 It reads every byte of each job's transcodes, as `analyse` does, so a
 pass over the whole share takes most of an hour. To see one job, give its
 manifest:
@@ -184,6 +196,7 @@ are `model.Rule`:
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
 | `library` | the film isn't in the library already |
 | `leftovers` | a failed job's folders are empty |
+| `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. It fails where the filing was carried out incomplete, or the manifest has changed since in a way that would have filed differently |
 
 Then the operations, in the order the executor carries them out:
 

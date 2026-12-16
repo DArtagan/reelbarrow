@@ -1331,10 +1331,52 @@ case beside it are authoritative; the service never moves or marks
 a manifest, whose directory is the exporter's. Intake takes every path as a
 claim and checks the file is there. Whether a unit was filed, the share says:
 its manifest's files are gone, its film is in the library, and its case
-is in its film's folder. A manifest
-that changes after its unit was filed goes to review, never to a fresh plan,
-since its paths are stale and a job's `title` corrected in ARM afterwards is evidence
-the filing was wrong.
+is in its film's folder.
+
+**Nothing left.** Every run plans every manifest, so a filed unit's is
+planned again every run. A manifest none of whose files is on the share
+plans **nothing left**: automatic, no operations, and one check, `nothing
+left`, saying why (`stages.nothing_left`). A plan with no operations can't
+change the library, so it is safe to pass, and a share that only seemed
+empty is planned again, in full, by the next run that sees the files. Its
+reason is the case folder's record of the unit, asked as evidence
+(`CarriedOut`), so a case records it and replay answers it:
+
+| the case folder holds | plan |
+|---|---|
+| no case of the unit carried out | nothing left: **gone**, with no record of where |
+| the latest carried out, with this manifest | nothing left: **filed** |
+| the latest carried out incomplete | review, naming it |
+| the latest carried out, the manifest changed since | planned again, below |
+
+The case folder alone is asked, never the library's copy of a case: with
+no case folder, a filed unit plans gone, which is still nothing left and
+buries nothing. A failed job's empty folders aren't nothing left: they are
+leftovers to delete, and once deleted, the next run finds nothing left. A
+succeeded job's empty folders stay, since no rule deletes them yet, and it
+plans nothing left. A job still running is never nothing left: its folders
+may yet fill.
+
+**A manifest that changes after its unit was filed** is decided by
+whether it would have filed differently, not by whether it changed. A
+manifest's hash changes when a value changes, such as a title corrected in
+ARM, which is evidence the filing was wrong. It also changes when a field
+the running reelbarrow reads first appears, and the exporter and the
+reader ship in one image, so on the release that adds one, every filed
+film's manifest gains it. Compared by hash, every filed film would go to
+review on such a release. So the filed case's evidence (`FiledCase`, by
+that case's hash) is planned again on today's code twice: with its own
+manifest, and with today's in its place. The two plans equal, apart from
+`disc.json`'s record of the manifest's hash: nothing left, **filed**. They
+differ, or today's asks something the filed case never recorded:
+**review**, naming the difference. Both are planned on today's code, so a
+release's new rule alone never sends a filed film to review; whether filed
+films meet today's rules is
+[library-conformance](../todos/library-conformance.md)'s. A case records
+`FiledCase` by reference, its hash naming the filed case exactly, as
+evidence too large to copy is (*The planner's structure*). Replay reads
+the filed case from beside the case's file, and `replay --export` copies
+it beside the fixture.
 
 **ARM's manifests.** `reelbarrow arm-export-manifests`, shipped in reelbarrow's
 image and run beside ARM (a sidecar in ARM's pod), reads ARM's database
@@ -1619,8 +1661,10 @@ Every run plans every manifest again:
   function of its evidence alone. If anything differs it executes
   nothing, and the next run plans the manifest again. TMDB's and
   TheDiscDB's answers are kept for the run, so asking them again doesn't
-  reach them; the library, which the run changes, is asked afresh. Once a unit is filed, a change to its manifest
-  goes to review instead (*The manifest*).
+  reach them; the library, which the run changes, is asked afresh.
+- A plan with nothing left has nothing to do, so it is listed apart,
+  counted by why, and never handed to the executor (*Nothing left*, in
+  *The manifest*).
 
 **Any order** (Will, 2026-11-09): *"the rules should ensure that manifests can
 be processable in any order, with the library eventually being filled with the

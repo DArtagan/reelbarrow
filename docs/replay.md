@@ -27,7 +27,13 @@ and the share. The tests plan each fixture's case the same way, with a
 library of their own in the case's place:
 
 - **A need the case holds** is answered as it was: TMDB's and
-  TheDiscDB's replies, and the library's answers.
+  TheDiscDB's replies, the library's answers, and the case folder's
+  record of which of the unit's cases were carried out.
+- **A filed case it names by its hash** (`FiledCase`, where a manifest
+  with nothing left has changed since it was filed) is read from beside
+  the case's file: the unit's folder in the case folder, or the fixture's
+  folder. Its contents must match its name. Missing, the case fails as
+  `unanswerable`, naming the filed case.
 - **A library path it doesn't hold** is answered where its answers imply
   it: a path under a folder recorded absent is absent, since a file can't
   exist inside a folder that didn't, and a path in a folder for this film,
@@ -157,9 +163,11 @@ A failure's `error` has a `kind`
 
 `--export <dir>` writes one case as a fixture. `<dir>/reelbarrow.json` is the
 case without `result`, `started`, `finished`, and `steps`.
-`<dir>/plan.txt` is its plan as `plan.render` prints it. `<dir>` must be
-outside the video root, which the write guard holds. `sidecar_replies` is
-kept, so a test can carry the plan out.
+`<dir>/plan.txt` is its plan as `plan.render` prints it. A filed case the
+case names by its hash is copied beside them, as it is, so the fixture
+replays as the case did; one that isn't beside the case refuses the
+export. `<dir>` must be outside the video root, which the write guard
+holds. `sidecar_replies` is kept, so a test can carry the plan out.
 
 Every planner fixture in `tests/fixtures/<situation>/` is these two files,
 and `tests/test_replay.py` replays them all: every case `same`, and each

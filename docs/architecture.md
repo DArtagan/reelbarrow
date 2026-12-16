@@ -67,7 +67,7 @@ write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 
 `plan.plan(evidence, movies)` plans one manifest from its evidence alone,
 and returns its `Plan`, or the needs its evidence doesn't answer
-(`Needed`). `gather.Gatherer` answers them and plans again. It plans two
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans three
 kinds of unit, and sends everything else to review with the checks that
 say why:
 
@@ -75,7 +75,15 @@ say why:
   either MKVs written while the job ran or a whole Blu-ray backup its
   manifest records;
 - **nothing to file**: a failed job that left no file, whose named folders
-  are deleted (`stages.join.nothing_to_file`).
+  are deleted (`stages.join.nothing_to_file`);
+- **nothing left**: no file of the job's on the share, filed or gone, with
+  nothing to do (`stages.nothing_left`, *Nothing left* in the design).
+  It asks the case folder which of the unit's cases were carried out
+  (`CarriedOut`), and, where the manifest has changed since one filed it,
+  that case's evidence (`FiledCase`), which it plans again with today's
+  manifest. `CaseFolderAnswers` answers both, never cached, since the run
+  writes the case folder; a case records `FiledCase` by reference, and
+  replay reads the filed case from beside the case's file.
 
 The stages, as their signatures stand:
 
@@ -89,13 +97,16 @@ lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | No
 gate(checks)                                -> Gate
 ```
 
-Three stages need answers: join TheDiscDB's reply for a disc with a
+Before join, `nothing_left(job, analysis, answers, planner)` decides
+whether anything of the job's is on the share. Four stages need answers:
+nothing left the case folder's, join TheDiscDB's reply for a disc with a
 content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
 the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
 library path it writes and the library's folders for the film, all at once
 (`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
-and planning stops there. A film's plan takes four passes, and a failed
-job's leftovers one, since they need nothing.
+and planning stops there. A film's plan takes four passes, a failed
+job's leftovers one, since they need nothing, and nothing left two or
+three.
 
 A plan is its decision alone: its gate, checks, and operations. Its case
 holds what it was decided from, each fact once: the manifest, the
@@ -114,10 +125,10 @@ unseen:
 |---|---|---|
 | the library | never | the run changes it: a later manifest must see an earlier filing, and the check before filing the share as it is |
 | TMDB, TheDiscDB | the run, one process | nothing reelbarrow does changes them, and two manifests of one film ask once. Never longer: a source corrected between runs is seen by the next |
+| the case folder | never | the run writes it as it files |
 
 A kind of need added later takes a row: a measurement, while its file's
-size and time are unchanged ([plan-cache](../todos/plan-cache.md)); and
-the case folder, which the run writes, never.
+size and time are unchanged ([plan-cache](../todos/plan-cache.md)).
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
