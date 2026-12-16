@@ -29,7 +29,8 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; every automatic plan checked, then dry run off | — |
+| 8 | [planner-needs](planner-needs.md) | The planner asks nothing: every question a need, answered in a loop that stops on its own; a case records every answer once, and every one is checked again before filing | — |
+| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; every automatic plan checked, then dry run off | planner-needs |
 | 10 | [plan-cache](plan-cache.md) | A run reuses the measurements earlier cases hold for unchanged files, and measures afresh only before a live filing; the CronJob then runs hourly | going-live |
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
 | 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
