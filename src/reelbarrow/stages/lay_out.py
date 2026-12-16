@@ -1,18 +1,13 @@
 """Lay out: the operations that file what name placed, in the executor's
-order.
+order (*Target layout*, in the design): each copy's edit, then the folders
+with `raw/`'s ignore markers, then the renames, the sidecars, and the
+leftovers.
 
-It returns three things:
-
-- the operations, in the executor's order (*Target layout*, in the design):
-  each copy's edit, then the folders with `raw/`'s ignore markers, then the
-  renames, the sidecars, and the leftovers;
-- each operation's target as it stands in the library, which the plan's basis
-  records;
-- the library's answer to which of its folders hold the film, which the
-  basis records too, so the executor can ask again.
+It needs the library's state of every path the operations write, and its
+folders for the film, which the case records with the rest of the
+evidence, and the executor asks again before filing.
 """
 
-from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from reelbarrow import disc_record, names
@@ -25,20 +20,13 @@ from reelbarrow.disc_record import (
     FiledTitle,
     Film,
 )
-
-# Asked while laying out, until both questions are needs the gatherer meets:
-# each target path's state, and which folders hold the film. The one
-# interface this stage imports, which `tests/test_planner_imports.py` names.
-from reelbarrow.interfaces import Library
 from reelbarrow.manifest import Disc, Manifest, RawForm
 from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
-    LibraryAnswers,
     MakeFolder,
     Operation,
-    PathState,
     Rename,
     Role,
     Rule,
@@ -46,6 +34,7 @@ from reelbarrow.model import (
     Step,
     Write,
 )
+from reelbarrow.needs import Answers, LibraryFolders, LibraryPath
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import STAMP, DiscIdentity, Joined, Leftovers, RawCopy
 from reelbarrow.stages.name import Placed, Placement
@@ -66,31 +55,29 @@ ARTWORK = (
 IGNORE_MARKERS = (".ignore", ".nomedia")
 
 
-@dataclass(frozen=True)
-class Layout:
-    operations: list[Operation]
-    # Every library path the operations write, as the library has it now.
-    paths: list[PathState]
-    # What the library answered.
-    library: LibraryAnswers | None = None
-
-
 def lay_out(
     job: Manifest,
     movie: Movie,
     placed: Placed,
     joined: Joined,
-    manifest_sha256: str,
-    library: Library,
+    answers: Answers,
     movies: str,
-) -> Step[Layout]:
+) -> Step[list[Operation] | None]:
     """The raw copy is filed only under a disc's identity, with every copy
     paired with its disc title and placed; otherwise it is left where it
-    is, and the checks that failed say why."""
+    is, and the checks that failed say why.
+
+    Needs the state of every library path the operations write, and the
+    library's folders for the film, all at once; None until they are
+    answered."""
+    operations, targets = _operations(job, movie, placed, joined, movies)
+    film = placed.film
+    folders = LibraryFolders(film, movie.id)
+    paths = [LibraryPath(path) for path in targets]
+    missing = answers.missing(frozenset([folders, *paths]))
+    if missing:
+        return Step(None, needs=missing)
     check = Checks()
-    operations, targets = _operations(
-        job, movie, placed, joined, manifest_sha256, movies
-    )
     for raw, marked in ignore_markers(operations).items():
         check(
             Rule.IGNORE_MARKERS,
@@ -100,10 +87,9 @@ def lay_out(
             else "something moves in before .ignore is written",
             path=raw,
         )
-    film = placed.film
-    states = [library.stat(path) for path in targets]
+    states = [answers[path] for path in paths]
     there = [state.path for state in states if state.present]
-    answer = library.film_folders(film, movie.id)
+    answer = answers[folders]
     check(
         Rule.LIBRARY,
         not there and not answer.folders,
@@ -116,21 +102,14 @@ def lay_out(
             else f"{film} isn't in the library"
         ),
     )
-    return Step(
-        Layout(
-            operations=operations,
-            paths=states,
-            library=LibraryAnswers(films=[answer]),
-        ),
-        check.checks,
-    )
+    return Step(operations, check.checks)
 
 
-def lay_out_leftovers(leftovers: Leftovers) -> Layout:
+def lay_out_leftovers(leftovers: Leftovers) -> list[Operation]:
     """A failed job's empty folders, each deleted, deepest first. There is
     nothing filed, so no library path and no place in the library for a
     case."""
-    operations: list[Operation] = [
+    return [
         DeleteFolder(
             path=path,
             reason="the failed job's folder, empty"
@@ -140,7 +119,6 @@ def lay_out_leftovers(leftovers: Leftovers) -> Layout:
         for folder in leftovers.folders
         for path in _deepest_first(folder)
     ]
-    return Layout(operations=operations, paths=[])
 
 
 def ignore_markers(operations: list[Operation]) -> dict[str, bool]:
@@ -169,7 +147,6 @@ def _operations(
     movie: Movie,
     placed: Placed,
     joined: Joined,
-    manifest_sha256: str,
     movies: str,
 ) -> tuple[list[Operation], list[str]]:
     """The operations, in the order the executor carries them out, and their
@@ -275,9 +252,7 @@ def _operations(
         renames += moves
         disc_json = DiscRecord(
             schema=1,
-            from_=FiledFrom(
-                source=job.source, id=job.id, manifest_sha256=manifest_sha256
-            ),
+            from_=FiledFrom(source=job.source, id=job.id, manifest_sha256=job.sha256),
             films=[Film(tmdb_id=movie.id, imdb_id=movie.imdb_id)],
             disc=_disc(job, identity),
             raw=filed_raw,

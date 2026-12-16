@@ -6,6 +6,7 @@ without a cycle, and the planner can import it without reaching a client
 (*The planner's structure*, in the design).
 """
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -13,7 +14,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA = 1
+SCHEMA = 2
 
 
 class Model(BaseModel):
@@ -151,14 +152,59 @@ class ExtractedTitle:
 type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
+class Need[T](ABC):
+    """Evidence the planner is missing, as a value: what a stage asks for
+    rather than asking (*Needs*, in the design). An answerer meets it with
+    an `Answer`, which the need makes (`answered`).
+
+    A need is frozen, hashable, and equal to another of its kind with the
+    same fields, so a set of needs is a fact the gatherer can compare from
+    one pass to the next. The kinds of need are `reelbarrow.needs`', each
+    tagged by its `kind`, as a case records it."""
+
+    @abstractmethod
+    def read(self, given: object) -> T:
+        """Turn `given`, an answer to this need as the source gave it and a
+        case records it (TMDB's trimmed reply, say), into what the planner
+        reads (TMDB's `Movie`). It belongs to the kind of need, since every
+        answer to one kind of question has one form; `Answer.value` calls
+        it."""
+
+    def answered(self, given: object) -> "Answer[T]":
+        """This need's answer: `given`, as the source gave it. Read once
+        here, so an answer of the wrong form fails where it is made, not
+        where a stage first reads it."""
+        self.read(given)
+        return Answer(self, given)
+
+
+@dataclass(frozen=True)
+class Answer[T]:
+    """One need met: the need it answers, and the answer as the source
+    gave it, which a case records unchanged. Made by the need
+    (`Need.answered`), so an answer always names the question it
+    answers. What a source gives is often JSON, which can't be hashed, so
+    answers are found by their need, never by themselves."""
+
+    need: Need[T]
+    given: object
+
+    @property
+    def value(self) -> T:
+        """The answer as the planner reads it."""
+        return self.need.read(self.given)
+
+
 @dataclass(frozen=True)
 class Step[T]:
-    """What one of the planner's stages returns: its value, and the checks
-    it made on the way (*The planner's structure*, in the design). Needs
-    join them with the first stage that has one."""
+    """What one of the planner's stages returns: its value, the checks it
+    made on the way, and the needs it has no answer to (*The planner's
+    structure*, in the design). A stage with needs has no value the next
+    stage can use, so the planner stops at it and returns its needs."""
 
     value: T
     checks: list[Check] = field(default_factory=list)
+    needs: frozenset[Need] = frozenset()
 
 
 class Sidecar(StrEnum):
@@ -251,7 +297,8 @@ class Write(Model):
 class DeleteFile(Model):
     """A file a leftover: superseded by what the filing writes, as a raw
     folder's `arm-job.json` is by `disc.json`. Its size and modification time
-    are in the basis, so one changed since planning isn't deleted."""
+    are in the analysis, which the executor compares before anything is
+    done, so one changed since planning isn't deleted."""
 
     op: Literal["delete_file"] = "delete_file"
     path: str
@@ -280,9 +327,9 @@ class PathState(Model):
 
 
 class FilmFolders(Model):
-    """The planner's one question of the library and its answer: which of
-    its folders hold this film, by its name or by its TMDB id. The library's
-    client matches; the planner reads the answer."""
+    """Which of the library's folders hold a film, by its name or by its
+    TMDB id: the library's answer, by which the planner reads it. The
+    library's client matches."""
 
     name: str = Field(description="The film's name, `Title (Year)`.")
     tmdb_id: int
@@ -291,43 +338,19 @@ class FilmFolders(Model):
     )
 
 
-class LibraryAnswers(Model):
-    films: list[FilmFolders]
-
-
-class Basis(Model):
-    """What must still hold when the plan is carried out: the manifest, by
-    its hash; every path the plan reads or writes, as it stood; and the
-    library's answer to which of its folders hold the film. The executor
-    checks each again immediately before changing anything, and if any
-    differs, nothing is done and the manifest is planned again."""
-
-    manifest_sha256: str
-    paths: list[PathState] = Field(
-        description="Every path it reads, and every library path it writes, "
-        "renames onto or deletes, absent ones included."
-    )
-    library: LibraryAnswers | None = Field(
-        default=None,
-        exclude_if=lambda answers: answers is None,
-        description="What the library answered the planner, which the "
-        "executor asks again before it changes anything. Left out: nothing "
-        "was asked, the plan having stopped before lay out.",
-    )
-
-
 class Plan(Model):
-    """What a plan decided. Where its case is kept follows from its
-    operations, the one film folder they write into (`executor.film_folder`),
-    so the plan doesn't name it."""
+    """What a plan decided: its gate, the checks that set it, and the
+    operations. What it was decided from is its case's (`reelbarrow.case`):
+    the evidence, every answer once. Where its case is kept follows from its
+    operations, the one film folder they write into
+    (`executor.case_folder`), so the plan doesn't name it."""
 
-    schema_: Literal[1] = Field(alias="schema", default=SCHEMA)
+    schema_: Literal[2] = Field(alias="schema", default=SCHEMA)
     source: str
     id: str
     gate: Gate
     checks: list[Check]
     operations: list[Operation]
-    basis: Basis
 
     model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 

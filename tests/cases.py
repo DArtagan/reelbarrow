@@ -1,115 +1,69 @@
-"""The planner's cases: a job as intake sees it on the share, from its fixture.
+"""The planner's cases, as a test plans and carries them out: each fixture
+is a case (`reelbarrow.case.Case`), planned as the application plans
+one.
 
-A case is a folder in `fixtures/`, named for the situation it holds, with
-two files (*Testing*, layer 1, in the design):
+A fixture is a folder in `fixtures/`, named for the situation it holds,
+with two files (*Testing*, layer 1, in the design):
 
-- `reelbarrow.json`, the job's case (`reelbarrow.executor.Case`) as
-  `reelbarrow replay --export` writes it: the manifest, `reelbarrow
-  analyse`'s document of the job, the replies the planner was given, and
-  the plan it made against an empty library. What the sidecars ask is in
-  its `sidecar_replies`, so a test can carry the plan out. A case whose
-  plan needs no identity, a failed job's empty folders, has no TMDB
-  replies, so any question put to TMDB fails it;
+- `reelbarrow.json`, the job's case as `reelbarrow replay --export` writes
+  it: the manifest, `reelbarrow analyse`'s document of the job, the replies
+  the planner was given, and the plan it made against an empty library.
+  What the sidecars ask is in its `sidecar_replies`, so a test can carry
+  the plan out. A case whose plan needs no identity, a failed job's empty
+  folders, has no TMDB replies, so any question put to TMDB fails it;
 - `plan.txt`, that plan as `plan.render` gives it.
 
 `test_replay.py` plans each case again through replay, which must make the
 same plan, and checks `plan.txt` byte for byte.
 
-The library is given by each test, since a case is planned against more than
-one state of it. `Case.build` lays the job's files out on a synthetic share
-for the executor to carry its plan out on.
+A test plans a case as replay does: its evidence, by the gatherer's loop,
+answered from the case's own recording (`answerers.Recording`). Two
+things differ from replay, each the test's to give:
+
+- **the library**, since a case is planned against more than one state of
+  it: by default an empty one (`Library`), or the share a test builds
+  (`build`);
+- **the case itself**, varied as another input would arrive: a test
+  changes its manifest, analysis, or replies with `model_copy`, and plans
+  that.
+
+Three helpers, each named for what it gives, all through one
+`Gatherer.settle`:
+
+- `plan`: the plan, which most tests read;
+- `settled`: the evidence the plan was made from, every need answered;
+- `made`: the case `reelbarrow plan` would record of the two
+  (`Case.made`), for a test that carries it out with `sidecars`.
 """
 
+import json
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from reelbarrow import executor, replay
+from reelbarrow import answerers, fanart
 from reelbarrow.analyse import Analysis, Entry
-from reelbarrow.library import film_folders
+from reelbarrow.answerers import Answerers, Recording
+from reelbarrow.case import Case, recorded
+from reelbarrow.gather import Gatherer
+from reelbarrow.interfaces import Library as LibraryInterface
+from reelbarrow.library import ShareLibrary, film_folders
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import FilmFolders, PathState, Plan
+from reelbarrow.model import Answer, FilmFolders, Need, PathState, Plan
+from reelbarrow.needs import Evidence, ServiceReply, TmdbFind, TmdbMovie
 from reelbarrow.replay import FIXTURE_FILE
-from reelbarrow.thediscdb import Reply
-from reelbarrow.tmdb.client import Recorded
+from reelbarrow.sidecars import ImageFetcher, Sources
+from reelbarrow.tmdb.client import Recorded as RecordedTmdb
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PLANNED = datetime(2026, 11, 10, 11, 59, tzinfo=UTC)
 
 
-@dataclass(frozen=True)
-class Case:
-    manifest: Manifest
-    analysis: Analysis
-    tmdb_replies: dict[str, dict]
-    fanart_replies: dict[str, dict]
-    thediscdb_replies: dict[str, dict] = field(default_factory=dict)
-
-    @property
-    def tmdb(self) -> Recorded:
-        return Recorded(self.tmdb_replies)
-
-    def planned(
-        self,
-        made: Plan,
-        tmdb: dict[str, dict] | None = None,
-        when: datetime = PLANNED,
-    ) -> executor.Case:
-        """A plan of this case, as the gatherer gives it to the executor:
-        `tmdb` is what the plan's TMDB client recorded (by default all the
-        case's replies), and TheDiscDB's reply is the case's."""
-        return executor.planned_case(
-            made,
-            self.manifest,
-            self.analysis,
-            tmdb=self.tmdb_replies if tmdb is None else tmdb,
-            thediscdb=self.thediscdb_replies,
-            planned=when,
-        )
-
-    @property
-    def thediscdb(self) -> Reply | None:
-        """TheDiscDB's reply, as the gatherer gives it; None where the case
-        has none, its disc having no content hash."""
-        if not self.thediscdb_replies:
-            return None
-        ((content_hash, body),) = self.thediscdb_replies.items()
-        return Reply(content_hash, body)
-
-    def build(self, root: Path) -> None:
-        """The job's folders and files under a share's root, as the analysis
-        measured them: each file sparse, at its size, and every entry at its
-        modification time, so the plan's basis matches the tree exactly. The
-        files hold no media; nothing here reads them."""
-        folders = [self.analysis.completed] if self.analysis.completed else []
-        folders += self.analysis.raw
-        entries: list[Entry] = []
-        for folder in folders:
-            (root / folder.path).mkdir(parents=True)
-            entries.append(folder)
-            for under in folder.folders:
-                (root / under.path).mkdir(parents=True, exist_ok=True)
-                entries.append(under)
-            for file in folder.files:
-                with open(root / file.path, "wb") as made:
-                    made.truncate(file.size)
-                entries.append(file)
-        # Deepest first, so a folder's time is set after what is made in it.
-        for entry in sorted(entries, key=lambda e: -len(PurePosixPath(e.path).parts)):
-            ns = _ns(entry.mtime)
-            os.utime(root / entry.path, ns=(ns, ns))
-
-
-def _ns(when: datetime) -> int:
-    # Exact, where a float timestamp would round the microseconds.
-    delta = when - datetime.fromtimestamp(0, when.tzinfo)
-    return (delta.days * 86_400 + delta.seconds) * 10**9 + delta.microseconds * 1000
-
-
 def names() -> list[str]:
     """The name of every fixture folder holding a case file, sorted: the
-    names `recorded` and `load` take, and a test parametrizes by."""
+    names `load` takes, and a test parametrizes by."""
     return sorted(
         folder.name
         for folder in FIXTURES.iterdir()
@@ -117,30 +71,10 @@ def names() -> list[str]:
     )
 
 
-def recorded(name: str, fixtures: Path = FIXTURES) -> executor.Case:
-    """The case file of the fixture `name`, as `replay --export` wrote it:
-    the manifest, analysis, replies, and plan, for a test that needs the
-    recorded plan. `fixtures` is the folder the fixture is in."""
-    return executor.Case.read((fixtures / name / FIXTURE_FILE).read_bytes())
-
-
 def load(name: str, fixtures: Path = FIXTURES) -> Case:
-    """The fixture `name` as a test plans and carries it out: the job's
-    inputs, with the library left to the test.
-
-    TMDB's replies are the planner's and the sidecars' together, since one
-    client answers both. fanart.tv's are the sidecars'. `fixtures` is the
-    folder the fixture is in.
-    """
-    given = recorded(name, fixtures)
-    sidecars = given.sidecar_replies
-    return Case(
-        manifest=given.manifest,
-        analysis=given.analysis,
-        tmdb_replies=given.replies.tmdb | (sidecars.tmdb if sidecars else {}),
-        fanart_replies=sidecars.fanart if sidecars else {},
-        thediscdb_replies=given.replies.thediscdb,
-    )
+    """The fixture `name`'s case, as `replay --export` wrote it. `fixtures`
+    is the folder the fixture is in."""
+    return Case.read((fixtures / name / FIXTURE_FILE).read_bytes())
 
 
 @dataclass
@@ -163,9 +97,156 @@ class Library:
         return PathState(path=path, present=False)
 
 
-def replanned(case: executor.Case) -> Plan:
-    """`case` planned again from its recorded inputs alone, by
-    `replay.replan`. A question the case can't answer raises
-    `replay.Unanswerable`."""
-    made, _ = replay.replan(case)
+def _settle(case: Case, library: LibraryInterface | None) -> tuple[Plan, Evidence]:
+    """`case` planned afresh as `reelbarrow plan` plans one: from its
+    manifest and analysis alone, every need asked again, of its recording
+    for the services, and of `library` (by default, an empty one)."""
+    answerer = Recording(case).answerer(library or Library())
+    return Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
+
+
+def plan(case: Case, library: LibraryInterface | None = None) -> Plan:
+    """`case`'s plan, made afresh."""
+    made, _ = _settle(case, library)
     return made
+
+
+def settled(case: Case, library: LibraryInterface | None = None) -> Evidence:
+    """The evidence `case`'s plan is made from, every need answered: for
+    a test of what a stage is given."""
+    _, evidence = _settle(case, library)
+    return evidence
+
+
+def made(case: Case, library: LibraryInterface | None = None) -> Case:
+    """`case` planned afresh, as the case `reelbarrow plan` would record:
+    what the executor carries out, planned at `PLANNED`."""
+    return Case.made(*_settle(case, library), PLANNED)
+
+
+def with_(
+    case: Case,
+    *,
+    manifest: Manifest | None = None,
+    analysis: Analysis | None = None,
+    answers: Iterable[Answer] = (),
+    without: Iterable[Need] = (),
+) -> Case:
+    """`case` with another input in place of its own, as it would arrive:
+    the manifest, the analysis, `answers` in place of the case's to their
+    needs, and the needs in `without` answered no more."""
+    given = {answer.need: answer for answer in case.evidence.answers}
+    for need in without:
+        given.pop(need, None)
+    given |= {answer.need: answer for answer in answers}
+    update: dict = {"answers": recorded(given.values())}
+    if manifest is not None:
+        update["manifest"] = manifest
+    if analysis is not None:
+        update["analysis"] = analysis
+    return case.model_copy(update=update)
+
+
+def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:
+    """TMDB's replies, by request, as the answers to their needs: for a
+    test that gives TMDB's replies in place of a case's."""
+    answers: list[Answer] = []
+    for request, given in replies.items():
+        kind, _, rest = request.partition("/")
+        need = TmdbFind(rest) if kind == "find" else TmdbMovie(int(rest))
+        answers.append(need.answered(given))
+    return answers
+
+
+def reply(case: Case, need: ServiceReply) -> dict:
+    """The service's reply the case recorded for `need`, as a copy to
+    change."""
+    given = case.evidence.answers.answer(need).given
+    return json.loads(json.dumps(given))
+
+
+def tmdb_replies(case: Case) -> dict[str, dict]:
+    """Every TMDB reply the case recorded, the planner's and the
+    sidecars' together, by request: what the unit's one client was
+    asked."""
+    planned = {
+        need.recorded_as: reply(case, need)
+        for need in case.evidence.answers.needs
+        if isinstance(need, ServiceReply) and need.service == "tmdb"
+    }
+    sidecar = case.sidecar_replies.tmdb if case.sidecar_replies else {}
+    return planned | sidecar
+
+
+def tmdb(case: Case) -> RecordedTmdb:
+    """TMDB as the case recorded it (`tmdb_replies`)."""
+    return RecordedTmdb(tmdb_replies(case))
+
+
+def checked(case: Case, root: Path) -> Answerers:
+    """What the executor asks again before filing `case`'s plan, as the
+    command line gives it: the services as the case recorded them, the
+    library as the share under `root` stands."""
+    services = RecordedReplies(case)
+    return answerers.live(services, services, ShareLibrary(root, "movies"))
+
+
+class RecordedReplies:
+    """TMDB's and TheDiscDB's clients, as a case recorded what each
+    gave: `trimmed` by request, as the live clients give it."""
+
+    def __init__(self, case: Case) -> None:
+        self._given = {
+            answer.need.recorded_as: answer.given
+            for answer in case.evidence.answers
+            if isinstance(answer.need, ServiceReply)
+        }
+
+    def trimmed(self, request: str, /) -> dict:
+        given = self._given[request]
+        assert isinstance(given, dict)
+        return given
+
+
+def sidecars(
+    case: Case, images: ImageFetcher, fanart_replies: dict[str, dict] | None = None
+) -> Sources:
+    """What carrying `case`'s plan out asks, as the case recorded it: TMDB,
+    fanart.tv (or `fanart_replies` in its place), and `images`."""
+    recorded = case.sidecar_replies.fanart if case.sidecar_replies else {}
+    return Sources(
+        tmdb=tmdb(case),
+        fanart=fanart.Recorded(recorded if fanart_replies is None else fanart_replies),
+        images=images,
+    )
+
+
+def build(case: Case, root: Path) -> None:
+    """The job's folders and files under a share's root, as the analysis
+    measured them: each file sparse, at its size, and every entry at its
+    modification time, so the plan's basis matches the tree exactly. The
+    files hold no media; nothing here reads them."""
+    analysis = case.analysis
+    folders = [analysis.completed] if analysis.completed else []
+    folders += analysis.raw
+    entries: list[Entry] = []
+    for folder in folders:
+        (root / folder.path).mkdir(parents=True)
+        entries.append(folder)
+        for under in folder.folders:
+            (root / under.path).mkdir(parents=True, exist_ok=True)
+            entries.append(under)
+        for file in folder.files:
+            with open(root / file.path, "wb") as made:
+                made.truncate(file.size)
+            entries.append(file)
+    # Deepest first, so a folder's time is set after what is made in it.
+    for entry in sorted(entries, key=lambda e: -len(PurePosixPath(e.path).parts)):
+        ns = _ns(entry.mtime)
+        os.utime(root / entry.path, ns=(ns, ns))
+
+
+def _ns(when: datetime) -> int:
+    # Exact, where a float timestamp would round the microseconds.
+    delta = when - datetime.fromtimestamp(0, when.tzinfo)
+    return (delta.days * 86_400 + delta.seconds) * 10**9 + delta.microseconds * 1000

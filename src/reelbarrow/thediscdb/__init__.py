@@ -125,7 +125,7 @@ class Reply:
         return records(self.body)
 
     def to_json(self) -> dict[str, dict]:
-        """As a case's `replies` hold it, by content hash."""
+        """As a recording holds it, by content hash."""
         return {self.content_hash: self.body}
 
 

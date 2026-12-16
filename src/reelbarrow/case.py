@@ -1,0 +1,332 @@
+"""The case: everything about one unit of work, in one file named
+`reelbarrow-<hash>.json` (*What a case holds*, step 7 of *The service*, in
+the design).
+
+It is the record every part reads or writes: the command line makes it
+once a plan is made (`Case.made`), the case folder keeps it
+(`reelbarrow.case_dir`), the executor carries its plan out and writes it
+into the film's folder (`reelbarrow.executor`), and replay plans it again
+(`reelbarrow.replay`). So it lives apart from all of them, and holds no
+behaviour but its own: its name, its hash, and reading and writing itself.
+
+It holds the plan's evidence whole, each fact once: the manifest, the
+analysis, and every need the planner was given with its answer
+(`answers`). So `evidence` plans its plan again, asking nothing, and the
+executor asks every recorded need again before filing.
+
+`python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
+"""
+
+import base64
+import hashlib
+import json
+from collections.abc import Iterable
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    RootModel,
+    field_serializer,
+    model_validator,
+)
+
+from reelbarrow import provenance
+from reelbarrow.analyse import Analysis
+from reelbarrow.manifest import Manifest
+from reelbarrow.model import Answer, Plan
+from reelbarrow.needs import Answers, AnyNeed, Evidence, ServiceReply
+
+
+class Outcome(StrEnum):
+    DONE = "done"
+    # Dry run: not attempted.
+    REFUSED = "refused"
+    FAILED = "failed"
+    # A step before it failed.
+    NOT_RUN = "not_run"
+    # Nothing to do: an artwork neither provider has.
+    SKIPPED = "skipped"
+
+
+class Result(StrEnum):
+    FILED = "filed"
+    # Dry run: every change refused, the share as it was.
+    DRY_RUN = "dry_run"
+    # An operation failed part way; each step says whether it was done.
+    INCOMPLETE = "incomplete"
+    # Nothing done, and the manifest is to be planned again.
+    BASIS_CHANGED = "basis_changed"
+    # A sidecar couldn't be rendered, so nothing was done.
+    NOT_RENDERED = "not_rendered"
+    # Today's evidence couldn't be had to compare, a source unreadable, so
+    # nothing was done; the next run plans it again.
+    NOT_CHECKED = "not_checked"
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Step(Model):
+    step: str
+    path: str | None = Field(
+        description="What it acted on: an operation's `path`, or a rename's "
+        "`source`, so a step lines up with its operation and the checks "
+        "about that path; the case's file; the folder Plex scans. Null: "
+        "about the plan as a whole, as the check of its evidence is."
+    )
+    outcome: Outcome
+    detail: str
+
+
+class Recorded(Model):
+    """One need the planner was given, and the answer as its source gave
+    it: TMDB's or TheDiscDB's reply trimmed, or what the library said
+    beside the path or film the need names."""
+
+    need: AnyNeed
+    given: JsonValue
+
+    @classmethod
+    def of(cls, answer: Answer) -> "Recorded":
+        return cls.model_validate({"need": answer.need, "given": answer.given})
+
+    @property
+    def answer(self) -> Answer:
+        return self.need.answered(self.given)
+
+
+def recorded(answers: Iterable[Answer]) -> list[Recorded]:
+    """Answers as a case records them: in order by each need's kind, then
+    its fields, so a case reads, and diffs, the same however it was
+    planned."""
+    return sorted(map(Recorded.of, answers), key=_order)
+
+
+def _order(answer: Recorded) -> str:
+    return json.dumps(
+        RootModel[AnyNeed](answer.need).model_dump(mode="json"), sort_keys=True
+    )
+
+
+class SidecarReplies(Model):
+    """What the sidecars asked while the plan was carried out, beyond the
+    plan's evidence, trimmed and by request: part of carrying it out, so
+    never hashed."""
+
+    tmdb: dict[str, dict] = Field(
+        default_factory=dict,
+        description="TMDB's replies the planner wasn't given: a film's "
+        "credits and images.",
+    )
+    fanart: dict[str, dict] = Field(default_factory=dict)
+
+
+# The bits of a case's SHA-256 its name keeps: 12 characters of base32,
+# 5 bits each. Two of 100,000 cases share a name about 1 in 230 million
+# times, so a name can be compared across a whole corpus, not only within
+# one job's cases.
+CASE_HASH_BITS = 60
+
+
+class Case(Model):
+    """Everything about one unit of work, in one file named
+    `reelbarrow-<hash>.json`: what the planner was given, the plan it made,
+    and, once the plan is carried out, what that did."""
+
+    # Why it holds what it does, where it is written, and how it is named are
+    # the design's (*What a case holds*, step 7 of *The service*): the
+    # docstring above is the schema's description, for a reader of the file.
+
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        populate_by_name=True,
+        title="reelbarrow case",
+    )
+
+    schema_: Literal[2] = Field(alias="schema", default=2)
+    source: str
+    id: str
+    version: str = Field(
+        description="The reelbarrow that planned it: a release, `0.10.1`, or "
+        "code after one, the release with its commit, `0.10.1+gfee1b67`."
+    )
+    planned: AwareDatetime
+    manifest: Manifest = Field(description="As it was when it was planned.")
+    analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
+    answers: list[Recorded] = Field(
+        description="Every need the planner was given, and its answer, "
+        "each once, ordered by the need: its evidence beside the manifest "
+        "and the analysis, which the hash covers, and which the executor "
+        "asks again before filing."
+    )
+    plan: Plan
+    # What carrying the plan out did: the outcome, never hashed. Left out:
+    # not carried out.
+    result: Literal[Result.FILED, Result.INCOMPLETE] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    started: AwareDatetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    finished: AwareDatetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    steps: list[Step] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Each operation, in the plan's order. Left out, with "
+        "the rest of the outcome: the plan wasn't carried out.",
+    )
+    sidecar_replies: SidecarReplies | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="What the sidecars asked while the plan was carried out. "
+        "Left out: not carried out. A fixture keeps them without the rest of "
+        "the outcome, so a test can carry its plan out.",
+    )
+
+    @model_validator(mode="after")
+    def _carried_out_whole(self) -> Self:
+        outcome = (self.result, self.started, self.finished, self.steps)
+        if any(part is None for part in outcome) and any(
+            part is not None for part in outcome
+        ):
+            raise ValueError("result, started, finished, and steps go together")
+        # A fixture keeps what the sidecars asked, so its plan can be carried
+        # out in a test, without the rest of an outcome; a case carried out
+        # always has them.
+        if self.result is not None and self.sidecar_replies is None:
+            raise ValueError("a case carried out keeps its sidecar_replies")
+        needs = [recorded.need for recorded in self.answers]
+        if len(set(needs)) != len(needs):
+            raise ValueError("a need answered twice")
+        asked_twice = self.sidecar_replies and (
+            self.sidecar_replies.tmdb.keys() & self.tmdb_requests
+        )
+        if asked_twice:
+            raise ValueError(f"{sorted(asked_twice)} are the plan's evidence")
+        for given in (self.manifest, self.analysis, self.plan):
+            if (given.source, given.id) != (self.source, self.id):
+                raise ValueError(f"{given.id}'s {type(given).__name__}")
+        return self
+
+    @field_serializer("manifest")
+    def _manifest(self, manifest: Manifest) -> dict:
+        # Its own form, which leaves out what was never recorded.
+        return manifest.to_json()
+
+    @property
+    def tmdb_requests(self) -> frozenset[str]:
+        """Each TMDB request the planner was given the reply to: the
+        evidence's, which the sidecars' own replies never repeat."""
+        return frozenset(
+            recorded.need.recorded_as
+            for recorded in self.answers
+            if isinstance(recorded.need, ServiceReply)
+            and recorded.need.service == "tmdb"
+        )
+
+    @property
+    def evidence(self) -> Evidence:
+        """What its plan was made from, whole: the manifest, the analysis,
+        and every answer. Planning it asks nothing."""
+        return Evidence(
+            self.manifest,
+            self.analysis,
+            Answers(recorded.answer for recorded in self.answers),
+        )
+
+    @property
+    def hashed(self) -> dict:
+        """What its hash covers, as JSON: everything the planner had, each
+        fact once. That is the manifest, by its hash; the analysis, whose
+        `source` and `id` are the unit's; and every answer. Never the plan,
+        which follows from these, nor the outcome, `planned`, or
+        `version`."""
+        return {
+            "manifest_sha256": self.manifest.sha256,
+            "analysis": self.analysis.to_json(),
+            "answers": [recorded.model_dump(mode="json") for recorded in self.answers],
+        }
+
+    @property
+    def hash(self) -> str:
+        """Its name's hash: the first 60 bits of the SHA-256 of `hashed`,
+        as canonical JSON, in 12 characters of lowercase base32.
+        Lowercase alone, since the share is SMB's, which takes two names
+        differing only in case for one.
+
+        Planning the same evidence again gives the same hash, a case carried
+        out keeps the name it was planned under, and any case's name is
+        computed again from its own contents."""
+        canonical = json.dumps(
+            self.hashed,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        digest = hashlib.sha256(canonical.encode()).digest()
+        # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so
+        # the first 10 bytes give 16, and the first 12 of those are the
+        # first 60 bits.
+        characters = CASE_HASH_BITS // 5
+        return base64.b32encode(digest[:10]).decode()[:characters].lower()
+
+    @classmethod
+    def made(cls, plan: Plan, evidence: Evidence, planned: datetime) -> "Case":
+        """A plan just made, as its case: `evidence` is what it was made
+        from, every answer recorded once."""
+        return cls(
+            source=plan.source,
+            id=plan.id,
+            version=provenance.version(),
+            planned=planned,
+            manifest=evidence.manifest,
+            analysis=evidence.analysis,
+            answers=recorded(evidence.answers),
+            plan=plan,
+        )
+
+    @classmethod
+    def read(cls, data: bytes | str) -> "Case":
+        """A case as written by any reelbarrow of this `schema`: fields
+        this one doesn't know are ignored, so a newer writer's case loads.
+        One of another `schema` is refused, never guessed at."""
+        return cls.model_validate_json(data, extra="ignore")
+
+    def to_bytes(self) -> bytes:
+        return (
+            self.model_dump_json(by_alias=True, indent=2, ensure_ascii=False) + "\n"
+        ).encode()
+
+
+def case_name(hash: str) -> str:
+    return f"reelbarrow-{hash}.json"
+
+
+CASE_SCHEMA_FILE = Path(__file__).parents[2] / "docs" / "case.schema.json"
+
+
+def case_schema() -> dict:
+    """The case's JSON Schema, as `docs/case.schema.json` holds it: what a
+    writer may produce, strictly. `python -m reelbarrow.case` writes it."""
+    document = Case.model_json_schema(by_alias=True, mode="validation")
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
+        **document,
+    }
+
+
+if __name__ == "__main__":
+    CASE_SCHEMA_FILE.write_text(json.dumps(case_schema(), indent=2) + "\n")
+    print("docs/case.schema.json")

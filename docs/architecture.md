@@ -12,11 +12,12 @@ exporter ──► manifests/manifest-arm-<id>.json
                  │
 cli (the gatherer)
   intake         where the job's folders are
-  analyse        what they hold, measured            ─► the analysis
-  thediscdb      the disc's labels, by content hash  ─► the reply
-  plan           the planner: pure, but for TMDB and the library
-    join → identify → classify → corroborate → name → lay out → gate
-                                                       ─► the plan
+  analyse        what they hold, measured            ─► the evidence
+  gather         plan, answer its needs, plan again  ─► the plan, its evidence
+    plan         the planner: pure, its evidence alone
+      join → identify → classify → corroborate → name → lay out → gate
+    answerers    TMDB, TheDiscDB, and the library, answering needs
+  case           the plan and its evidence recorded  ─► the case
   case_dir       the case kept, where REELBARROW_CASE_DIR is set
   executor       an automatic plan carried out, by `file` alone
     sidecars, Writer, plex
@@ -30,7 +31,11 @@ over every manifest once, started by hand until
 
 | module | what it is |
 |---|---|
-| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, asks TheDiscDB, calls the planner, keeps cases, and carries plans out |
+| `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, records each plan as its case (`Case.made`), keeps cases, and carries plans out |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen pydantic dataclass for each kind of need, tagged by its `kind` as a case records it (`AnyNeed`). Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, holds what the source gave as a case records it, and reads it into the planner's form |
+| `gather` | the loop: `Gatherer.settle` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap. It gives the plan and its evidence, and records nothing |
+| `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`. Live: a service's replies by request (`ReplyAnswers`), and the share's library (`LibraryAnswers`), routed by `live` for `reelbarrow plan` and for the executor's check before filing. Recorded: a case's own answers (`RecordedAnswers`), a library path it didn't record answered where its answers imply it, routed by `Recording` for replay, going-live's replan of a filed case, and the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
+| `run_cache` | TMDB's and TheDiscDB's replies kept for the run, a run being one process: on each HTTP client's `get` (`cached_per_run`), never on the library |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
@@ -39,29 +44,33 @@ over every manifest once, started by hand until
 | `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
-| `interfaces` | a `Protocol` for each outside service: `Tmdb`, `TheDiscDb`, `Library`, and those the sidecars ask |
-| `plan` | the planner: runs the stages in order, gathers their checks, makes the basis, gates; `render` prints a plan |
+| `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
+| `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: which folders hold a film, and a path's state |
-| `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out; `Case` and `Report`; generates `case.schema.json` |
+| `case` | the case, the one record of a unit of work: `Case`, its steps and outcomes, its name and hash; generates `case.schema.json`. Every part reads or writes it, so it lives apart from each |
+| `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
 | `disc_record` | `disc.json`'s models; generates `disc.schema.json` |
 | `case_dir` | the case folder, written in dry run too |
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
+| `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |
 | `web` | the web UI: a status page and `/healthz` |
 
 The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
-`python -m reelbarrow.disc_record`, and `python -m reelbarrow.executor`
+`python -m reelbarrow.disc_record`, and `python -m reelbarrow.case`
 write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 
 ## The planner, as built
 
-`plan.plan(job, analysis, tmdb, library, movies, thediscdb)` plans one
-manifest. It plans two kinds of unit, and sends everything else to review
-with the checks that say why:
+`plan.plan(evidence, movies)` plans one manifest from its evidence alone,
+and returns its `Plan`, or the needs its evidence doesn't answer
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans two
+kinds of unit, and sends everything else to review with the checks that
+say why:
 
 - **a film** whose copies are its feature and its extras, its raw copy
   either MKVs written while the job ran or a whole Blu-ray backup its
@@ -72,14 +81,44 @@ with the checks that say why:
 The stages, as their signatures stand:
 
 ```python
-join(job, analysis, reply)                  -> Step[Joined]
-identify(identity, tmdb)                    -> Step[Work | None]
+join(job, analysis, answers)                -> Step[Joined | None]
+identify(identity, answers)                 -> Step[Work | None]
 classify(copies, movie, titles_compared)    -> Step[list[Classified]]
 corroborate(classified, movie, records)     -> Step[list[Classified]]
 name(classified, movie, volume_label)       -> Step[Placed | None]
-lay_out(job, movie, placed, joined, sha256, library, movies) -> Step[Layout]
+lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | None]
 gate(checks)                                -> Gate
 ```
+
+Three stages need answers: join TheDiscDB's reply for a disc with a
+content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
+the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
+library path it writes and the library's folders for the film, all at once
+(`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
+and planning stops there. A film's plan takes four passes, and a failed
+job's leftovers one, since they need nothing.
+
+A plan is its decision alone: its gate, checks, and operations. Its case
+holds what it was decided from, each fact once: the manifest, the
+analysis, and every need with its answer (`answers`). Before filing, the
+executor checks that this evidence is still today's
+(`executor.differences`): the manifest, every path the analysis found,
+and every recorded need, asked again of the live answerers. TMDB's and
+TheDiscDB's answers are cached for the run (`run_cache`), so asking them
+again doesn't reach them; the library is asked afresh. The evidence
+matching, the plan is the one today's would make.
+
+A source's answers are cached only as long as nothing can change them
+unseen:
+
+| source | cached for | why |
+|---|---|---|
+| the library | never | the run changes it: a later manifest must see an earlier filing, and the check before filing the share as it is |
+| TMDB, TheDiscDB | the run, one process | nothing reelbarrow does changes them, and two manifests of one film ask once. Never longer: a source corrected between runs is seen by the next |
+
+A kind of need added later takes a row: a measurement, while its file's
+size and time are unchanged ([plan-cache](../todos/plan-cache.md)); and
+the case folder, which the run writes, never.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
@@ -89,8 +128,7 @@ Where the code still falls short of the design's target:
 
 | the design | as built |
 |---|---|
-| the planner asks nothing; needs go back to the gatherer | `identify` asks `Tmdb`, and `lay_out` asks `Library`, through their interfaces. `tests/test_planner_imports.py` names these two exceptions, and fails once either is unused |
-| needs, `Measure`, hold | none yet: no stage returns a need, and no plan is held. A service that doesn't answer leaves the unit unplanned (`ServiceError`) |
+| `Measure`, hold | not built: the analysis is measured whole before planning, and no plan is held. A service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
 | classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip; no title beside the feature is 40 minutes or longer |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup the manifest records. A recorded DVD image plans for review ([dvd-images](../todos/dvd-images.md)) |
@@ -103,7 +141,10 @@ Where the code still falls short of the design's target:
   each where it is allowed, and only `analysis/tools.py` and the executor
   start a process. A test that builds a share takes the `guarded` fixture.
 - `test_planner_imports.py`: the planner and its stages import only
-  types, never a client, a measurement, or the executor.
+  types, never a client, a service interface, the gatherer's loop, a
+  measurement, or the executor.
+- `test_gather.py`: the loop answers until a plan needs nothing, and each
+  of its guards stops a planner written to misbehave.
 - `test_replay.py`: every planner fixture in `tests/fixtures/<situation>/`
   replays `same`, and its `plan.txt` byte for byte.
 - `test_any_order.py`: every fixture's manifest laid out on one synthetic

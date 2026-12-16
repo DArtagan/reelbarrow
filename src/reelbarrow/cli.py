@@ -9,9 +9,10 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from reelbarrow.case import Case
     from reelbarrow.config import Settings
-    from reelbarrow.executor import Case, Report
-    from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
+    from reelbarrow.executor import Report
+    from reelbarrow.interfaces import TheDiscDb, Tmdb
     from reelbarrow.model import Plan
 
 
@@ -186,8 +187,8 @@ def _replay(args: argparse.Namespace) -> int:
     from pydantic import ValidationError
 
     from reelbarrow import replay
+    from reelbarrow.case import Case
     from reelbarrow.config import Settings
-    from reelbarrow.executor import Case
 
     settings = Settings()
     paths = args.path
@@ -258,7 +259,7 @@ class Planned:
     its replies. Filing's sidecars ask that client again."""
 
     case: "Case"
-    tmdb: "TmdbSidecars"
+    tmdb: "Tmdb"
 
     @property
     def plan(self) -> "Plan":
@@ -283,18 +284,19 @@ class Running:
 
 def _planned(
     settings: "Settings",
-    tmdb: "Callable[[], TmdbSidecars]",
+    tmdb: "Callable[[], Tmdb]",
     thediscdb: "TheDiscDb",
     path: Path | None,
 ) -> "Iterator[Planned | Unplanned | Running]":
     """Gather and plan each manifest at `path` (by default, every one in the
-    manifest folder). Gathering measures the manifest's files and asks
-    TheDiscDB about its disc; the planner then runs on those.
+    manifest folder). Gathering measures the manifest's files, then plans
+    them, answering what the planner needs from TMDB, TheDiscDB, and the
+    library until it needs nothing (`gather.Gatherer`).
 
     A job still running is left until it ends. A manifest that can't be read
-    is left unplanned, as are one whose files the share refuses to measure
-    and one whose service doesn't answer: what a plan is made from is never a
-    guess. The other manifests are planned regardless. A refusal is an
+    is left unplanned, as are one whose files the share refuses to measure,
+    one whose service doesn't answer, and one the planner doesn't settle
+    on: what a plan is made from is never a guess. The other manifests are planned regardless. A refusal is an
     `OSError` the analysis doesn't record: a recorded folder the share won't
     say the state of is recorded (`Analysis.unreadable`) and sent to review,
     but one refused part way through a walk is not.
@@ -304,13 +306,14 @@ def _planned(
 
     from pydantic import ValidationError
 
-    from reelbarrow import intake, plan
+    from reelbarrow import answerers, intake
     from reelbarrow.analyse.measure import analyse
-    from reelbarrow.executor import planned_case
+    from reelbarrow.case import Case
+    from reelbarrow.gather import Gatherer, Unsettled
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
     from reelbarrow.model import ServiceError
-    from reelbarrow.stages.join import content_hash
+    from reelbarrow.needs import Evidence
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
@@ -329,34 +332,18 @@ def _planned(
         except OSError as error:
             yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
             continue
-        disc_content_hash = content_hash(job, analysis)
+        gatherer = Gatherer(
+            answerers.live(unit_tmdb, thediscdb, library), settings.movies
+        )
         try:
-            reply = (
-                None
-                if disc_content_hash is None
-                else thediscdb.reply(disc_content_hash)
-            )
-            made = plan.plan(
-                job,
-                analysis,
-                unit_tmdb,
-                library,
-                movies=settings.movies,
-                thediscdb=reply,
-            )
+            made, evidence = gatherer.settle(Evidence(job, analysis))
         except ServiceError as error:
             yield Unplanned(f"{job.source} {job.id}", str(error))
             continue
-        case = planned_case(
-            made,
-            job,
-            analysis,
-            # A copy: what the sidecars ask later isn't the plan's evidence.
-            tmdb=dict(unit_tmdb.recorded),
-            thediscdb={} if reply is None else reply.to_json(),
-            planned=datetime.now(UTC),
-        )
-        yield Planned(case, unit_tmdb)
+        except Unsettled as error:
+            yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
+            continue
+        yield Planned(Case.made(made, evidence, datetime.now(UTC)), unit_tmdb)
 
 
 def _kept(
@@ -413,8 +400,9 @@ def _plan(path: Path | None, as_json: bool) -> int:
 
 
 def _file(path: Path | None, as_json: bool) -> int:
-    from reelbarrow import executor, fanart, plan, sidecars
+    from reelbarrow import answerers, executor, fanart, plan, sidecars
     from reelbarrow.config import Settings
+    from reelbarrow.library import ShareLibrary
     from reelbarrow.model import Gate
     from reelbarrow.plex import Plex
     from reelbarrow.thediscdb.client import Client as TheDiscDbClient
@@ -454,10 +442,18 @@ def _file(path: Path | None, as_json: bool) -> int:
             settings.plex_token.get_secret_value(),
             settings.plex_paths,
         )
+    # Every need a plan recorded, asked again before it is filed, of the
+    # sources it was planned with. TMDB's and TheDiscDB's answers are
+    # cached for the run (`cached_per_run`), so only the library is.
     carrying_out = executor.Executor(
         writer=executor.Writer(settings.video_root, dry_run=settings.dry_run),
         libraries=[settings.movies],
         plex=plex,
+        answerer=answerers.live(
+            Client(token),
+            TheDiscDbClient(),
+            ShareLibrary(settings.video_root, settings.movies),
+        ),
     )
     if not as_json:
         print(
@@ -526,12 +522,13 @@ def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str |
     """A report's last line, where its plan deletes and files nothing and no
     case folder is set: setting one is the one way to keep a deletion's
     case."""
-    from reelbarrow.executor import Outcome, Result, case_folder
+    from reelbarrow.case import Outcome, Result
+    from reelbarrow.executor import case_folder
     from reelbarrow.model import DeleteFolder
 
     if settings.case_dir is not None or case_folder(made, [settings.movies]):
         return None
-    if report.result in (Result.BASIS_CHANGED, Result.NOT_RENDERED):
+    if report.result in (Result.BASIS_CHANGED, Result.NOT_CHECKED, Result.NOT_RENDERED):
         return None
     unset = "(REELBARROW_CASE_DIR unset)"
     if settings.dry_run:

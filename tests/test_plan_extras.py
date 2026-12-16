@@ -21,16 +21,14 @@ Cases are loaded by `cases.load`; each is named for what it holds:
   them paired by its video's length, its audio running past it
 """
 
-import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Literal
 
 import cases
 import pytest
 
-from reelbarrow import fanart
+from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
@@ -39,15 +37,9 @@ from reelbarrow.analyse import (
     Unmeasured,
     UnreadDisc,
 )
+from reelbarrow.case import Case, Result, case_name
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import (
-    Case,
-    Executor,
-    Result,
-    Writer,
-    case_folder,
-    case_name,
-)
+from reelbarrow.executor import Executor, Writer, case_folder
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
@@ -61,10 +53,10 @@ from reelbarrow.model import (
     Sidecar,
     Write,
 )
-from reelbarrow.plan import grouped, plan, render
-from reelbarrow.sidecars import MAGIC, Sources
+from reelbarrow.needs import DiscLabels, LibraryFolders
+from reelbarrow.plan import grouped, render
+from reelbarrow.sidecars import MAGIC
 from reelbarrow.thediscdb import Reply
-from reelbarrow.tmdb.client import Recorded
 
 GREAT_RACE = "dvd-film-extra-raw-unrecorded"
 DOWNTON = "bluray-film-extras-labelled"
@@ -99,22 +91,22 @@ def test_every_case_in_the_docstring_has_a_fixture():
 
 
 def planned(
-    case: cases.Case,
+    case: Case,
     *,
     manifest: Manifest | None = None,
     analysis: Analysis | None = None,
-    thediscdb: Reply | Literal["case"] | None = "case",
+    thediscdb: Reply | None = None,
     library=None,
 ) -> Plan:
-    """The case planned, with what is given in place of its own; TheDiscDB's
-    reply its own unless given, and None: not asked."""
-    return plan(
-        manifest or case.manifest,
-        analysis or case.analysis,
-        case.tmdb,
-        library or cases.Library(),
-        thediscdb=case.thediscdb if thediscdb == "case" else thediscdb,
+    """The case planned, with what is given in place of its own: its
+    manifest, its analysis, TheDiscDB's reply, and the library."""
+    answers = (
+        []
+        if thediscdb is None
+        else [DiscLabels(thediscdb.content_hash).answered(thediscdb.body)]
     )
+    varied = cases.with_(case, manifest=manifest, analysis=analysis, answers=answers)
+    return cases.plan(varied, library)
 
 
 def failed(made: Plan) -> list[str]:
@@ -207,7 +199,8 @@ def test_the_great_race_files_with_its_extra_by_the_fallback():
         },
     ]
     # No content hash, so TheDiscDB isn't asked.
-    assert "thediscdb" not in made.to_json()["basis"]
+    asked = cases.settled(cases.load(GREAT_RACE)).answers
+    assert not [a for a in asked if isinstance(a.need, DiscLabels)]
     deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
     assert deleted == [f"{RACE_COMPLETED}/extras", RACE_COMPLETED, RACE_RAW]
 
@@ -230,7 +223,7 @@ def test_an_extras_tags_hold_its_film_and_its_fallback_name():
     ]
 
 
-def with_completed(case: cases.Case, *files: File) -> Analysis:
+def with_completed(case: Case, *files: File) -> Analysis:
     completed = case.analysis.completed
     assert completed is not None
     return case.analysis.model_copy(
@@ -286,7 +279,7 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
-def transcodes(case: cases.Case) -> dict[str, File]:
+def transcodes(case: Case) -> dict[str, File]:
     """The completed folder's transcodes, by file name."""
     return {PurePosixPath(f.path).name: f for f in case.analysis.completed.files}
 
@@ -475,8 +468,6 @@ def test_downton_abbey_files_its_extras_by_theDiscDBs_labels():
     assert stamp.path == f"{ABBEY_RAW}/arm-job.json"
     deleted = [op.path for op in made.operations if isinstance(op, DeleteFolder)]
     assert deleted == [f"{ABBEY_COMPLETED}/extras", ABBEY_COMPLETED, ABBEY_RAW]
-    # TheDiscDB's reply is the case's, never the basis's.
-    assert "thediscdb" not in made.to_json()["basis"]
 
 
 # The Polar Express: a backup recorded afterwards, its titles not compared.
@@ -620,7 +611,7 @@ def test_the_feature_takes_the_label_of_the_playlist_that_plays_the_same():
     assert "for 00612.mpls, which plays as 00800.mpls does" in labels
 
 
-def with_disc(case: cases.Case, disc: RawDisc) -> Analysis:
+def with_disc(case: Case, disc: RawDisc) -> Analysis:
     (raw,) = case.analysis.raw
     return case.analysis.model_copy(
         update={"raw": [raw.model_copy(update={"disc": disc})]}
@@ -665,13 +656,12 @@ def test_a_backup_that_couldnt_be_read_is_reviewed_saying_why():
     )
 
 
-def body(case: cases.Case) -> dict:
-    """A copy of the case's reply's body, to change."""
-    assert case.thediscdb is not None
-    return json.loads(json.dumps(case.thediscdb.body))
+def body(case: Case) -> dict:
+    """A copy of the body of the case's TheDiscDB reply, to change."""
+    return cases.reply(case, DiscLabels(HASH))
 
 
-def with_label(case: cases.Case, source: str, item: dict | None) -> Reply:
+def with_label(case: Case, source: str, item: dict | None) -> Reply:
     changed = body(case)
     (node,) = changed["data"]["mediaItems"]["nodes"]
     for title in node["releases"][0]["discs"][0]["titles"]:
@@ -743,12 +733,7 @@ def test_a_disc_theDiscDB_doesnt_know_takes_the_fallback_names():
     ]
 
 
-def test_theDiscDB_not_asked_is_reviewed():
-    made = planned(cases.load(DOWNTON), thediscdb=None)
-    assert failed(made) == ["thediscdb"]
-
-
-def with_raw(case: cases.Case, **update) -> Manifest:
+def with_raw(case: Case, **update) -> Manifest:
     raw = case.manifest.raw.model_copy(update=update)
     return case.manifest.model_copy(update={"raw": raw})
 
@@ -807,7 +792,7 @@ def test_a_backup_holding_anything_unknown_is_reviewed():
     assert failed(made) == ["raw folder", "name"]
 
 
-def with_video(case: cases.Case, name: str, **update) -> Analysis:
+def with_video(case: Case, name: str, **update) -> Analysis:
     """The case's analysis, one transcode's measurements changed."""
     files = transcodes(case)
     one = files[name]
@@ -877,32 +862,20 @@ def tree(root: Path) -> set[str]:
 def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited):
     case = cases.load(name)
     root = tmp_path / "video"
-    case.build(root)
+    cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    given = cases.made(case, ShareLibrary(root, "movies"))
+    made = given.plan
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
-    # What the planner was given; the sidecars ask the same client more.
-    given = case.planned(made, dict(tmdb.recorded))
     report = Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
         plex=None,
+        answerer=cases.checked(case, root),
         clock=lambda: NOW,
-    ).carry_out(
-        given,
-        Sources(
-            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
-        ),
-    )
+    ).carry_out(given, cases.sidecars(case, Images()))
     # Plex isn't configured here, so its scan alone fails.
     assert report.result is Result.FILED
     assert [s.step for s in report.steps if s.outcome == "failed"] == ["plex_scan"]
@@ -927,11 +900,10 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     (written,) = root.rglob("reelbarrow-*.json")
     assert written.parent == root / film
     filed = Case.read(written.read_bytes())
-    assert filed.replies.thediscdb == case.thediscdb_replies
     # Named for what the plan was made from, its evidence as given, and the
     # sidecars' replies kept apart in the outcome.
     assert written.name == case_name(given.hash) == case_name(filed.hash)
-    assert filed.replies == given.replies
+    assert filed.answers == given.answers == case.answers
     assert filed.sidecar_replies is not None
     assert filed.sidecar_replies.tmdb
     assert filed.plan == made
@@ -963,29 +935,18 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
 def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
     case = cases.load(DOWNTON)
     root = tmp_path / "video"
-    case.build(root)
+    cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    given = cases.made(case, ShareLibrary(root, "movies"))
     (root / ABBEY_RAW / "arm-job.json").write_text("{}")
     report = Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
         plex=None,
+        answerer=cases.checked(case, root),
         clock=lambda: NOW,
-    ).carry_out(
-        case.planned(made, dict(tmdb.recorded)),
-        Sources(
-            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
-        ),
-    )
+    ).carry_out(given, cases.sidecars(case, Images()))
     assert report.result is Result.BASIS_CHANGED
 
 
@@ -994,36 +955,26 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
     name, tmp_path, guarded, edited
 ):
     """A case is the plan's whole evidence: the planner, given only what
-    the case holds, makes the plan that was carried out. The library
-    answers from the basis, and TMDB and TheDiscDB from the replies."""
+    the case holds, makes the plan that was carried out: every answer
+    from the case's answers."""
     case = cases.load(name)
     root = tmp_path / "video"
-    case.build(root)
+    cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
-    tmdb = Recorded(case.tmdb_replies)
-    made = plan(
-        case.manifest,
-        case.analysis,
-        tmdb,
-        ShareLibrary(root, "movies"),
-        thediscdb=case.thediscdb,
-    )
+    given = cases.made(case, ShareLibrary(root, "movies"))
+    made = given.plan
     Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
         plex=None,
+        answerer=cases.checked(case, root),
         clock=lambda: NOW,
-    ).carry_out(
-        case.planned(made, dict(tmdb.recorded)),
-        Sources(
-            tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
-        ),
-    )
+    ).carry_out(given, cases.sidecars(case, Images()))
     film = case_folder(made, ["movies"])
     assert film is not None
     (written,) = (root / film).glob("reelbarrow-*.json")
-    assert cases.replanned(Case.read(written.read_bytes())) == made
+    assert replay.replan(Case.read(written.read_bytes())) == made
 
 
 def test_a_case_plans_again_with_the_library_answering_as_it_did():
@@ -1031,13 +982,11 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     keeps that answer, and planning it again fails the check as before."""
     case = cases.load(DOWNTON)
     other = "Downton Abbey (2019) {edition-theatrical}"
-    library = cases.Library(folders=[other])
-    made = plan(
-        case.manifest, case.analysis, case.tmdb, library, thediscdb=case.thediscdb
-    )
+    given = cases.made(case, cases.Library(folders=[other]))
+    made = given.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
-    again = cases.replanned(case.planned(made))
+    again = replay.replan(given)
     assert again == made
-    assert again.basis.library is not None
-    assert again.basis.library.films[0].folders == [f"movies/{other}"]
+    recorded = given.evidence.answers[LibraryFolders("Downton Abbey (2019)", 535544)]
+    assert recorded.folders == [f"movies/{other}"]

@@ -14,9 +14,9 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow import cli, replay
-from reelbarrow.executor import Case, case_name
-from reelbarrow.model import Basis, FilmFolders, LibraryAnswers, PathState
+from reelbarrow import cli, gather, replay
+from reelbarrow.case import Case, case_name
+from reelbarrow.needs import TmdbFind, TmdbMovie
 from reelbarrow.plan import render
 from reelbarrow.stages import classify
 
@@ -61,7 +61,7 @@ def test_every_fixture_replays_the_same(name):
 def test_every_fixtures_plan_txt_is_its_plan_as_rendered(name):
     """`plan.txt` holds nothing the case doesn't: a person's view of the
     plan, held byte for byte, so a rule's change reads as sentences."""
-    plan = cases.recorded(name).plan
+    plan = cases.load(name).plan
     assert render(plan) + "\n" == (cases.FIXTURES / name / "plan.txt").read_text()
 
 
@@ -74,7 +74,7 @@ def test_the_whole_folder_replays_the_same_and_passes():
 def test_a_fixture_exports_byte_for_byte_as_it_is(tmp_path):
     """`--export` is how a fixture is made, so exporting one gives it back."""
     name = DOWNTON
-    case = cases.recorded(name)
+    case = cases.load(name)
     written = replay.export(case, tmp_path / name, tmp_path / "video")
     assert [p.name for p in written] == ["reelbarrow.json", "plan.txt"]
     for path in written:
@@ -96,7 +96,7 @@ def test_a_case_carried_out_replays_with_its_outcome_said(tmp_path, root_case):
 def root_case(tmp_path) -> Path:
     """Monte Carlo's fixture, carried out as the executor writes it, under
     its hash's name."""
-    given = cases.recorded(MONTE_CARLO)
+    given = cases.load(MONTE_CARLO)
     done = given.model_copy(
         update={
             "result": "filed",
@@ -132,6 +132,8 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
     check that turned, copies changed alike named on one line, and the
     operations no longer planned counted by kind."""
     text = replay.render(run(DOWNTON))
+    written = cases.load(DOWNTON)
+    when = replay._time(written.planned)
     assert text.startswith(
         "replay: 1 case on reelbarrow 0.10.0 (checkout 4f1c2ab), against each "
         "case's recorded plan\n"
@@ -143,7 +145,7 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
         "\n"
         "arm 79-179276153586  automatic → review\n"
         f"  from          {fixture(DOWNTON)}\n"
-        "  written by    0.9.0, planned 2026-11-10T11:59:00Z, not carried out\n"
+        f"  written by    {written.version}, planned {when}, not carried out\n"
         "\n"
         "  checks\n"
         f"    {C}/extras/title_76.mkv\n"
@@ -223,10 +225,8 @@ def test_a_baseline_matches_by_hash_and_a_case_it_lacks_is_new():
 
 
 def test_a_question_the_case_cant_answer_fails_it_naming_what(tmp_path):
-    case = cases.recorded(MONTE_CARLO)
-    lacking = case.model_copy(
-        update={"replies": case.replies.model_copy(update={"tmdb": {}})}
-    )
+    case = cases.load(MONTE_CARLO)
+    lacking = cases.with_(case, without=[TmdbFind("tt0064688"), TmdbMovie(38792)])
     path = tmp_path / "reelbarrow-aaaaaaaaaaaa.json"
     path.write_bytes(lacking.to_bytes())
     document = replay.replay([path], CODE)
@@ -235,14 +235,14 @@ def test_a_question_the_case_cant_answer_fails_it_naming_what(tmp_path):
     assert failure["error"] == {
         "kind": "unanswerable",
         "asked": {"service": "tmdb", "request": "find/tt0064688"},
-        "detail": "TMDB find/tt0064688 is not among the case's replies",
+        "detail": "TMDB find/tt0064688 is not among the case's answers",
         "traceback": None,
     }
     assert replay.failed(document)
     assert replay.render(document).endswith(
         "failed\n"
         "  arm 34-178993082181   unanswerable: TMDB find/tt0064688 is not among "
-        "the case's replies\n"
+        "the case's answers\n"
         f"                        {path}"
     )
 
@@ -256,36 +256,12 @@ def test_an_unreadable_file_and_a_planner_error_are_failures(tmp_path, monkeypat
 
     document = replay.replay([broken], CODE)
     assert document["cases"][0]["error"]["kind"] == "unreadable"
-    monkeypatch.setattr(replay.planner, "plan", raises)
+    monkeypatch.setattr(gather, "plan", raises)
     document = replay.replay([fixture(EMPTY)], CODE)
     error = document["cases"][0]["error"]
     assert error["kind"] == "planner_error"
     assert error["detail"] == "RuntimeError: a rule's bug"
     assert "Traceback" in error["traceback"]
-
-
-# --- The recorded library ---------------------------------------------------
-
-
-def test_the_library_answers_inside_a_folder_recorded_absent():
-    basis = Basis(
-        manifest_sha256="",
-        paths=[PathState(path="movies/A (1)", present=False)],
-        library=LibraryAnswers(
-            films=[FilmFolders(name="A (1)", tmdb_id=1, folders=[])]
-        ),
-    )
-    library = replay.RecordedLibrary(basis, "movies")
-    assert library.stat("movies/A (1)/raw/x").present is False
-    assert library.answered_by["movies/A (1)/raw/x"] == (
-        "inside movies/A (1), recorded absent"
-    )
-    # A folder for the film, by its id, where the library answered none.
-    assert library.stat("movies/A (1) {tmdb-1}/x.mkv").present is False
-    with pytest.raises(replay.Unanswerable, match="movies/B"):
-        library.stat("movies/B/x.mkv")
-    with pytest.raises(replay.Unanswerable, match="TMDB 2"):
-        library.film_folders("B (2)", 2)
 
 
 # --- Matching ------------------------------------------------------------------
@@ -358,9 +334,9 @@ def test_artwork_matches_by_its_kind():
 
 
 def test_same_is_only_the_two_plans_equal():
-    plan = cases.recorded(MONTE_CARLO).plan.to_json()
+    plan = cases.load(MONTE_CARLO).plan.to_json()
     other = json.loads(json.dumps(plan))
-    other["basis"]["paths"][0]["mtime"] = "2000-01-01T00:00:00Z"
+    other["checks"][0]["detail"] += ", reworded"
     assert replay.verdict(plan, plan) is replay.Verdict.SAME
     assert replay.verdict(plan, other) is replay.Verdict.CHANGED
 
@@ -371,7 +347,7 @@ def test_same_is_only_the_two_plans_equal():
 def test_with_no_path_it_reads_the_case_folder(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "cases" / "arm-34-178993082181"
     folder.mkdir(parents=True)
-    given = cases.recorded(MONTE_CARLO)
+    given = cases.load(MONTE_CARLO)
     (folder / case_name(given.hash)).write_bytes(given.to_bytes())
     monkeypatch.setenv("REELBARROW_CASE_DIR", str(tmp_path / "cases"))
     monkeypatch.setattr("sys.argv", ["reelbarrow", "replay", "--json"])
@@ -416,7 +392,7 @@ def test_replay_writes_nothing_under_the_video_root(tmp_path, monkeypatch, guard
     root = tmp_path / "video"
     folder = root / "cases"
     folder.mkdir(parents=True)
-    given = cases.recorded(GREAT_RACE)
+    given = cases.load(GREAT_RACE)
     (folder / case_name(given.hash)).write_bytes(given.to_bytes())
     guarded(root)
     before = sorted(root.rglob("*"))
@@ -426,22 +402,3 @@ def test_replay_writes_nothing_under_the_video_root(tmp_path, monkeypatch, guard
         cli.main()
     assert exited.value.code == 0
     assert sorted(root.rglob("*")) == before
-
-
-def test_the_commit_is_read_from_a_checkout_without_git(tmp_path):
-    git = tmp_path / ".git"
-    (git / "refs" / "heads").mkdir(parents=True)
-    (git / "HEAD").write_text("ref: refs/heads/main\n")
-    (git / "refs" / "heads" / "main").write_text("4f1c2abdeadbeef\n")
-    assert replay.checkout_commit(tmp_path) == "4f1c2ab"
-    (git / "refs" / "heads" / "main").unlink()
-    (git / "packed-refs").write_text("# pack\n0123456789ab refs/heads/main\n")
-    assert replay.checkout_commit(tmp_path) == "0123456"
-    worktree = tmp_path / "worktree"
-    worktree.mkdir()
-    (git / "worktrees" / "w").mkdir(parents=True)
-    (git / "worktrees" / "w" / "HEAD").write_text("ref: refs/heads/main\n")
-    (git / "worktrees" / "w" / "commondir").write_text("../..\n")
-    (worktree / ".git").write_text(f"gitdir: {git / 'worktrees' / 'w'}\n")
-    assert replay.checkout_commit(worktree) == "0123456"
-    assert replay.checkout_commit(tmp_path / "nowhere") is None

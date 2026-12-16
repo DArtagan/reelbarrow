@@ -6,6 +6,7 @@ import pytest
 import share_guard
 from hypothesis import settings
 
+from reelbarrow import run_cache
 from reelbarrow.analysis.fingerprint import Fingerprint
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -19,6 +20,14 @@ settings.register_profile(
     "reelbarrow", max_examples=200, deadline=None, print_blob=True
 )
 settings.load_profile("reelbarrow")
+
+
+@pytest.fixture(autouse=True)
+def a_new_run():
+    """Each test a run of its own: the services' replies cached for the
+    run (`reelbarrow.run_cache`) start empty, so no test's reply reaches
+    another's."""
+    run_cache.clear()
 
 
 @pytest.fixture

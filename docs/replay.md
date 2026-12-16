@@ -20,19 +20,23 @@ token, asks no provider, and reads and writes nothing on the share.
 
 ## Planning a case again
 
-Each question the planner asks is answered from the case:
+A case plans again through the gatherer's loop, as `reelbarrow plan`
+plans it, from its evidence (`Case.evidence`), each need answered from
+the case's own answers (`answerers.Recording`) in place of the services
+and the share. The tests plan each fixture's case the same way, with a
+library of their own in the case's place:
 
-- **TMDB and TheDiscDB** answer from the case's `replies`.
-- **The library** answers which of its folders hold the film from the
-  basis's `library.films`. A path's state comes from the basis's `paths`.
-  A path under a folder recorded absent is absent, since a file can't
-  exist inside a folder that didn't. A path in a folder for this film,
+- **A need the case holds** is answered as it was: TMDB's and
+  TheDiscDB's replies, and the library's answers.
+- **A library path it doesn't hold** is answered where its answers imply
+  it: a path under a folder recorded absent is absent, since a file can't
+  exist inside a folder that didn't, and a path in a folder for this film,
   where the recorded answer held none, is absent too.
-- **A question the case can't answer** fails the case as `unanswerable`,
-  naming what was asked. That is how a rule wanting new input shows up,
-  and it is reported, never guessed.
+- **Any other question the case can't answer** fails the case as
+  `unanswerable`, naming what was asked. That is how a rule wanting new
+  input shows up, and it is reported, never guessed.
 
-The basis keeps the library's question with its answer, not a list of
+The case keeps the library's question with its answer, not a list of
 the folders that matched. A shorter list handed back would let a rule that
 matched more widely plan against it silently, never `unanswerable`.
 
@@ -82,7 +86,7 @@ Each case is in exactly one, tested in this order, so the counts add up:
 | **failed** | couldn't be planned again: unreadable, the planner raised, or `unanswerable` | the corpus has a hole |
 | **gate to automatic** | was review or hold, and is automatic | a new automatic decision: the goal of a rule, or a misfile, and only a check tells which |
 | **gate from automatic** | was automatic, and is review or hold | automation lost, at the cost of a person's time |
-| **plan changed** | anything else differs: a check, an operation, its order, or the basis. Review to hold is here, since neither files | the expected result of improving a rule |
+| **plan changed** | anything else differs: a check, an operation, or its order. Review to hold is here, since neither files | the expected result of improving a rule |
 | **same** | nothing differs | |
 | **new** | with `--baseline`, a case the baseline doesn't hold | not compared |
 
@@ -121,7 +125,7 @@ arm 79-179276153586  automatic → review
   operations            30 of 40 no longer planned: 8 edits, 11 renames, 4 make folders, 3 writes, 4 deletes
     - edit              C/extras/title_76.mkv
     …
-      basis             18 paths removed
+      answers           18 no longer asked
 ```
 
 - **The header** names the version, the commit where replay runs from a
@@ -143,7 +147,9 @@ arm 79-179276153586  automatic → review
 `--json` writes the structured comparison the report is a view of, whole:
 every case, every check and operation with its `change` (`same`, `changed`,
 `added`, or `removed`) and `matched_by`, each operation whole on both
-sides, the basis by path, and both plans. A failure's `error` has a `kind`
+sides, and both plans. Its `answers` name each answer the new plan was
+given by inference, with why, and each recorded need it no longer asked.
+A failure's `error` has a `kind`
 (`unreadable`, `unanswerable`, or `planner_error`), what was `asked`, a
 `detail`, and the planner's `traceback`.
 

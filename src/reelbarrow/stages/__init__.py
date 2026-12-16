@@ -2,10 +2,10 @@
 module of its own: join, identify, classify, corroborate, name, lay out, and
 gate.
 
-Each takes what it reads and returns a `model.Step`: its value and the
-checks it made. None asks anything of the network or writes anything;
-`tests/test_planner_imports.py` holds that, naming the two interfaces still
-asked while planning.
+Each takes what it reads and returns a `model.Step`: its value, the checks
+it made, and the needs it has no answer to (`reelbarrow.needs`). None asks
+anything of the network or writes anything; `tests/test_planner_imports.py`
+holds that.
 
 A helper inside a stage returns its checks too, as a `Step`, or as the list
 of them where it has no value. The stage gathers them; no helper is handed

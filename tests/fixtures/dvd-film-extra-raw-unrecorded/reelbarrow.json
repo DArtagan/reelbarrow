@@ -1,9 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "source": "arm",
   "id": "29-178977980949",
-  "version": "0.9.0",
-  "planned": "2026-11-10T11:59:00Z",
+  "version": "0.10.1+gfee1b67",
+  "planned": "2026-12-16T08:47:20.823845Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -61,7 +61,7 @@
           "size": 1700229040,
           "video": {
             "duration": 9598.441,
-            "video_duration": null,
+            "video_duration": 9598.43,
             "chapters": [
               0.209,
               224.266,
@@ -182,7 +182,7 @@
           "size": 175944527,
           "video": {
             "duration": 927.335,
-            "video_duration": null,
+            "video_duration": 927.335,
             "chapters": [],
             "subtitles": [
               {
@@ -315,16 +315,198 @@
     ],
     "missing": []
   },
-  "replies": {
-    "tmdb": {
-      "find/tt0059243": {
+  "answers": [
+    {
+      "need": {
+        "imdb_id": "tt0059243",
+        "kind": "tmdb_find"
+      },
+      "given": {
         "movie_results": [
           {
             "id": 11575
           }
         ]
+      }
+    },
+    {
+      "need": {
+        "name": "The Great Race (1965)",
+        "tmdb_id": 11575,
+        "kind": "library_folders"
       },
-      "movie/11575": {
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/Other",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 11575,
+        "kind": "tmdb_movie"
+      },
+      "given": {
         "id": 11575,
         "title": "The Great Race",
         "release_date": "1965-07-01",
@@ -361,11 +543,10 @@
           }
         ]
       }
-    },
-    "thediscdb": {}
-  },
+    }
+  ],
   "plan": {
-    "schema": 1,
+    "schema": 2,
     "source": "arm",
     "id": "29-178977980949",
     "gate": "automatic",
@@ -755,171 +936,7 @@
         "path": "import/automatic-ripping-machine/raw/The-Great-Race",
         "reason": "the job's raw folder, emptied"
       }
-    ],
-    "basis": {
-      "manifest_sha256": "f44e2b26ee6036b484be004bfbcc4e72a657acd73424b6f29b96f22fc29f9454",
-      "paths": [
-        {
-          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)",
-          "present": true,
-          "size": null,
-          "mtime": "2026-09-19T06:36:14.027705Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras",
-          "present": true,
-          "size": null,
-          "mtime": "2026-09-19T06:36:14.024705Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
-          "present": true,
-          "size": 1700229040,
-          "mtime": "2026-09-19T06:25:21.691384Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
-          "present": true,
-          "size": 175944527,
-          "mtime": "2026-09-19T06:36:14.005507Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/raw/The-Great-Race",
-          "present": true,
-          "size": null,
-          "mtime": "2026-09-19T03:09:41.861611Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/raw/The-Great-Race/THE GREAT RACE-A1_t00.mkv",
-          "present": true,
-          "size": 7159541132,
-          "mtime": "2026-09-19T03:09:39.576216Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/raw/The-Great-Race/THE GREAT RACE-B2_t01.mkv",
-          "present": true,
-          "size": 661235695,
-          "mtime": "2026-09-19T03:17:58.615730Z"
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/Other",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.ignore",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.nomedia",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/movie.nfo",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/poster.jpg",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/fanart.jpg",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/clearlogo.png",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/clearart.png",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/landscape.jpg",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/disc.png",
-          "present": false,
-          "size": null,
-          "mtime": null
-        },
-        {
-          "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json",
-          "present": false,
-          "size": null,
-          "mtime": null
-        }
-      ],
-      "library": {
-        "films": [
-          {
-            "name": "The Great Race (1965)",
-            "tmdb_id": 11575,
-            "folders": []
-          }
-        ]
-      }
-    }
+    ]
   },
   "sidecar_replies": {
     "tmdb": {

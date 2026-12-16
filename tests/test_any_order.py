@@ -23,15 +23,13 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow import fanart
 from reelbarrow.analyse import Analysis, Folder
-from reelbarrow.executor import Executor, Result, Writer
+from reelbarrow.case import Case, Result
+from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
 from reelbarrow.library import ShareLibrary
 from reelbarrow.model import Gate
-from reelbarrow.plan import plan
-from reelbarrow.sidecars import MAGIC, Sources
-from reelbarrow.tmdb.client import Recorded
+from reelbarrow.sidecars import MAGIC
 
 # Every case whose job intake would find on the share: each fixture with a
 # `reelbarrow.json`. Each case's own tests say what its plan is.
@@ -66,10 +64,10 @@ def edited(monkeypatch):
     monkeypatch.setattr(Writer, "edit", edit)
 
 
-def build(root: Path) -> dict[str, cases.Case]:
+def build(root: Path) -> dict[str, Case]:
     loaded = {name: cases.load(name) for name in CASES}
     for case in loaded.values():
-        case.build(root)
+        cases.build(case, root)
     (root / "movies").mkdir()
     return loaded
 
@@ -104,45 +102,26 @@ def seen(root: Path, analysis: Analysis) -> Analysis:
     )
 
 
-def run(root: Path, loaded: dict[str, cases.Case], order: list[str]) -> list[str]:
+def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
     folder plans automatic with nothing to do, every run."""
     library = ShareLibrary(root, "movies")
-    executor = Executor(
-        writer=Writer(root, dry_run=False),
-        libraries=["movies"],
-        plex=None,
-        clock=lambda: NOW,
-    )
     filed = []
     for name in order:
         case = loaded[name]
-        analysis = seen(root, case.analysis)
-        made = plan(
-            case.manifest,
-            analysis,
-            case.tmdb,
-            library,
-            thediscdb=case.thediscdb,
-        )
-        if made.gate is not Gate.AUTOMATIC or not made.operations:
+        now = cases.with_(case, analysis=seen(root, case.analysis))
+        given = cases.made(now, library)
+        if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
-        given = cases.Case(
-            case.manifest,
-            analysis,
-            case.tmdb_replies,
-            case.fanart_replies,
-            case.thediscdb_replies,
-        ).planned(made)
-        report = executor.carry_out(
-            given,
-            Sources(
-                tmdb=Recorded(case.tmdb_replies),
-                fanart=fanart.Recorded(case.fanart_replies),
-                images=Images(),
-            ),
+        executor = Executor(
+            writer=Writer(root, dry_run=False),
+            libraries=["movies"],
+            plex=None,
+            answerer=cases.checked(case, root),
+            clock=lambda: NOW,
         )
+        report = executor.carry_out(given, cases.sidecars(case, Images()))
         # Plex isn't configured here, so its scan alone fails.
         assert report.result is Result.FILED, (name, report.result)
         filed.append(name)

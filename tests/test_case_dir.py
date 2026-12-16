@@ -10,13 +10,12 @@ import cases
 import pytest
 
 from reelbarrow.atomic import TEMP_PREFIX
+from reelbarrow.case import Case, Outcome, Result, case_name
 from reelbarrow.case_dir import SharedName, keep, path
-from reelbarrow.executor import Case, Executor, Outcome, Result, Writer, case_name
-from reelbarrow.fanart import Recorded as Fanart
+from reelbarrow.executor import Executor, Writer
 from reelbarrow.library import ShareLibrary
-from reelbarrow.plan import plan
-from reelbarrow.sidecars import Sources
-from reelbarrow.tmdb.client import Recorded
+from reelbarrow.model import Gate
+from reelbarrow.needs import TmdbFind
 
 EMPTY = "dvd-failed-rip-empty"
 COMPLETED = (
@@ -33,26 +32,24 @@ class NoImages:
 @pytest.fixture
 def root(tmp_path, guarded) -> Path:
     root = tmp_path / "video"
-    cases.load(EMPTY).build(root)
+    cases.build(cases.load(EMPTY), root)
     guarded(root)
     return root
 
 
 def planned(root: Path) -> Case:
-    case = cases.load(EMPTY)
-    made = plan(case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"))
-    return case.planned(made)
+    return cases.made(cases.load(EMPTY), ShareLibrary(root, "movies"))
 
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):
     executor = Executor(
+        answerer=cases.checked(cases.load(EMPTY), root),
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
         plex=None,
         clock=lambda: NOW,
     )
-    sources = Sources(tmdb=Recorded({}), fanart=Fanart({}), images=NoImages())
-    return executor.carry_out(given, sources)
+    return executor.carry_out(given, cases.sidecars(cases.load(EMPTY), NoImages()))
 
 
 def test_a_plan_made_is_kept_under_its_unit_and_its_hash(root, tmp_path):
@@ -64,16 +61,35 @@ def test_a_plan_made_is_kept_under_its_unit_and_its_hash(root, tmp_path):
     assert Case.read(kept.read_bytes()).result is None
 
 
-def test_the_same_evidence_planned_again_writes_nothing(root, tmp_path):
+def test_the_same_evidence_planned_again_alike_writes_nothing(root, tmp_path):
     folder = tmp_path / "cases"
     first = planned(root)
     keep(folder, first)
     kept = path(folder, first)
     before = kept.stat().st_mtime_ns, kept.read_bytes()
-    # Planned later, by another version: neither is evidence.
+    # Planned later, by another version, to the same plan: neither changes
+    # what it decided.
     again = first.model_copy(update={"planned": NOW, "version": "99.0.0"})
     assert not keep(folder, again)
     assert (kept.stat().st_mtime_ns, kept.read_bytes()) == before
+
+
+def test_the_same_evidence_planned_otherwise_by_new_code_is_written_again(
+    root, tmp_path
+):
+    """A release that plans the same evidence otherwise, a review it now
+    files: the case's file holds the new plan, and who made it, under the
+    same name, so the case folder shows what today's code decides."""
+    folder = tmp_path / "cases"
+    first = planned(root)
+    held = first.model_copy(
+        update={"plan": first.plan.model_copy(update={"gate": Gate.REVIEW})}
+    )
+    keep(folder, held)
+    assert keep(folder, first.model_copy(update={"version": "99.0.0"}))
+    kept = Case.read(path(folder, first).read_bytes())
+    assert (kept.plan.gate, kept.version) == (Gate.AUTOMATIC, "99.0.0")
+    assert path(folder, first) == path(folder, held)
 
 
 def test_other_evidence_under_the_same_name_is_never_written_over(root, tmp_path):
@@ -82,8 +98,8 @@ def test_other_evidence_under_the_same_name_is_never_written_over(root, tmp_path
     folder = tmp_path / "cases"
     given = planned(root)
     kept = path(folder, given)
-    other = given.model_copy(
-        update={"replies": given.replies.model_copy(update={"tmdb": {"movie/1": {}}})}
+    other = cases.with_(
+        given, answers=[TmdbFind("tt1").answered({"movie_results": []})]
     )
     kept.parent.mkdir(parents=True)
     kept.write_bytes(other.to_bytes())
@@ -174,5 +190,5 @@ def test_a_case_folder_file_is_json_a_reader_loads(root, tmp_path):
     given = planned(root)
     keep(folder, given)
     document = json.loads(path(folder, given).read_text())
-    assert document["schema"] == 1
+    assert document["schema"] == 2
     assert "result" not in document

@@ -11,11 +11,14 @@ mounts the library, writes only in its own output directory.
 
 Carrying out a plan is step 7 of *The service*, in the design:
 
-1. The plan's basis is compared with the share. If anything differs, nothing
-   is done, and the manifest is planned again. A unit already filed is never
-   filed again: its film's folder is in the library, and its files have left
-   `import/`. The library is asked again which of its folders hold the film,
-   so one of the film's appearing since planning, under any name, is seen.
+1. The plan's evidence, its basis, is checked to be today's
+   (`differences`): the manifest, every path the analysis found, and every
+   need the case recorded, asked again. If anything differs, nothing is
+   done, and the manifest is planned again. A unit already filed is never
+   filed again: its film's folder is in the library, and its files have
+   left `import/`. The library is asked again which of its folders hold
+   the film, so one of the film's appearing since planning, under any
+   name, is seen.
 2. Every sidecar is rendered, so a provider that can't be reached stops the
    filing before anything has moved.
 3. The operations, in the plan's order: the feature's edit, folders,
@@ -38,52 +41,39 @@ Carrying out a plan is step 7 of *The service*, in the design:
    be relied on over CIFS.
 """
 
-import base64
-import hashlib
-import json
 import os
 import stat
 import subprocess
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from enum import StrEnum
-from importlib.metadata import version
 from pathlib import Path, PurePosixPath
-from typing import Literal, Self
 
-from pydantic import (
-    AwareDatetime,
-    BaseModel,
-    ConfigDict,
-    Field,
-    field_serializer,
-    model_validator,
-)
+from pydantic import BaseModel, ConfigDict, Field
 
-from reelbarrow.analyse import Analysis
 from reelbarrow.analysis.probe import Probe, probe
 from reelbarrow.analysis.tools import AnalysisError
+from reelbarrow.answerers import Answerer
+from reelbarrow.case import Case, Outcome, Result, SidecarReplies, Step, case_name
 from reelbarrow.fanart import FanartError
-from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.model import (
-    Basis,
     DeleteFile,
     DeleteFolder,
     Edit,
-    FilmFolders,
     Gate,
     MakeFolder,
+    Need,
     Operation,
     PathState,
     Plan,
     Rename,
+    ServiceError,
     SubtitleFlags,
     TargetTags,
     Write,
 )
-from reelbarrow.plan import manifest_sha256
+from reelbarrow.needs import LibraryFolders, LibraryPath, ServiceReply
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError
@@ -141,7 +131,7 @@ class Writer:
         found = os.lstat(old)
         if not (stat.S_ISREG(found.st_mode) or stat.S_ISDIR(found.st_mode)):
             raise WriterError(f"{source} is neither a file nor a folder")
-        # rename() replaces a file silently. The basis was compared moments
+        # rename() replaces a file silently. The evidence was checked moments
         # ago and one worker files, so checking here, just before, is enough.
         if os.path.lexists(new):
             raise WriterError(f"{target} is already there")
@@ -395,51 +385,14 @@ def _said(output: bytes) -> str:
     return " ".join(faults or lines[-1:]) or "nothing said"
 
 
-class Outcome(StrEnum):
-    DONE = "done"
-    # Dry run: not attempted.
-    REFUSED = "refused"
-    FAILED = "failed"
-    # A step before it failed.
-    NOT_RUN = "not_run"
-    # Nothing to do: an artwork neither provider has.
-    SKIPPED = "skipped"
-
-
-class Result(StrEnum):
-    FILED = "filed"
-    # Dry run: every change refused, the share as it was.
-    DRY_RUN = "dry_run"
-    # An operation failed part way; each step says whether it was done.
-    INCOMPLETE = "incomplete"
-    # Nothing done, and the manifest is to be planned again.
-    BASIS_CHANGED = "basis_changed"
-    # A sidecar couldn't be rendered, so nothing was done.
-    NOT_RENDERED = "not_rendered"
-
-
-class Model(BaseModel):
+class Report(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-
-class Step(Model):
-    step: str
-    path: str | None = Field(
-        description="What it acted on: an operation's `path`, or a rename's "
-        "`source`, so a step lines up with its operation and the checks "
-        "about that path; the case's file; the folder Plex scans. Null: "
-        "about the plan as a whole, as the basis is."
-    )
-    outcome: Outcome
-    detail: str
-
-
-class Report(Model):
     source: str
     id: str
     result: Result
     steps: list[Step]
-    case: "Case | None" = Field(
+    case: Case | None = Field(
         default=None,
         exclude=True,
         description="The case with what carrying the plan out did, where an "
@@ -457,244 +410,50 @@ class Report(Model):
         )
 
 
-class Replies(Model):
-    """The replies the planner was given, trimmed, by service and then by
-    request, as the unit's clients recorded them by the time the plan was
-    made: its evidence, and nothing else. A need answered later is one more
-    entry of this kind."""
-
-    tmdb: dict[str, dict] = Field(default_factory=dict)
-    thediscdb: dict[str, dict] = Field(
-        default_factory=dict,
-        description="TheDiscDB's reply for the disc, by content hash. Empty: "
-        "not asked, the disc having no content hash.",
-    )
-
-
-class SidecarReplies(Model):
-    """What the sidecars asked while the plan was carried out, beyond the
-    plan's evidence, trimmed and by request: part of carrying it out, so
-    never hashed."""
-
-    tmdb: dict[str, dict] = Field(
-        default_factory=dict,
-        description="TMDB's replies the planner wasn't given: a film's "
-        "credits and images.",
-    )
-    fanart: dict[str, dict] = Field(default_factory=dict)
-
-
-# The bits of a case's SHA-256 its name keeps: 12 characters of base32,
-# 5 bits each. Two of 100,000 cases share a name about 1 in 230 million
-# times, so a name can be compared across a whole corpus, not only within
-# one job's cases.
-CASE_HASH_BITS = 60
-
-
-class Case(Model):
-    """Everything about one unit of work, in one file named
-    `reelbarrow-<hash>.json`: what the planner was given, the plan it made,
-    and, once the plan is carried out, what that did."""
-
-    # Why it holds what it does, where it is written, and how it is named are
-    # the design's (*What a case holds*, step 7 of *The service*): the
-    # docstring above is the schema's description, for a reader of the file.
-
-    model_config = ConfigDict(
-        extra="forbid",
-        frozen=True,
-        populate_by_name=True,
-        title="reelbarrow case",
-    )
-
-    schema_: Literal[1] = Field(alias="schema", default=1)
-    source: str
-    id: str
-    version: str = Field(description="reelbarrow's, that planned it.")
-    planned: AwareDatetime
-    manifest: Manifest = Field(description="As it was when it was planned.")
-    analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
-    replies: Replies = Field(
-        description="TMDB's and TheDiscDB's, trimmed, as the planner was "
-        "given them: its evidence, which the hash covers."
-    )
-    plan: Plan
-    # What carrying the plan out did: the outcome, never hashed. Left out:
-    # not carried out.
-    result: Literal[Result.FILED, Result.INCOMPLETE] | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
-    started: AwareDatetime | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
-    finished: AwareDatetime | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
-    steps: list[Step] | None = Field(
-        default=None,
-        exclude_if=lambda value: value is None,
-        description="Each operation, in the plan's order. Left out, with "
-        "the rest of the outcome: the plan wasn't carried out.",
-    )
-    sidecar_replies: SidecarReplies | None = Field(
-        default=None,
-        exclude_if=lambda value: value is None,
-        description="What the sidecars asked while the plan was carried out. "
-        "Left out: not carried out. A fixture keeps them without the rest of "
-        "the outcome, so a test can carry its plan out.",
-    )
-
-    @model_validator(mode="after")
-    def _carried_out_whole(self) -> Self:
-        outcome = (self.result, self.started, self.finished, self.steps)
-        if any(part is None for part in outcome) and any(
-            part is not None for part in outcome
-        ):
-            raise ValueError("result, started, finished, and steps go together")
-        # A fixture keeps what the sidecars asked, so its plan can be carried
-        # out in a test, without the rest of an outcome; a case carried out
-        # always has them.
-        if self.result is not None and self.sidecar_replies is None:
-            raise ValueError("a case carried out keeps its sidecar_replies")
-        asked_twice = self.sidecar_replies and (
-            self.sidecar_replies.tmdb.keys() & self.replies.tmdb.keys()
-        )
-        if asked_twice:
-            raise ValueError(f"{sorted(asked_twice)} are the plan's evidence")
-        for given in (self.manifest, self.analysis, self.plan):
-            if (given.source, given.id) != (self.source, self.id):
-                raise ValueError(f"{given.id}'s {type(given).__name__}")
-        return self
-
-    @field_serializer("manifest")
-    def _manifest(self, manifest: Manifest) -> dict:
-        # Its own form, which leaves out what was never recorded.
-        return manifest.to_json()
-
-    @property
-    def evidence(self) -> dict:
-        """Every answer the planner had, as JSON, each counted once: the
-        analysis, the replies it was given, and the plan's basis, which
-        holds the rest (the manifest's own hash, the library's answer, and
-        every path's state). The manifest is the basis's `manifest_sha256`,
-        and the unit's `source` and `id` are the analysis's. Never the
-        outcome, `planned`, or `version`."""
-        return {
-            "analysis": self.analysis.to_json(),
-            "replies": self.replies.model_dump(mode="json"),
-            "basis": self.plan.basis.model_dump(mode="json"),
-        }
-
-    @property
-    def hash(self) -> str:
-        """Its name's hash: the first 60 bits of the SHA-256 of its
-        evidence's canonical JSON, as 12 characters of lowercase base32.
-        Lowercase alone, since the share is SMB's, which takes two names
-        differing only in case for one.
-
-        Planning the same evidence again gives the same hash, a case carried
-        out keeps the name it was planned under, and any case's name is
-        computed again from its own contents."""
-        canonical = json.dumps(
-            self.evidence,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
-        digest = hashlib.sha256(canonical.encode()).digest()
-        # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so
-        # the first 10 bytes give 16, and the first 12 of those are the
-        # first 60 bits.
-        characters = CASE_HASH_BITS // 5
-        return base64.b32encode(digest[:10]).decode()[:characters].lower()
-
-    @classmethod
-    def read(cls, data: bytes | str) -> "Case":
-        """A case as written by any reelbarrow of its `schema`: fields this
-        one doesn't know are ignored, so a newer writer's case loads."""
-        return cls.model_validate_json(data, extra="ignore")
-
-    def to_bytes(self) -> bytes:
-        return (
-            self.model_dump_json(by_alias=True, indent=2, ensure_ascii=False) + "\n"
-        ).encode()
-
-
-def planned_case(
-    plan: Plan,
-    manifest: Manifest,
-    analysis: Analysis,
-    tmdb: dict[str, dict],
-    thediscdb: dict[str, dict],
-    planned: datetime,
-) -> Case:
-    """A plan made, as its case: computed by the gatherer once the plan is
-    made, its hash included. `tmdb` and `thediscdb` are the replies the
-    planner was given, as recorded when the plan was made: a copy, so what
-    the sidecars ask the same client later isn't among them."""
-    return Case(
-        source=plan.source,
-        id=plan.id,
-        version=version("reelbarrow"),
-        planned=planned,
-        manifest=manifest,
-        analysis=analysis,
-        replies=Replies(
-            tmdb=dict(sorted(tmdb.items())), thediscdb=dict(sorted(thediscdb.items()))
-        ),
-        plan=plan,
-    )
-
-
-# A report carries the case it carried out, which is defined after it.
-Report.model_rebuild()
-
-
-def case_name(hash: str) -> str:
-    return f"reelbarrow-{hash}.json"
-
-
-CASE_SCHEMA_FILE = Path(__file__).parents[2] / "docs" / "case.schema.json"
-
-
-def case_schema() -> dict:
-    """The case's JSON Schema, as `docs/case.schema.json` holds it: what a
-    writer may produce, strictly. `python -m reelbarrow.executor` writes it."""
-    document = Case.model_json_schema(by_alias=True, mode="validation")
-    return {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
-        **document,
-    }
-
-
 def differences(
-    basis: Basis,
+    planned: Case,
     manifest: Manifest,
-    stat_path: Callable[[str], PathState],
-    film_folders: Callable[[str, int], FilmFolders],
+    listing: Callable[[str], tuple[int | None, datetime] | None],
+    answerer: Answerer,
 ) -> list[str]:
-    """What of a plan's basis the share, the library, and the manifest no
-    longer match."""
+    """What of a case's evidence today's no longer matches: its manifest,
+    each path its analysis found as `listing` finds it now (a file's size
+    and time, a folder's time, or None where it is gone), and every need
+    it recorded as `answerer` answers it now. Its evidence is today's only
+    where every one matches, and then its plan is the one today's would
+    make, the planner being a function of its evidence alone."""
     found = []
-    if manifest_sha256(manifest) != basis.manifest_sha256:
+    if manifest.sha256 != planned.manifest.sha256:
         found.append("the manifest")
-    answers = basis.library.films if basis.library is not None else []
-    found += [
-        f"the library's folders for {answered.name}"
-        for answered in answers
-        if film_folders(answered.name, answered.tmdb_id) != answered
-    ]
-    for planned in basis.paths:
-        now = stat_path(planned.path)
-        if now.present != planned.present:
-            found.append(f"{planned.path} {'appeared' if now.present else 'went'}")
-        elif planned.present and (
-            (planned.size is not None and now.size != planned.size)
-            or (planned.mtime is not None and now.mtime != planned.mtime)
-        ):
-            found.append(f"{planned.path} changed")
-    return found
+    for path, recorded in planned.analysis.listing.items():
+        now = listing(path)
+        if now is None:
+            found.append(f"{path} went")
+        elif now != recorded:
+            found.append(f"{path} changed")
+    answers = planned.evidence.answers
+    for answer in answerer.answer(answers.needs):
+        then = answers[answer.need]
+        if answer.value != then:
+            found.append(_changed(answer.need, then, answer.value))
+    return sorted(found)
+
+
+def _changed(need: Need, then: object, now: object) -> str:
+    """A recorded need whose answer today differs from its answer then, in
+    words."""
+    match need:
+        case LibraryPath(path=path):
+            assert isinstance(then, PathState)
+            assert isinstance(now, PathState)
+            if then.present != now.present:
+                return f"{path} {'appeared' if now.present else 'went'}"
+            return f"{path} changed"
+        case LibraryFolders(name=name):
+            return f"the library's folders for {name}"
+        case ServiceReply():
+            return f"{need.service}'s {need.recorded_as}"
+    return repr(need)
 
 
 def _path(op: Operation) -> str:
@@ -733,23 +492,35 @@ def case_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
 
 
 class Executor:
+    """Carries a case's plan out on the share, once today's evidence is
+    found to be the plan's: its manifest, its listing, and every need it
+    recorded, which `answerer` answers again, the same live answerers the
+    gatherer planned with (`answerers.live`)."""
+
     def __init__(
         self,
         writer: Writer,
         libraries: Sequence[str],
         plex: Plex | None,
+        answerer: Answerer,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.writer = writer
         self.libraries = list(libraries)
         self.plex = plex
+        self.answerer = answerer
         self.clock = clock
 
-    def carry_out(self, planned: Case, sources: Sources) -> Report:
-        """Carry out a plan made, given as its case (`planned_case`).
+    def carry_out(
+        self, planned: Case, sources: Sources, manifest: Manifest | None = None
+    ) -> Report:
+        """Carry out a plan made, given as its case (`Case.made`).
         `sources` are the unit's own: what they recorded while it was planned
-        and filed goes into the case written."""
-        plan, manifest = planned.plan, planned.manifest
+        and filed goes into the case written. `manifest` is the manifest as
+        it stands now, compared with the case's before anything is done; by
+        default the case's own, as when filing follows planning at once."""
+        plan = planned.plan
+        manifest = planned.manifest if manifest is None else manifest
         if planned.result is not None:
             raise ValueError(f"{plan.source} {plan.id} was carried out already")
         if plan.gate is not Gate.AUTOMATIC:
@@ -771,16 +542,22 @@ class Executor:
         def step(name: str, outcome: Outcome, detail: str) -> Step:
             return Step(step=name, path=None, outcome=outcome, detail=detail)
 
-        # The planner's own measure of a path, and its own question of the
-        # library, so the two compare exactly. A plan asks of the film
-        # library, the first of the libraries.
-        library = ShareLibrary(self.writer.video_root, self.libraries[0])
-        changed = differences(plan.basis, manifest, library.stat, library.film_folders)
+        # Today's evidence, by the planner's own measure of a path and its
+        # own answerers, so the two compare exactly.
+        try:
+            changed = differences(planned, manifest, self._listing, self.answerer)
+        except (OSError, ServiceError) as error:
+            steps.append(step("basis", Outcome.FAILED, f"not asked again: {error}"))
+            return report(Result.NOT_CHECKED)
         if changed:
             detail = f"changed since planned: {', '.join(changed)}"
             steps.append(step("basis", Outcome.FAILED, detail))
             return report(Result.BASIS_CHANGED)
-        detail = f"the manifest and {len(plan.basis.paths)} paths as planned"
+        listed = len(planned.analysis.listing)
+        detail = (
+            f"the manifest, {listed} paths, and {len(planned.answers)} answers "
+            "as planned"
+        )
         steps.append(step("basis", Outcome.DONE, detail))
 
         rendered: dict[int, Rendered] = {}
@@ -826,7 +603,7 @@ class Executor:
                         tmdb={
                             request: reply
                             for request, reply in sorted(sources.tmdb.recorded.items())
-                            if request not in planned.replies.tmdb
+                            if request not in planned.tmdb_requests
                         },
                         fanart=dict(sorted(sources.fanart.recorded.items())),
                     ),
@@ -881,6 +658,16 @@ class Executor:
             self._scan(touched) for touched in touched_folders(plan, self.libraries)
         ]
         return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED, case)
+
+    def _listing(self, path: str) -> tuple[int | None, datetime] | None:
+        """A path under the video root as `Analysis.listing` holds one: a
+        file's size and time, a folder's time, or None where it is gone."""
+        try:
+            found = os.stat(self.writer.video_root / path, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        when = datetime.fromtimestamp(found.st_mtime, UTC)
+        return (None if stat.S_ISDIR(found.st_mode) else found.st_size), when
 
     def _case(self, path: str, case: Case) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:
@@ -944,8 +731,3 @@ def render_report(report: Report) -> str:
         lines.append(f"  {step.outcome:<8} {step.step:<13} {step.path or ''}".rstrip())
         lines.append(f"  {'':<8} {'':<13} {step.detail}")
     return "\n".join(lines)
-
-
-if __name__ == "__main__":
-    CASE_SCHEMA_FILE.write_text(json.dumps(case_schema(), indent=2) + "\n")
-    print("docs/case.schema.json")

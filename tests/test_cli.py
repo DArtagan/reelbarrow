@@ -10,9 +10,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from reelbarrow import cli, fanart, plex, sidecars
+from reelbarrow import cli, fanart, plex, run_cache, sidecars
 from reelbarrow.analysis.probe import probe
-from reelbarrow.executor import Case, case_name
+from reelbarrow.case import Case, case_name
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import client as tmdb
 
@@ -196,8 +196,7 @@ def hashed(share: Path) -> None:
 
 
 def test_plan_asks_theDiscDB_and_plans_from_its_reply(share, monkeypatch, capsys):
-    """Its reply is the case's evidence, not the basis's: the executor never
-    asks it again."""
+    """Its reply is among the case's answers, which the plan reads."""
     hashed(share)
     monkeypatch.setattr(
         thediscdb, "Client", lambda: thediscdb.Recorded({HASH: UNKNOWN})
@@ -207,7 +206,58 @@ def test_plan_asks_theDiscDB_and_plans_from_its_reply(share, monkeypatch, capsys
     assert code == 0
     (asked,) = [check for check in plan["checks"] if check["rule"] == "thediscdb"]
     assert asked["passed"], asked
-    assert "thediscdb" not in plan["basis"]
+
+
+def disc_recorded_as(tmdb_id: str) -> dict:
+    """TheDiscDB's reply for the share's disc, its release recorded as
+    TMDB `tmdb_id`'s film."""
+    disc = {"slug": "disc", "contentHash": HASH, "titles": []}
+    item = {
+        "title": "A Film",
+        "year": 1969,
+        "externalids": {"tmdb": tmdb_id},
+        "releases": [{"slug": "release", "discs": [disc]}],
+    }
+    return {"data": {"mediaItems": {"nodes": [item]}}}
+
+
+def test_theDiscDB_corrected_files_a_review_on_the_next_run(
+    share, tmp_path, monkeypatch, capsys
+):
+    """A review TheDiscDB's data held, corrected there: the next run asks
+    it again, as a new process with nothing cached, and files. Nothing
+    from one run carries a reply into the next. Each run asks TheDiscDB
+    once, the check before filing answered from the run's cache."""
+    hashed(share)
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    replies = [disc_recorded_as("1"), disc_recorded_as("38792")]
+    asked = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        return httpx.Response(200, json=replies[0])
+
+    # A subclass, so the live client, its trimming, and its run cache are
+    # the ones asked.
+    class FakeTheDiscDb(thediscdb.Client):
+        def __init__(self):
+            super().__init__(transport=httpx.MockTransport(reply))
+
+    monkeypatch.setattr(thediscdb, "Client", FakeTheDiscDb)
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0
+    assert "arm 34-178993082181: review" in out
+    assert "TheDiscDB's release records are of TMDB 1, not 38792" in out
+
+    replies.pop(0)
+    run_cache.clear()  # the next run, a new process
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0
+    assert "arm 34-178993082181: dry_run" in out
+    assert len(asked) == 2
+    held, filed = (Case.read(p.read_bytes()) for p in kept(cases))
+    assert {held.plan.gate, filed.plan.gate} == {"review", "automatic"}
 
 
 def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
@@ -416,11 +466,9 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     assert document["result"] == "filed"
     # Planning's replies in the evidence and filing's in the outcome, from
     # the unit's one client.
-    assert set(document["replies"]["tmdb"]) == {"find/tt0064688", "movie/38792"}
-    assert {
-        *document["replies"]["tmdb"],
-        *document["sidecar_replies"]["tmdb"],
-    } == set(REPLIES)
+    filed = Case.read(record.read_bytes())
+    assert filed.tmdb_requests == {"find/tt0064688", "movie/38792"}
+    assert {*filed.tmdb_requests, *document["sidecar_replies"]["tmdb"]} == set(REPLIES)
     assert document["analysis"]["id"] == "34-178993082181"
     # Named for what the plan was made from, which the file holds.
     assert record.name == case_name(Case.read(record.read_bytes()).hash)
@@ -519,7 +567,12 @@ def test_a_name_shared_with_other_evidence_fails_the_run(
     (path,) = kept(cases)
     failed(share)
     other = json.loads(path.read_text())
-    other["replies"]["tmdb"]["movie/1"] = {}
+    other["answers"].append(
+        {
+            "need": {"kind": "tmdb_find", "imdb_id": "tt1"},
+            "given": {"movie_results": []},
+        }
+    )
     path.write_text(json.dumps(other))
 
     before = listing(share)

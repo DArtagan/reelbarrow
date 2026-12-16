@@ -20,21 +20,28 @@ path, `plan` and `file` take every manifest in `REELBARROW_MANIFEST_DIR`.
 
 ### `plan`
 
-Each manifest is planned in turn:
+`plan` shows what `file` would do with each manifest, and changes nothing
+in the library, in dry run or not. Each plan is printed as
+[*Reading a plan*](#reading-a-plan) describes, or with `--json` they are
+printed as one JSON array. With `REELBARROW_CASE_DIR` set, each plan's
+case is written there before it is printed.
 
-1. Its files are measured, as `analyse` does.
-2. TheDiscDB is asked about the disc's content hash, where there is one.
-3. The planner runs, asking TMDB.
+It reads every byte of each job's transcodes, as `analyse` does, so a
+pass over the whole share takes most of an hour. To see one job, give its
+manifest:
 
-Each plan is printed, or with `--json` they are printed as one JSON array.
-With `REELBARROW_CASE_DIR` set, each plan's case is written there before
-it is printed. Nothing in the library is changed, in dry run or not.
+```bash
+reelbarrow plan /video/import/automatic-ripping-machine/manifests/manifest-arm-29-178977980949.json
+```
+
+It needs `REELBARROW_TMDB_TOKEN`, since a plan asks TMDB for the film.
 
 A manifest is left unplanned, with the reason on standard error, where:
 
 - it can't be read;
 - the share refuses to measure its files part way;
 - TMDB or TheDiscDB doesn't answer;
+- the planner doesn't settle (reported as a bug);
 - its case would be written over another case's file.
 
 The rest are planned regardless, and the next run plans it again. A job
@@ -60,13 +67,21 @@ sidecar is rendered before the first operation. Live, it also needs the
 three Plex settings, so that a filing ends with Plex scanning the folder.
 With `--json`, each manifest gives `{"plan", "report", "case_kept"}`.
 
+Before a plan's first operation, `file` checks that what the plan was
+made from is still today's: the manifest, every path the analysis found,
+and every need the planner was given, asked again. The report's first
+step, `basis`, says how many of each matched, or what changed. TMDB's and
+TheDiscDB's replies are kept for the run, so asking them again doesn't
+reach them; the library is asked afresh.
+
 A report's `result`:
 
 | result | |
 |---|---|
 | `filed` | every operation done, the case written, Plex asked to scan |
 | `dry_run` | every change refused; the share as it was |
-| `basis_changed` | the share changed since planning, so nothing was done; plan again |
+| `basis_changed` | the evidence changed since planning, so nothing was done; plan again |
+| `not_checked` | a source couldn't be asked again before filing, so nothing was done; plan again |
 | `not_rendered` | a sidecar couldn't be rendered, so nothing was done |
 | `incomplete` | an operation failed; each step says whether it was done, and nothing is undone |
 
@@ -187,10 +202,9 @@ Then the operations, in the order the executor carries them out:
 | `write` | a sidecar: `movie.nfo`, artwork, `raw/`'s markers, or `disc.json` |
 | `delete` | a leftover: an emptied folder, or a stamp `disc.json` supersedes |
 
-`--json` gives the same plan as data, its `basis` included: the manifest's
-hash, the size and time of every path read or changed, and the library's
-answer. `file` compares the basis with the share before the first
-operation.
+`--json` gives the same plan as data. Its case, in the case folder, holds
+what it was made from: the manifest, the analysis, and every need the
+planner was given with its answer.
 
 ## Running a branch's code in the pod
 
@@ -202,6 +216,7 @@ read-only mount holds that.
 ```bash
 work=$(mktemp -d)
 cp -r src/reelbarrow "$work/"
+git rev-parse --short=7 HEAD > "$work/reelbarrow/COMMIT"
 printf 'from reelbarrow.cli import main\n\nmain()\n' > "$work/__main__.py"
 python -m zipapp "$work" --output "$work/rb.pyz"
 sha256sum "$work/rb.pyz"
@@ -209,6 +224,11 @@ kubectl -n apps exec -i deploy/reelbarrow -- sh -c 'cat > /tmp/rb.pyz && sha256s
 kubectl -n apps exec deploy/reelbarrow -- python /tmp/rb.pyz plan --json > plans.json
 kubectl -n apps exec deploy/reelbarrow -- rm /tmp/rb.pyz
 ```
+
+`COMMIT` names the code, so a case the zipapp writes records it as
+`0.10.1+gfee1b67`, its commit after the image's release, and not as the
+release, which can't have written it (`reelbarrow.provenance`). Commit
+first: a change not committed isn't in the name.
 
 The two checksums must agree. Checksum what comes out the same way: hash it
 in the pod, then again after the copy, since a stream through `kubectl

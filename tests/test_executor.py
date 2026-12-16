@@ -1,5 +1,5 @@
 """The executor, carrying out a DVD film's plan on a synthetic share built
-from its fixture, `dvd-film-raw-unrecorded` (`cases.Case.build`), live and in
+from its fixture, `dvd-film-raw-unrecorded` (`cases.build`), live and in
 dry run.
 
 The fixtures table's row: *Monte Carlo or Bust! (1969) {tmdb-38792}*, film
@@ -23,20 +23,22 @@ import cases
 import httpx
 import pytest
 
-from reelbarrow import fanart, replay
-from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import (
+from reelbarrow import replay
+from reelbarrow.case import (
     CASE_SCHEMA_FILE,
     Case,
-    Executor,
     Outcome,
-    Refused,
     Result,
+    case_name,
+    case_schema,
+)
+from reelbarrow.disc_record import DiscRecord
+from reelbarrow.executor import (
+    Executor,
+    Refused,
     Writer,
     WriterError,
     case_folder,
-    case_name,
-    case_schema,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
@@ -45,14 +47,14 @@ from reelbarrow.model import (
     MakeFolder,
     Plan,
     Rename,
+    ServiceError,
     SubtitleFlags,
     TargetTags,
 )
-from reelbarrow.plan import plan
+from reelbarrow.needs import TmdbMovie
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.stages.lay_out import ARTWORK
-from reelbarrow.tmdb.client import Recorded
 
 ARM = "import/automatic-ripping-machine"
 COMPLETED = (
@@ -136,14 +138,14 @@ def edited(
 
 
 @pytest.fixture
-def case() -> cases.Case:
+def case() -> Case:
     return cases.load("dvd-film-raw-unrecorded")
 
 
 @pytest.fixture
 def root(tmp_path, case, guarded) -> Path:
     root = tmp_path / "video"
-    case.build(root)
+    cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
     return root
@@ -163,41 +165,44 @@ def plex_server() -> PlexServer:
 
 
 class Run:
-    """The executor and one unit's sources, as the CLI makes them: the TMDB
-    client the unit is planned with is the one its filing uses, so its case
-    holds every reply either read."""
+    """The executor and one unit's case and sources, as `reelbarrow file`
+    has them: the case planned on the test's share, and what carrying it
+    out asks, as the case recorded it."""
 
     def __init__(self, executor: Executor, sources: Sources, root: Path, case):
         self.executor = executor
         self.sources = sources
         self.root = root
         self.case = case
-        # What TMDB had been asked when the plan was made, where it was made
-        # with this run's client; otherwise the case's replies stand in.
-        self.asked: dict[str, dict] | None = None
+
+    def planned(self) -> Case:
+        """The case planned as `reelbarrow file` records it before carrying
+        it out, against the library as `root` holds it before a test
+        changes it: empty. So a share a test changes since is what the
+        executor finds changed."""
+        return cases.made(self.case, cases.Library())
 
     def plan(self) -> Plan:
-        library = ShareLibrary(self.root, "movies")
-        case = self.case
-        made = plan(case.manifest, case.analysis, self.sources.tmdb, library, "movies")
-        self.asked = dict(self.sources.tmdb.recorded)
-        return made
+        return self.planned().plan
 
     def given(self, made: Plan, manifest=None) -> Case:
-        """The plan as the gatherer gives it: as its case, with what TMDB
-        had been asked by then."""
-        given = self.case.planned(made, self.asked)
-        if manifest is not None:
-            given = given.model_copy(update={"manifest": manifest})
-        return given
+        """The case planned, with `made` in place of its plan, and
+        `manifest`, where given, of its manifest: a test hands in a plan or
+        a manifest it has changed, to see the executor refuse it. The
+        manifest changed is the one the executor is given today, so the
+        case keeps the one planned from."""
+        return self.planned().model_copy(update={"plan": made})
 
     def carry_out(self, made: Plan, manifest=None):
-        return self.executor.carry_out(self.given(made, manifest), self.sources)
+        given = self.given(made)
+        if manifest is not None:
+            return self.executor.carry_out(given, self.sources, manifest=manifest)
+        return self.executor.carry_out(given, self.sources)
 
 
 def executor(
     root: Path,
-    case: cases.Case,
+    case: Case,
     *,
     dry_run: bool,
     plex_server: PlexServer | None = None,
@@ -209,26 +214,20 @@ def executor(
         {"movies": "/data/movies"},
         transport=httpx.MockTransport(plex_server or PlexServer()),
     )
-    sources = Sources(
-        tmdb=Recorded(case.tmdb_replies),
-        fanart=fanart.Recorded(
-            case.fanart_replies if fanart_replies is None else fanart_replies
-        ),
-        images=Images(),
-    )
     run = Executor(
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
         plex=plex,
+        answerer=cases.checked(case, root),
         clock=lambda: NOW,
     )
+    sources = cases.sidecars(case, Images(), fanart_replies)
     return Run(run, sources, root, case)
 
 
-def planned(root: Path, case: cases.Case) -> Plan:
-    made = plan(
-        case.manifest, case.analysis, case.tmdb, ShareLibrary(root, "movies"), "movies"
-    )
+def planned(root: Path, case: Case) -> Plan:
+    made = cases.plan(case, ShareLibrary(root, "movies"))
+    assert made == cases.plan(case), "the share's library is the empty one"
     assert made.gate is Gate.AUTOMATIC
     assert case_folder(made, ["movies"]) == FOLDER
     return made
@@ -359,23 +358,16 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
     # the evidence and the sidecars' two in the outcome, and fanart.tv's one.
     assert record.analysis == case.analysis
     assert record.sidecar_replies is not None
-    assert set(record.replies.tmdb) == {"find/tt0064688", "movie/38792"}
-    assert record.replies.tmdb | record.sidecar_replies.tmdb == case.tmdb_replies
-    assert record.sidecar_replies.fanart == case.fanart_replies
+    assert record.tmdb_requests == {"find/tt0064688", "movie/38792"}
+    assert cases.tmdb_replies(record) == cases.tmdb_replies(case)
+    assert record.sidecar_replies == case.sidecar_replies
 
     rebuilt = tmp_path / "fixtures" / "from-the-record"
     replay.export(record, rebuilt, root)
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
-    assert replayed.tmdb_replies == case.tmdb_replies
-    assert replayed.fanart_replies == case.fanart_replies
-    again = plan(
-        replayed.manifest,
-        replayed.analysis,
-        replayed.tmdb,
-        cases.Library(),
-        "movies",
-    )
-    assert again == record.plan
+    assert replayed.answers == case.answers
+    assert replayed.sidecar_replies == case.sidecar_replies
+    assert cases.plan(replayed) == record.plan
 
 
 def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
@@ -385,11 +377,27 @@ def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
     # Exactly as the manifest's own JSON: fields never recorded stay absent.
     assert document["manifest"] == case.manifest.to_json()
     assert "raw" not in document["manifest"]
-    # Each fact once: the library's answer is the basis's alone, and
-    # TheDiscDB's reply the replies' alone.
-    assert "library" not in document
-    assert "thediscdb" not in document["plan"]["basis"]
-    assert document["plan"]["basis"]["library"]["films"][0]["folders"] == []
+    # Each fact once: every answer among the answers, and the plan holds
+    # its decision alone.
+    assert set(document["plan"]) == {
+        "schema",
+        "source",
+        "id",
+        "gate",
+        "checks",
+        "operations",
+    }
+    (folders,) = [
+        a for a in document["answers"] if a["need"]["kind"] == "library_folders"
+    ]
+    assert folders == {
+        "need": {
+            "kind": "library_folders",
+            "name": "Monte Carlo or Bust! (1969)",
+            "tmdb_id": 38792,
+        },
+        "given": {"folders": []},
+    }
 
 
 def test_a_case_from_a_newer_reelbarrow_loads(root, case):
@@ -403,7 +411,7 @@ def test_a_case_from_a_newer_reelbarrow_loads(root, case):
     document["later"] = 1
     document["plan"]["later"] = 1
     document["plan"]["checks"][0]["later"] = 1
-    document["plan"]["basis"]["paths"][0]["later"] = 1
+    document["answers"][0]["later"] = 1
     document["steps"][0]["later"] = 1
     assert Case.read(json.dumps(document)).plan == made
     assert case_schema()["additionalProperties"] is False
@@ -421,17 +429,15 @@ def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
 def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
     """Each character is 5 bits of the digest, in order: the name is the
     digest's prefix, so two names agree only as far as two digests do."""
-    case = cases.load("dvd-film-raw-unrecorded")
-    made = plan(case.manifest, case.analysis, case.tmdb, cases.Library(), "movies")
-    given = case.planned(made)
-    evidence = {
+    given = cases.made(cases.load("dvd-film-raw-unrecorded"))
+    hashed = {
+        "manifest_sha256": given.manifest.sha256,
         "analysis": given.analysis.to_json(),
-        "replies": given.replies.model_dump(mode="json"),
-        "basis": given.plan.basis.model_dump(mode="json"),
+        "answers": [answer.model_dump(mode="json") for answer in given.answers],
     }
-    assert given.evidence == evidence
+    assert given.hashed == hashed
     canonical = json.dumps(
-        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
     digest = int.from_bytes(hashlib.sha256(canonical.encode()).digest())
     alphabet = "abcdefghijklmnopqrstuvwxyz234567"
@@ -444,7 +450,7 @@ def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
 
 def test_the_case_schema_file_is_current():
     committed = json.loads(CASE_SCHEMA_FILE.read_text())
-    assert committed == case_schema(), "run: python -m reelbarrow.executor"
+    assert committed == case_schema(), "run: python -m reelbarrow.case"
 
 
 def test_a_unit_filed_is_not_filed_again(root, case):
@@ -547,6 +553,38 @@ def test_a_changed_manifest_does_nothing(root, case):
     report = executor(root, case, dry_run=False).carry_out(made, changed)
     assert report.result is Result.BASIS_CHANGED
     assert "the manifest" in report.steps[0].detail
+
+
+def test_a_service_that_answers_otherwise_since_planning_does_nothing(root, case):
+    """Every recorded need is asked again, a service's too: TMDB's film
+    corrected since planning stops the filing, as a library path does."""
+    run = executor(root, case, dry_run=False)
+    made = run.plan()
+    movie = cases.reply(case, TmdbMovie(38792)) | {"runtime": 200}
+    run.executor.answerer = cases.checked(
+        cases.with_(case, answers=[TmdbMovie(38792).answered(movie)]), root
+    )
+    report = run.carry_out(made)
+    assert report.result is Result.BASIS_CHANGED
+    assert report.steps[0].detail == "changed since planned: tmdb's movie/38792"
+    assert not (root / FOLDER).exists()
+
+
+def test_a_source_that_cant_be_asked_again_does_nothing(root, case):
+    """What can't be compared isn't taken as unchanged: nothing is done,
+    and the next run plans it again."""
+
+    class Down:
+        def answer(self, needs):
+            raise ServiceError("TMDB's movie/38792: HTTP 503")
+
+    run = executor(root, case, dry_run=False)
+    made = run.plan()
+    run.executor.answerer = Down()
+    report = run.carry_out(made)
+    assert report.result is Result.NOT_CHECKED
+    assert "503" in report.steps[0].detail
+    assert not (root / FOLDER).exists()
 
 
 def test_a_provider_that_cant_be_reached_stops_the_filing_before_anything_moves(

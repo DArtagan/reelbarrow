@@ -10,12 +10,19 @@ write there.
 
 A case is `<folder>/<source>-<id>/reelbarrow-<hash>.json` (`path`). Its name
 is its evidence's hash, so planning the same evidence again names the same
-file, which is compared rather than written again. A file of other evidence
-under the same name, or one that isn't a case, is never written over
-(`SharedName`). A case's file is written twice at most: once when its plan
-is made, and once when carrying the plan out changes the share, which also
-changes the evidence the next plan of its manifest is made from, so that
-plan has another name.
+file. A file of other evidence under the same name, or one that isn't a
+case, is never written over (`SharedName`).
+
+The same evidence planned again is written again only where its plan
+differs: a release whose rules plan it otherwise. So a case not carried
+out always holds the latest code's plan of its evidence, with the version
+and time that made it, and replay and a person read what today's code
+decides, not what an older one did. Planned again alike, it is left as it
+was.
+
+Once carried out, a case is never written again: carrying its plan out
+changes the share, and so the evidence the next plan of its manifest is
+made from, which has another name.
 """
 
 import os
@@ -24,7 +31,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from reelbarrow.atomic import write_atomically
-from reelbarrow.executor import Case, case_name
+from reelbarrow.case import Case, case_name
 
 
 class SharedName(Exception):
@@ -41,8 +48,9 @@ def path(folder: Path, case: Case) -> Path:
 def keep(folder: Path, case: Case) -> bool:
     """Write a case into the case folder: a plan just made, or, with its
     outcome, a plan just carried out, which replaces its plan's file.
-    False where a plan made is there already, made again from the same
-    evidence; SharedName where the file there is anything else."""
+    A plan made again from the same evidence replaces the file only where
+    the plan differs. False where nothing was written; SharedName where
+    the file there is anything else."""
     target = path(folder, case)
     try:
         data = target.read_bytes()
@@ -56,7 +64,7 @@ def keep(folder: Path, case: Case) -> bool:
             f"{target} can't be read as a case, so {case.source} {case.id}'s "
             f"isn't written: {error.error_count()} errors"
         ) from error
-    if found.evidence != case.evidence:
+    if found.hashed != case.hashed:
         raise SharedName(
             f"{target} holds {found.source} {found.id}'s case, planned "
             f"{found.planned.isoformat()}, of other evidence under the same "
@@ -64,9 +72,9 @@ def keep(folder: Path, case: Case) -> bool:
         )
     if found.result is not None:
         raise SharedName(f"{target} was carried out already, as {found.result}")
-    if case.result is None:
+    if case.result is None and case.plan == found.plan:
         # The same plan, made again: planned at another time, or by another
-        # version, neither of which is evidence.
+        # version, neither of which changes what it decided.
         return False
     _write(target, case.to_bytes())
     return True

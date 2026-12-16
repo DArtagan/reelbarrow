@@ -7,6 +7,9 @@ shape, trimmed, so the tests replay exactly what the service would have
 parsed.
 """
 
+from collections.abc import Mapping
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
 from reelbarrow.model import ServiceError
@@ -20,6 +23,21 @@ WRITING = frozenset({"Screenplay", "Writer", "Story", "Novel", "Author"})
 
 class TmdbError(ServiceError):
     """TMDB could not be asked, or gave a reply that isn't understood."""
+
+
+# TMDB's requests, as its API paths: what its client asks, and what the
+# planner's needs name (`ServiceReply.recorded_as`).
+def find_request(imdb_id: str) -> str:
+    return f"find/{imdb_id}"
+
+
+def movie_request(tmdb_id: int) -> str:
+    return f"movie/{tmdb_id}"
+
+
+def movie_ids(find: Mapping[str, Any]) -> list[int]:
+    """TMDB's ids of the films a `find` reply lists."""
+    return [int(result["id"]) for result in find["movie_results"]]
 
 
 class Movie(BaseModel):
