@@ -1,22 +1,30 @@
 """What the planner can need, and the evidence it plans from (*Needs*, in
 the design): types alone, which the planner and its stages import.
 
-A stage that lacks an answer returns a need instead of asking, and the
-gatherer (`reelbarrow.gather`) answers it and plans again. Each kind of
-need is a frozen value naming its question, and `Need.read` turns an
-answer, in the form a case records it, into what the planner reads. So the
-planner never holds a client, and a case's recorded answers plan exactly
-as the services' did.
+Three types, each holding the one before:
 
-An answer is kept as it was given, not as it was read: the trimmed reply
-a case records, or the library's `PathState` or `FilmFolders`. Reading
-it is the need's own business, done each time it is read.
+- **A `Need`** is a question the planner can't answer from what it has,
+  as a frozen value: `TmdbFind("tt0064688")` asks TMDB for the films with
+  that IMDb id. A stage that lacks an answer returns the need rather than
+  asking, so the planner holds no client.
+- **`Answers`** maps each need the gatherer (`reelbarrow.gather`) has met
+  to its answer, as the source gave it: the trimmed reply a case records,
+  or the library's `PathState` or `FilmFolders`. A stage looks an answer
+  up by its need, and the need turns it into what the stage reads
+  (`Need.read`), so the two always agree on its form.
+- **`Evidence`** is everything one plan is made from: the manifest, its
+  files measured, and the answers so far. The planner is a function of it
+  alone, and the gatherer answers more of it each pass.
+
+So a case's recorded answers, given back as `Answers`, plan exactly as the
+services' did.
 """
 
+from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Final
 
 from reelbarrow import thediscdb
 from reelbarrow.analyse import Analysis
@@ -33,27 +41,35 @@ class WrongAnswer(TypeError):
         super().__init__(f"{need!r} answered with {type(answer).__name__}")
 
 
-class ServiceReply[T](Need[T]):
-    """A need met by an outside service's reply, which a case records in
-    its `replies`, under the service's name and the request."""
-
-    service: ClassVar[str]
+class ServiceReply[T](Need[T], ABC):
+    """A need met by an outside service's reply. A case records the reply
+    in its `replies`, under the service's name (`service`) and the request
+    that got it (`recorded_as`). The reply is the answer `Need.read`
+    reads."""
 
     @property
-    def request(self) -> str:
-        """What the reply is recorded under, in the service's own terms."""
-        raise NotImplementedError
+    @abstractmethod
+    def service(self) -> str:
+        """Which of a case's `replies` holds the reply. Each kind of need
+        sets it once, as a `ClassVar[Final[str]]`: one value for the kind,
+        never set on an instance, and never changed."""
+
+    @property
+    @abstractmethod
+    def recorded_as(self) -> str:
+        """The request, in the service's own terms, that a case keys the
+        reply by: `find/tt0064688`, or a disc's content hash."""
 
 
 @dataclass(frozen=True)
 class TmdbFind(ServiceReply[list[int]]):
     """TMDB's films for an IMDb id: its `find` reply, trimmed."""
 
-    service: ClassVar[str] = "tmdb"
+    service: ClassVar[Final[str]] = "tmdb"
     imdb_id: str
 
     @property
-    def request(self) -> str:
+    def recorded_as(self) -> str:
         return find_request(self.imdb_id)
 
     def read(self, answer: object) -> list[int]:
@@ -66,11 +82,11 @@ class TmdbFind(ServiceReply[list[int]]):
 class TmdbMovie(ServiceReply[Movie]):
     """TMDB's record of one film: its `movie` reply, trimmed."""
 
-    service: ClassVar[str] = "tmdb"
+    service: ClassVar[Final[str]] = "tmdb"
     tmdb_id: int
 
     @property
-    def request(self) -> str:
+    def recorded_as(self) -> str:
         return movie_request(self.tmdb_id)
 
     def read(self, answer: object) -> Movie:
@@ -84,14 +100,14 @@ class DiscLabels(ServiceReply[thediscdb.Reply]):
     keys a disc by its hash in capitals, so the need does too, and one
     hash in either case is one need."""
 
-    service: ClassVar[str] = "thediscdb"
+    service: ClassVar[Final[str]] = "thediscdb"
     content_hash: str
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "content_hash", self.content_hash.upper())
 
     @property
-    def request(self) -> str:
+    def recorded_as(self) -> str:
         return self.content_hash
 
     def read(self, answer: object) -> thediscdb.Reply:
@@ -133,8 +149,10 @@ class LibraryFolders(Need[FilmFolders]):
 
 @dataclass(frozen=True)
 class Answers:
-    """The needs answered so far, each as it was given. Immutable:
-    `merged` gives new answers and leaves these as they were."""
+    """Each need met so far, and its answer as the source gave it. A stage
+    reads one with `answers[need]`, which the need reads into its own
+    type. Immutable: `merged` gives new answers and leaves these as they
+    were."""
 
     given: Mapping[Need, object] = field(default_factory=dict)
 
@@ -165,7 +183,7 @@ class Answers:
         """Every answer of one service's, by request: what a case keeps in
         its `replies`."""
         return {
-            need.request: answer
+            need.recorded_as: answer
             for need, answer in self.given.items()
             if isinstance(need, ServiceReply) and need.service == service
         }
@@ -174,8 +192,10 @@ class Answers:
 @dataclass(frozen=True)
 class Evidence:
     """Everything a plan is made from: the manifest, its files measured,
-    and the needs answered. The planner reads this and nothing else, so
-    the same evidence always plans the same."""
+    and the `Answers` to the needs met so far. The planner reads this and
+    nothing else, so the same evidence always plans the same. Each pass of
+    the gatherer's loop gives the planner this evidence with more answers
+    (`answered`)."""
 
     manifest: Manifest
     analysis: Analysis

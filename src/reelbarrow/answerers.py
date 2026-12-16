@@ -42,7 +42,7 @@ class TmdbAnswers:
                     self._tmdb.details(tmdb_id)
                 case _:
                     raise TypeError(f"TMDB doesn't answer {need!r}")
-            answers[need] = self._tmdb.recorded[need.request]
+            answers[need] = self._tmdb.recorded[need.recorded_as]
         return answers
 
 

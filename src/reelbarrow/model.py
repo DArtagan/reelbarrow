@@ -163,8 +163,11 @@ class Need[T](ABC):
 
     @abstractmethod
     def read(self, answer: object) -> T:
-        """The answer as the planner reads it, from the form an answerer
-        gives it and a case records it in."""
+        """Turn `answer`, this need's answer as an answerer gives it and a
+        case records it (TMDB's trimmed reply, say), into what the planner
+        reads (TMDB's `Movie`). The need holds only its question, never its
+        answer, so the answer is passed in: one need answers alike in every
+        evidence that holds it."""
 
 
 @dataclass(frozen=True)
