@@ -154,20 +154,44 @@ type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 class Need[T](ABC):
     """Evidence the planner is missing, as a value: what a stage asks for
-    rather than asking (*Needs*, in the design). The gatherer answers it,
-    and the planner reads the answer through `read`.
+    rather than asking (*Needs*, in the design). An answerer meets it with
+    an `Answer`, which the need makes (`answered`).
 
     A need is frozen, hashable, and equal to another of its type with the
     same fields, so a set of needs is a fact the gatherer can compare from
     one pass to the next. The kinds of need are in `reelbarrow.needs`."""
 
     @abstractmethod
-    def read(self, answer: object) -> T:
-        """Turn `answer`, this need's answer as an answerer gives it and a
+    def read(self, given: object) -> T:
+        """Turn `given`, an answer to this need as the source gave it and a
         case records it (TMDB's trimmed reply, say), into what the planner
-        reads (TMDB's `Movie`). The need holds only its question, never its
-        answer, so the answer is passed in: one need answers alike in every
-        evidence that holds it."""
+        reads (TMDB's `Movie`). It belongs to the kind of need, since every
+        answer to one kind of question has one form; `Answer.value` calls
+        it."""
+
+    def answered(self, given: object) -> "Answer[T]":
+        """This need's answer: `given`, as the source gave it. Read once
+        here, so an answer of the wrong form fails where it is made, not
+        where a stage first reads it."""
+        self.read(given)
+        return Answer(self, given)
+
+
+@dataclass(frozen=True)
+class Answer[T]:
+    """One need met: the need it answers, and the answer as the source
+    gave it, which a case records unchanged. Made by the need
+    (`Need.answered`), so an answer always names the question it
+    answers. What a source gives is often JSON, which can't be hashed, so
+    answers are found by their need, never by themselves."""
+
+    need: Need[T]
+    given: object
+
+    @property
+    def value(self) -> T:
+        """The answer as the planner reads it."""
+        return self.need.read(self.given)
 
 
 @dataclass(frozen=True)

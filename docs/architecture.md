@@ -31,9 +31,9 @@ over every manifest once, started by hand until
 | module | what it is |
 |---|---|
 | `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, keeps cases, and carries plans out |
-| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need, each reading its own answer. Types alone, which the planner imports |
-| `gather` | the loop: `Gatherer` plans, has an `Answerer` meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap; `Answerers` routes each need to the answerer for its kind |
-| `answerers` | one answerer for each source, over its interface: TMDB, TheDiscDB, and the library. The gatherer gives them clients, and replay recordings of a case |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need. Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, and reads it into the planner's form |
+| `gather` | the loop: `Gatherer` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap |
+| `answerers` | answering needs: the `Answerer` protocol; one answerer for each source, over its interface (TMDB, TheDiscDB, and the library); and `Answerers`, which routes each need to the one for its kind. The gatherer gives them clients, and replay recordings of a case |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |

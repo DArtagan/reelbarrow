@@ -2,15 +2,8 @@
 until a plan needs nothing (*Needs*, in the design).
 
 `Gatherer(answerer).plan(evidence)` is the whole of it. The planner is
-pure and asks nothing; an `Answerer` meets its needs. The answerers are
-strategies, one for each source, behind one protocol:
-
-- live ones, over TMDB, TheDiscDB, and the share's library
-  (`reelbarrow.answerers`);
-- recorded ones, over a case's recorded answers, for replay
-  (`reelbarrow.replay`).
-
-`Answerers` routes each need to the one that meets its kind.
+pure and asks nothing; an answerer (`reelbarrow.answerers`) meets its
+needs, live or from a case's recording.
 
 The loop stops on its own. Evidence only grows, so a planner that behaves
 never repeats itself; one that does is a bug, and the loop says so rather
@@ -31,10 +24,10 @@ manifest unplanned.
 
 import hashlib
 import json
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Protocol
 
+from reelbarrow.answerers import Answerer
 from reelbarrow.model import Need
 from reelbarrow.needs import Evidence
 from reelbarrow.plan import Needed, Outcome, Planned, plan
@@ -42,43 +35,6 @@ from reelbarrow.plan import Needed, Outcome, Planned, plan
 # More passes than any real plan takes: today's deepest asks TheDiscDB,
 # TMDB twice, and the library once, four passes in all.
 MAX_PASSES = 32
-
-
-class Answerer(Protocol):
-    def answer(self, needs: frozenset[Need]) -> Mapping[Need, object]:
-        """An answer to each of `needs`, in the form `Need.read` takes. A
-        service that doesn't answer raises `ServiceError`; one that answers
-        "no such thing" answers."""
-        ...
-
-
-class Unanswered(Exception):
-    """A need no answerer takes: a kind of need the gatherer has no source
-    for, which is a programming error, not a service down."""
-
-
-class Answerers:
-    """Routes each need to the answerer for its kind, asking each answerer
-    once for all of its needs."""
-
-    def __init__(self, routes: Mapping[type[Need], Answerer]) -> None:
-        self._routes = dict(routes)
-
-    def answer(self, needs: frozenset[Need]) -> Mapping[Need, object]:
-        by_answerer: dict[int, tuple[Answerer, set[Need]]] = {}
-        for need in needs:
-            answerer = self._route(need)
-            by_answerer.setdefault(id(answerer), (answerer, set()))[1].add(need)
-        answers: dict[Need, object] = {}
-        for answerer, asked in by_answerer.values():
-            answers |= answerer.answer(frozenset(asked))
-        return answers
-
-    def _route(self, need: Need) -> Answerer:
-        answerer = self._routes.get(type(need))
-        if answerer is None:
-            raise Unanswered(f"no answerer takes {type(need).__name__}")
-        return answerer
 
 
 class Unsettled(Exception):

@@ -3,15 +3,16 @@ needed, and plans again until the plan needs nothing, and it stops on its
 own when the planner misbehaves. Each guard is made to fire by a planner
 written to misbehave in the way it catches."""
 
-from collections.abc import Mapping
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import count
 
 import cases
 import pytest
 
-from reelbarrow.gather import Answerers, Gatherer, Unanswered, Unsettled
-from reelbarrow.model import Need, ServiceError
+from reelbarrow.answerers import Answerers, Unanswered
+from reelbarrow.gather import Gatherer, Unsettled
+from reelbarrow.model import Answer, Need, ServiceError
 from reelbarrow.needs import (
     Evidence,
     LibraryFolders,
@@ -34,13 +35,14 @@ def evidence(case) -> Evidence:
 
 @dataclass
 class Counting:
-    """Answers every need with None, keeping what it was asked."""
+    """Answers every need with an answer no one reads, keeping what it was
+    asked. Made directly, not by `Need.answered`, which would read it."""
 
     asked: list[frozenset[Need]] = field(default_factory=list)
 
-    def answer(self, needs: frozenset[Need]) -> Mapping[Need, object]:
+    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
         self.asked.append(needs)
-        return dict.fromkeys(needs)
+        return [Answer(need, None) for need in needs]
 
 
 def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
@@ -52,9 +54,9 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     class FromCase:
         asked: list[frozenset[Need]] = field(default_factory=list)
 
-        def answer(self, needs: frozenset[Need]) -> Mapping[Need, object]:
+        def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
             self.asked.append(needs)
-            return {need: recorded.given[need] for need in needs}
+            return [answer for answer in recorded if answer.need in needs]
 
     answerer = FromCase()
     gathered = Gatherer(answerer).plan(evidence)
@@ -64,7 +66,7 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     assert second == frozenset({TmdbMovie(38792)})
     assert all(isinstance(need, LibraryPath | LibraryFolders) for need in third)
     # Every answer is kept with the plan, for its case.
-    assert set(gathered.evidence.answers) == first | second | third
+    assert {a.need for a in gathered.evidence.answers} == first | second | third
 
 
 def test_two_passes_alike_stop_it(evidence):
@@ -121,7 +123,7 @@ def test_a_planner_asking_something_new_every_pass_stops_at_the_cap(evidence):
 
 def test_a_service_that_doesnt_answer_is_passed_on(evidence):
     class Down:
-        def answer(self, needs: frozenset[Need]) -> Mapping[Need, object]:
+        def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
             raise ServiceError("TMDB's find/tt0064688: HTTP 503")
 
     with pytest.raises(ServiceError, match="503"):
@@ -137,5 +139,5 @@ def test_answerers_ask_each_answerer_once_for_all_its_needs():
     shared = Counting()
     routed = Answerers({TmdbFind: shared, TmdbMovie: shared})
     needs = frozenset({TmdbFind("tt1"), TmdbMovie(1), TmdbMovie(2)})
-    assert set(routed.answer(needs)) == needs
+    assert {answer.need for answer in routed.answer(needs)} == needs
     assert shared.asked == [needs]

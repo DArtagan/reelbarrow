@@ -20,6 +20,7 @@ from reelbarrow.needs import (
     LibraryPath,
     TmdbFind,
     TmdbMovie,
+    WrongAnswer,
 )
 from reelbarrow.plan import Needed, Planned, assemble, plan
 from reelbarrow.stages.classify import Classified, classify
@@ -91,7 +92,8 @@ def test_identify_needs_tmdbs_films_then_the_films_record(case):
     first = identify(identity, Answers())
     assert first.value is None
     assert first.needs == frozenset({TmdbFind("tt0064688")})
-    found = Answers({TmdbFind("tt0064688"): case.tmdb_replies["find/tt0064688"]})
+    find = TmdbFind("tt0064688")
+    found = Answers([find.answered(case.tmdb_replies["find/tt0064688"])])
     second = identify(identity, found)
     assert second.needs == frozenset({TmdbMovie(38792)})
     # The checks made before the need are kept with it.
@@ -215,11 +217,9 @@ def test_lay_out_needs_every_target_and_the_films_folders_at_once(case):
     than a path at a time."""
     found = answered(case)
     without_library = Answers(
-        {
-            need: found.given[need]
-            for need in found
-            if not isinstance(need, LibraryPath | LibraryFolders)
-        }
+        answer
+        for answer in found
+        if not isinstance(answer.need, LibraryPath | LibraryFolders)
     )
     needed = plan(Evidence(case.manifest, case.analysis, without_library))
     assert isinstance(needed, Needed)
@@ -243,6 +243,21 @@ def test_planning_one_evidence_twice_plans_the_same(case):
 def test_the_answers_order_changes_no_plan(case):
     """Answers given in any order are the same evidence, and plan alike."""
     found = answered(case)
-    backwards = Answers({need: found.given[need] for need in reversed(list(found))})
+    backwards = Answers(reversed(list(found)))
     forwards = plan(Evidence(case.manifest, case.analysis, found))
     assert plan(Evidence(case.manifest, case.analysis, backwards)) == forwards
+
+
+def test_an_answer_of_the_wrong_form_fails_where_it_is_made():
+    """The need reads its answer as it makes it, so a bad answerer is
+    caught at the answer, not at the first stage to read it."""
+    with pytest.raises(WrongAnswer, match="TmdbFind"):
+        TmdbFind("tt1").answered(["not", "a", "find", "reply"])
+
+
+def test_an_answer_names_its_need_and_reads_as_the_need_says(case):
+    find = TmdbFind("tt0064688")
+    answer = find.answered(case.tmdb_replies["find/tt0064688"])
+    assert answer.need == find
+    assert answer.value == [38792]
+    assert Answers([answer])[find] == [38792]
