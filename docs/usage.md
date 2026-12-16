@@ -61,6 +61,13 @@ sidecar is rendered before the first operation. Live, it also needs the
 three Plex settings, so that a filing ends with Plex scanning the folder.
 With `--json`, each manifest gives `{"plan", "report", "case_kept"}`.
 
+Before a plan's first operation, `file` checks that what the plan was
+made from is still today's: the manifest, every path the analysis found,
+and every need the planner was given, asked again. The report's first
+step, `basis`, says how many of each matched, or what changed. TMDB's and
+TheDiscDB's replies are kept for the run, so asking them again doesn't
+reach them; the library is asked afresh.
+
 A report's `result`:
 
 | result | |
@@ -191,11 +198,7 @@ Then the operations, in the order the executor carries them out:
 
 `--json` gives the same plan as data. Its case, in the case folder, holds
 what it was made from: the manifest, the analysis, and every need the
-planner was given with its answer. Before the first operation, `file`
-checks that this evidence is still today's: the manifest, every path the
-analysis found, and every recorded need, asked again. TMDB's and
-TheDiscDB's replies are kept for the run, so asking them again doesn't
-reach them; the library is asked afresh.
+planner was given with its answer.
 
 ## Running a branch's code in the pod
 
