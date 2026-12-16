@@ -60,7 +60,7 @@ class FiledFrom(Model):
     source: str
     id: str
     manifest_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] = Field(
-        description="Of its content, as the plan's basis has it."
+        description="Of its content (`Manifest.sha256`), as the case has it."
     )
 
 

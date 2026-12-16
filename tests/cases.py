@@ -36,21 +36,23 @@ Three helpers, each named for what it gives, all through one
   (`Case.made`), for a test that carries it out with `sidecars`.
 """
 
+import json
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from reelbarrow import fanart
+from reelbarrow import answerers, fanart
 from reelbarrow.analyse import Analysis, Entry
-from reelbarrow.answerers import Recording
-from reelbarrow.case import Case
+from reelbarrow.answerers import Answerers, Recording
+from reelbarrow.case import Case, recorded
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
-from reelbarrow.library import film_folders
+from reelbarrow.library import ShareLibrary, film_folders
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import FilmFolders, PathState, Plan
-from reelbarrow.needs import Evidence
+from reelbarrow.model import Answer, FilmFolders, Need, PathState, Plan
+from reelbarrow.needs import Evidence, ServiceReply, TmdbFind, TmdbMovie
 from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.sidecars import ImageFetcher, Sources
 from reelbarrow.tmdb.client import Recorded as RecordedTmdb
@@ -96,11 +98,11 @@ class Library:
 
 
 def _settle(case: Case, library: LibraryInterface | None) -> tuple[Plan, Evidence]:
-    """`case` planned as `reelbarrow plan` plans one, its needs answered
-    from its recording, the library from `library` (by default, an empty
-    one)."""
+    """`case` planned afresh as `reelbarrow plan` plans one: from its
+    manifest and analysis alone, every need asked again, of its recording
+    for the services, and of `library` (by default, an empty one)."""
     answerer = Recording(case).answerer(library or Library())
-    return Gatherer(answerer).settle(case.evidence)
+    return Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
 
 
 def plan(case: Case, library: LibraryInterface | None = None) -> Plan:
@@ -127,19 +129,17 @@ def with_(
     *,
     manifest: Manifest | None = None,
     analysis: Analysis | None = None,
-    tmdb: dict[str, dict] | None = None,
-    thediscdb: dict[str, dict] | None = None,
+    answers: Iterable[Answer] = (),
+    without: Iterable[Need] = (),
 ) -> Case:
     """`case` with another input in place of its own, as it would arrive:
-    the manifest, the analysis, or the replies TMDB or TheDiscDB give."""
-    replies = case.replies.model_copy(
-        update={
-            key: value
-            for key, value in (("tmdb", tmdb), ("thediscdb", thediscdb))
-            if value is not None
-        }
-    )
-    update: dict = {"replies": replies}
+    the manifest, the analysis, `answers` in place of the case's to their
+    needs, and the needs in `without` answered no more."""
+    given = {answer.need: answer for answer in case.evidence.answers}
+    for need in without:
+        given.pop(need, None)
+    given |= {answer.need: answer for answer in answers}
+    update: dict = {"answers": recorded(given.values())}
     if manifest is not None:
         update["manifest"] = manifest
     if analysis is not None:
@@ -147,16 +147,65 @@ def with_(
     return case.model_copy(update=update)
 
 
+def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:
+    """TMDB's replies, by request, as the answers to their needs: for a
+    test that gives TMDB's replies in place of a case's."""
+    answers: list[Answer] = []
+    for request, given in replies.items():
+        kind, _, rest = request.partition("/")
+        need = TmdbFind(rest) if kind == "find" else TmdbMovie(int(rest))
+        answers.append(need.answered(given))
+    return answers
+
+
+def reply(case: Case, need: ServiceReply) -> dict:
+    """The service's reply the case recorded for `need`, as a copy to
+    change."""
+    given = case.evidence.answers.answer(need).given
+    return json.loads(json.dumps(given))
+
+
 def tmdb_replies(case: Case) -> dict[str, dict]:
     """Every TMDB reply the case recorded, the planner's and the
-    sidecars' together: what the unit's one client was asked."""
+    sidecars' together, by request: what the unit's one client was
+    asked."""
+    planned = {
+        need.recorded_as: reply(case, need)
+        for need in case.evidence.answers.needs
+        if isinstance(need, ServiceReply) and need.service == "tmdb"
+    }
     sidecar = case.sidecar_replies.tmdb if case.sidecar_replies else {}
-    return case.replies.tmdb | sidecar
+    return planned | sidecar
 
 
 def tmdb(case: Case) -> RecordedTmdb:
     """TMDB as the case recorded it (`tmdb_replies`)."""
     return RecordedTmdb(tmdb_replies(case))
+
+
+def checked(case: Case, root: Path) -> Answerers:
+    """What the executor asks again before filing `case`'s plan, as the
+    command line gives it: the services as the case recorded them, the
+    library as the share under `root` stands."""
+    services = RecordedReplies(case)
+    return answerers.live(services, services, ShareLibrary(root, "movies"))
+
+
+class RecordedReplies:
+    """TMDB's and TheDiscDB's clients, as a case recorded what each
+    gave: `trimmed` by request, as the live clients give it."""
+
+    def __init__(self, case: Case) -> None:
+        self._given = {
+            answer.need.recorded_as: answer.given
+            for answer in case.evidence.answers
+            if isinstance(answer.need, ServiceReply)
+        }
+
+    def trimmed(self, request: str, /) -> dict:
+        given = self._given[request]
+        assert isinstance(given, dict)
+        return given
 
 
 def sidecars(

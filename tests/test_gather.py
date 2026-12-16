@@ -14,7 +14,7 @@ import pytest
 from reelbarrow.answerers import Answerers, Recording, Unanswered
 from reelbarrow.case import Case
 from reelbarrow.gather import Gatherer, Outcome, Unsettled
-from reelbarrow.model import RECORDED, Answer, Need, ServiceError
+from reelbarrow.model import Answer, Need, ServiceError
 from reelbarrow.needs import (
     Evidence,
     LibraryFolders,
@@ -32,7 +32,9 @@ def case() -> Case:
 
 @pytest.fixture
 def evidence(case) -> Evidence:
-    return case.evidence
+    """The case's evidence before any need is answered: what the gatherer
+    starts from."""
+    return Evidence(case.manifest, case.analysis)
 
 
 @dataclass
@@ -67,20 +69,20 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})
     assert all(isinstance(need, LibraryPath | LibraryFolders) for need in third)
-    # Every answer is kept with the plan, saying how it was come by.
+    # Every answer is kept with the plan, and they are the case's own.
     assert {a.need for a in settled.answers} == first | second | third
-    assert {a.how for a in settled.answers} == {RECORDED}
+    assert settled.answers == case.evidence.answers
 
 
 def test_what_the_loop_settles_records_as_the_case_it_came_from(case, evidence):
     """The plan and its evidence, recorded as `reelbarrow plan` records
     them (`Case.made`), are the case they were planned from: the same
-    replies, the same plan, and so the same name."""
+    answers, the same plan, and so the same name."""
     when = datetime(2026, 12, 16, 3, 0, tzinfo=UTC)
     made, settled = Gatherer(Recording(case).answerer()).settle(evidence)
     recorded = Case.made(made, settled, when)
     assert recorded.plan == case.plan
-    assert recorded.replies == case.replies
+    assert recorded.answers == case.answers
     assert recorded.planned == when
     assert recorded.hash == case.hash
 

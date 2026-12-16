@@ -41,7 +41,6 @@ from reelbarrow.model import (
     DiscTitle,
     DvdTitle,
     ExtractedTitle,
-    PathState,
     Rule,
     Step,
 )
@@ -174,8 +173,6 @@ class Joined:
     # (`raw.titles_compared`), so no two kept titles are a whole and its parts.
     titles_compared: bool
     identity: DiscIdentity | Unidentified
-    # Every path read, for the plan's basis.
-    paths: list[PathState]
     # TheDiscDB's release records of the disc: none where it doesn't know
     # the disc, or the disc has no content hash to ask by.
     records: list[ReleaseRecord] = field(default_factory=list)
@@ -185,8 +182,6 @@ class Joined:
 class Leftovers:
     # Each folder of a failed job's, every one empty of files.
     folders: list[Folder]
-    # Every path read, for the plan's basis.
-    paths: list[PathState]
 
 
 def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | None]:
@@ -233,11 +228,6 @@ def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | N
         records = check.take(_thediscdb(content_hash, answers[labels]))
         copies = _labelled(copies, thediscdb.agreed(records))
 
-    paths: list[PathState] = []
-    if completed is not None:
-        paths += _entries(completed)
-    for folder in analysis.raw:
-        paths += _entries(folder)
     return Step(
         Joined(
             copies=copies,
@@ -246,7 +236,6 @@ def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | N
             paired=paired,
             titles_compared=job.raw is not None and bool(job.raw.titles_compared),
             identity=identity,
-            paths=paths,
             records=records,
         ),
         check.checks,
@@ -264,8 +253,9 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
 
     Its state is final, so nothing more of the job's will be put in them. A
     later job can be given the same folder, as jobs 2 and 3 were, and the
-    basis holds each folder's modification time, so one written into since
-    planning isn't deleted."""
+    analysis holds each folder's modification time, which the executor
+    compares before filing, so one written into since planning isn't
+    deleted."""
     if job.state is not State.FAILED:
         return None
     folders: list[Folder] = [analysis.completed] if analysis.completed else []
@@ -282,8 +272,7 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
         if folders
         else "no folder of the job's is on the share",
     )
-    paths = [state for folder in folders for state in _entries(folder)]
-    return Step(Leftovers(folders=folders, paths=paths), check.checks)
+    return Step(Leftovers(folders=folders), check.checks)
 
 
 def _recorded_paths(analysis: Analysis) -> list[Check]:
@@ -783,15 +772,3 @@ def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentif
         + (f" ({'; '.join(unhashed)})" if unhashed else "")
         + (", and no CRC64" if disc.type == "dvd" else "")
     )
-
-
-def _entries(folder: Folder) -> list[PathState]:
-    states = [PathState(path=folder.path, present=True, mtime=folder.mtime)]
-    states += [
-        PathState(path=f.path, present=True, mtime=f.mtime) for f in folder.folders
-    ]
-    states += [
-        PathState(path=f.path, present=True, size=f.size, mtime=f.mtime)
-        for f in folder.files
-    ]
-    return states

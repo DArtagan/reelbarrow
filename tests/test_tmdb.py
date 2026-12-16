@@ -1,6 +1,7 @@
 import httpx
 import pytest
 
+from reelbarrow import run_cache
 from reelbarrow.tmdb import CAST, Movie, TmdbError
 from reelbarrow.tmdb.client import Client, Recorded, record
 
@@ -155,6 +156,35 @@ def test_an_error_names_the_status_and_not_the_token():
         tmdb([], status=401).movie(38792)
     assert "401" in str(raised.value)
     assert TOKEN not in str(raised.value)
+
+
+def test_a_run_asks_tmdb_once_for_each_request_whatever_the_clients():
+    """The command line makes a client for each manifest, so each case
+    records its own replies; the run's cache (`run_cache`) shares their
+    replies, so two manifests of one film ask TMDB once between them."""
+    requests: list[httpx.Request] = []
+    first, second = tmdb(requests), tmdb(requests)
+    assert first.movie(38792) == second.movie(38792)
+    assert len(requests) == 1
+    # Each client still records what it was asked, for its own case.
+    assert set(first.recorded) == set(second.recorded) == {"movie/38792"}
+
+
+def test_a_failure_is_not_cached_so_the_next_ask_tries_again():
+    requests: list[httpx.Request] = []
+    with pytest.raises(TmdbError):
+        tmdb(requests, status=503).movie(38792)
+    assert tmdb(requests).movie(38792).id == 38792
+    assert len(requests) == 2
+
+
+def test_a_new_run_asks_again():
+    """A run is a process; `run_cache.clear` is a new one starting."""
+    requests: list[httpx.Request] = []
+    tmdb(requests).movie(38792)
+    run_cache.clear()
+    tmdb(requests).movie(38792)
+    assert len(requests) == 2
 
 
 @pytest.mark.parametrize(

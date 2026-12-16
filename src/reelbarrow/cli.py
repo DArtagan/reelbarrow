@@ -400,8 +400,9 @@ def _plan(path: Path | None, as_json: bool) -> int:
 
 
 def _file(path: Path | None, as_json: bool) -> int:
-    from reelbarrow import executor, fanart, plan, sidecars
+    from reelbarrow import answerers, executor, fanart, plan, sidecars
     from reelbarrow.config import Settings
+    from reelbarrow.library import ShareLibrary
     from reelbarrow.model import Gate
     from reelbarrow.plex import Plex
     from reelbarrow.thediscdb.client import Client as TheDiscDbClient
@@ -441,10 +442,18 @@ def _file(path: Path | None, as_json: bool) -> int:
             settings.plex_token.get_secret_value(),
             settings.plex_paths,
         )
+    # Every need a plan recorded, asked again before it is filed, of the
+    # sources it was planned with. TMDB's and TheDiscDB's answers are
+    # cached for the run (`cached_per_run`), so only the library is.
     carrying_out = executor.Executor(
         writer=executor.Writer(settings.video_root, dry_run=settings.dry_run),
         libraries=[settings.movies],
         plex=plex,
+        answerer=answerers.live(
+            Client(token),
+            TheDiscDbClient(),
+            ShareLibrary(settings.video_root, settings.movies),
+        ),
     )
     if not as_json:
         print(
@@ -519,7 +528,7 @@ def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str |
 
     if settings.case_dir is not None or case_folder(made, [settings.movies]):
         return None
-    if report.result in (Result.BASIS_CHANGED, Result.NOT_RENDERED):
+    if report.result in (Result.BASIS_CHANGED, Result.NOT_CHECKED, Result.NOT_RENDERED):
         return None
     unset = "(REELBARROW_CASE_DIR unset)"
     if settings.dry_run:

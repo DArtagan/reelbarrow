@@ -12,6 +12,7 @@ for. A new rule that reads more adds a field, and the case that needs it
 captures it.
 """
 
+from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
 
@@ -201,3 +202,18 @@ class Analysis(Model):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json", by_alias=True)
+
+    @property
+    def listing(self) -> dict[str, tuple[int | None, datetime]]:
+        """Every folder and file it found, by path: a file's size, a
+        folder's None, and each one's time. What the executor walks again
+        and compares before filing, so a file changed since planning stops
+        it."""
+        found: dict[str, tuple[int | None, datetime]] = {}
+        for folder in [self.completed, *self.raw]:
+            if folder is None:
+                continue
+            found[folder.path] = (None, folder.mtime)
+            found |= {entry.path: (None, entry.mtime) for entry in folder.folders}
+            found |= {file.path: (file.size, file.mtime) for file in folder.files}
+        return found

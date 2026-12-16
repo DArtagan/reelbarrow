@@ -1,23 +1,19 @@
 """The answerers: each meets needs from one source, and `Answerers`
 routes each need to the one for its kind. Every answerer has one shape,
 `answer(needs)`, giving each need its `Answer`, whether its source is live
-or recorded, and says in each answer how it came by it (`Answer.how`):
+or recorded:
 
-- **a service's replies**, by request (`ReplyAnswers`): TMDB's or
-  TheDiscDB's client, asked (`live`), or a case's `replies`, read
-  (`RecordedReplies`, in `Recording`). One answerer serves all of them,
-  since each gives the trimmed reply a case records, by the request
-  `ServiceReply.recorded_as` names;
-- **the library**: the share's, asked (`LibraryAnswers`), or a case's
-  plan's basis, read (`BasisAnswers`).
+- **live** (`live`): a service's replies by request (`ReplyAnswers`, over
+  TMDB's or TheDiscDB's client), and the share's library
+  (`LibraryAnswers`). The gatherer plans with these, and the executor asks
+  every recorded need of them again before filing.
+- **recorded** (`Recording`): a case's own answers (`RecordedAnswers`), so a
+  case plans again through the same loop and planner it was planned by.
+  Replay plans so, and a test plans a fixture's case so, with a library of
+  its own in place of the case's.
 
-So a case plans again through the same loop and planner it was planned
-by, and only the source differs: replay does so, and a test plans a
-fixture's case so, with a library of its own.
-
-Each answer is given in the form a case records it: TMDB's and
-TheDiscDB's replies trimmed, as their clients record them, and the
-library's `PathState` and `FilmFolders` as the plan's basis keeps them.
+Each answer is made by its need (`Need.answered`), which keeps what the
+source gave in the form a case records it.
 """
 
 from collections.abc import Mapping, Sequence
@@ -26,18 +22,11 @@ from pathlib import PurePosixPath
 from typing import Protocol
 
 from reelbarrow.case import Case
-from reelbarrow.interfaces import Library, TheDiscDb, Tmdb, TrimmedReplies
+from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
-from reelbarrow.model import (
-    ASKED,
-    RECORDED,
-    Answer,
-    Basis,
-    FilmFolders,
-    Need,
-    PathState,
-)
+from reelbarrow.model import Answer, Need, PathState
 from reelbarrow.needs import (
+    Answers,
     DiscLabels,
     LibraryFolders,
     LibraryPath,
@@ -104,44 +93,17 @@ class Answerers:
 
 @dataclass(frozen=True)
 class ReplyAnswers:
-    """A service's needs, answered by its replies, by request: a client
-    asks the service, and a recording reads a case. `how` is what each
-    answer says of how it was come by."""
+    """A service's needs, answered by its client's replies, by request."""
 
     replies: TrimmedReplies
-    how: str = ASKED
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
         answers: list[Answer] = []
         for need in needs:
             if not isinstance(need, ServiceReply):
                 raise TypeError(f"a service's replies don't answer {need!r}")
-            reply = self.replies.trimmed(need.recorded_as)
-            answers.append(need.answered(reply, self.how))
+            answers.append(need.answered(self.replies.trimmed(need.recorded_as)))
         return answers
-
-
-# Each service as a sentence names it.
-_NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
-
-
-@dataclass(frozen=True)
-class RecordedReplies:
-    """One service's replies as a case records them, by request: the
-    `TrimmedReplies` a `ReplyAnswers` reads, naming any gap."""
-
-    service: str
-    kept: Mapping[str, dict]
-
-    def trimmed(self, request: str) -> dict:
-        if request not in self.kept:
-            named = _NAMED.get(self.service, self.service)
-            raise Unanswerable(
-                self.service,
-                request,
-                f"{named} {request} is not among the case's replies",
-            )
-        return self.kept[request]
 
 
 @dataclass(frozen=True)
@@ -166,139 +128,131 @@ class LibraryAnswers:
         return answers
 
 
-# One of `BasisAnswers`' ways to answer a path's state: the state and how
-# it was answered, or None where this way can't.
-type _PathAnswer = tuple[PathState, str] | None
+# Each source as a sentence names it.
+_NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
 
 
 @dataclass(frozen=True)
-class BasisAnswers:
-    """The library's needs, answered from a plan's basis alone: which of
-    its folders hold the film from `library.films`, and a path's state
-    from `paths`, each answer saying how the basis gave it.
+class RecordedAnswers:
+    """Every need, answered from a case's answers.
+
+    A need the case holds is answered as it was. A library path it doesn't
+    is answered where the recorded answers imply it (`inferred`): a rule
+    changed since may ask of a path the case never recorded, and these are
+    the only answers the case holds the fact for. Any other need it doesn't
+    hold raises `Unanswerable`, never guessed at.
 
     `movies` is the film library's folder (`Settings.movies`), whose paths
-    the basis is written in. A question the basis can't answer raises
-    `Unanswerable`.
+    the needs name.
     """
 
-    basis: Basis
+    answers: Answers
     movies: str = "movies"
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
-        answers: list[Answer] = []
-        for need in needs:
-            match need:
-                case LibraryPath(path=path):
-                    state, how = self._stat(path)
-                    answers.append(need.answered(state, how))
-                case LibraryFolders(name=name, tmdb_id=tmdb_id):
-                    folders = self._film_folders(name, tmdb_id)
-                    answers.append(need.answered(folders, RECORDED))
-                case _:
-                    raise TypeError(f"a plan's basis doesn't answer {need!r}")
-        return answers
+        return [self._answer(need) for need in needs]
 
-    def _film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        """The library's recorded answer for this film, by its `Title (Year)`
-        name and TMDB id together."""
-        films = self.basis.library.films if self.basis.library is not None else []
-        for answer in films:
-            if (answer.name, answer.tmdb_id) == (name, tmdb_id):
-                return answer
-        raise Unanswerable(
-            "library",
-            f"film folders for {name}, TMDB {tmdb_id}",
-            f"the library's folders for {name} or TMDB {tmdb_id} are not among "
-            "the case's answers",
-        )
+    def _answer(self, need: Need) -> Answer:
+        if need in self.answers:
+            return self.answers.answer(need)
+        if isinstance(need, LibraryPath):
+            implied = inferred(need.path, self.answers, self.movies)
+            if implied is not None:
+                return need.answered(implied[0])
+        raise _gap(need)
 
-    def _stat(self, path: str) -> tuple[PathState, str]:
-        """A path's state, and how, by the first way the basis can answer
-        it:
-
-        - the path's own recorded state;
-        - absent, inside a folder recorded absent;
-        - absent, in a folder for a film the library answered no folders
-          for, since it holds no such folder.
-        """
-        for way in (self._recorded, self._inside_absent, self._in_film_without_any):
-            answer = way(path)
-            if answer is not None:
-                return answer
-        raise Unanswerable(
-            "library", f"state of {path}", f"{path} is not among the case's paths"
-        )
-
-    def _states(self) -> dict[str, PathState]:
-        return {state.path: state for state in self.basis.paths}
-
-    def _recorded(self, path: str) -> _PathAnswer:
-        """The path's own state, as the basis recorded it."""
-        state = self._states().get(path)
-        return None if state is None else (state, RECORDED)
-
-    def _inside_absent(self, path: str) -> _PathAnswer:
-        """Absent, where a folder holding the path was recorded absent."""
-        states = self._states()
-        for folder in PurePosixPath(path).parents:
-            state = states.get(str(folder))
-            if state is not None and not state.present:
-                return _absent(path), f"inside {folder}, recorded absent"
-        return None
-
-    def _in_film_without_any(self, path: str) -> _PathAnswer:
-        """Absent, where the path's top folder under the film library is
-        one for a film the library answered no folders for."""
-        movies = PurePosixPath(self.movies)
-        under = PurePosixPath(path)
-        if under == movies or not under.is_relative_to(movies):
+    def inferred(self, path: str) -> str | None:
+        """How the answers imply a library path's state the case didn't
+        record, in words; None where it recorded it, or they don't."""
+        if LibraryPath(path) in self.answers:
             return None
-        top = under.relative_to(movies).parts[0]
-        films = self.basis.library.films if self.basis.library is not None else []
-        for answer in films:
-            if not answer.folders and holds_film(top, answer.name, answer.tmdb_id):
-                how = f"a folder for {answer.name}, of which the library answered none"
-                return _absent(path), how
+        implied = inferred(path, self.answers, self.movies)
+        return None if implied is None else implied[1]
+
+
+def inferred(path: str, answers: Answers, movies: str) -> tuple[PathState, str] | None:
+    """A library path's state, and the words for why, where answers about
+    other paths imply it:
+
+    - absent, inside a folder answered absent, since a file can't be inside
+      a folder that isn't there;
+    - absent, in a folder for a film the library answered it holds no
+      folder of.
+
+    None where neither does."""
+    absent = PathState(path=path, present=False)
+    for folder in PurePosixPath(path).parents:
+        holder = LibraryPath(str(folder))
+        if holder in answers and not answers[holder].present:
+            return absent, f"inside {folder}, recorded absent"
+    under, library = PurePosixPath(path), PurePosixPath(movies)
+    if under == library or not under.is_relative_to(library):
         return None
+    top = under.relative_to(library).parts[0]
+    for answer in answers:
+        if isinstance(answer.need, LibraryFolders):
+            films = answer.value
+            if not films.folders and holds_film(top, films.name, films.tmdb_id):
+                why = f"a folder for {films.name}, of which the library answered none"
+                return absent, why
+    return None
 
 
-def _absent(path: str) -> PathState:
-    """A path's state when it isn't there."""
-    return PathState(path=path, present=False)
+def _gap(need: Need) -> Unanswerable:
+    """A need a case holds no answer to, named as replay reports it."""
+    match need:
+        case ServiceReply():
+            named = _NAMED.get(need.service, need.service)
+            return Unanswerable(
+                need.service,
+                need.recorded_as,
+                f"{named} {need.recorded_as} is not among the case's answers",
+            )
+        case LibraryPath(path=path):
+            return Unanswerable(
+                "library", f"state of {path}", f"{path} is not among the case's paths"
+            )
+        case LibraryFolders(name=name, tmdb_id=tmdb_id):
+            return Unanswerable(
+                "library",
+                f"film folders for {name}, TMDB {tmdb_id}",
+                f"the library's folders for {name} or TMDB {tmdb_id} are not "
+                "among the case's answers",
+            )
+    return Unanswerable("", repr(need), f"{need!r} is not among the case's answers")
 
 
 @dataclass(frozen=True)
 class Recording:
-    """A case's recorded answers, as an answerer for planning its evidence
-    (`Case.evidence`) again: the services' needs from its `replies`, and
-    the library's from its plan's basis.
+    """A case's answers, as an answerer for planning its evidence again.
 
-    `answerer(library)` puts another library in the basis's place, for a
+    `answerer(library)` puts another library in the case's place, for a
     test that plans one case against several states of the library.
     """
 
     case: Case
     movies: str = "movies"
 
+    @property
+    def answers(self) -> RecordedAnswers:
+        return RecordedAnswers(self.case.evidence.answers, self.movies)
+
     def answerer(self, library: Library | None = None) -> Answerers:
-        replies = self.case.replies
+        recorded = self.answers
         return _routed(
-            tmdb=ReplyAnswers(RecordedReplies("tmdb", replies.tmdb), RECORDED),
-            thediscdb=ReplyAnswers(
-                RecordedReplies("thediscdb", replies.thediscdb), RECORDED
-            ),
-            library=(
-                BasisAnswers(self.case.plan.basis, self.movies)
-                if library is None
-                else LibraryAnswers(library)
-            ),
+            tmdb=recorded,
+            thediscdb=recorded,
+            library=recorded if library is None else LibraryAnswers(library),
         )
 
 
-def live(tmdb: Tmdb, thediscdb: TheDiscDb, library: Library) -> Answerers:
-    """Every need the planner has, answered by the services' clients and
-    the share's library, as `reelbarrow plan` answers them."""
+def live(
+    tmdb: TrimmedReplies, thediscdb: TrimmedReplies, library: Library
+) -> Answerers:
+    """Every need the planner has, answered by the services' replies and
+    the share's library, as `reelbarrow plan` answers them, and the
+    executor asks them again before filing. Of a service, only its
+    replies by request are asked (`trimmed`)."""
     return _routed(
         tmdb=ReplyAnswers(tmdb),
         thediscdb=ReplyAnswers(thediscdb),

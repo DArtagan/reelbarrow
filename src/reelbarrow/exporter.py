@@ -22,14 +22,13 @@ import sqlite3
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
-from reelbarrow import manifest
+from reelbarrow import manifest, provenance
 from reelbarrow.atomic import remove_stale_temporaries, write_atomically
 from reelbarrow.manifest import IdentityReason, Manifest, ShareRef, State
 
@@ -395,7 +394,7 @@ class Exporter:
             encode(
                 {
                     "passed_at": datetime.now(UTC).isoformat(),
-                    "version": version("reelbarrow"),
+                    "version": provenance.version(),
                     "jobs": len(jobs),
                     "skipped_jobs": skipped,
                 }

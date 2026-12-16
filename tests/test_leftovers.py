@@ -43,7 +43,7 @@ def test_a_failed_jobs_empty_folder_is_deleted_automatically():
     """A failed rip whose folder is empty: the folder goes, and TMDB isn't
     asked."""
     case = cases.load(EMPTY)
-    assert case.replies.tmdb == {}
+    assert case.answers == []
 
     made = cases.plan(case)
 
@@ -57,10 +57,9 @@ def test_a_failed_jobs_empty_folder_is_deleted_automatically():
         Rule.RECORDED_PATHS,
         Rule.LEFTOVERS,
     ]
-    # The folder as it was, so one written into since isn't deleted.
-    (state,) = made.basis.paths
-    assert (state.path, state.present) == (COMPLETED, True)
-    assert state.mtime == case.analysis.completed.mtime
+    # The folder as it was, which the executor compares before deleting it,
+    # so one written into since isn't deleted.
+    assert case.analysis.listing == {COMPLETED: (None, case.analysis.completed.mtime)}
 
 
 def test_the_plan_reads_for_a_person():
@@ -158,6 +157,7 @@ def root(tmp_path, guarded) -> Path:
 def carry_out(root: Path, *, dry_run: bool):
     case = cases.load(EMPTY)
     executor = Executor(
+        answerer=cases.checked(case, root),
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
         plex=None,

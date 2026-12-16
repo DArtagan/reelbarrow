@@ -25,8 +25,8 @@ class TmdbError(ServiceError):
     """TMDB could not be asked, or gave a reply that isn't understood."""
 
 
-# The requests a reply is recorded under, as TMDB's API paths: in a case's
-# `replies`, and as the planner's needs name them.
+# TMDB's requests, as its API paths: what its client asks, and what the
+# planner's needs name (`ServiceReply.recorded_as`).
 def find_request(imdb_id: str) -> str:
     return f"find/{imdb_id}"
 

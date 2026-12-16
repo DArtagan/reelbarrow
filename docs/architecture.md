@@ -32,9 +32,10 @@ over every manifest once, started by hand until
 | module | what it is |
 |---|---|
 | `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, records each plan as its case (`Case.made`), keeps cases, and carries plans out |
-| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen value for each kind of need. Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, reads it into the planner's form, and says how it was come by (`how`) |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen pydantic dataclass for each kind of need, tagged by its `kind` as a case records it (`AnyNeed`). Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, holds what the source gave as a case records it, and reads it into the planner's form |
 | `gather` | the loop: `Gatherer.settle` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap. It gives the plan and its evidence, and records nothing |
-| `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`. A service's replies by request, asked of its client or read from a case, behind one `ReplyAnswers`; the library, the share's (`LibraryAnswers`) or a case's plan's basis (`BasisAnswers`). `live` routes them for `reelbarrow plan`; a case's `Recording` for replay, going-live's replan of a filed case, and the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
+| `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`. Live: a service's replies by request (`ReplyAnswers`), and the share's library (`LibraryAnswers`), routed by `live` for `reelbarrow plan` and for the executor's check before filing. Recorded: a case's own answers (`RecordedAnswers`), a library path it didn't record answered where its answers imply it, routed by `Recording` for replay, going-live's replan of a filed case, and the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
+| `run_cache` | TMDB's and TheDiscDB's replies kept for the run, a run being one process: on each HTTP client's `get` (`cached_per_run`), never on the library |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
@@ -44,7 +45,7 @@ over every manifest once, started by hand until
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
-| `plan` | the planner: runs the stages in order, gathers their checks, makes the basis, gates; `render` prints a plan |
+| `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
@@ -56,6 +57,7 @@ over every manifest once, started by hand until
 | `case_dir` | the case folder, written in dry run too |
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
+| `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |
 | `web` | the web UI: a status page and `/healthz` |
 
 The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
@@ -96,9 +98,15 @@ library path it writes and the library's folders for the film, all at once
 and planning stops there. A film's plan takes four passes, and a failed
 job's leftovers one, since they need nothing.
 
-The case keeps every answer where it always has: TMDB's and TheDiscDB's
-replies in `replies`, by request, and the library's in the plan's basis.
-So a case written before needs replays through them unchanged.
+A plan is its decision alone: its gate, checks, and operations. Its case
+holds what it was decided from, each fact once: the manifest, the
+analysis, and every need with its answer (`answers`). Before filing, the
+executor checks that this evidence is still today's
+(`executor.differences`): the manifest, every path the analysis found,
+and every recorded need, asked again of the live answerers. TMDB's and
+TheDiscDB's answers are cached for the run (`run_cache`), so asking them
+again doesn't reach them; the library is asked afresh. The evidence
+matching, the plan is the one today's would make.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
