@@ -20,15 +20,21 @@ path, `plan` and `file` take every manifest in `REELBARROW_MANIFEST_DIR`.
 
 ### `plan`
 
-Each manifest is planned in turn:
+`plan` shows what `file` would do with each manifest, and changes nothing
+in the library, in dry run or not. Each plan is printed as
+[*Reading a plan*](#reading-a-plan) describes, or with `--json` they are
+printed as one JSON array. With `REELBARROW_CASE_DIR` set, each plan's
+case is written there before it is printed.
 
-1. Its files are measured, as `analyse` does.
-2. It is planned, asking TMDB, TheDiscDB, and the library what the plan
-   needs.
+It reads every byte of each job's transcodes, as `analyse` does, so a
+pass over the whole share takes most of an hour. To see one job, give its
+manifest:
 
-Each plan is printed, or with `--json` they are printed as one JSON array.
-With `REELBARROW_CASE_DIR` set, each plan's case is written there before
-it is printed. Nothing in the library is changed, in dry run or not.
+```bash
+reelbarrow plan /video/import/automatic-ripping-machine/manifests/manifest-arm-29-178977980949.json
+```
+
+It needs `REELBARROW_TMDB_TOKEN`, since a plan asks TMDB for the film.
 
 A manifest is left unplanned, with the reason on standard error, where:
 

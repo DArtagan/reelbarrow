@@ -3,6 +3,7 @@ artwork from TMDB and fanart.tv, chosen in a fixed order."""
 
 import json
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 
 import cases
 import httpx
@@ -36,23 +37,37 @@ class Images:
         return (JPG if url.endswith(".jpg") else PNG) + url.encode()
 
 
+type MakeSources = Callable[..., Sources]
+
+
+@pytest.fixture
 def replies() -> dict[str, dict]:
+    """TMDB's replies for Monte Carlo or Bust!, as its fixture recorded
+    them, the sidecars' among them."""
     return cases.tmdb_replies(cases.load("dvd-film-raw-unrecorded"))
 
 
-def sources(
-    tmdb_replies: dict | None = None,
-    fanart_replies: dict | None = None,
-    images: Images | None = None,
-) -> Sources:
-    return Sources(
-        tmdb=tmdb.Recorded(tmdb_replies or replies()),
-        fanart=fanart.Recorded(fanart_replies or {"movies/38792": {}}),
-        images=images or Images(),
-    )
+@pytest.fixture
+def sources(replies) -> MakeSources:
+    """The sidecars' sources, as recorded: `sources()` is TMDB's replies
+    for the film, fanart.tv with no art, and images served as asked for;
+    a test gives any of the three in their place."""
+
+    def made(
+        tmdb_replies: dict | None = None,
+        fanart_replies: dict | None = None,
+        images: Images | None = None,
+    ) -> Sources:
+        return Sources(
+            tmdb=tmdb.Recorded(tmdb_replies or replies),
+            fanart=fanart.Recorded(fanart_replies or {"movies/38792": {}}),
+            images=images or Images(),
+        )
+
+    return made
 
 
-def written(write: Write) -> bytes:
+def written(write: Write, sources: MakeSources) -> bytes:
     """What `write` renders to, which must be something."""
     content = render(write, sources()).content
     assert content is not None
@@ -76,8 +91,8 @@ NFO = Write(
 )
 
 
-def test_the_nfo_holds_the_identification_in_kodis_schema():
-    content = written(NFO)
+def test_the_nfo_holds_the_identification_in_kodis_schema(sources):
+    content = written(NFO, sources)
     movie = ET.fromstring(content)
     assert content.startswith(b"<?xml version='1.0' encoding='UTF-8'?>")
     assert movie.tag == "movie"
@@ -99,20 +114,19 @@ def test_the_nfo_holds_the_identification_in_kodis_schema():
     )
 
 
-def test_the_nfo_keeps_tmdbs_own_spelling():
+def test_the_nfo_keeps_tmdbs_own_spelling(sources):
     # Only names on the share are folded to ASCII; the NFO is UTF-8.
-    movie = ET.fromstring(written(NFO))
+    movie = ET.fromstring(written(NFO, sources))
     assert "Gert Fröbe" in [a.findtext("name") for a in movie.findall("actor")]
 
 
-def test_an_imdb_id_tmdb_no_longer_gives_stops_the_filing():
-    given = replies()
-    changed = {**given, "movie/38792": {**given["movie/38792"], "imdb_id": "tt1"}}
+def test_an_imdb_id_tmdb_no_longer_gives_stops_the_filing(replies, sources):
+    changed = {**replies, "movie/38792": {**replies["movie/38792"], "imdb_id": "tt1"}}
     with pytest.raises(SidecarError, match="tt1"):
         render(NFO, sources(tmdb_replies=changed))
 
 
-def test_disc_json_is_the_plans_document():
+def test_disc_json_is_the_plans_document(sources):
     content = {"schema": 1, "titles": [{"raw": "B1_t00.mkv", "file": "../../A.mkv"}]}
     write = Write(
         path=f"{FOLDER}/raw/X/disc.json",
@@ -120,10 +134,10 @@ def test_disc_json_is_the_plans_document():
         reason="the disc",
         content=content,
     )
-    assert json.loads(written(write)) == content
+    assert json.loads(written(write, sources)) == content
 
 
-def test_an_ignore_marker_is_empty():
+def test_an_ignore_marker_is_empty(sources):
     write = Write(
         path=f"{FOLDER}/raw/.nomedia", sidecar=Sidecar.IGNORE_MARKER, reason="marker"
     )
@@ -133,7 +147,7 @@ def test_an_ignore_marker_is_empty():
 # Artwork.
 
 
-def test_the_poster_is_tmdbs_best_voted_english_one():
+def test_the_poster_is_tmdbs_best_voted_english_one(sources):
     images = Images()
     rendered = render(artwork("poster"), sources(images=images))
     # Of four English posters, the one voted 8.596.
@@ -142,13 +156,13 @@ def test_the_poster_is_tmdbs_best_voted_english_one():
     assert "TMDB's /21mBl3ohfohEdvfbNcHEbxmXVkX.jpg" in rendered.detail
 
 
-def test_the_backdrop_is_one_without_text():
+def test_the_backdrop_is_one_without_text(replies, sources):
     images = Images()
     render(artwork("fanart"), sources(images=images))
     (url,) = images.fetched
     textless = [
         b["file_path"]
-        for b in replies()["movie/38792/images"]["backdrops"]
+        for b in replies["movie/38792/images"]["backdrops"]
         if b["iso_639_1"] is None
     ]
     assert url.removeprefix(TMDB_IMAGES) in textless
@@ -195,7 +209,7 @@ FANART = {
 }
 
 
-def test_a_logo_is_fanart_tvs_most_liked_english_one():
+def test_a_logo_is_fanart_tvs_most_liked_english_one(sources):
     images = Images()
     render(artwork("clearlogo", ".png"), sources(fanart_replies=FANART, images=images))
     assert images.fetched == [
@@ -203,7 +217,7 @@ def test_a_logo_is_fanart_tvs_most_liked_english_one():
     ]
 
 
-def test_art_without_text_is_used_where_there_is_no_english():
+def test_art_without_text_is_used_where_there_is_no_english(sources):
     images = Images()
     render(artwork("disc", ".png"), sources(fanart_replies=FANART, images=images))
     assert images.fetched == [
@@ -211,13 +225,13 @@ def test_art_without_text_is_used_where_there_is_no_english():
     ]
 
 
-def test_art_in_another_language_is_never_used():
+def test_art_in_another_language_is_never_used(sources):
     rendered = render(artwork("clearart", ".png"), sources(fanart_replies=FANART))
     assert rendered.content is None
     assert rendered.detail == "neither TMDB nor fanart.tv has a clearart"
 
 
-def test_an_image_gone_or_not_its_format_gives_way_to_the_next():
+def test_an_image_gone_or_not_its_format_gives_way_to_the_next(sources):
     gone = "https://assets.fanart.tv/fanart/movies/38792/hdmovielogo/en-3.png"
     wrong = "https://assets.fanart.tv/fanart/movies/38792/hdmovielogo/en-1.png"
     images = Images({gone: None, wrong: JPG + b"a jpeg named .png"})
@@ -229,7 +243,7 @@ def test_an_image_gone_or_not_its_format_gives_way_to_the_next():
     assert "en-1.png isn't a .png" in rendered.detail
 
 
-def test_an_artwork_the_plan_doesnt_name_stops_the_filing():
+def test_an_artwork_the_plan_doesnt_name_stops_the_filing(sources):
     write = artwork("banner")
     with pytest.raises(SidecarError):
         render(write, sources())
