@@ -22,6 +22,22 @@ dropped the package name; `v0.1.0` marks the same commit.
 Below 1.0, a breaking change bumps the minor version rather than the major, and
 so do `feat` commits; `fix` bumps the patch.
 
+Building the image pulls from Docker Hub: buildx's BuildKit image, and the
+base image. Docker Hub counts anonymous pulls by IP, and GitHub's runners
+share theirs, so an anonymous pull can be refused for other people's
+pulls (`429 Too Many Requests`). So CI's `image` job and the `publish` job
+log in first, with two repository secrets (*Settings → Secrets and
+variables → Actions*):
+
+| secret | |
+|---|---|
+| `DOCKERHUB_USERNAME` | the Docker Hub account's username |
+| `DOCKERHUB_TOKEN` | a personal access token of that account, *Public Repo Read-only* |
+
+A run given no secrets, such as Dependabot's, skips the login and pulls
+anonymously. These are CI's, not the service's: its secrets are the
+deployment repository's.
+
 Release PRs are opened by `github-actions`, and GitHub holds CI on them at
 *action required* until someone approves the run from the PR. Approving is
 optional: they change only versions and the changelog, and CI runs on `main`
