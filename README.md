@@ -24,15 +24,17 @@ by a deliberate run with dry run turned off for it, to prove the write path.
 
 ## Running it
 
-[`compose.yaml`](compose.yaml) is an example deployment, in dry run with the
-share mounted read-only:
+reelbarrow is a command run on a schedule: each run plans every manifest,
+files what the gate passes, and exits. [`compose.yaml`](compose.yaml) is an
+example, in dry run with the share mounted read-only, for cron or a systemd
+timer to start:
 
 ```bash
-VIDEO_ROOT=/path/to/video docker compose up -d
+VIDEO_ROOT=/path/to/video docker compose run --rm reelbarrow
 ```
 
 `VIDEO_ROOT` holds ARM's output and the `movies/` and `shows/` libraries, on one
-filesystem. The web UI is on port 8000. `TMDB_TOKEN`, TMDB's API Read Access
+filesystem. `TMDB_TOKEN`, TMDB's API Read Access
 Token, is what identifies films, and `FANART_KEY`, fanart.tv's personal API
 key, is what filing fetches artwork with.
 
@@ -92,7 +94,7 @@ did.
 ```bash
 devenv shell                   # Python, uv, ffmpeg, chromaprint
 devenv test                    # every hook over every file, as CI runs it
-reelbarrow serve               # the web UI on :8000, in dry-run mode
+reelbarrow plan                # plan every manifest; change nothing in the library
 ```
 
 The secrets it reads are declared in [`secretspec.toml`](secretspec.toml), and

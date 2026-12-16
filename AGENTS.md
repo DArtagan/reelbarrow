@@ -10,7 +10,7 @@ before changing behaviour; most rules there exist because the obvious approach
 was tried on real discs and failed.
 [`docs/architecture.md`](docs/architecture.md) is the code as it stands, and
 how far the design is built; [`docs/usage.md`](docs/usage.md) is how to run
-it, including a branch's code in the deployed pod.
+it, including a branch's code in the cluster.
 
 ## Development environment
 
@@ -22,7 +22,7 @@ uv add <package>               # a runtime dependency; --group dev for a test on
 pytest                         # the tests
 treefmt                        # format the tree
 devenv test                    # every hook over every tracked file, as CI runs it
-reelbarrow serve               # the web UI on :8000
+reelbarrow plan                # plan every manifest; change nothing in the library
 ```
 
 The hooks are the ones `git commit` runs, listed in `devenv.nix`: the formatters
@@ -31,7 +31,8 @@ Markdown's links, shellcheck, hadolint, actionlint, and `convco` on the commit
 message. Files git does not track are invisible to them; `git add -N` a new file
 first. CI also builds the image and runs the tests in it
 (`.github/scripts/image-tests.sh`), on its tools rather than devenv's, then
-starts it to check that it serves, in dry run (`image-smoke.sh`).
+runs its own command over a fixture's manifest, to check that it files in
+dry run (`image-smoke.sh`).
 
 ### Working here as an agent
 
@@ -41,8 +42,9 @@ starts it to check that it serves, in dry run (`image-smoke.sh`).
   `direnv exec . <command>` from the worktree. A shell started in another
   checkout carries that checkout's devenv, whose venv installs *its* `src/`, so
   `pytest` there quietly tests the wrong code.
-- **Edit files with the Edit tool**, not `sed` or a script. A bulk `sed` once
-  rewrote compiled `.pyc` files along with the source.
+- **Edit files with the Edit tool**, not `sed` or a (Python) script. The Edit tool
+  has better performance and accuracy. A bulk `sed` once rewrote compiled `.pyc`
+  files along with the source.
 - **Verify with `devenv test`, not by printing files back.**
 - **Filter noisy commands** down to the lines that carry the result.
   `DIRENV_LOG_FORMAT= direnv exec . <command>` drops direnv's own lines,

@@ -106,7 +106,6 @@ def share(tmp_path, ffmpeg, monkeypatch, guarded):
     monkeypatch.setenv("REELBARROW_MANIFEST_DIR", str(manifests))
     monkeypatch.setenv("REELBARROW_TMDB_TOKEN", "eyJ-not-a-real-token")
     monkeypatch.setenv("REELBARROW_FANART_KEY", "not-a-real-key")
-    monkeypatch.setenv("REELBARROW_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.delenv("REELBARROW_DRY_RUN", raising=False)
     monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded(REPLIES))
     monkeypatch.setattr(
@@ -270,6 +269,42 @@ def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
     code, out, err = run(monkeypatch, capsys, "plan")
     assert code == 1
     assert f"arm 34-178993082181: no recorded reply for {HASH}" in err
+    assert "arm 35-1: running, not planned yet" in out
+
+
+def test_a_provider_down_fails_that_run_and_the_next_plans_it_again(
+    share, tmp_path, monkeypatch, capsys
+):
+    """The error policy: a service that doesn't answer is no answer, so
+    the unit is left unplanned and the night's run fails, which alerts.
+    Nothing of it is kept, so the next run, the retry, plans it afresh."""
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded({}))
+    code, _, err = run(monkeypatch, capsys, "file")
+    assert code == 1
+    assert "arm 34-178993082181: no recorded reply to find/tt0064688" in err
+    assert kept(cases) == []
+
+    run_cache.clear()  # the next run, a new process
+    monkeypatch.setattr(tmdb, "Client", lambda token: tmdb.Recorded(REPLIES))
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    assert "arm 34-178993082181: dry_run" in out
+
+
+def test_a_planner_that_never_settles_fails_the_run(share, monkeypatch, capsys):
+    """A planner bug, its loop stopped by a guard: the unit is left
+    unplanned, the rest planned, and the run fails, so it alerts."""
+    from reelbarrow import gather
+
+    def unsettled(self, evidence):
+        raise gather.Unsettled("a need answered and asked again", [])
+
+    monkeypatch.setattr(gather.Gatherer, "settle", unsettled)
+    code, out, err = run(monkeypatch, capsys, "file")
+    assert code == 1
+    assert "arm 34-178993082181: the planner: a need answered and asked again" in err
     assert "arm 35-1: running, not planned yet" in out
 
 
@@ -473,10 +508,13 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     # Named for what the plan was made from, which the file holds.
     assert record.name == case_name(Case.read(record.read_bytes()).hash)
 
-    # A second run finds the share says it was filed: its manifest's files
-    # have moved and its film is in the library, so its plan is for review.
+    # A second run finds none of the manifest's files left on the share,
+    # so it has nothing to do. No case folder is set, so nothing records
+    # where they went: gone, which is still nothing left.
     code, out, _ = run(monkeypatch, capsys, "file")
-    assert "arm 34-178993082181: review" in out
+    assert code == 0, out
+    assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
+    assert out.rstrip().endswith("Nothing left: 1 gone (arm 34).")
 
 
 # REELBARROW_CASE_DIR: a case for every plan made, in dry run too.
@@ -651,3 +689,38 @@ def test_a_filing_keeps_the_same_bytes_in_the_library_and_the_case_folder(
     assert library.name == folder.name
     assert library.read_bytes() == folder.read_bytes()
     assert Case.read(folder.read_bytes()).result == "filed"
+
+
+def test_a_filed_unit_plans_nothing_left_filed_on_the_next_run(
+    share, tmp_path, monkeypatch, capsys
+):
+    """Filed, its files gone from `import/`: the next run finds the case
+    that filed it, lists it apart as nothing left, and carries nothing out.
+    `--json` gives its plan in full."""
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    live(monkeypatch)
+    monkeypatch.setattr(plex.Plex, "scan", lambda self, folder: "scanned")
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    (filed,) = kept(cases)
+
+    before = listing(share)
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
+    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")
+    assert listing(share) == before
+    again = [p for p in kept(cases) if p != filed]
+    (case,) = [Case.read(p.read_bytes()) for p in again]
+    assert case.plan.nothing_left
+    assert f"case {filed.stem} carried this manifest out" in case.plan.checks[0].detail
+
+    code, out, _ = run(monkeypatch, capsys, "file", "--json")
+    (document,) = json.loads(out)
+    assert document["plan"]["checks"][0]["rule"] == "nothing left"
+    assert document["report"] is None
+
+    code, out, _ = run(monkeypatch, capsys, "plan")
+    assert code == 0
+    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")

@@ -58,6 +58,23 @@ be measured from its files.
   arriving is *Situation 9*'s fold, through an ordinary manifest.
 - **The same gate.** A plan files automatically only when its identity meets
   the bar in *Confidence*; anything else is review. A misfiled entry is a bug.
+- **A filed film's manifest, changed since its filing.** A nightly run
+  notes that a filed unit's manifest has changed and plans it nothing
+  left, filed, all the same: a filing is of the unit, not of one version
+  of its manifest (*What identifies a manifest*, in the design). Whether
+  today's manifest would have filed it otherwise is asked here, of each
+  filed film with a case in its folder: that case's evidence planned again
+  on today's code, with its own manifest and with today's in its place.
+  The two plans differing, a title corrected in ARM say, is evidence the
+  filing was wrong. Will, 2026-12-16, choosing this over deciding it every
+  run by replaying the filing from the case folder:
+
+  > Is there an approach where we could take, that changed manifests are
+  > detected but ignored - if they've already been filed?
+
+  The same plan made again on today's code also says whether the filed
+  film meets today's rules, which is what the rest of this spec asks of
+  every entry.
 
 ## Identity: the disc's name and the runtime (proposed, not yet decided)
 

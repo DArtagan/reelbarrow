@@ -106,32 +106,61 @@ def test_a_failed_jobs_folder_a_later_job_filled_is_left_alone():
     assert not any(isinstance(op, DeleteFolder) for op in made.operations)
 
 
-def test_a_job_that_failed_before_naming_a_folder_deletes_nothing():
-    made = cases.plan(cases.load("failed-before-any-folder"))
-    assert made.gate is Gate.AUTOMATIC
-    assert made.operations == []
-    (leftovers,) = [c for c in made.checks if c.rule is Rule.LEFTOVERS]
-    assert leftovers.detail == "no folder of the job's is on the share"
+def test_a_job_that_failed_before_naming_a_folder_has_nothing_left():
+    """No folder to delete, and nothing of the job's on the share: nothing
+    left, gone, since no case records carrying it out."""
+    made = cases.made(cases.load("failed-before-any-folder"))
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == []
+    assert made.plan.nothing_left
+    assert made.left == "gone"
+    (left,) = made.plan.checks
+    assert left.rule is Rule.NOTHING_LEFT
+    assert left.detail == (
+        "gone: no file of the job's is on the share, and no case records "
+        "carrying it out"
+    )
 
 
-def test_a_recorded_folder_gone_from_the_share_is_reviewed():
+def test_a_recorded_folder_gone_from_the_share_leaves_nothing():
+    """The folder the failed job named was deleted, by a filing of its
+    leftovers or by hand: nothing of the job's is left, and nothing to do."""
     case = cases.load(EMPTY)
     analysis = case.analysis.model_copy(
         update={"completed": None, "missing": [COMPLETED]}
     )
-    made = cases.plan(cases.with_(case, analysis=analysis))
-    assert made.gate is Gate.REVIEW
-    assert made.operations == []
+    made = cases.made(cases.with_(case, analysis=analysis))
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == []
+    assert made.left == "gone"
 
 
-@pytest.mark.parametrize("state", [State.SUCCEEDED, State.RUNNING])
-def test_only_a_failed_job_is_a_leftover(state):
-    """A job that succeeded and left nothing put its output where no
-    manifest says; one running may yet fill its folders."""
+def test_a_succeeded_jobs_empty_folders_are_kept_and_nothing_is_left():
+    """As job 5's are, *The Rescuers*', its completed folder holding only an
+    empty `extras/`. Only a failed job's folders are leftovers to delete:
+    deleting a succeeded job's is a rule nothing has asked for yet. Nothing
+    of it is on the share, so it has nothing left."""
     case = cases.load(EMPTY)
-    manifest = case.manifest.model_copy(update={"state": state})
+    manifest = case.manifest.model_copy(update={"state": State.SUCCEEDED})
+    made = cases.made(cases.with_(case, manifest=manifest))
+    assert made.plan.operations == []
+    assert made.left == "gone"
+
+
+def test_a_running_jobs_empty_folders_are_planned_as_any_job():
+    """It may yet fill them, so it is neither a leftover nor nothing left."""
+    case = cases.load(EMPTY)
+    manifest = case.manifest.model_copy(update={"state": State.RUNNING})
     needed = plan(cases.with_(case, manifest=manifest).evidence)
     assert needed == Needed(frozenset({TmdbFind("tt0059250")}))
+
+
+def test_a_job_still_running_never_has_nothing_left():
+    """Its folders may yet be made: it is planned as any job is."""
+    case = cases.load("failed-before-any-folder")
+    manifest = case.manifest.model_copy(update={"state": State.RUNNING})
+    made = cases.plan(cases.with_(case, manifest=manifest))
+    assert not made.nothing_left
 
 
 # Carried out, on a tree laid out as the share is.

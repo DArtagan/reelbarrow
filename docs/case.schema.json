@@ -96,6 +96,31 @@
       "title": "BlurayDisc",
       "type": "object"
     },
+    "CarriedOut": {
+      "description": "The unit's filings: its cases whose plans were carried out, as the\ncase folder holds them. None where nothing of its was ever carried out,\nor no case folder is set. Asked only of a manifest with nothing left on\nthe share (*Nothing left*, in the design).",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "carried_out",
+          "default": "carried_out",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id"
+      ],
+      "title": "CarriedOut",
+      "type": "object"
+    },
     "CheckState": {
       "enum": [
         "passed",
@@ -1015,11 +1040,12 @@
     },
     "Recorded": {
       "additionalProperties": false,
-      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, or what the library said\nbeside the path or film the need names.",
+      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, what the library said beside\nthe path or film the need names, or the unit's filings, as the case\nfolder holds them.",
       "properties": {
         "need": {
           "discriminator": {
             "mapping": {
+              "carried_out": "#/$defs/CarriedOut",
               "disc_labels": "#/$defs/DiscLabels",
               "library_folders": "#/$defs/LibraryFolders",
               "library_path": "#/$defs/LibraryPath",
@@ -1043,6 +1069,9 @@
             },
             {
               "$ref": "#/$defs/LibraryFolders"
+            },
+            {
+              "$ref": "#/$defs/CarriedOut"
             }
           ],
           "title": "Need"
@@ -1112,7 +1141,8 @@
         "name",
         "ignore markers",
         "library",
-        "leftovers"
+        "leftovers",
+        "nothing left"
       ],
       "title": "Rule",
       "type": "string"

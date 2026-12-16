@@ -20,10 +20,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="reelbarrow")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    serve = commands.add_parser("serve", help="run the web UI")
-    serve.add_argument("--host", default="0.0.0.0")
-    serve.add_argument("--port", type=int, default=8000)
-
     export = commands.add_parser(
         "arm-export-manifests",
         help="copy ARM's jobs out of its database as manifests, on an interval",
@@ -136,13 +132,7 @@ def main() -> None:
     )
 
     args = parser.parse_args()
-    if args.command == "serve":
-        import uvicorn
-
-        from reelbarrow.web import create_app
-
-        uvicorn.run(create_app(), host=args.host, port=args.port)
-    elif args.command == "arm-export-manifests":
+    if args.command == "arm-export-manifests":
         from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
         from reelbarrow.config import Settings
@@ -333,7 +323,8 @@ def _planned(
             yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
             continue
         gatherer = Gatherer(
-            answerers.live(unit_tmdb, thediscdb, library), settings.movies
+            answerers.live(unit_tmdb, thediscdb, library, settings.case_dir),
+            settings.movies,
         )
         try:
             made, evidence = gatherer.settle(Evidence(job, analysis))
@@ -386,16 +377,19 @@ def _plan(path: Path | None, as_json: bool) -> int:
     token = settings.tmdb_token.get_secret_value()
     failed = False
     plans = []
+    left = NothingLeftTally()
     for made in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
         outcome = _kept(settings, made)
         if not isinstance(outcome, Planned):
             failed = _not_planned(outcome, as_json) or failed
         elif as_json:
             plans.append(outcome.plan.to_json())
-        else:
+        elif not left.counted(outcome.case):
             print(plan.render(outcome.plan) + "\n")
     if as_json:
         print(json.dumps(plans, indent=2, ensure_ascii=False))
+    elif line := left.line():
+        print(line)
     return 1 if failed else 0
 
 
@@ -453,6 +447,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             Client(token),
             TheDiscDbClient(),
             ShareLibrary(settings.video_root, settings.movies),
+            settings.case_dir,
         ),
     )
     if not as_json:
@@ -463,6 +458,7 @@ def _file(path: Path | None, as_json: bool) -> int:
         )
     failed = False
     documents = []
+    left = NothingLeftTally()
     for planned in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
         outcome = _kept(settings, planned)
         if not isinstance(outcome, Planned):
@@ -471,6 +467,14 @@ def _file(path: Path | None, as_json: bool) -> int:
         made = outcome.plan
         report = None
         kept = None
+        # Nothing left has nothing to do: counted, and never carried out.
+        if made.nothing_left:
+            left.counted(outcome.case)
+            if as_json:
+                documents.append(
+                    {"plan": made.to_json(), "report": None, "case_kept": None}
+                )
+            continue
         if made.gate is Gate.AUTOMATIC:
             sources = sidecars.Sources(
                 tmdb=outcome.tmdb, fanart=fanart.Client(fanart_key), images=images
@@ -498,7 +502,36 @@ def _file(path: Path | None, as_json: bool) -> int:
             print(text + (f"\n  {line}" if line else "") + "\n")
     if as_json:
         print(json.dumps(documents, indent=2, ensure_ascii=False))
+    elif line := left.line():
+        print(line)
     return 1 if failed else 0
+
+
+class NothingLeftTally:
+    """The run's nothing-left plans, by why: listed apart from the plans
+    that do something, in one line at the end, so the finished don't bury
+    the rest. `--json` gives each in full instead."""
+
+    def __init__(self) -> None:
+        self._units: dict[str, list[str]] = {"filed": [], "gone": []}
+
+    def counted(self, case: "Case") -> bool:
+        """Count `case`'s plan where it is nothing left; whether it was."""
+        why = case.left
+        if why is None:
+            return False
+        self._units[why.value].append(f"{case.source} {case.id.split('-')[0]}")
+        return True
+
+    def line(self) -> str | None:
+        """`Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (…).`,
+        or None where there were none."""
+        parts = [
+            f"{len(units)} {why} ({', '.join(units)})"
+            for why, units in self._units.items()
+            if units
+        ]
+        return f"Nothing left: {', '.join(parts)}." if parts else None
 
 
 def _carried_out(

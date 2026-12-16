@@ -23,7 +23,7 @@ reelbarrow arm-export-manifests --db /root/db/arm.db --out /manifests \
 | `--once` | | one pass; exits 1 if it couldn't read the database or write the manifests |
 
 It runs from reelbarrow's image, so exporter and reader are always the same
-version. The image's `CMD` is `reelbarrow serve` and it has no `ENTRYPOINT`,
+version. The image's `CMD` is `reelbarrow file` and it has no `ENTRYPOINT`,
 so a container running the exporter sets its command, `[reelbarrow]`, not
 only its arguments; with arguments alone it looks for an executable named
 `arm-export-manifests` and crash-loops. In Kubernetes it is a sidecar in ARM's pod, the only place ARM's

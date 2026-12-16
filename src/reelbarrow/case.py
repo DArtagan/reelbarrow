@@ -40,8 +40,8 @@ from pydantic import (
 from reelbarrow import provenance
 from reelbarrow.analyse import Analysis
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, Plan
-from reelbarrow.needs import Answers, AnyNeed, Evidence, ServiceReply
+from reelbarrow.model import Answer, NothingLeft, Plan
+from reelbarrow.needs import Answers, AnyNeed, CarriedOut, Evidence, ServiceReply
 
 
 class Outcome(StrEnum):
@@ -88,8 +88,9 @@ class Step(Model):
 
 class Recorded(Model):
     """One need the planner was given, and the answer as its source gave
-    it: TMDB's or TheDiscDB's reply trimmed, or what the library said
-    beside the path or film the need names."""
+    it: TMDB's or TheDiscDB's reply trimmed, what the library said beside
+    the path or film the need names, or the unit's filings, as the case
+    folder holds them."""
 
     need: AnyNeed
     given: JsonValue
@@ -244,6 +245,17 @@ class Case(Model):
             self.analysis,
             Answers(recorded.answer for recorded in self.answers),
         )
+
+    @property
+    def left(self) -> NothingLeft | None:
+        """Why its plan is nothing left, where it is (`Plan.nothing_left`):
+        filed, where the case folder recorded a case carrying the manifest
+        out, and gone where it recorded none. None for any other plan."""
+        if not self.plan.nothing_left:
+            return None
+        asked = CarriedOut(self.source, self.id)
+        answers = self.evidence.answers
+        return NothingLeft.FILED if answers[asked] else NothingLeft.GONE
 
     @property
     def hashed(self) -> dict:

@@ -27,7 +27,9 @@ and the share. The tests plan each fixture's case the same way, with a
 library of their own in the case's place:
 
 - **A need the case holds** is answered as it was: TMDB's and
-  TheDiscDB's replies, and the library's answers.
+  TheDiscDB's replies, the library's answers, and the case folder's
+  record of the unit's filings. Every answer is in the case's own file,
+  so a case replays alone, wherever it is copied.
 - **A library path it doesn't hold** is answered where its answers imply
   it: a path under a folder recorded absent is absent, since a file can't
   exist inside a folder that didn't, and a path in a folder for this film,

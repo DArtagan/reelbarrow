@@ -30,5 +30,6 @@ RUN uv sync --locked --no-dev --no-editable
 RUN mkdir /data && chown 1000:1000 /data
 
 USER 1000:1000
-EXPOSE 8000
-CMD ["reelbarrow", "serve"]
+# One run over every manifest, then it exits: started on a schedule, by a
+# CronJob or a timer.
+CMD ["reelbarrow", "file"]

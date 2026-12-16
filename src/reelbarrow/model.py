@@ -64,6 +64,7 @@ class Rule(StrEnum):
     IGNORE_MARKERS = "ignore markers"
     LIBRARY = "library"
     LEFTOVERS = "leftovers"
+    NOTHING_LEFT = "nothing left"
 
 
 class Check(Model):
@@ -356,3 +357,23 @@ class Plan(Model):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json", by_alias=True)
+
+    @property
+    def nothing_left(self) -> bool:
+        """Whether it plans nothing left: none of the manifest's files is
+        on the share, and its `nothing left` check passed. It has nothing
+        to do, so it is listed apart and never carried out. Why, filed or
+        gone, is its case's to say (`Case.left`)."""
+        return any(
+            check.rule is Rule.NOTHING_LEFT and check.passed for check in self.checks
+        )
+
+
+class NothingLeft(StrEnum):
+    """Why a manifest with nothing left on the share needs nothing done,
+    as its `nothing left` check's detail opens."""
+
+    # A case in the case folder carried this manifest out.
+    FILED = "filed"
+    # No case records where its files went.
+    GONE = "gone"

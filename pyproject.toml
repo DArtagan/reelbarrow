@@ -5,13 +5,7 @@ version = "0.10.1"
 description = "Files ripped discs into an archival video library"
 license = "MIT"
 requires-python = ">=3.13"
-dependencies = [
-  "fastapi>=0.115",
-  "httpx>=0.28",
-  "pydantic>=2.12",
-  "pydantic-settings>=2.6",
-  "uvicorn>=0.32",
-]
+dependencies = ["httpx>=0.28", "pydantic>=2.12", "pydantic-settings>=2.6"]
 
 [project.scripts]
 reelbarrow = "reelbarrow.cli:main"
@@ -126,8 +120,6 @@ ignore = [
 "src/reelbarrow/{case,cli,disc_record,fanart,manifest,thediscdb/client,tmdb/client}.py" = [
   "T201",
 ]
-# The default host of a server in a container.
-"src/reelbarrow/cli.py" = ["S104", "T201"]
 # SQL whose every name is one of the module's constants.
 "src/reelbarrow/exporter.py" = ["S608"]
 "tests/**" = [

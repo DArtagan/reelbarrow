@@ -19,9 +19,6 @@ class Settings(BaseSettings):
     # Where the exporter (`reelbarrow arm-export-manifests`) writes ARM's
     # manifests, one a job.
     manifest_dir: Path = Path("/video/import/automatic-ripping-machine/manifests")
-    # The service's own state, never the library's history: what was filed,
-    # and how, is recorded in the library beside each disc.
-    data_dir: Path = Path("/data")
     # Where a case is kept for every plan made, in dry run too, as
     # `<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow replay`
     # plans again. Unset, the one case kept is the one filed into the

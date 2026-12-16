@@ -22,6 +22,9 @@ answer holds is each fact once, as JSON: a service's reply trimmed, as its
 client gives it; the library's answer without what its need already says,
 the path or the film.
 
+Every answer is recorded inline, so a case is its own witness to what the
+planner saw, and replays from its own file alone.
+
 The `kind` names are the case file's, apart from the classes' names, so
 renaming a class changes no file.
 """
@@ -33,7 +36,14 @@ from dataclasses import field, replace
 from types import MappingProxyType
 from typing import Annotated, Any, ClassVar, Final, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+)
 from pydantic.dataclasses import dataclass
 
 from reelbarrow import thediscdb
@@ -208,9 +218,48 @@ class LibraryFolders(Need[FilmFolders]):
         return Answer(self, {"folders": self.read(given).folders})
 
 
+class Filing(_Given):
+    """One case of the unit's whose plan was carried out, as `CarriedOut`
+    answers it: the facts deciding nothing left."""
+
+    hash: str = Field(description="Its case's, which names its file.")
+    result: Literal["filed", "incomplete"]
+    finished: AwareDatetime
+    manifest_sha256: str = Field(
+        description="Of the manifest it was planned from: today's differing "
+        "says the manifest has changed since."
+    )
+
+
+_Filings = TypeAdapter(list[Filing])
+
+
+@dataclass(frozen=True)
+class CarriedOut(Need[list[Filing]]):
+    """The unit's filings: its cases whose plans were carried out, as the
+    case folder holds them. None where nothing of its was ever carried out,
+    or no case folder is set. Asked only of a manifest with nothing left on
+    the share (*Nothing left*, in the design)."""
+
+    source: str
+    id: str
+    kind: Literal["carried_out"] = _tag("carried_out")
+
+    def read(self, given: object) -> list[Filing]:
+        try:
+            filings = _Filings.validate_python(given)
+        except ValueError as error:
+            raise WrongAnswer(self, given) from error
+        return sorted(filings, key=lambda filing: filing.hash)
+
+    def answered(self, given: object) -> Answer[list[Filing]]:
+        """The answer as a case records it: the filings, in order by hash."""
+        return Answer(self, _Filings.dump_python(self.read(given), mode="json"))
+
+
 # Every kind of need, as a case records it: tagged by `kind`.
 AnyNeed = Annotated[
-    TmdbFind | TmdbMovie | DiscLabels | LibraryPath | LibraryFolders,
+    TmdbFind | TmdbMovie | DiscLabels | LibraryPath | LibraryFolders | CarriedOut,
     Field(discriminator="kind"),
 ]
 

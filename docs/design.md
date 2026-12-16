@@ -1331,10 +1331,56 @@ case beside it are authoritative; the service never moves or marks
 a manifest, whose directory is the exporter's. Intake takes every path as a
 claim and checks the file is there. Whether a unit was filed, the share says:
 its manifest's files are gone, its film is in the library, and its case
-is in its film's folder. A manifest
-that changes after its unit was filed goes to review, never to a fresh plan,
-since its paths are stale and a job's `title` corrected in ARM afterwards is evidence
-the filing was wrong.
+is in its film's folder.
+
+**Nothing left.** Every run plans every manifest, so a filed unit's is
+planned again every run. A manifest none of whose files is on the share
+plans **nothing left**: automatic, no operations, and one check, `nothing
+left`, saying why (`stages.nothing_left`). A plan with no operations can't
+change the library, so it is safe to pass, and a share that only seemed
+empty is planned again, in full, by the next run that sees the files. Its
+reason is the case folder's record of the unit, asked as evidence
+(`CarriedOut`), so a case records it and replay answers it:
+
+| the case folder holds | plan |
+|---|---|
+| no case of the unit carried out | nothing left: **gone**, with no record of where |
+| the latest filed | nothing left: **filed**, saying so where the manifest has changed since |
+| the latest carried out incomplete | review, naming it |
+
+The case folder alone is asked, never the library's copy of a case: with
+no case folder, a filed unit plans gone, which is still nothing left and
+buries nothing. A failed job's empty folders aren't nothing left: they are
+leftovers to delete, and once deleted, the next run finds nothing left. A
+succeeded job's empty folders stay, since no rule deletes them yet, and it
+plans nothing left. A job still running is never nothing left: its folders
+may yet fill.
+
+**What identifies a manifest.** A manifest has two identities. Its unit,
+`(source, id)`, is fixed for the job: ARM's is `<job_id>-<stage>`, the
+stage being the rip's start time, which never repeats, so it survives
+every rewrite of the manifest and a recreated ARM database. Its version is
+its content's hash (`Manifest.sha256`), which changes with every rewrite.
+A filing is of the unit, not of a version: a disc ripped and filed stays
+filed, however its delivery note is edited since. A re-rip of the disc is
+a new job, and so a new unit, which related copies decide.
+
+**A manifest that changes after its unit was filed** is noted, and
+ignored. Its unit plans nothing left, filed, whatever the manifest's hash,
+and its check says the manifest has changed since the filing (`Filing`
+records the hash it was planned from). Nothing is planned again, and
+nothing goes to review. A manifest's hash changes for two kinds of reason.
+A value can change, such as a title corrected in ARM, which may mean the
+filing was wrong. A field the running reelbarrow reads can first appear,
+and the exporter and the reader ship in one image, so on the release that
+adds one, every filed film's manifest gains it. Which of these a change is
+can only be told by planning the filing's evidence again with today's
+manifest, which takes another case's whole evidence. That is
+[library-conformance](../todos/library-conformance.md)'s, which checks
+filed films beside their cases in the library; a nightly run's
+nothing-left plan, which does nothing either way, doesn't ask it. So every
+case holds every answer it was given, inline, and replays from its own
+file alone.
 
 **ARM's manifests.** `reelbarrow arm-export-manifests`, shipped in reelbarrow's
 image and run beside ARM (a sidecar in ARM's pod), reads ARM's database
@@ -1619,8 +1665,10 @@ Every run plans every manifest again:
   function of its evidence alone. If anything differs it executes
   nothing, and the next run plans the manifest again. TMDB's and
   TheDiscDB's answers are kept for the run, so asking them again doesn't
-  reach them; the library, which the run changes, is asked afresh. Once a unit is filed, a change to its manifest
-  goes to review instead (*The manifest*).
+  reach them; the library, which the run changes, is asked afresh.
+- A plan with nothing left has nothing to do, so it is listed apart,
+  counted by why, and never handed to the executor (*Nothing left*, in
+  *The manifest*).
 
 **Any order** (Will, 2026-11-09): *"the rules should ensure that manifests can
 be processable in any order, with the library eventually being filled with the
@@ -1836,10 +1884,10 @@ fixture is the analyse command's output.
   Compare a checksum of the output taken in the pod with one taken after the
   copy.
 - **Captured by the branch's code, before it is released**, since a case's
-  fixture lands with the rule that reads it. The pod's environment already
-  has reelbarrow's dependencies, so the branch's `src/reelbarrow` as a zipapp
-  runs there read-only against the share, as *Running a branch's code in
-  the pod* in [usage.md](usage.md) says.
+  fixture lands with the rule that reads it. A pod made from the CronJob's
+  template already has reelbarrow's dependencies, so the branch's
+  `src/reelbarrow` as a zipapp runs there read-only against the share, as
+  *Running a branch's code in the cluster* in [usage.md](usage.md) says.
 - **Checked against a fresh listing** from the pod: its file count, sizes and
   durations. That catches a truncated capture.
 - **No Whisper transcripts** until [episode-matching](../todos/episode-matching.md),
