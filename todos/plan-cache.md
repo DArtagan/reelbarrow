@@ -9,9 +9,9 @@
 > manifest reads almost no media, and the CronJob can run hourly. A plan
 > that would be filed is measured afresh first. A capture mode measures
 > everything, so a corpus still holds every measurement. Read
-> `todos/plan-cache.md`, then *Needs* and *The planner's structure* in
-> `docs/design.md`, `docs/architecture.md` (the loop and the answerers),
-> and `docs/replay.md`. Agree the report's example with Will before
+> `todos/plan-cache.md`, then *Needs*, *The planner's structure*, and
+> *Plans and their evidence* in `docs/design.md`, `docs/architecture.md`
+> (the loop, the answerers, and `run_cache`), and `docs/replay.md`. Agree the report's example with Will before
 > building it.
 
 ## Why
@@ -54,9 +54,9 @@ what a unit's input is there.
 
 **The listing stays evidence.** Every folder and file the job's paths
 hold, with its size and modification time, found by a walk that reads no
-media; and intake's search of `raw/`. Join starts from it, the plan's
-basis records it, and the executor checks it again before filing. It is
-cheap.
+media; and intake's search of `raw/`. Join starts from it, the case's
+analysis records it, and the executor checks it again before filing. It
+is cheap.
 
 **The measurements become needs**, each keyed by the file it measures:
 
@@ -70,8 +70,7 @@ cheap.
 The names are proposals. `listing` is the folder's every path, size, and
 time, hashed, so a folder whose contents changed is a new need. Each
 measurement keeps the form the analysis has today (`Video`,
-`Unmeasured`, `BlurayDisc`, `DvdDisc`, and `UnreadDisc`), so a case
-written before this spec answers them from its inline analysis.
+`Unmeasured`, `BlurayDisc`, `DvdDisc`, and `UnreadDisc`).
 
 Why it pays, from the 2026-12-14 corpus:
 
@@ -96,20 +95,23 @@ manifest, never from another manifest's case of the same path, so a
 cached measurement can't leave its job. A need no case holds goes to the
 live answerer, which measures it.
 
-**A case records the measurement needs it was answered**, beside its
-replies, so the next run finds them, and replay answers them as recorded.
-A case from before this spec answers from its inline analysis through the
-recorded answerer, as `RecordedLibrary` answers the library from a basis.
+**A case records the measurement needs it was answered** among its
+`answers`, as it records TMDB's, so the next run finds them, and replay
+answers them as recorded with no more machinery. Cases are read at one
+schema only (planner-needs), so a case from before this spec is no cache:
+the first run on this code measures what its plans read, once.
 
 **Not when the measuring has changed.** A measurement written by code
 that measured differently is not one to reuse. That covers a field added
 to a measurement, and a fix to how a length is read. So each recorded
-measurement carries a `measure_version`, an integer from
+measurement's answer carries a `measure_version`, an integer from
 `reelbarrow.analyse`, raised by any change to what `analyse.measure`
-records or how. A measurement of another version is measured afresh
-(Will, 2026-12-14, choosing it over the reelbarrow version that wrote the
-case, which would re-measure everything at every release). One recorded
-before the field has none, and counts as another version.
+records or how. It is in the answer, not the need: the need is what is
+asked, the file, and the version is how it was answered. So the cache
+answerer passes over an answer of another version, and the file is
+measured afresh (Will, 2026-12-14, choosing it over the reelbarrow
+version that wrote the case, which would re-measure everything at every
+release), while replay still reads it as recorded.
 
 Raising it by hand is the risk: a change to measuring that forgets to
 raise it reuses stale measurements silently. Guard it with a test that
@@ -119,14 +121,52 @@ fails the test until the version is raised or the change is declared not
 to affect measurements, by updating the recorded hash alone. Either way it
 is a deliberate act in the diff.
 
-**Not before a live filing.** Will's double-check. Where filing is live
-and a plan made from cached measurements gates automatic, the gatherer
-plans it again with every measurement need answered by the live answerer
-alone, and files only if that plan is automatic too. A plan that differs
-is reported and not filed, since a measurement that changed without the
-file's size or time changing is a fault to look into. The executor's own
-basis check stays as it is. Dry run re-measures nothing, since it files
-nothing.
+**Not before filing: the check every answer already has.** Will's
+double-check needs no second plan. The executor already asks every
+recorded need again before filing (option G, planner-needs), and stops
+as `basis_changed` where an answer differs. Measurement needs are
+recorded needs, so the same check measures them again, routed to the
+live measurer and never to the cache of earlier cases. A measurement
+that changed without its file's size or time changing stops the filing,
+is reported, and the next run plans it again. That is a fault to look
+into. Only what the plan read is measured again, not the job whole.
+
+**A run measures a file once, and never files on a measurement from an
+earlier run.** Will, 2026-12-16, of a run that measured, planned
+automatic, and checks before filing:
+
+> we might not want to re-measure a second time.
+
+The double-check guards against a measurement carried over from a case
+days old, of a file rewritten in place since. One this process made
+minutes ago isn't that risk. So the live measurer is wrapped in the run
+cache (`run_cache`), as TMDB's and TheDiscDB's clients are, keyed by the
+need, its path, size, and time. The wiring gives the rule by itself:
+
+- **Planning** answers a measurement need from earlier cases first, then
+  from the live measurer, which keeps what it measures for the run.
+- **The check before filing** answers it from the live measurer alone. A
+  file measured while planning is in the run's cache and isn't read
+  again. One answered from an earlier case isn't in it, so it is measured
+  afresh.
+
+`run_cache.cached_per_run` keys by a request string today, and wraps a
+client's `get`. This spec widens its key to any hashable value, so a
+need keys it, and wraps the live measurer, the one function that reads
+media. Its warning holds for measurements as for replies: it is correct
+only while a run is a process.
+
+The live measurer stats the file first and refuses a need whose size or
+time no longer match, rather than measuring the file's new content under
+the old key. The check compares the analysis's listing before it asks a
+need, so a file changed during the run stops the filing as
+`basis_changed` before that; the refusal is the guard if it is ever
+asked otherwise.
+
+**Dry run checks the same way** (Will, 2026-12-16: *"I'm fine with
+re-measuring for dry-runs if that keeps the dry-run code more similar to
+the full run code"*). It re-measures what came from earlier runs, as a
+live run would, so a dry-run night shows the filing's cost.
 
 Size and time can't see a file rewritten in place to the same size within
 the share's time resolution. Nothing on the share is known to do that, and
@@ -176,8 +216,13 @@ With `--json`, each manifest's entry gains `"measured": {"videos": [..paths],
   in it measured as its plan reads.
 - **No case folder** (`REELBARROW_CASE_DIR` unset): every measurement a
   plan reads is measured, and nothing more.
-- **Live, an automatic plan**: measured afresh and planned again before
-  filing.
+- **An automatic plan, from earlier cases' measurements**: each
+  measurement it read measured afresh by the check before filing, in dry
+  run too.
+- **An automatic plan, measured this run**: the check before filing
+  measures nothing again.
+- **A measurement that differs at the check**: the filing stops as
+  `basis_changed`, and says which.
 - **A capture**: every file measured, every measurement recorded.
 
 ## Done when
@@ -194,5 +239,6 @@ With `--json`, each manifest's entry gains `"measured": {"videos": [..paths],
   for a missing measurement.
 - A manifest whose transcode was replaced in a test share is measured for
   that file alone, and its plan matches a plan measured whole.
-- Live, an automatic plan was measured afresh before it was filed, which the
-  report shows and a test holds.
+- An automatic plan from earlier cases' measurements was measured afresh
+  before filing, and one measured in the same run wasn't measured twice,
+  which the report shows and tests hold.
