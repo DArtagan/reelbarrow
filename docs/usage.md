@@ -12,7 +12,6 @@ reelbarrow file    [path] [--json]   # plan, then carry out each automatic plan
 reelbarrow analyse <manifest>        # measure a manifest's files, as JSON
 reelbarrow replay  [path ...] …      # plan recorded cases again: docs/replay.md
 reelbarrow arm-export-manifests …    # ARM's jobs as manifests: docs/exporter.md
-reelbarrow serve   [--host] [--port] # the web UI, on :8000
 ```
 
 `path` is a manifest, or a folder searched for `manifest-*.json`. Given no
@@ -107,11 +106,6 @@ It reads every byte of each transcode, for the MD5s and the subtitle counts,
 so a whole pass over the share takes most of an hour (E58). It writes
 nothing. A planner fixture's `analysis` is this document.
 
-### `serve`
-
-`serve` runs the web UI: a page saying the version and whether filing is live, and
-`/healthz`, which answers `{"status": "ok", "dry_run": …}` for the probe.
-
 ## Settings
 
 All of them are read from the environment, prefixed `REELBARROW_`
@@ -125,7 +119,6 @@ All of them are read from the environment, prefixed `REELBARROW_`
 | `ARM_RAW` | `import/automatic-ripping-machine/raw` | ARM's raw folders, from `VIDEO_ROOT`; searched for a job whose manifest records no raw copy |
 | `MOVIES` | `movies` | the film library, from `VIDEO_ROOT` |
 | `CASE_DIR` | unset | keeps a case for every plan made, in dry run too: the corpus replay reads ([replay.md](replay.md)) |
-| `DATA_DIR` | `/data` | the service's own state; nothing reads it yet |
 | `TMDB_TOKEN` | unset | TMDB's API Read Access Token; `plan` and `file` need it |
 | `FANART_KEY` | unset | fanart.tv's personal API key; `file` needs it |
 | `PLEX_URL`, `PLEX_TOKEN` | unset | Plex, asked to scan each filed folder; live filing needs them. The token is made as the [README](../README.md#plexs-token) says |

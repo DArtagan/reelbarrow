@@ -58,7 +58,6 @@ over every manifest once, started by hand until
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
 | `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |
-| `web` | the web UI: a status page and `/healthz` |
 
 The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
 `python -m reelbarrow.disc_record`, and `python -m reelbarrow.case`

@@ -145,4 +145,6 @@ skopeo inspect docker://ghcr.io/dartagan/reelbarrow:X.Y.Z \
   | jq -r '.Labels["org.opencontainers.image.revision"]'
 ```
 
-The running pod reports its version on `/` and the mode it is in on `/healthz`.
+Each run's cases record the version that planned them (`version`), and its
+first line says the mode it is in: `Dry run: every change is refused.` or
+`Filing is live.`

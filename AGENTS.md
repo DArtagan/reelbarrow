@@ -22,7 +22,7 @@ uv add <package>               # a runtime dependency; --group dev for a test on
 pytest                         # the tests
 treefmt                        # format the tree
 devenv test                    # every hook over every tracked file, as CI runs it
-reelbarrow serve               # the web UI on :8000
+reelbarrow plan                # plan every manifest; change nothing in the library
 ```
 
 The hooks are the ones `git commit` runs, listed in `devenv.nix`: the formatters
@@ -31,7 +31,8 @@ Markdown's links, shellcheck, hadolint, actionlint, and `convco` on the commit
 message. Files git does not track are invisible to them; `git add -N` a new file
 first. CI also builds the image and runs the tests in it
 (`.github/scripts/image-tests.sh`), on its tools rather than devenv's, then
-starts it to check that it serves, in dry run (`image-smoke.sh`).
+runs its own command over a fixture's manifest, to check that it files in
+dry run (`image-smoke.sh`).
 
 ### Working here as an agent
 
