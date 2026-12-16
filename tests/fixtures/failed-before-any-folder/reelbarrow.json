@@ -2,8 +2,8 @@
   "schema": 2,
   "source": "arm",
   "id": "4-177657555473",
-  "version": "0.10.1+gb319d6a",
-  "planned": "2026-12-16T19:31:14.381067Z",
+  "version": "0.10.1+gfa4dd52",
+  "planned": "2026-12-16T20:42:51.101026Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -52,9 +52,7 @@
         "id": "4-177657555473",
         "kind": "carried_out"
       },
-      "given": {
-        "cases": []
-      }
+      "given": []
     }
   ],
   "plan": {

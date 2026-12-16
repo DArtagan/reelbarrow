@@ -21,9 +21,9 @@ after planner-needs (#66), and in review:
 - `serve`, `reelbarrow.web`, `REELBARROW_DATA_DIR`, and the `fastapi`
   and `uvicorn` dependencies, removed.
 - The image runs `reelbarrow file`, and its smoke test dry-runs a fixture.
-- Nothing left, with `CarriedOut` and `FiledCase` answered by the case
-  folder (`answerers.CaseFolderAnswers`), and in replay by the case's
-  recording and the filed case beside it.
+- Nothing left, with `CarriedOut` and `FilingEvidence` answered by the
+  case folder (`answerers.CaseFolderAnswers`), and in replay by the case's
+  recording and the filing's case beside it.
 - The tests for a provider down for one run, and a planner bug.
 - The docs, the one-off pod for a branch's code among them.
 
@@ -212,7 +212,7 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   but whether today's manifest would have filed differently. So, where a
   filed case's manifest hash differs from today's:
 
-  1. A second need, `FiledCase(hash)`, loads that case's evidence from
+  1. A second need, `FilingEvidence(hash)`, loads that case's evidence from
      the case folder. It is asked only then, so a normal run reads no
      more than one listing of `/data` per finished unit. Asked about
      limiting the replans, Will said: *"could we limit the scenarios in
@@ -234,12 +234,17 @@ here builds toward it beyond keeping `case.schema.json` the contract.
   to review. Whether filed films meet today's rules is
   [library-conformance](library-conformance.md)'s.
 
-  The case records the `FiledCase` answer by the filed case's hash, not
-  a copy of its evidence, as the design says of evidence too large to
-  copy (*The planner's structure*). Replay resolves the hash in the same
-  `<case dir>/<source>-<id>/` folder, checking the file's content
-  against its name, and `replay --export` copies the filed case beside
-  the fixture.
+  The case records the `FilingEvidence` answer by the filing's case's
+  hash, not a copy of its evidence, as the design says of evidence too
+  large to copy (*The planner's structure*). Replay resolves the hash in
+  the same `<case dir>/<source>-<id>/` folder, checking the file's
+  content against its name, and `replay --export` copies that case
+  beside the fixture. `CarriedOut`'s answer, each `Filing`, is recorded
+  inline: a case's outcome isn't hashed, so its name can't vouch for it.
+  Will, 2026-12-16, on whether four new types were needed, accepted two
+  needs and one answer row: `CarriedOut` with `Filing`, and
+  `FilingEvidence`, renamed from `FiledCase` so the two read as what they
+  ask.
 
   After such an exporter release, step 2 runs for every filed film on
   every run, since the filed case never changes. Each is a small read

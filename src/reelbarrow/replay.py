@@ -53,7 +53,7 @@ from reelbarrow.answerers import Recording, Unanswerable
 from reelbarrow.case import Case, Recorded, case_name
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import Gate, Plan, Rule
-from reelbarrow.needs import Evidence, FiledCase, LibraryPath
+from reelbarrow.needs import Evidence, FilingEvidence, LibraryPath
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -71,7 +71,7 @@ def settled(
 
     Its own answers are the evidence to start from, so a plan that asks
     what it asked when the case was made settles at once, and the loop
-    asks only what a rule changed since needs. A filed case it names by
+    asks only what a rule changed since needs. A filing's case it names by
     its hash is read from `beside`, the folder its file is in.
 
     `movies` is the film library's folder, as `Settings.movies` names it.
@@ -1076,7 +1076,7 @@ def export(
       and `steps`. Its `sidecar_replies` stay, so a test can carry the plan
       out.
     - `plan.txt`, its plan as `plan.render` prints it.
-    - each filed case it names by its hash (`Case.references`), copied as
+    - each filing's case it names by its hash (`Case.references`), copied as
       it is from `beside`, the folder the case's file was in, so the
       fixture replays as the case did.
 
@@ -1089,12 +1089,12 @@ def export(
         raise Refused(f"{folder} is inside the video root, {video_root}")
     copies = []
     for need in sorted(case.references, key=repr):
-        assert isinstance(need, FiledCase)
+        assert isinstance(need, FilingEvidence)
         try:
             filed = case_dir.filed(beside or folder, need.hash)
         except case_dir.Unreadable as error:
             raise Refused(
-                f"the filed case reelbarrow-{need.hash} isn't beside it: {error}"
+                f"the filing's case reelbarrow-{need.hash} isn't beside it: {error}"
             ) from error
         copies.append(filed)
     planned = case.model_copy(

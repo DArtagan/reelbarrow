@@ -84,7 +84,7 @@ def filed(folder: Path, hash: str) -> Case:
     try:
         case = _read(file)
     except OSError as error:
-        raise Unreadable(f"the filed case {file}: {error}") from error
+        raise Unreadable(f"the filing's case {file}: {error}") from error
     if case.result is None:
         raise Unreadable(f"{file} wasn't carried out")
     return case

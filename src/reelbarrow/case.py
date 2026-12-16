@@ -93,7 +93,7 @@ class Recorded(Model):
     unit.
 
     A need recorded by reference (`Need.by_reference`) has no `given`: it
-    names its answer's content exactly, as a filed case's hash does, and
+    names its answer's content exactly, as a filing's case's hash does, and
     the file named holds it."""
 
     need: AnyNeed
@@ -284,7 +284,7 @@ class Case(Model):
     @property
     def references(self) -> frozenset[Need]:
         """Each need it records by reference, its answer in another file:
-        a filed case's evidence, by that case's hash."""
+        a filing's evidence, by its case's hash (`FilingEvidence`)."""
         return frozenset(
             recorded.need for recorded in self.answers if recorded.need.by_reference
         )

@@ -78,12 +78,14 @@ say why:
   are deleted (`stages.join.nothing_to_file`);
 - **nothing left**: no file of the job's on the share, filed or gone, with
   nothing to do (`stages.nothing_left`, *Nothing left* in the design).
-  It asks the case folder which of the unit's cases were carried out
-  (`CarriedOut`), and, where the manifest has changed since one filed it,
-  that case's evidence (`FiledCase`), which it plans again with today's
-  manifest. `CaseFolderAnswers` answers both, never cached, since the run
-  writes the case folder; a case records `FiledCase` by reference, and
-  replay reads the filed case from beside the case's file.
+  It asks the case folder for the unit's filings, its cases that were
+  carried out (`CarriedOut`, answered with a `Filing` for each), and,
+  where the manifest has changed since the latest, that filing's evidence
+  (`FilingEvidence`), which it plans again with today's manifest.
+  `CaseFolderAnswers` answers both, never cached, since the run writes
+  the case folder. A case records the filings inline, since their
+  outcome isn't hashed, and the evidence by its case's hash, which
+  verifies it; replay reads that case from beside the case's file.
 
 The stages, as their signatures stand:
 

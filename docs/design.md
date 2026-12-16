@@ -1364,19 +1364,24 @@ ARM, which is evidence the filing was wrong. It also changes when a field
 the running reelbarrow reads first appears, and the exporter and the
 reader ship in one image, so on the release that adds one, every filed
 film's manifest gains it. Compared by hash, every filed film would go to
-review on such a release. So the filed case's evidence (`FiledCase`, by
-that case's hash) is planned again on today's code twice: with its own
+review on such a release. So the filing's evidence (`FilingEvidence`, by
+its case's hash) is planned again on today's code twice: with its own
 manifest, and with today's in its place. The two plans equal, apart from
 `disc.json`'s record of the manifest's hash: nothing left, **filed**. They
-differ, or today's asks something the filed case never recorded:
+differ, or today's asks something the filing never recorded:
 **review**, naming the difference. Both are planned on today's code, so a
 release's new rule alone never sends a filed film to review; whether filed
 films meet today's rules is
-[library-conformance](../todos/library-conformance.md)'s. A case records
-`FiledCase` by reference, its hash naming the filed case exactly, as
+[library-conformance](../todos/library-conformance.md)'s.
+
+A case records the two answers differently, by what can vouch for them.
+The filings (`Filing`: each one's hash, result, time, and manifest hash)
+are the facts the decision rests on, and a case's outcome isn't hashed, so
+they are recorded inline. The filing's evidence is too large to copy, and
+its case's hash covers it exactly, so it is recorded by that hash, as
 evidence too large to copy is (*The planner's structure*). Replay reads
-the filed case from beside the case's file, and `replay --export` copies
-it beside the fixture.
+that case from beside the case's file, checking its contents against its
+name, and `replay --export` copies it beside the fixture.
 
 **ARM's manifests.** `reelbarrow arm-export-manifests`, shipped in reelbarrow's
 image and run beside ARM (a sidecar in ARM's pod), reads ARM's database

@@ -22,6 +22,14 @@ answer holds is each fact once, as JSON: a service's reply trimmed, as its
 client gives it; the library's answer without what its need already says,
 the path or the film.
 
+A fact the decision rests on is recorded inline, so a case is its own
+witness to what the planner saw. Content too large to copy is recorded by
+the hash that verifies it, and the file of that name holds it
+(`Need.by_reference`): a filing's evidence, by its case's hash, which
+covers that evidence exactly. Never an outcome: a case's `result` and
+`finished` aren't hashed, so a name can't vouch for them, and they are
+recorded inline (`Filing`).
+
 The `kind` names are the case file's, apart from the classes' names, so
 renaming a class changes no file.
 """
@@ -33,7 +41,14 @@ from dataclasses import field, replace
 from types import MappingProxyType
 from typing import Annotated, Any, ClassVar, Final, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+)
 from pydantic.dataclasses import dataclass
 
 from reelbarrow import thediscdb
@@ -208,68 +223,61 @@ class LibraryFolders(Need[FilmFolders]):
         return Answer(self, {"folders": self.read(given).folders})
 
 
-class CarriedOutCase(_Given):
-    """A case of the manifest's whose plan was carried out, as the case
-    folder holds it: enough to say what filed the unit, and when, and
-    whether the manifest has changed since."""
+class Filing(_Given):
+    """One case of the unit's whose plan was carried out, as `CarriedOut`
+    answers it: the facts deciding nothing left, recorded inline. Its
+    evidence is `FilingEvidence`'s, by `hash`."""
 
-    hash: str
+    hash: str = Field(description="Its case's, which names its file.")
     result: Literal["filed", "incomplete"]
     finished: AwareDatetime
-    manifest_sha256: str
+    manifest_sha256: str = Field(
+        description="Of the manifest it was planned from: today's differing "
+        "says the manifest has changed since."
+    )
 
 
-class CarriedOutGiven(_Given):
-    """The case folder's answer: every carried-out case of the manifest,
-    in order by hash."""
-
-    cases: list[CarriedOutCase]
+_Filings = TypeAdapter(list[Filing])
 
 
 @dataclass(frozen=True)
-class CarriedOut(Need[list[CarriedOutCase]]):
-    """The cases of a manifest that were carried out, as the case folder
-    holds them: none where nothing of its was ever filed, or no case folder
-    is set. Asked only of a manifest with nothing left on the share
-    (*Nothing left*, in the design)."""
+class CarriedOut(Need[list[Filing]]):
+    """The unit's filings: its cases whose plans were carried out, as the
+    case folder holds them. None where nothing of its was ever carried out,
+    or no case folder is set. Asked only of a manifest with nothing left on
+    the share (*Nothing left*, in the design)."""
 
     source: str
     id: str
     kind: Literal["carried_out"] = _tag("carried_out")
 
-    def read(self, given: object) -> list[CarriedOutCase]:
+    def read(self, given: object) -> list[Filing]:
         try:
-            stated = CarriedOutGiven.model_validate(given)
+            filings = _Filings.validate_python(given)
         except ValueError as error:
             raise WrongAnswer(self, given) from error
-        return sorted(stated.cases, key=lambda case: case.hash)
+        return sorted(filings, key=lambda filing: filing.hash)
 
-    def answered(self, given: object) -> Answer[list[CarriedOutCase]]:
-        """The answer as a case records it: the cases, in order by hash."""
-        cases = CarriedOutGiven(cases=self.read(given))
-        return Answer(self, cases.model_dump(mode="json"))
+    def answered(self, given: object) -> Answer[list[Filing]]:
+        """The answer as a case records it: the filings, in order by hash."""
+        return Answer(self, _Filings.dump_python(self.read(given), mode="json"))
 
 
 @dataclass(frozen=True)
-class FiledCase(Need["Evidence"]):
-    """The evidence a carried-out case of the manifest was planned from:
-    its manifest, its analysis, and its answers. Asked only where the
-    manifest has changed since that case filed it, so the planner can plan
-    the filing again with today's manifest in its place (*A changed
-    manifest*, in the design).
+class FilingEvidence(Need["Evidence"]):
+    """The evidence one filing (`Filing`) was planned from: its manifest,
+    its analysis, and its answers. Asked only where the manifest has changed
+    since that filing, so the planner can plan it again with today's
+    manifest in its place (*A changed manifest*, in the design).
 
-    The case is named by its hash, which covers exactly this evidence. A
-    case records the answer whole, as it records every answer, so it plans
-    again from its own file."""
+    Recorded by reference: the filing's case is named by its hash, which
+    covers exactly this evidence, and that case's own file holds it."""
 
     source: str
     id: str
     hash: str
-    kind: Literal["filed_case"] = _tag("filed_case")
+    kind: Literal["filing_evidence"] = _tag("filing_evidence")
 
-    # Recorded by reference: the hash names the filed case's evidence
-    # exactly, which that case's own file holds, so a case asking for it
-    # records the need alone (*The planner's structure*, in the design).
     by_reference: ClassVar[bool] = True
 
     def read(self, given: object) -> "Evidence":
@@ -286,7 +294,7 @@ AnyNeed = Annotated[
     | LibraryPath
     | LibraryFolders
     | CarriedOut
-    | FiledCase,
+    | FilingEvidence,
     Field(discriminator="kind"),
 ]
 
