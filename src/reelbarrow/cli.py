@@ -331,7 +331,7 @@ def _planned(
             yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
             continue
         gatherer = Gatherer(
-            answerers.sources(unit_tmdb, thediscdb, library), settings.movies
+            answerers.live(unit_tmdb, thediscdb, library), settings.movies
         )
         try:
             gathered = gatherer.plan(Evidence(job, analysis))

@@ -15,6 +15,7 @@ import pytest
 
 from reelbarrow.analyse import Analysis, DvdDisc, File, Subtitle, UnreadDisc, Video
 from reelbarrow.disc_record import DiscRecord
+from reelbarrow.executor import Case
 from reelbarrow.intake import FoundBy
 from reelbarrow.manifest import IdentityReason, Manifest, State
 from reelbarrow.model import (
@@ -52,29 +53,29 @@ def test_every_case_in_the_docstring_has_a_fixture():
 
 
 @pytest.fixture
-def case() -> cases.Case:
+def case() -> Case:
     return cases.load(FILM_ONLY)
 
 
 def planned(
-    case: cases.Case,
+    case: Case,
     manifest: Manifest | None = None,
     analysis: Analysis | None = None,
     tmdb: dict | None = None,
     library: cases.Library | None = None,
     thediscdb: Reply | None = None,
 ) -> Plan:
-    """The case planned, with what is given in place of its own: TMDB's
-    replies, the library, and TheDiscDB's reply."""
-    from reelbarrow.tmdb.client import Recorded
-
-    return case.plan(
-        library,
+    """The case planned, with what is given in place of its own: its
+    manifest, its analysis, TMDB's replies, TheDiscDB's reply, and the
+    library."""
+    varied = cases.with_(
+        case,
         manifest=manifest,
         analysis=analysis,
-        tmdb=None if tmdb is None else Recorded(tmdb),
+        tmdb=tmdb,
         thediscdb=None if thediscdb is None else thediscdb.to_json(),
     )
+    return cases.plan(varied, library)
 
 
 def failed(made: Plan) -> list[str]:
@@ -205,7 +206,7 @@ def test_the_rendered_plan_shows_each_tag_and_flag(case):
 # is left as it is.
 
 
-def with_subtitles(case: cases.Case, *tracks: Subtitle | None) -> Analysis:
+def with_subtitles(case: Case, *tracks: Subtitle | None) -> Analysis:
     """The analysis with its feature's subtitles as given; None: not
     counted."""
     completed = case.analysis.completed
@@ -382,8 +383,8 @@ def test_the_rendered_plan_names_its_gate_and_every_path(case):
 # Each rule below, broken on its own, sends the whole plan to review.
 
 
-def with_movie(case: cases.Case, **fields) -> dict:
-    replies = {k: dict(v) for k, v in case.tmdb_replies.items()}
+def with_movie(case: Case, **fields) -> dict:
+    replies = {k: dict(v) for k, v in case.replies.tmdb.items()}
     replies["movie/38792"].update(fields)
     return replies
 
@@ -444,7 +445,7 @@ def test_an_identity_arm_did_not_look_up_is_reviewed(case, reason):
 
 
 def test_an_imdb_id_tmdb_has_twice_is_reviewed(case):
-    replies = dict(case.tmdb_replies)
+    replies = dict(case.replies.tmdb)
     replies["find/tt0064688"] = {"movie_results": [{"id": 38792}, {"id": 1}]}
     made = planned(case, tmdb=replies)
     assert failed(made) == ["tmdb"]

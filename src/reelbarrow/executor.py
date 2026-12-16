@@ -573,13 +573,20 @@ class Case(Model):
         return manifest.to_json()
 
     @property
-    def evidence(self) -> dict:
-        """Every answer the planner had, as JSON, each counted once: the
-        analysis, the replies it was given, and the plan's basis, which
-        holds the rest (the manifest's own hash, the library's answer, and
-        every path's state). The manifest is the basis's `manifest_sha256`,
-        and the unit's `source` and `id` are the analysis's. Never the
-        outcome, `planned`, or `version`."""
+    def evidence(self) -> Evidence:
+        """What the planner starts from: the manifest and the analysis, no
+        need answered yet. Its recorded answers are `answerers.Recording`'s,
+        so planning this with them makes the case's plan again."""
+        return Evidence(self.manifest, self.analysis)
+
+    @property
+    def hashed(self) -> dict:
+        """What its hash covers, as JSON: every answer the planner had, each
+        counted once. That is the analysis, the replies it was given, and
+        the plan's basis, which holds the rest (the manifest's own hash, the
+        library's answer, and every path's state). The manifest is the
+        basis's `manifest_sha256`, and the unit's `source` and `id` are the
+        analysis's. Never the outcome, `planned`, or `version`."""
         return {
             "analysis": self.analysis.to_json(),
             "replies": self.replies.model_dump(mode="json"),
@@ -588,8 +595,8 @@ class Case(Model):
 
     @property
     def hash(self) -> str:
-        """Its name's hash: the first 60 bits of the SHA-256 of its
-        evidence's canonical JSON, as 12 characters of lowercase base32.
+        """Its name's hash: the first 60 bits of the SHA-256 of `hashed`,
+        as canonical JSON, in 12 characters of lowercase base32.
         Lowercase alone, since the share is SMB's, which takes two names
         differing only in case for one.
 
@@ -597,7 +604,7 @@ class Case(Model):
         out keeps the name it was planned under, and any case's name is
         computed again from its own contents."""
         canonical = json.dumps(
-            self.evidence,
+            self.hashed,
             sort_keys=True,
             separators=(",", ":"),
             ensure_ascii=False,

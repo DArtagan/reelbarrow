@@ -11,11 +11,11 @@ import cases
 import pytest
 
 from reelbarrow.analyse import File, Video
+from reelbarrow.executor import Case
 from reelbarrow.model import Basis, BlurayPlaylist, Check, Gate, Role, Rule
 from reelbarrow.needs import (
     Answers,
     DiscLabels,
-    Evidence,
     LibraryFolders,
     LibraryPath,
     TmdbFind,
@@ -34,7 +34,7 @@ from reelbarrow.tmdb import Movie
 
 
 @pytest.fixture
-def case() -> cases.Case:
+def case() -> Case:
     return cases.load("dvd-film-raw-unrecorded")
 
 
@@ -42,10 +42,10 @@ def rules(checks: list[Check]) -> list[Rule]:
     return [check.rule for check in checks]
 
 
-def answered(case: cases.Case) -> Answers:
+def answered(case: Case) -> Answers:
     """Every need the case's plan has, answered from its recording: TMDB's
     replies, TheDiscDB's, and an empty library."""
-    return case.gathered().evidence.answers
+    return cases.gathered(case).evidence.answers
 
 
 def test_join_reads_the_manifest_and_its_analysis_alone(case):
@@ -77,7 +77,7 @@ def test_join_reads_the_manifest_and_its_analysis_alone(case):
 
 def test_join_needs_theDiscDBs_reply_for_a_content_hash():
     case = cases.load("bluray-film-extras-labelled")
-    content_hash = next(iter(case.thediscdb_replies))
+    content_hash = next(iter(case.replies.thediscdb))
     joined = join(case.manifest, case.analysis, Answers())
     assert joined.value is None
     assert joined.needs == frozenset({DiscLabels(content_hash)})
@@ -93,7 +93,7 @@ def test_identify_needs_tmdbs_films_then_the_films_record(case):
     assert first.value is None
     assert first.needs == frozenset({TmdbFind("tt0064688")})
     find = TmdbFind("tt0064688")
-    found = Answers([find.answered(case.tmdb_replies["find/tt0064688"])])
+    found = Answers([find.answered(case.replies.tmdb["find/tt0064688"])])
     second = identify(identity, found)
     assert second.needs == frozenset({TmdbMovie(38792)})
     # The checks made before the need are kept with it.
@@ -117,7 +117,7 @@ def test_identify_without_an_identity_finds_no_work(case):
 def test_classify_finds_the_feature(case):
     found = join(case.manifest, case.analysis, Answers()).value
     assert found is not None
-    movie = case.tmdb.movie(38792)
+    movie = cases.tmdb(case).movie(38792)
     classified = classify(found.copies, movie, titles_compared=False)
     ((feature, role),) = [(c.copy, c.role) for c in classified.value]
     assert feature is found.copies[0]
@@ -134,7 +134,7 @@ def test_one_failed_check_gates_the_whole_plan_for_review():
 def test_a_plan_lists_its_checks_in_the_rules_order(case):
     """Whichever stage made a check, it takes its place in `Rule`'s order,
     so a plan reads the same however the stages are arranged."""
-    made = case.plan()
+    made = cases.plan(case)
     order = list(Rule)
     assert rules(made.checks) == sorted(rules(made.checks), key=order.index)
 
@@ -207,7 +207,7 @@ def test_a_rule_and_a_path_are_made_once_in_a_plan(case):
 def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
     """Each case's own plan, as its tests plan it, is made at all: `assemble`
     refuses one that repeats a rule and path."""
-    made = cases.load(name).plan()
+    made = cases.plan(cases.load(name))
     pairs = [(c.rule, c.path) for c in made.checks]
     assert len(pairs) == len(set(pairs))
 
@@ -215,18 +215,17 @@ def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
 def test_lay_out_needs_every_target_and_the_films_folders_at_once(case):
     """The library is asked once, for everything lay out writes, rather
     than a path at a time."""
-    found = answered(case)
-    without_library = Answers(
+    without_library = [
         answer
-        for answer in found
+        for answer in answered(case)
         if not isinstance(answer.need, LibraryPath | LibraryFolders)
-    )
-    needed = plan(Evidence(case.manifest, case.analysis, without_library))
+    ]
+    needed = plan(case.evidence.answered(without_library))
     assert isinstance(needed, Needed)
     folders = {n for n in needed.needs if isinstance(n, LibraryFolders)}
     paths = {n.path for n in needed.needs if isinstance(n, LibraryPath)}
     assert folders == {LibraryFolders("Monte Carlo or Bust! (1969)", 38792)}
-    made = case.plan()
+    made = cases.plan(case)
     written = {
         state.path for state in made.basis.paths if state.path.startswith("movies/")
     }
@@ -234,7 +233,7 @@ def test_lay_out_needs_every_target_and_the_films_folders_at_once(case):
 
 
 def test_planning_one_evidence_twice_plans_the_same(case):
-    evidence = case.gathered().evidence
+    evidence = cases.gathered(case).evidence
     first, second = plan(evidence), plan(evidence)
     assert isinstance(first, Planned)
     assert first == second
@@ -242,10 +241,9 @@ def test_planning_one_evidence_twice_plans_the_same(case):
 
 def test_the_answers_order_changes_no_plan(case):
     """Answers given in any order are the same evidence, and plan alike."""
-    found = answered(case)
-    backwards = Answers(reversed(list(found)))
-    forwards = plan(Evidence(case.manifest, case.analysis, found))
-    assert plan(Evidence(case.manifest, case.analysis, backwards)) == forwards
+    found = list(answered(case))
+    forwards = plan(case.evidence.answered(found))
+    assert plan(case.evidence.answered(reversed(found))) == forwards
 
 
 def test_an_answer_of_the_wrong_form_fails_where_it_is_made():
@@ -257,7 +255,7 @@ def test_an_answer_of_the_wrong_form_fails_where_it_is_made():
 
 def test_an_answer_names_its_need_and_reads_as_the_need_says(case):
     find = TmdbFind("tt0064688")
-    answer = find.answered(case.tmdb_replies["find/tt0064688"])
+    answer = find.answered(case.replies.tmdb["find/tt0064688"])
     assert answer.need == find
     assert answer.value == [38792]
     assert Answers([answer])[find] == [38792]

@@ -56,7 +56,7 @@ def keep(folder: Path, case: Case) -> bool:
             f"{target} can't be read as a case, so {case.source} {case.id}'s "
             f"isn't written: {error.error_count()} errors"
         ) from error
-    if found.evidence != case.evidence:
+    if found.hashed != case.hashed:
         raise SharedName(
             f"{target} holds {found.source} {found.id}'s case, planned "
             f"{found.planned.isoformat()}, of other evidence under the same "

@@ -10,7 +10,8 @@ from itertools import count
 import cases
 import pytest
 
-from reelbarrow.answerers import Answerers, Unanswered
+from reelbarrow.answerers import Answerers, Recording, Unanswered
+from reelbarrow.executor import Case
 from reelbarrow.gather import Gatherer, Unsettled
 from reelbarrow.model import Answer, Need, ServiceError
 from reelbarrow.needs import (
@@ -24,13 +25,13 @@ from reelbarrow.plan import Needed, Outcome
 
 
 @pytest.fixture
-def case() -> cases.Case:
+def case() -> Case:
     return cases.load("dvd-film-raw-unrecorded")
 
 
 @pytest.fixture
 def evidence(case) -> Evidence:
-    return Evidence(case.manifest, case.analysis)
+    return case.evidence
 
 
 @dataclass
@@ -48,19 +49,19 @@ class Counting:
 def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     """The real planner on a film: TMDB's films, then its record, then the
     library, each pass asking what the last left open."""
-    recorded = case.gathered().evidence.answers
+    recorded = Recording(case).answerer()
 
     @dataclass
-    class FromCase:
+    class Watched:
         asked: list[frozenset[Need]] = field(default_factory=list)
 
         def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
             self.asked.append(needs)
-            return [answer for answer in recorded if answer.need in needs]
+            return recorded.answer(needs)
 
-    answerer = FromCase()
+    answerer = Watched()
     gathered = Gatherer(answerer).plan(evidence)
-    assert gathered.plan == case.plan()
+    assert gathered.plan == case.plan
     first, second, third = answerer.asked
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})

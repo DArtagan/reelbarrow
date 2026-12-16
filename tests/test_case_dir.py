@@ -12,10 +12,7 @@ import pytest
 from reelbarrow.atomic import TEMP_PREFIX
 from reelbarrow.case_dir import SharedName, keep, path
 from reelbarrow.executor import Case, Executor, Outcome, Result, Writer, case_name
-from reelbarrow.fanart import Recorded as Fanart
 from reelbarrow.library import ShareLibrary
-from reelbarrow.sidecars import Sources
-from reelbarrow.tmdb.client import Recorded
 
 EMPTY = "dvd-failed-rip-empty"
 COMPLETED = (
@@ -32,14 +29,13 @@ class NoImages:
 @pytest.fixture
 def root(tmp_path, guarded) -> Path:
     root = tmp_path / "video"
-    cases.load(EMPTY).build(root)
+    cases.build(cases.load(EMPTY), root)
     guarded(root)
     return root
 
 
 def planned(root: Path) -> Case:
-    gathered = cases.load(EMPTY).gathered(ShareLibrary(root, "movies"))
-    return gathered.case(cases.PLANNED)
+    return cases.planned(cases.load(EMPTY), ShareLibrary(root, "movies"))
 
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):
@@ -49,8 +45,7 @@ def carry_out(root: Path, given: Case, *, dry_run: bool):
         plex=None,
         clock=lambda: NOW,
     )
-    sources = Sources(tmdb=Recorded({}), fanart=Fanart({}), images=NoImages())
-    return executor.carry_out(given, sources)
+    return executor.carry_out(given, cases.sidecars(cases.load(EMPTY), NoImages()))
 
 
 def test_a_plan_made_is_kept_under_its_unit_and_its_hash(root, tmp_path):

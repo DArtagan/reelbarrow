@@ -36,14 +36,17 @@ class Images:
         return (JPG if url.endswith(".jpg") else PNG) + url.encode()
 
 
+def replies() -> dict[str, dict]:
+    return cases.tmdb_replies(cases.load("dvd-film-raw-unrecorded"))
+
+
 def sources(
     tmdb_replies: dict | None = None,
     fanart_replies: dict | None = None,
     images: Images | None = None,
 ) -> Sources:
-    case = cases.load("dvd-film-raw-unrecorded")
     return Sources(
-        tmdb=tmdb.Recorded(tmdb_replies or case.tmdb_replies),
+        tmdb=tmdb.Recorded(tmdb_replies or replies()),
         fanart=fanart.Recorded(fanart_replies or {"movies/38792": {}}),
         images=images or Images(),
     )
@@ -103,8 +106,8 @@ def test_the_nfo_keeps_tmdbs_own_spelling():
 
 
 def test_an_imdb_id_tmdb_no_longer_gives_stops_the_filing():
-    replies = cases.load("dvd-film-raw-unrecorded").tmdb_replies
-    changed = {**replies, "movie/38792": {**replies["movie/38792"], "imdb_id": "tt1"}}
+    given = replies()
+    changed = {**given, "movie/38792": {**given["movie/38792"], "imdb_id": "tt1"}}
     with pytest.raises(SidecarError, match="tt1"):
         render(NFO, sources(tmdb_replies=changed))
 
@@ -143,10 +146,9 @@ def test_the_backdrop_is_one_without_text():
     images = Images()
     render(artwork("fanart"), sources(images=images))
     (url,) = images.fetched
-    replies = cases.load("dvd-film-raw-unrecorded").tmdb_replies
     textless = [
         b["file_path"]
-        for b in replies["movie/38792/images"]["backdrops"]
+        for b in replies()["movie/38792/images"]["backdrops"]
         if b["iso_639_1"] is None
     ]
     assert url.removeprefix(TMDB_IMAGES) in textless

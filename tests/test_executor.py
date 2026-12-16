@@ -1,5 +1,5 @@
 """The executor, carrying out a DVD film's plan on a synthetic share built
-from its fixture, `dvd-film-raw-unrecorded` (`cases.Case.build`), live and in
+from its fixture, `dvd-film-raw-unrecorded` (`cases.build`), live and in
 dry run.
 
 The fixtures table's row: *Monte Carlo or Bust! (1969) {tmdb-38792}*, film
@@ -23,7 +23,7 @@ import cases
 import httpx
 import pytest
 
-from reelbarrow import fanart, replay
+from reelbarrow import replay
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.executor import (
     CASE_SCHEMA_FILE,
@@ -51,7 +51,6 @@ from reelbarrow.model import (
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.stages.lay_out import ARTWORK
-from reelbarrow.tmdb.client import Recorded
 
 ARM = "import/automatic-ripping-machine"
 COMPLETED = (
@@ -135,14 +134,14 @@ def edited(
 
 
 @pytest.fixture
-def case() -> cases.Case:
+def case() -> Case:
     return cases.load("dvd-film-raw-unrecorded")
 
 
 @pytest.fixture
 def root(tmp_path, case, guarded) -> Path:
     root = tmp_path / "video"
-    case.build(root)
+    cases.build(case, root)
     (root / "movies").mkdir()
     guarded(root)
     return root
@@ -162,9 +161,9 @@ def plex_server() -> PlexServer:
 
 
 class Run:
-    """The executor and one unit's sources, as the CLI makes them: the TMDB
-    client the unit is planned with is the one its filing uses, so its case
-    holds every reply either read."""
+    """The executor and one unit's case and sources, as `reelbarrow file`
+    has them: the case planned on the test's share, and what carrying it
+    out asks, as the case recorded it."""
 
     def __init__(self, executor: Executor, sources: Sources, root: Path, case):
         self.executor = executor
@@ -172,18 +171,22 @@ class Run:
         self.root = root
         self.case = case
 
+    def planned(self) -> Case:
+        """The case planned on the test's share, as `reelbarrow file`
+        would plan it."""
+        return cases.planned(self.case, ShareLibrary(self.root, "movies"))
+
     def plan(self) -> Plan:
-        return self.case.plan(ShareLibrary(self.root, "movies"), tmdb=self.sources.tmdb)
+        return self.planned().plan
 
     def given(self, made: Plan, manifest=None) -> Case:
-        """`made` as the gatherer gives it: as its case, its evidence the
-        unit's own, answered from the case's replies. A test hands in a
-        plan it has changed, so the case takes `made` in place of the one
-        gathered; and `manifest`, where given, in place of the case's."""
+        """The case planned, with `made` in place of its plan, and
+        `manifest`, where given, of its manifest: a test hands in a plan or
+        a manifest it has changed, to see the executor refuse it."""
         update: dict = {"plan": made}
         if manifest is not None:
             update["manifest"] = manifest
-        return self.case.gathered().case(cases.PLANNED).model_copy(update=update)
+        return self.planned().model_copy(update=update)
 
     def carry_out(self, made: Plan, manifest=None):
         return self.executor.carry_out(self.given(made, manifest), self.sources)
@@ -191,7 +194,7 @@ class Run:
 
 def executor(
     root: Path,
-    case: cases.Case,
+    case: Case,
     *,
     dry_run: bool,
     plex_server: PlexServer | None = None,
@@ -203,24 +206,18 @@ def executor(
         {"movies": "/data/movies"},
         transport=httpx.MockTransport(plex_server or PlexServer()),
     )
-    sources = Sources(
-        tmdb=Recorded(case.tmdb_replies),
-        fanart=fanart.Recorded(
-            case.fanart_replies if fanart_replies is None else fanart_replies
-        ),
-        images=Images(),
-    )
     run = Executor(
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
         plex=plex,
         clock=lambda: NOW,
     )
+    sources = cases.sidecars(case, Images(), fanart_replies)
     return Run(run, sources, root, case)
 
 
-def planned(root: Path, case: cases.Case) -> Plan:
-    made = case.plan(ShareLibrary(root, "movies"))
+def planned(root: Path, case: Case) -> Plan:
+    made = cases.plan(case, ShareLibrary(root, "movies"))
     assert made.gate is Gate.AUTOMATIC
     assert case_folder(made, ["movies"]) == FOLDER
     return made
@@ -352,15 +349,15 @@ def test_the_case_is_a_regression_fixture(root, case, tmp_path):
     assert record.analysis == case.analysis
     assert record.sidecar_replies is not None
     assert set(record.replies.tmdb) == {"find/tt0064688", "movie/38792"}
-    assert record.replies.tmdb | record.sidecar_replies.tmdb == case.tmdb_replies
-    assert record.sidecar_replies.fanart == case.fanart_replies
+    assert cases.tmdb_replies(record) == cases.tmdb_replies(case)
+    assert record.sidecar_replies == case.sidecar_replies
 
     rebuilt = tmp_path / "fixtures" / "from-the-record"
     replay.export(record, rebuilt, root)
     replayed = cases.load(rebuilt.name, fixtures=rebuilt.parent)
-    assert replayed.tmdb_replies == case.tmdb_replies
-    assert replayed.fanart_replies == case.fanart_replies
-    assert replayed.plan() == record.plan
+    assert replayed.replies == case.replies
+    assert replayed.sidecar_replies == case.sidecar_replies
+    assert cases.plan(replayed) == record.plan
 
 
 def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
@@ -406,15 +403,15 @@ def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
 def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
     """Each character is 5 bits of the digest, in order: the name is the
     digest's prefix, so two names agree only as far as two digests do."""
-    given = cases.load("dvd-film-raw-unrecorded").gathered().case(cases.PLANNED)
-    evidence = {
+    given = cases.planned(cases.load("dvd-film-raw-unrecorded"))
+    hashed = {
         "analysis": given.analysis.to_json(),
         "replies": given.replies.model_dump(mode="json"),
         "basis": given.plan.basis.model_dump(mode="json"),
     }
-    assert given.evidence == evidence
+    assert given.hashed == hashed
     canonical = json.dumps(
-        evidence, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
     digest = int.from_bytes(hashlib.sha256(canonical.encode()).digest())
     alphabet = "abcdefghijklmnopqrstuvwxyz234567"

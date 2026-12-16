@@ -1869,7 +1869,12 @@ it. It costs only the space of what has since been deleted or rewritten.
 `tests/fixtures/<situation>/reelbarrow.json`, with its plan as `plan.render`
 prints it in `plan.txt`. `reelbarrow replay` plans it again from what it
 recorded, and the tests require every fixture `same` and each `plan.txt` byte
-for byte. The corpus the case folder keeps is replayed the same way, against
+for byte. Every other test plans a fixture's case as replay does, through
+the gatherer's loop and the case's own recording, and varies it as another
+input would arrive: another library, or the case with another manifest,
+analysis, or reply. So the tests' path to a plan is the application's,
+and nothing reshapes a case into a form of the tests' own. The corpus the
+case folder keeps is replayed the same way, against
 a baseline made at a branch's merge base, so a rule's change shows as the
 cases it changes ([`replay.md`](replay.md)).
 

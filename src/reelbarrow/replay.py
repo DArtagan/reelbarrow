@@ -11,19 +11,18 @@ alone, and compared with the plan each recorded or with a baseline's.
 `export(case, folder, video_root)` writes one case as a test fixture. It is
 the one write replay makes, and it refuses a folder inside the video root.
 
-A case is planned again exactly as the gatherer planned it (`replan`): by
-the gatherer's loop, with the same answerers, each given a recording of
-the case in place of its source. Each need is answered from the case:
+A case is planned again exactly as the gatherer planned it (`replan`): its
+evidence, by the gatherer's loop, each need answered from the case's own
+recording (`answerers.Recording`):
 
-- TMDB and TheDiscDB answer from the case's replies (`RecordedTmdb`,
-  `RecordedTheDiscDb`).
-- The library answers from the plan's basis (`RecordedLibrary`). It says
-  which of its folders hold the film from `library.films`, and a path's
-  state from `paths`. A path inside a folder recorded absent is absent.
-  So is a path in a folder for the film where the library answered none.
+- TMDB and TheDiscDB answer from the case's replies.
+- The library answers from the plan's basis. It says which of its folders
+  hold the film from `library.films`, and a path's state from `paths`. A
+  path inside a folder recorded absent is absent. So is a path in a folder
+  for the film where the library answered none.
 
-A question the case can't answer raises `Unanswerable`, and replay reports
-the case failed, naming what was asked. A rule that reads something no case
+A question the case can't answer raises `answerers.Unanswerable`, and
+replay reports the case failed, naming what was asked. A rule that reads something no case
 recorded shows up that way, never as a guess. Replay asks no provider and
 reads and writes nothing on the share.
 
@@ -40,7 +39,7 @@ import json
 import re
 import traceback
 from collections import Counter, defaultdict, deque
-from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -50,15 +49,11 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from reelbarrow import answerers
 from reelbarrow import plan as planner
+from reelbarrow.answerers import Recording, Unanswerable
 from reelbarrow.executor import Case
 from reelbarrow.gather import Gatherer
-from reelbarrow.library import holds_film
-from reelbarrow.model import Basis, FilmFolders, Gate, PathState, Plan, Rule
-from reelbarrow.needs import Evidence
-from reelbarrow.thediscdb import Reply
-from reelbarrow.tmdb.client import Recorded
+from reelbarrow.model import Gate, Plan, Rule
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -68,165 +63,18 @@ FIXTURE_FILE = "reelbarrow.json"
 MANY = 10
 
 
-class Unanswerable(Exception):
-    """A question the case holds no answer to, raised by `RecordedTmdb`,
-    `RecordedTheDiscDb`, and `RecordedLibrary`.
-
-    `service` is who was asked (`tmdb`, `thediscdb`, or `library`),
-    `request` is what was asked, and `detail` says it in a sentence. The
-    first two become the failure's `asked` in `--json`.
-    """
-
-    def __init__(self, service: str, request: str, detail: str) -> None:
-        super().__init__(detail)
-        self.service = service
-        self.request = request
-        self.detail = detail
-
-
-class RecordedTmdb(Recorded):
-    """TMDB for the planner, answering from a case's replies alone.
-
-    Construct it with `case.replies.tmdb`, the replies keyed by request.
-    A request it doesn't hold raises `Unanswerable`, since that is a gap in
-    the case. It is not the `TmdbError` of `Recorded`, which marks a
-    test's mistake.
-    """
-
-    def get(self, request: str) -> Mapping[str, Any]:
-        if request not in self._replies:
-            raise Unanswerable(
-                "tmdb", request, f"TMDB {request} is not among the case's replies"
-            )
-        return super().get(request)
-
-
-class RecordedTheDiscDb:
-    """TheDiscDB for the planner, answering from a case's replies alone.
-
-    Its client asks, and keys its reply, in capitals. A reply is given as
-    it was kept, so join judges it as it did then. A disc the case holds no
-    reply for raises `Unanswerable`.
-    """
-
-    def __init__(self, replies: Mapping[str, dict]) -> None:
-        self._replies = {key.upper(): body for key, body in replies.items()}
-
-    def reply(self, content_hash: str) -> Reply:
-        asked = content_hash.upper()
-        if asked not in self._replies:
-            raise Unanswerable(
-                "thediscdb",
-                asked,
-                f"TheDiscDB's reply for {asked} is not among the case's replies",
-            )
-        return Reply(asked, self._replies[asked])
-
-
-# One of `RecordedLibrary`'s ways to answer a path's state: the state and
-# the words for how it was answered, or None where this way can't.
-type _Answer = tuple[PathState, str] | None
-
-
-class RecordedLibrary:
-    """The library for the planner, answering from a plan's basis alone.
-
-    Construct it with the basis of the plan the case recorded and the film
-    library's folder (`Settings.movies`), whose paths the basis is written
-    in. A question the basis can't answer raises `Unanswerable`. After
-    planning, `answered_by` maps each path whose state was asked to the
-    words for how it was answered, which `--json` reports.
-    """
-
-    def __init__(self, basis: Basis, movies: str) -> None:
-        self._states = {state.path: state for state in basis.paths}
-        self._films = basis.library.films if basis.library is not None else []
-        self._movies = PurePosixPath(movies)
-        self.answered_by: dict[str, str] = {}
-
-    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        """The library's recorded answer for this film, by its `Title (Year)`
-        name and TMDB id together. Raises `Unanswerable` if the basis holds
-        no answer for exactly that pair."""
-        for answer in self._films:
-            if (answer.name, answer.tmdb_id) == (name, tmdb_id):
-                return answer
-        raise Unanswerable(
-            "library",
-            f"film folders for {name}, TMDB {tmdb_id}",
-            f"the library's folders for {name} or TMDB {tmdb_id} are not among "
-            "the case's answers",
-        )
-
-    def stat(self, path: str) -> PathState:
-        """A path's state, by the first way the basis can answer it:
-
-        - the path's own recorded state;
-        - absent, inside a folder recorded absent;
-        - absent, in a folder for a film the library answered no folders
-          for, since it holds no such folder.
-
-        Raises `Unanswerable` where none can.
-        """
-        for way in (self._recorded, self._inside_absent, self._in_film_without_any):
-            answer = way(path)
-            if answer is not None:
-                state, how = answer
-                self.answered_by[path] = how
-                return state
-        raise Unanswerable(
-            "library", f"state of {path}", f"{path} is not among the case's paths"
-        )
-
-    def _recorded(self, path: str) -> _Answer:
-        """The path's own state, as the basis recorded it."""
-        state = self._states.get(path)
-        return None if state is None else (state, "recorded")
-
-    def _inside_absent(self, path: str) -> _Answer:
-        """Absent, where a folder holding the path was recorded absent."""
-        for folder in PurePosixPath(path).parents:
-            state = self._states.get(str(folder))
-            if state is not None and not state.present:
-                return _absent(path), f"inside {folder}, recorded absent"
-        return None
-
-    def _in_film_without_any(self, path: str) -> _Answer:
-        """Absent, where the path's top folder under the film library is
-        one for a film the library answered no folders for."""
-        under = PurePosixPath(path)
-        if under == self._movies or not under.is_relative_to(self._movies):
-            return None
-        top = under.relative_to(self._movies).parts[0]
-        for answer in self._films:
-            if not answer.folders and holds_film(top, answer.name, answer.tmdb_id):
-                how = f"a folder for {answer.name}, of which the library answered none"
-                return _absent(path), how
-        return None
-
-
-def _absent(path: str) -> PathState:
-    """A path's state when it isn't there."""
-    return PathState(path=path, present=False)
-
-
 def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
     """Plan `case` again on today's code, from its recorded inputs alone.
 
     `movies` is the film library's folder, as `Settings.movies` names it.
-    Returns the plan made and `RecordedLibrary.answered_by`, which maps
-    each path whose state was asked to how it was answered. Raises
+    Returns the plan made and `Recording.answered_by`, which maps each
+    path whose state was asked to how it was answered. Raises
     `Unanswerable` for a question the case can't answer. Whatever else the
     planner raises is passed on.
     """
-    library = RecordedLibrary(case.plan.basis, movies)
-    recorded = answerers.sources(
-        RecordedTmdb(case.replies.tmdb),
-        RecordedTheDiscDb(case.replies.thediscdb),
-        library,
-    )
-    gathered = Gatherer(recorded, movies).plan(Evidence(case.manifest, case.analysis))
-    return gathered.plan, library.answered_by
+    recording = Recording(case, movies)
+    gathered = Gatherer(recording.answerer(), movies).plan(case.evidence)
+    return gathered.plan, recording.answered_by
 
 
 # --- Comparing two plans ---------------------------------------------------

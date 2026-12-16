@@ -2,7 +2,7 @@
 its own metadata, its subtitles' flags corrected, what was there kept, and
 its streams untouched.
 
-The executor's tests file onto `cases.Case.build`'s sparse placeholders,
+The executor's tests file onto `cases.build`'s sparse placeholders,
 which hold nothing for mkvpropedit to edit; these, and `test_cli`'s, are
 where an edit is made for real.
 """

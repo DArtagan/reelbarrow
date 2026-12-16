@@ -21,8 +21,10 @@ token, asks no provider, and reads and writes nothing on the share.
 ## Planning a case again
 
 A case plans again through the gatherer's loop, as `reelbarrow plan`
-plans it, its answerers given recordings of the case in place of the
-services and the share. Each need is answered from the case:
+plans it, from its evidence (`Case.evidence`), each need answered by the
+case's own recording (`answerers.Recording`) in place of the services and
+the share. The tests plan each fixture's case the same way, with a
+library of their own in the basis's place:
 
 - **TMDB and TheDiscDB** answer from the case's `replies`.
 - **The library** answers which of its folders hold the film from the
