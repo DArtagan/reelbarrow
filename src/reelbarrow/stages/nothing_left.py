@@ -14,13 +14,15 @@ What decides how it reads is the unit's filings, the cases of its that
 were carried out, as the case folder holds them (`CarriedOut`):
 
 - none: **gone**, with no record of where;
-- the latest, with this very manifest: **filed**;
-- the latest carried out incomplete: review, naming it;
-- the manifest has changed since the latest: that filing's evidence
-  (`FilingEvidence`) is planned again, with its own manifest and with
-  today's in its place, both on today's code. Equal: **filed**.
-  Different, or today's can't be planned from what the filing recorded:
-  review, since the filing may have been wrong.
+- the latest filed: **filed**;
+- the latest carried out incomplete: review, naming it.
+
+A filing is of the unit, `(source, id)`, not of one version of its
+manifest: a disc ripped and filed stays filed, however its manifest is
+rewritten since. So a manifest changed since the latest filing is still
+filed, and the check says it changed. Whether today's manifest would have
+filed otherwise is library-conformance's to ask of the filed film, beside
+the case in its folder, not every run's.
 
 Three jobs with no file on the share aren't one:
 
@@ -32,36 +34,21 @@ Three jobs with no file on the share aren't one:
   plans one, and this doesn't either.
 """
 
-from collections.abc import Callable
 from datetime import UTC
 
 from reelbarrow.analyse import Analysis
-from reelbarrow.disc_record import FILENAME as DISC_JSON
 from reelbarrow.manifest import Manifest, State
-from reelbarrow.model import (
-    NothingLeft,
-    Operation,
-    Plan,
-    Rule,
-    Sidecar,
-    Step,
-    Write,
-)
-from reelbarrow.needs import Answers, CarriedOut, Evidence, Filing, FilingEvidence
+from reelbarrow.model import NothingLeft, Rule, Step
+from reelbarrow.needs import Answers, CarriedOut, Filing
 from reelbarrow.stages import Checks
-
-# The planner, as this stage plans a filing again with it: a plan, or,
-# where the evidence doesn't answer what it asks, anything else.
-type Planner = Callable[[Evidence], object]
 
 
 def nothing_left(
-    job: Manifest, analysis: Analysis, answers: Answers, planner: Planner
+    job: Manifest, analysis: Analysis, answers: Answers
 ) -> Step[None] | None:
     """The unit's one check where nothing of its is on the share; None where
     something is, or may be. Needs the unit's filings, from the case
-    folder, and, where its manifest has changed since the latest, that
-    filing's evidence. `planner` plans that evidence again: `plan.plan`."""
+    folder."""
     folders = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
     if analysis.unreadable or any(folder.files for folder in folders):
@@ -86,83 +73,17 @@ def nothing_left(
     if last.result == "incomplete":
         check(Rule.NOTHING_LEFT, False, f"{named} was carried out incomplete, {when}")
         return Step(None, check.checks)
-    filed = f"{NothingLeft.FILED}: {named} carried this manifest out, filed {when}"
-    if last.manifest_sha256 == job.sha256:
-        check(Rule.NOTHING_LEFT, True, filed)
-        return Step(None, check.checks)
-    evidence = FilingEvidence(job.source, job.id, last.hash)
-    if evidence not in answers:
-        return Step(None, needs=frozenset({evidence}))
-    differs = _refiled(answers[evidence], job, planner)
-    if differs is None:
-        check(
-            Rule.NOTHING_LEFT,
-            True,
-            f"{filed}; the manifest has changed since, and would have filed the same",
-        )
-    else:
-        check(
-            Rule.NOTHING_LEFT,
-            False,
-            f"{named} filed it {when}, and the manifest has changed since: "
-            f"evidence the filing was wrong. Today's manifest {differs}",
-        )
+    changed = (
+        "" if last.manifest_sha256 == job.sha256 else "; the manifest has changed since"
+    )
+    check(
+        Rule.NOTHING_LEFT,
+        True,
+        f"{NothingLeft.FILED}: {named} carried this manifest out, filed {when}"
+        + changed,
+    )
     return Step(None, check.checks)
 
 
 def _when(filing: Filing) -> str:
     return filing.finished.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
-
-
-def _refiled(filed: Evidence, today: Manifest, planner: Planner) -> str | None:
-    """How planning the filing's evidence with today's manifest differs
-    from planning it with its own, both on today's code, in words; None
-    where the two plans are the same. A plan of today's code is compared,
-    never the plan the case recorded, so a release's new rule alone never
-    sends a filed unit to review."""
-    then = planner(filed)
-    now = planner(Evidence(today, filed.analysis, filed.answers))
-    if not isinstance(then, Plan) or not isinstance(now, Plan):
-        # Today's code asks something the filing never recorded, so
-        # whether the change matters can't be known: a person looks.
-        return "can't be planned from what the filing recorded"
-    if then.gate != now.gate:
-        return f"would plan {now.gate}, not {then.gate}"
-    checks = sorted(
-        {
-            check.rule.value
-            for check in [*then.checks, *now.checks]
-            if (check in then.checks) != (check in now.checks)
-        }
-    )
-    if checks:
-        return f"would change its {', '.join(checks)} checks"
-    if _operations(then) != _operations(now):
-        return "would change what is filed"
-    return None
-
-
-def _operations(made: Plan) -> list[dict]:
-    """A plan's operations as compared: each as JSON, with `disc.json`'s
-    record of the manifest's hash left out, which differs by the change
-    being asked about and decides nothing."""
-    return [_unhashed(op) for op in made.operations]
-
-
-def _unhashed(op: Operation) -> dict:
-    document = op.model_dump(mode="json")
-    if (
-        isinstance(op, Write)
-        and op.sidecar is Sidecar.DISC_JSON
-        and op.path.endswith(f"/{DISC_JSON}")
-        and isinstance(op.content, dict)
-    ):
-        document["content"] = {
-            **op.content,
-            "from": {
-                key: value
-                for key, value in op.content.get("from", {}).items()
-                if key != "manifest_sha256"
-            },
-        }
-    return document

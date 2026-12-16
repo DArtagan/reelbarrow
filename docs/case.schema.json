@@ -437,36 +437,6 @@
       "title": "File",
       "type": "object"
     },
-    "FilingEvidence": {
-      "description": "The evidence one filing (`Filing`) was planned from: its manifest,\nits analysis, and its answers. Asked only where the manifest has changed\nsince that filing, so the planner can plan it again with today's\nmanifest in its place (*A changed manifest*, in the design).\n\nRecorded by reference: the filing's case is named by its hash, which\ncovers exactly this evidence, and that case's own file holds it.",
-      "properties": {
-        "source": {
-          "title": "Source",
-          "type": "string"
-        },
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
-        "hash": {
-          "title": "Hash",
-          "type": "string"
-        },
-        "kind": {
-          "const": "filing_evidence",
-          "default": "filing_evidence",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "source",
-        "id",
-        "hash"
-      ],
-      "title": "FilingEvidence",
-      "type": "object"
-    },
     "Folder": {
       "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
@@ -1070,14 +1040,13 @@
     },
     "Recorded": {
       "additionalProperties": false,
-      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, what the library said beside\nthe path or film the need names, or the case folder's record of the\nunit.\n\nA need recorded by reference (`Need.by_reference`) has no `given`: it\nnames its answer's content exactly, as a filing's case's hash does, and\nthe file named holds it.",
+      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, what the library said beside\nthe path or film the need names, or the unit's filings, as the case\nfolder holds them.",
       "properties": {
         "need": {
           "discriminator": {
             "mapping": {
               "carried_out": "#/$defs/CarriedOut",
               "disc_labels": "#/$defs/DiscLabels",
-              "filing_evidence": "#/$defs/FilingEvidence",
               "library_folders": "#/$defs/LibraryFolders",
               "library_path": "#/$defs/LibraryPath",
               "tmdb_find": "#/$defs/TmdbFind",
@@ -1103,20 +1072,17 @@
             },
             {
               "$ref": "#/$defs/CarriedOut"
-            },
-            {
-              "$ref": "#/$defs/FilingEvidence"
             }
           ],
           "title": "Need"
         },
         "given": {
-          "$ref": "#/$defs/JsonValue",
-          "default": null
+          "$ref": "#/$defs/JsonValue"
         }
       },
       "required": [
-        "need"
+        "need",
+        "given"
       ],
       "title": "Recorded",
       "type": "object"

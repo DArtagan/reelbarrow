@@ -76,20 +76,6 @@ def carried_out(folder: Path, source: str, id: str) -> list[Case]:
     return found
 
 
-def filed(folder: Path, hash: str) -> Case:
-    """The case named `hash` in `folder`, a unit's folder of cases, carried
-    out. Raises `Unreadable` where there is none, it wasn't carried out, or
-    its contents aren't its name's."""
-    file = folder / case_name(hash)
-    try:
-        case = _read(file)
-    except OSError as error:
-        raise Unreadable(f"the filing's case {file}: {error}") from error
-    if case.result is None:
-        raise Unreadable(f"{file} wasn't carried out")
-    return case
-
-
 def _read(file: Path) -> Case:
     """The case in `file`, which must be named by its own hash."""
     try:

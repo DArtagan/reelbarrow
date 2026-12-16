@@ -79,13 +79,11 @@ say why:
 - **nothing left**: no file of the job's on the share, filed or gone, with
   nothing to do (`stages.nothing_left`, *Nothing left* in the design).
   It asks the case folder for the unit's filings, its cases that were
-  carried out (`CarriedOut`, answered with a `Filing` for each), and,
-  where the manifest has changed since the latest, that filing's evidence
-  (`FilingEvidence`), which it plans again with today's manifest.
-  `CaseFolderAnswers` answers both, never cached, since the run writes
-  the case folder. A case records the filings inline, since their
-  outcome isn't hashed, and the evidence by its case's hash, which
-  verifies it; replay reads that case from beside the case's file.
+  carried out (`CarriedOut`, answered with a `Filing` for each).
+  `CaseFolderAnswers` answers it, never cached, since the run writes the
+  case folder. A filing is of the unit, so a manifest changed since is
+  still filed, its check saying so. A case records the filings inline, so
+  it replays from its own file alone.
 
 The stages, as their signatures stand:
 
@@ -99,7 +97,7 @@ lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | No
 gate(checks)                                -> Gate
 ```
 
-Before join, `nothing_left(job, analysis, answers, planner)` decides
+Before join, `nothing_left(job, analysis, answers)` decides
 whether anything of the job's is on the share. Four stages need answers:
 nothing left the case folder's, join TheDiscDB's reply for a disc with a
 content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
@@ -107,8 +105,7 @@ the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
 library path it writes and the library's folders for the film, all at once
 (`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
 and planning stops there. A film's plan takes four passes, a failed
-job's leftovers one, since they need nothing, and nothing left two or
-three.
+job's leftovers one, since they need nothing, and nothing left two.
 
 A plan is its decision alone: its gate, checks, and operations. Its case
 holds what it was decided from, each fact once: the manifest, the

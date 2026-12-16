@@ -196,7 +196,7 @@ are `model.Rule`:
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
 | `library` | the film isn't in the library already |
 | `leftovers` | a failed job's folders are empty |
-| `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. It fails where the filing was carried out incomplete, or the manifest has changed since in a way that would have filed differently |
+| `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |
 
 Then the operations, in the order the executor carries them out:
 

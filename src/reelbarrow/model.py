@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, ClassVar, Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -162,12 +162,6 @@ class Need[T](ABC):
     same fields, so a set of needs is a fact the gatherer can compare from
     one pass to the next. The kinds of need are `reelbarrow.needs`', each
     tagged by its `kind`, as a case records it."""
-
-    # Whether a case records its answer by the need alone: where the need
-    # names its answer's content exactly, as a hash does, which another
-    # file already holds. Recorded so, the answer is had again from that
-    # file, never from the case.
-    by_reference: ClassVar[bool] = False
 
     @abstractmethod
     def read(self, given: object) -> T:

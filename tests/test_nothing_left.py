@@ -16,7 +16,7 @@ from reelbarrow import case_dir, replay
 from reelbarrow.case import Case, Result, SidecarReplies
 from reelbarrow.manifest import State
 from reelbarrow.model import Gate, Rule
-from reelbarrow.needs import CarriedOut, FilingEvidence
+from reelbarrow.needs import CarriedOut
 
 FILM = "dvd-film-raw-unrecorded"
 FINISHED = datetime(2026, 12, 16, 10, 4, tzinfo=UTC)
@@ -74,8 +74,7 @@ def test_a_filed_unit_plans_nothing_left_filed(folder):
         "filed 2026-12-16 10:04 UTC"
     )
     # What the case folder answered is the case's evidence, by the need,
-    # and the filing's outcome is recorded inline: a hash can't vouch for
-    # it, since a case's outcome isn't hashed.
+    # recorded inline, so the case replays from its own file alone.
     (answered,) = made.evidence.answers
     assert answered.need == CarriedOut("arm", "34-178993082181")
     assert answered.given == [
@@ -86,7 +85,6 @@ def test_a_filed_unit_plans_nothing_left_filed(folder):
             "manifest_sha256": filed.manifest.sha256,
         }
     ]
-    assert made.references == frozenset()
 
 
 def test_with_no_case_folder_a_filed_unit_plans_gone():
@@ -137,53 +135,40 @@ def test_the_latest_filing_decides(folder):
     assert f"reelbarrow-{second.hash}" in check(made).detail
 
 
-def test_a_manifest_changed_since_that_would_file_the_same_is_filed(folder):
-    """A field the filing doesn't rest on, changed since: the filing's
-    evidence planned with today's manifest gives the same plan, `disc.json`'s
-    record of the manifest's hash aside, so nothing left, filed."""
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"errors": "a later note"}, id="a field the filing ignores"),
+        pytest.param({"state": State.FAILED}, id="its state"),
+        pytest.param("label", id="the disc's label, which named its raw folder"),
+    ],
+)
+def test_a_manifest_changed_since_its_unit_was_filed_is_still_filed(folder, change):
+    """A filing is of the unit, not of one version of its manifest: however
+    the manifest is rewritten since, the unit is filed. The check says the
+    manifest changed, and nothing goes to review; whether today's manifest
+    would have filed otherwise is library-conformance's to ask."""
     filed = kept(folder, carried_out(cases.load(FILM)))
-    today = cases.load(FILM).manifest.model_copy(update={"errors": "a later note"})
+    manifest = cases.load(FILM).manifest
+    if change == "label":
+        assert manifest.disc is not None
+        label = manifest.disc.model_copy(update={"label": "ANOTHER_LABEL"})
+        change = {"disc": label}
+    today = manifest.model_copy(update=change)
     made = cases.made(
         emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
     )
-    assert made.plan.gate is Gate.AUTOMATIC, check(made).detail
+    assert made.plan.gate is Gate.AUTOMATIC
     assert made.left == "filed"
-    assert check(made).detail.endswith(
-        "the manifest has changed since, and would have filed the same"
+    assert check(made).detail == (
+        f"filed: case reelbarrow-{filed.hash} carried this manifest out, "
+        "filed 2026-12-16 10:04 UTC; the manifest has changed since"
     )
-    # The filing's evidence is recorded by its case's hash, which verifies
-    # its contents.
-    assert made.references == {FilingEvidence("arm", "34-178993082181", filed.hash)}
-
-
-def test_a_manifest_changed_since_that_would_file_otherwise_is_reviewed(folder):
-    """The disc's label corrected since: the filing would have named its
-    raw folder otherwise, so the filing may have been wrong."""
-    filed = kept(folder, carried_out(cases.load(FILM)))
-    disc = cases.load(FILM).manifest.disc
-    assert disc is not None
-    today = cases.load(FILM).manifest.model_copy(
-        update={"disc": disc.model_copy(update={"label": "ANOTHER_LABEL"})}
-    )
-    made = cases.made(
-        emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
-    )
-    assert made.plan.gate is Gate.REVIEW
-    assert made.left is None
-    assert check(made).detail.startswith(
-        f"case reelbarrow-{filed.hash} filed it 2026-12-16 10:04 UTC, and the "
-        "manifest has changed since: evidence the filing was wrong."
-    )
-
-
-def test_a_manifest_changed_to_plan_another_gate_says_so(folder):
-    kept(folder, carried_out(cases.load(FILM)))
-    today = cases.load(FILM).manifest.model_copy(update={"state": State.FAILED})
-    made = cases.made(
-        emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
-    )
-    assert made.plan.gate is Gate.REVIEW
-    assert "would plan review, not automatic" in check(made).detail
+    # Asked of the case folder and nothing more: the filing's evidence
+    # isn't read.
+    assert [answer.need for answer in made.evidence.answers] == [
+        CarriedOut("arm", "34-178993082181")
+    ]
 
 
 def test_some_files_left_is_planned_as_any_job(folder):
@@ -214,26 +199,13 @@ def test_a_case_folder_file_not_named_for_its_contents_stops_the_plan(folder):
         cases.made(emptied(cases.load(FILM)), case_folder=folder)
 
 
-# Replayed, and exported as a fixture.
+# Replayed.
 
 
-def test_a_changed_manifests_case_replays_from_the_filings_case_beside_it(folder):
-    """Its evidence names the filing's case by hash; replay reads it from the
-    folder the case's file is in, as the case folder keeps them."""
+def test_a_filed_units_case_replays_from_its_own_file_alone(folder, tmp_path):
+    """Every answer it was given is in it: copied anywhere on its own, away
+    from the filing's case, it replays the same."""
     kept(folder, carried_out(cases.load(FILM)))
-    today = cases.load(FILM).manifest.model_copy(update={"errors": "a later note"})
-    made = cases.made(
-        emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
-    )
-    case_dir.keep(folder, made)
-    entry = replay.replay_one(case_dir.path(folder, made))
-    assert entry["verdict"] == "same", entry["error"]
-
-
-def test_without_the_filings_case_beside_it_replay_says_what_is_missing(
-    folder, tmp_path
-):
-    filed = kept(folder, carried_out(cases.load(FILM)))
     today = cases.load(FILM).manifest.model_copy(update={"errors": "a later note"})
     made = cases.made(
         emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
@@ -242,33 +214,4 @@ def test_without_the_filings_case_beside_it_replay_says_what_is_missing(
     alone.parent.mkdir()
     alone.write_bytes(made.to_bytes())
     entry = replay.replay_one(alone)
-    assert entry["verdict"] == "failed"
-    assert entry["error"]["kind"] == "unanswerable"
-    assert entry["error"]["asked"] == {
-        "service": "case folder",
-        "request": f"filing reelbarrow-{filed.hash}",
-    }
-
-
-def test_export_copies_the_filings_case_beside_the_fixture(folder, tmp_path):
-    filed = kept(folder, carried_out(cases.load(FILM)))
-    today = cases.load(FILM).manifest.model_copy(update={"errors": "a later note"})
-    made = cases.made(
-        emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
-    )
-    fixture = tmp_path / "fixture"
-    beside = case_dir.unit(folder, made.source, made.id)
-    written = replay.export(made, fixture, tmp_path / "video", beside)
-    assert (fixture / f"reelbarrow-{filed.hash}.json") in written
-    assert replay.replay_one(fixture / replay.FIXTURE_FILE)["verdict"] == "same"
-
-
-def test_export_refuses_a_case_whose_filings_case_isnt_beside_it(folder, tmp_path):
-    kept(folder, carried_out(cases.load(FILM)))
-    today = cases.load(FILM).manifest.model_copy(update={"errors": "a later note"})
-    made = cases.made(
-        emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
-    )
-    with pytest.raises(replay.Refused, match="isn't beside"):
-        replay.export(made, tmp_path / "fixture", tmp_path / "video", tmp_path)
-    assert not (tmp_path / "fixture").exists()
+    assert entry["verdict"] == "same", entry["error"]

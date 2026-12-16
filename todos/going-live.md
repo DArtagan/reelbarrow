@@ -21,9 +21,9 @@ after planner-needs (#66), and in review:
 - `serve`, `reelbarrow.web`, `REELBARROW_DATA_DIR`, and the `fastapi`
   and `uvicorn` dependencies, removed.
 - The image runs `reelbarrow file`, and its smoke test dry-runs a fixture.
-- Nothing left, with `CarriedOut` and `FilingEvidence` answered by the
-  case folder (`answerers.CaseFolderAnswers`), and in replay by the case's
-  recording and the filing's case beside it.
+- Nothing left, with `CarriedOut` answered by the case folder
+  (`answerers.CaseFolderAnswers`), and in replay by the case's own
+  recording.
 - The tests for a provider down for one run, and a planner bug.
 - The docs, the one-off pod for a branch's code among them.
 
@@ -38,7 +38,7 @@ decision in place. In brief:
 |---|---|
 | how nothing-left plans read and are listed | as the examples under *Nothing left*: *"Those look right."* |
 | how the planner learns of carried-out cases | as evidence, a need the case records among its answers: *"Sounds reasonable."* |
-| a manifest that changes after filing | decided by replay, through needs, not by its hash (*A changed manifest*) |
+| a manifest that changes after filing | noted and ignored: a filing is of the unit, not of one version of its manifest (*A changed manifest*); first decided by replay, then reversed on 2026-12-16 |
 | needs | built in full first, as planner-needs (retired) |
 | reelbarrow's alert | the deployment's existing `CronJobNotSucceeding`, at its daily budget of 26 hours: *"26 hours is fine."* |
 | the exporter's liveness | a CronJob that checks `exporter.json`: *"That exporter liveness check sounds fine."* |
@@ -117,9 +117,7 @@ here builds toward it beyond keeping `case.schema.json` the contract.
 
   | the run finds | plan |
   |---|---|
-  | a carried-out case of this manifest, the same manifest hash | nothing left: **filed** |
-  | a carried-out case, the manifest changed since, and the filed case planned again with today's manifest gives the same plan | nothing left: **filed** (*A changed manifest*) |
-  | a carried-out case, the manifest changed since, and the filing would differ | review, naming what would change: evidence the filing was wrong (*The manifest*) |
+  | a carried-out case of this unit, filed | nothing left: **filed**, saying so where the manifest has changed since (*A changed manifest*) |
   | a carried-out case whose `result` is `incomplete` | review, naming it |
   | no carried-out case, and every file gone | nothing left: **gone**, with no record of where. Job 34 is one: filed before the case folder held filings, its case, `reelbarrow-aiunsasalzap.json` (schema 1, 0.10.0), stays in its film's folder as history |
   | some files gone, some not | review, as now |
@@ -132,14 +130,14 @@ here builds toward it beyond keeping `case.schema.json` the contract.
     ok   nothing left  gone: no file of the job's is on the share, and no case records carrying it out
   arm 121-…: automatic
     ok   nothing left  filed: case reelbarrow-abcdefghijkl carried this manifest out, filed 2026-12-16 10:04 UTC
-  arm 121-…: review
-    FAIL nothing left  case reelbarrow-abcdefghijkl filed it 2026-12-16 10:04 UTC, and the manifest has changed since: evidence the filing was wrong
+  arm 121-…: automatic
+    ok   nothing left  filed: case reelbarrow-abcdefghijkl carried this manifest out, filed 2026-12-16 10:04 UTC; the manifest has changed since
   arm 121-…: review
     FAIL nothing left  case reelbarrow-abcdefghijkl was carried out incomplete, 2026-12-16 10:04 UTC
   ```
 
-  The review sentence for a changed manifest names what the filing would
-  now do differently, from replay's comparison of the two plans.
+  The third replaced a review line for a changed manifest, once that was
+  noted and ignored (*A changed manifest*).
 
   In the 2026-12-14 corpus, 16 manifests have nothing left and so ask the
   case folder. Fifteen plan nothing left, gone:
@@ -184,7 +182,7 @@ here builds toward it beyond keeping `case.schema.json` the contract.
     `file` doesn't hand them to the executor, since they have nothing to
     do.
 
-  #### A changed manifest, decided by replay
+  #### A changed manifest, noted and ignored
 
   A manifest's hash is of its content as reelbarrow reads it: the
   manifest model ignores fields it doesn't know and leaves out what was
@@ -207,52 +205,38 @@ here builds toward it beyond keeping `case.schema.json` the contract.
     within one, which goes blind on exactly the release most likely to
     change something.
 
-  Then Will asked: *"Can we utilize replay in some way?"* That is what
-  is built. The question that matters isn't whether the manifest changed
-  but whether today's manifest would have filed differently. So, where a
-  filed case's manifest hash differs from today's:
+  Then Will asked: *"Can we utilize replay in some way?"* It was built
+  first: where the manifest had changed since the filing, a second need
+  loaded the filing's case's evidence from the case folder, and the
+  planner planned it on today's code with its own manifest and with
+  today's, filing where the two agreed. The case recorded that need by
+  the filing's case's hash, so a nothing-left case depended on another
+  case's file to replay. Weighing alternatives to that dependency, Will
+  asked (2026-12-16):
 
-  1. A second need, `FilingEvidence(hash)`, loads that case's evidence from
-     the case folder. It is asked only then, so a normal run reads no
-     more than one listing of `/data` per finished unit. Asked about
-     limiting the replans, Will said: *"could we limit the scenarios in
-     which we need to make this call?"*
-  2. The planner plans the filed case's evidence twice on today's code:
-     with the manifest the case recorded, and with today's in its place.
-     The case's analysis, replies, and library answers are used for
-     both. Nothing is asked of a provider or the share. The planner plans
-     from evidence alone, so this is the filed case's evidence with
-     today's manifest in place, planned by the gatherer's loop over the
-     case's own recording.
-  3. The two plans equal, apart from the basis's manifest hash: nothing
-     left, **filed**. They differ, or the second can't be made because it
-     asks something the case never recorded: **review**, naming the
-     difference.
+  > Is there an approach where we could take, that changed manifests are
+  > detected but ignored - if they've already been filed? I guess that
+  > would imply the question "what identifies a manifest"
 
-  Both plans are made on today's code, not compared with the plan the
-  case recorded, so a release's new rule alone never sends a filed film
-  to review. Whether filed films meet today's rules is
-  [library-conformance](library-conformance.md)'s.
+  A manifest's unit, `(source, id)`, is fixed for the job, and its hash is
+  only its version. A filing is of the unit, so a filed unit stays filed
+  however its manifest is rewritten since. That is what is built, and
+  Will agreed (*"Yes please, do that."*):
 
-  The case records the `FilingEvidence` answer by the filing's case's
-  hash, not a copy of its evidence, as the design says of evidence too
-  large to copy (*The planner's structure*). Replay resolves the hash in
-  the same `<case dir>/<source>-<id>/` folder, checking the file's
-  content against its name, and `replay --export` copies that case
-  beside the fixture. `CarriedOut`'s answer, each `Filing`, is recorded
-  inline: a case's outcome isn't hashed, so its name can't vouch for it.
-  Will, 2026-12-16, on whether four new types were needed, accepted two
-  needs and one answer row: `CarriedOut` with `Filing`, and
-  `FilingEvidence`, renamed from `FiledCase` so the two read as what they
-  ask.
+  - A filed unit with nothing left plans nothing left, filed, whatever
+    its manifest's hash. Its check says the manifest has changed since,
+    from the hash its `Filing` records. Nothing is planned again, and
+    nothing goes to review.
+  - The one need is `CarriedOut`, answered with a `Filing` for each case
+    carried out, recorded inline, so every case replays from its own
+    file alone.
+  - Whether today's manifest would have filed otherwise, a title
+    corrected in ARM, is asked of filed films by
+    [library-conformance](library-conformance.md), beside their cases in
+    the library.
 
-  After such an exporter release, step 2 runs for every filed film on
-  every run, since the filed case never changes. Each is a small read
-  and milliseconds of planning. [plan-cache](plan-cache.md) answers it
-  from the case already planned with the same evidence.
-
-  The design's rule in *The manifest* becomes: a manifest whose change
-  would have changed the filing goes to review.
+  The design's rule in *The manifest* becomes: a manifest that changes
+  after its unit was filed is noted, and ignored.
   - **A failed job's empty folders** plan as they do now: their deletion
     is its operations. Once deleted, the next run finds nothing left,
     as the corpus' ten such plans already do.

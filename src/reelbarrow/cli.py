@@ -196,9 +196,7 @@ def _replay(args: argparse.Namespace) -> int:
             return 2
         try:
             case = Case.read(files[0].read_bytes())
-            written = replay.export(
-                case, args.export, settings.video_root, files[0].parent
-            )
+            written = replay.export(case, args.export, settings.video_root)
         except (OSError, ValidationError, replay.Refused) as error:
             print(f"reelbarrow: {error}", file=sys.stderr)
             return 1

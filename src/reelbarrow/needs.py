@@ -22,13 +22,8 @@ answer holds is each fact once, as JSON: a service's reply trimmed, as its
 client gives it; the library's answer without what its need already says,
 the path or the film.
 
-A fact the decision rests on is recorded inline, so a case is its own
-witness to what the planner saw. Content too large to copy is recorded by
-the hash that verifies it, and the file of that name holds it
-(`Need.by_reference`): a filing's evidence, by its case's hash, which
-covers that evidence exactly. Never an outcome: a case's `result` and
-`finished` aren't hashed, so a name can't vouch for them, and they are
-recorded inline (`Filing`).
+Every answer is recorded inline, so a case is its own witness to what the
+planner saw, and replays from its own file alone.
 
 The `kind` names are the case file's, apart from the classes' names, so
 renaming a class changes no file.
@@ -225,8 +220,7 @@ class LibraryFolders(Need[FilmFolders]):
 
 class Filing(_Given):
     """One case of the unit's whose plan was carried out, as `CarriedOut`
-    answers it: the facts deciding nothing left, recorded inline. Its
-    evidence is `FilingEvidence`'s, by `hash`."""
+    answers it: the facts deciding nothing left."""
 
     hash: str = Field(description="Its case's, which names its file.")
     result: Literal["filed", "incomplete"]
@@ -263,38 +257,9 @@ class CarriedOut(Need[list[Filing]]):
         return Answer(self, _Filings.dump_python(self.read(given), mode="json"))
 
 
-@dataclass(frozen=True)
-class FilingEvidence(Need["Evidence"]):
-    """The evidence one filing (`Filing`) was planned from: its manifest,
-    its analysis, and its answers. Asked only where the manifest has changed
-    since that filing, so the planner can plan it again with today's
-    manifest in its place (*A changed manifest*, in the design).
-
-    Recorded by reference: the filing's case is named by its hash, which
-    covers exactly this evidence, and that case's own file holds it."""
-
-    source: str
-    id: str
-    hash: str
-    kind: Literal["filing_evidence"] = _tag("filing_evidence")
-
-    by_reference: ClassVar[bool] = True
-
-    def read(self, given: object) -> "Evidence":
-        if not isinstance(given, Evidence):
-            raise WrongAnswer(self, given)
-        return given
-
-
 # Every kind of need, as a case records it: tagged by `kind`.
 AnyNeed = Annotated[
-    TmdbFind
-    | TmdbMovie
-    | DiscLabels
-    | LibraryPath
-    | LibraryFolders
-    | CarriedOut
-    | FilingEvidence,
+    TmdbFind | TmdbMovie | DiscLabels | LibraryPath | LibraryFolders | CarriedOut,
     Field(discriminator="kind"),
 ]
 

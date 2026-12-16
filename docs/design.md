@@ -1345,9 +1345,8 @@ reason is the case folder's record of the unit, asked as evidence
 | the case folder holds | plan |
 |---|---|
 | no case of the unit carried out | nothing left: **gone**, with no record of where |
-| the latest carried out, with this manifest | nothing left: **filed** |
+| the latest filed | nothing left: **filed**, saying so where the manifest has changed since |
 | the latest carried out incomplete | review, naming it |
-| the latest carried out, the manifest changed since | planned again, below |
 
 The case folder alone is asked, never the library's copy of a case: with
 no case folder, a filed unit plans gone, which is still nothing left and
@@ -1357,31 +1356,31 @@ succeeded job's empty folders stay, since no rule deletes them yet, and it
 plans nothing left. A job still running is never nothing left: its folders
 may yet fill.
 
-**A manifest that changes after its unit was filed** is decided by
-whether it would have filed differently, not by whether it changed. A
-manifest's hash changes when a value changes, such as a title corrected in
-ARM, which is evidence the filing was wrong. It also changes when a field
-the running reelbarrow reads first appears, and the exporter and the
-reader ship in one image, so on the release that adds one, every filed
-film's manifest gains it. Compared by hash, every filed film would go to
-review on such a release. So the filing's evidence (`FilingEvidence`, by
-its case's hash) is planned again on today's code twice: with its own
-manifest, and with today's in its place. The two plans equal, apart from
-`disc.json`'s record of the manifest's hash: nothing left, **filed**. They
-differ, or today's asks something the filing never recorded:
-**review**, naming the difference. Both are planned on today's code, so a
-release's new rule alone never sends a filed film to review; whether filed
-films meet today's rules is
-[library-conformance](../todos/library-conformance.md)'s.
+**What identifies a manifest.** A manifest has two identities. Its unit,
+`(source, id)`, is fixed for the job: ARM's is `<job_id>-<stage>`, the
+stage being the rip's start time, which never repeats, so it survives
+every rewrite of the manifest and a recreated ARM database. Its version is
+its content's hash (`Manifest.sha256`), which changes with every rewrite.
+A filing is of the unit, not of a version: a disc ripped and filed stays
+filed, however its delivery note is edited since. A re-rip of the disc is
+a new job, and so a new unit, which related copies decide.
 
-A case records the two answers differently, by what can vouch for them.
-The filings (`Filing`: each one's hash, result, time, and manifest hash)
-are the facts the decision rests on, and a case's outcome isn't hashed, so
-they are recorded inline. The filing's evidence is too large to copy, and
-its case's hash covers it exactly, so it is recorded by that hash, as
-evidence too large to copy is (*The planner's structure*). Replay reads
-that case from beside the case's file, checking its contents against its
-name, and `replay --export` copies it beside the fixture.
+**A manifest that changes after its unit was filed** is noted, and
+ignored. Its unit plans nothing left, filed, whatever the manifest's hash,
+and its check says the manifest has changed since the filing (`Filing`
+records the hash it was planned from). Nothing is planned again, and
+nothing goes to review. A manifest's hash changes for two kinds of reason.
+A value can change, such as a title corrected in ARM, which may mean the
+filing was wrong. A field the running reelbarrow reads can first appear,
+and the exporter and the reader ship in one image, so on the release that
+adds one, every filed film's manifest gains it. Which of these a change is
+can only be told by planning the filing's evidence again with today's
+manifest, which takes another case's whole evidence. That is
+[library-conformance](../todos/library-conformance.md)'s, which checks
+filed films beside their cases in the library; a nightly run's
+nothing-left plan, which does nothing either way, doesn't ask it. So every
+case holds every answer it was given, inline, and replays from its own
+file alone.
 
 **ARM's manifests.** `reelbarrow arm-export-manifests`, shipped in reelbarrow's
 image and run beside ARM (a sidecar in ARM's pod), reads ARM's database

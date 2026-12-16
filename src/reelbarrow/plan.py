@@ -87,7 +87,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
         return assemble(job, empty.checks, lay_out_leftovers(empty.value))
 
     # Nothing of the job's on the share: nothing to do, whatever its state.
-    left = nothing_left(job, analysis, answers, lambda filed: plan(filed, movies))
+    left = nothing_left(job, analysis, answers)
     if left is not None:
         if left.needs:
             return Needed(left.needs)

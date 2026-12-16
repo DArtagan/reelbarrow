@@ -11,8 +11,7 @@ or recorded:
 - **recorded** (`Recording`): a case's own answers (`RecordedAnswers`), so a
   case plans again through the same loop and planner it was planned by.
   Replay plans so, and a test plans a fixture's case so, with a library of
-  its own in place of the case's. A filing's case the case names by its hash
-  is read from beside it (`FiledBeside`).
+  its own in place of the case's.
 
 Each answer is made by its need (`Need.answered`), which keeps what the
 source gave in the form a case records it.
@@ -33,7 +32,6 @@ from reelbarrow.needs import (
     CarriedOut,
     DiscLabels,
     Filing,
-    FilingEvidence,
     LibraryFolders,
     LibraryPath,
     ServiceReply,
@@ -137,10 +135,9 @@ class LibraryAnswers:
 @dataclass(frozen=True)
 class CaseFolderAnswers:
     """The case folder's record of a unit, as `REELBARROW_CASE_DIR` holds
-    it: its filings, the cases whose plans were carried out (`CarriedOut`),
-    and a filing's evidence by its case's hash (`FilingEvidence`). `folder`
-    is None where no case folder is set, which records no filing: a unit
-    filed then plans gone, which still buries nothing.
+    it: its filings, the cases whose plans were carried out (`CarriedOut`).
+    `folder` is None where no case folder is set, which records no filing:
+    a unit filed then plans gone, which still buries nothing.
 
     Never cached: the run writes the case folder as it files."""
 
@@ -157,11 +154,6 @@ class CaseFolderAnswers:
                         else case_dir.carried_out(self.folder, source, id)
                     )
                     answers.append(need.answered(_filings(found)))
-                case FilingEvidence(source=source, id=id, hash=hash):
-                    if self.folder is None:
-                        raise case_dir.Unreadable("no case folder is set")
-                    unit = case_dir.unit(self.folder, source, id)
-                    answers.append(need.answered(case_dir.filed(unit, hash).evidence))
                 case _:
                     raise TypeError(f"the case folder doesn't answer {need!r}")
         return answers
@@ -179,31 +171,6 @@ def _filings(found: Sequence[Case]) -> list[Filing]:
         for case in found
         if case.result is not None and case.finished is not None
     ]
-
-
-@dataclass(frozen=True)
-class FiledBeside:
-    """A filing's evidence a recorded case names by its hash
-    (`FilingEvidence`), read from the filing's case beside it: in the case
-    folder's unit folder a case file is in, or a fixture's folder, where
-    `replay --export` copies it. `folder` is None where the case has no
-    file, which answers nothing."""
-
-    folder: Path | None
-
-    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
-        answers: list[Answer] = []
-        for need in needs:
-            if not isinstance(need, FilingEvidence):
-                raise TypeError(f"a filing's case beside doesn't answer {need!r}")
-            if self.folder is None:
-                raise _gap(need)
-            try:
-                filed = case_dir.filed(self.folder, need.hash)
-            except case_dir.Unreadable as error:
-                raise _gap(need, str(error)) from error
-            answers.append(need.answered(filed.evidence))
-        return answers
 
 
 # Each source as a sentence names it.
@@ -276,7 +243,7 @@ def inferred(path: str, answers: Answers, movies: str) -> tuple[PathState, str] 
     return None
 
 
-def _gap(need: Need, why: str | None = None) -> Unanswerable:
+def _gap(need: Need) -> Unanswerable:
     """A need a case holds no answer to, named as replay reports it."""
     match need:
         case CarriedOut(source=source, id=id):
@@ -284,12 +251,6 @@ def _gap(need: Need, why: str | None = None) -> Unanswerable:
                 "case folder",
                 f"filings of {source} {id}",
                 f"the filings of {source} {id} are not among the case's answers",
-            )
-        case FilingEvidence(hash=hash):
-            return Unanswerable(
-                "case folder",
-                f"filing reelbarrow-{hash}",
-                why or f"the filing's case reelbarrow-{hash} isn't beside the case",
             )
         case ServiceReply():
             named = _NAMED.get(need.service, need.service)
@@ -322,9 +283,6 @@ class Recording:
 
     case: Case
     movies: str = "movies"
-    # The folder the case's file is in, where a filing's case it names by its
-    # hash is read from (`FiledBeside`). None: the case has no file.
-    beside: Path | None = None
 
     @property
     def answers(self) -> RecordedAnswers:
@@ -341,7 +299,6 @@ class Recording:
             thediscdb=recorded,
             library=recorded if library is None else LibraryAnswers(library),
             carried_out=recorded if cases is None else cases,
-            filed=FiledBeside(self.beside) if cases is None else cases,
         )
 
 
@@ -356,13 +313,11 @@ def live(
     it is unset), as `reelbarrow plan` answers them, and the executor asks
     them again before filing. Of a service, only its replies by request are
     asked (`trimmed`)."""
-    cases = CaseFolderAnswers(case_folder)
     return _routed(
         tmdb=ReplyAnswers(tmdb),
         thediscdb=ReplyAnswers(thediscdb),
         library=LibraryAnswers(library),
-        carried_out=cases,
-        filed=cases,
+        carried_out=CaseFolderAnswers(case_folder),
     )
 
 
@@ -372,7 +327,6 @@ def _routed(
     thediscdb: Answerer,
     library: Answerer,
     carried_out: Answerer,
-    filed: Answerer,
 ) -> Answerers:
     """Each kind of need the planner has, routed to its source's answerer:
     the one table, live or recorded."""
@@ -384,6 +338,5 @@ def _routed(
             LibraryPath: library,
             LibraryFolders: library,
             CarriedOut: carried_out,
-            FilingEvidence: filed,
         }
     )
