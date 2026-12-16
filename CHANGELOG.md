@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.11.0](https://github.com/DArtagan/reelbarrow/compare/v0.10.1...v0.11.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **image:** the image runs reelbarrow file, once, and exits
+* remove serve, the web UI, and REELBARROW_DATA_DIR
+* **case:** a case holds its evidence whole, every answer recorded once by its need, and its plan as the decision alone (case schema 2; schema 1 cases are no longer read)
+* **plan:** the planner asks nothing: every question is a need, answered by the gatherer in a loop that stops on its own
+
+### Features
+
+* **case:** a case holds its evidence whole, every answer recorded once by its need, and its plan as the decision alone (case schema 2; schema 1 cases are no longer read) ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* **executor:** every recorded answer is asked again before filing, and a source that can't be asked stops it as not_checked ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* **image:** the image runs reelbarrow file, once, and exits ([86c5f4a](https://github.com/DArtagan/reelbarrow/commit/86c5f4ae6b2647ed5b9ec0507cc9ab2102960ebf))
+* **plan:** a filed unit stays filed however its manifest changes since, the change noted in its check ([86c5f4a](https://github.com/DArtagan/reelbarrow/commit/86c5f4ae6b2647ed5b9ec0507cc9ab2102960ebf))
+* **plan:** a manifest with nothing left on the share plans nothing left, filed or gone, by the case folder's record ([86c5f4a](https://github.com/DArtagan/reelbarrow/commit/86c5f4ae6b2647ed5b9ec0507cc9ab2102960ebf))
+* **plan:** the planner asks nothing: every question is a need, answered by the gatherer in a loop that stops on its own ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* remove serve, the web UI, and REELBARROW_DATA_DIR ([86c5f4a](https://github.com/DArtagan/reelbarrow/commit/86c5f4ae6b2647ed5b9ec0507cc9ab2102960ebf))
+* **replay:** replay reports each answer it inferred and each recorded one no longer asked ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* **tmdb:** TMDB's and TheDiscDB's replies are kept for the run, so each request is asked once ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+
+
+### Bug Fixes
+
+* **case_dir:** a case not carried out is written again when today's code plans its evidence otherwise ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* **case:** a case's version names the code that planned it, a release or the release and its commit ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+
+
+### Documentation
+
+* **todos:** planner-needs spec, its review decided, and every answer once as its second phase ([55052b3](https://github.com/DArtagan/reelbarrow/commit/55052b33b4ca7e6316d525fbb8a1b39983429aed))
+* **todos:** prose-clarity splits the design from its evidence, and docs leave Will's quotes to specs ([#63](https://github.com/DArtagan/reelbarrow/issues/63)) ([68fef34](https://github.com/DArtagan/reelbarrow/commit/68fef34860b495c7d62c7c546867ab4308168f27))
+* **todos:** reelbarrow stays a command on a schedule, and the roadmap is reordered for throughput ([#65](https://github.com/DArtagan/reelbarrow/issues/65)) ([db4c39c](https://github.com/DArtagan/reelbarrow/commit/db4c39cd697cd2d7ae9c187d5e48f4454d53db65))
+* **todos:** retire manifest-loop spec ([#62](https://github.com/DArtagan/reelbarrow/issues/62)) ([73efff9](https://github.com/DArtagan/reelbarrow/commit/73efff95a494fa3af60cea920a0872bfc4256cb5))
+* **todos:** retire planner-needs spec ([8e1a788](https://github.com/DArtagan/reelbarrow/commit/8e1a7888ec45fc22601347f3bd3f58deac0f833b))
+* **usage:** a branch's code runs in a one-off pod from the CronJob's template ([86c5f4a](https://github.com/DArtagan/reelbarrow/commit/86c5f4ae6b2647ed5b9ec0507cc9ab2102960ebf))
+
 ## [0.10.1](https://github.com/DArtagan/reelbarrow/compare/v0.10.0...v0.10.1) (2026-12-14)
 
 
