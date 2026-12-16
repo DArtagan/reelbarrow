@@ -5,7 +5,8 @@ cases:
 
 - a film whose copies are its feature and its extras, its raw copy their
   MKVs or the disc's Blu-ray backup;
-- a failed job that left no file, whose empty folders are leftovers.
+- a failed job that left no file, whose empty folders are leftovers;
+- a job none of whose files is on the share, which has nothing left to do.
 
 Everything else plans for review, with the checks that say why, so no case
 the rules don't yet cover can file itself.
@@ -47,6 +48,7 @@ from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 from reelbarrow.stages.name import name
+from reelbarrow.stages.nothing_left import nothing_left
 
 # The order a plan lists its rules in, whichever stage made each.
 _ORDER = {rule: place for place, rule in enumerate(Rule)}
@@ -83,6 +85,13 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     empty = nothing_to_file(job, analysis)
     if empty is not None:
         return assemble(job, empty.checks, lay_out_leftovers(empty.value))
+
+    # Nothing of the job's on the share: nothing to do, whatever its state.
+    left = nothing_left(job, analysis, answers, lambda filed: plan(filed, movies))
+    if left is not None:
+        if left.needs:
+            return Needed(left.needs)
+        return assemble(job, left.checks, [])
 
     joined = join(job, analysis, answers)
     if joined.needs:

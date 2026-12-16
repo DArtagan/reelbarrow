@@ -96,6 +96,31 @@
       "title": "BlurayDisc",
       "type": "object"
     },
+    "CarriedOut": {
+      "description": "The cases of a manifest that were carried out, as the case folder\nholds them: none where nothing of its was ever filed, or no case folder\nis set. Asked only of a manifest with nothing left on the share\n(*Nothing left*, in the design).",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "carried_out",
+          "default": "carried_out",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id"
+      ],
+      "title": "CarriedOut",
+      "type": "object"
+    },
     "CheckState": {
       "enum": [
         "passed",
@@ -410,6 +435,36 @@
         "size"
       ],
       "title": "File",
+      "type": "object"
+    },
+    "FiledCase": {
+      "description": "The evidence a carried-out case of the manifest was planned from:\nits manifest, its analysis, and its answers. Asked only where the\nmanifest has changed since that case filed it, so the planner can plan\nthe filing again with today's manifest in its place (*A changed\nmanifest*, in the design).\n\nThe case is named by its hash, which covers exactly this evidence. A\ncase records the answer whole, as it records every answer, so it plans\nagain from its own file.",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "hash": {
+          "title": "Hash",
+          "type": "string"
+        },
+        "kind": {
+          "const": "filed_case",
+          "default": "filed_case",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "hash"
+      ],
+      "title": "FiledCase",
       "type": "object"
     },
     "Folder": {
@@ -1015,12 +1070,14 @@
     },
     "Recorded": {
       "additionalProperties": false,
-      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, or what the library said\nbeside the path or film the need names.",
+      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, what the library said beside\nthe path or film the need names, or the case folder's record of the\nunit.\n\nA need recorded by reference (`Need.by_reference`) has no `given`: it\nnames its answer's content exactly, as a filed case's hash does, and\nthe file named holds it.",
       "properties": {
         "need": {
           "discriminator": {
             "mapping": {
+              "carried_out": "#/$defs/CarriedOut",
               "disc_labels": "#/$defs/DiscLabels",
+              "filed_case": "#/$defs/FiledCase",
               "library_folders": "#/$defs/LibraryFolders",
               "library_path": "#/$defs/LibraryPath",
               "tmdb_find": "#/$defs/TmdbFind",
@@ -1043,17 +1100,23 @@
             },
             {
               "$ref": "#/$defs/LibraryFolders"
+            },
+            {
+              "$ref": "#/$defs/CarriedOut"
+            },
+            {
+              "$ref": "#/$defs/FiledCase"
             }
           ],
           "title": "Need"
         },
         "given": {
-          "$ref": "#/$defs/JsonValue"
+          "$ref": "#/$defs/JsonValue",
+          "default": null
         }
       },
       "required": [
-        "need",
-        "given"
+        "need"
       ],
       "title": "Recorded",
       "type": "object"
@@ -1112,7 +1175,8 @@
         "name",
         "ignore markers",
         "library",
-        "leftovers"
+        "leftovers",
+        "nothing left"
       ],
       "title": "Rule",
       "type": "string"

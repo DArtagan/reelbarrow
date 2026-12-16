@@ -40,8 +40,8 @@ from pydantic import (
 from reelbarrow import provenance
 from reelbarrow.analyse import Analysis
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, Plan
-from reelbarrow.needs import Answers, AnyNeed, Evidence, ServiceReply
+from reelbarrow.model import Answer, Need, NothingLeft, Plan
+from reelbarrow.needs import Answers, AnyNeed, CarriedOut, Evidence, ServiceReply
 
 
 class Outcome(StrEnum):
@@ -88,18 +88,37 @@ class Step(Model):
 
 class Recorded(Model):
     """One need the planner was given, and the answer as its source gave
-    it: TMDB's or TheDiscDB's reply trimmed, or what the library said
-    beside the path or film the need names."""
+    it: TMDB's or TheDiscDB's reply trimmed, what the library said beside
+    the path or film the need names, or the case folder's record of the
+    unit.
+
+    A need recorded by reference (`Need.by_reference`) has no `given`: it
+    names its answer's content exactly, as a filed case's hash does, and
+    the file named holds it."""
 
     need: AnyNeed
-    given: JsonValue
+    given: JsonValue = Field(default=None, exclude_if=lambda given: given is None)
+
+    @model_validator(mode="after")
+    def _given_or_named(self) -> Self:
+        if self.need.by_reference != (self.given is None):
+            raise ValueError(
+                f"{self.need!r}: "
+                + ("named, not given" if self.need.by_reference else "not given")
+            )
+        return self
 
     @classmethod
     def of(cls, answer: Answer) -> "Recorded":
-        return cls.model_validate({"need": answer.need, "given": answer.given})
+        given = None if answer.need.by_reference else answer.given
+        return cls.model_validate({"need": answer.need, "given": given})
 
     @property
     def answer(self) -> Answer:
+        """The answer as recorded. A need recorded by reference has none
+        here: its answer is had again from the file it names."""
+        if self.need.by_reference:
+            raise ValueError(f"{self.need!r} is recorded by reference")
         return self.need.answered(self.given)
 
 
@@ -237,12 +256,37 @@ class Case(Model):
 
     @property
     def evidence(self) -> Evidence:
-        """What its plan was made from, whole: the manifest, the analysis,
-        and every answer. Planning it asks nothing."""
+        """What its plan was made from: the manifest, the analysis, and
+        every answer the case holds. Planning it asks nothing but the needs
+        recorded by reference (`references`), whose answers are had again
+        from the files they name."""
         return Evidence(
             self.manifest,
             self.analysis,
-            Answers(recorded.answer for recorded in self.answers),
+            Answers(
+                recorded.answer
+                for recorded in self.answers
+                if not recorded.need.by_reference
+            ),
+        )
+
+    @property
+    def left(self) -> NothingLeft | None:
+        """Why its plan is nothing left, where it is (`Plan.nothing_left`):
+        filed, where the case folder recorded a case carrying the manifest
+        out, and gone where it recorded none. None for any other plan."""
+        if not self.plan.nothing_left:
+            return None
+        asked = CarriedOut(self.source, self.id)
+        answers = self.evidence.answers
+        return NothingLeft.FILED if answers[asked] else NothingLeft.GONE
+
+    @property
+    def references(self) -> frozenset[Need]:
+        """Each need it records by reference, its answer in another file:
+        a filed case's evidence, by that case's hash."""
+        return frozenset(
+            recorded.need for recorded in self.answers if recorded.need.by_reference
         )
 
     @property

@@ -13,7 +13,8 @@ manifest's `titles` pair it with, whose transcode HandBrake predicts at its
 length.
 
 A failed job that left no file is joined apart (`nothing_to_file`): there is
-no copy to make of it, and the folders it names are leftovers.
+no copy to make of it, and the folders it names are leftovers. A job with
+no file on the share at all is the `nothing_left` stage's.
 """
 
 import math
@@ -243,7 +244,9 @@ def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | N
 
 
 def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None:
-    """A failed job's folders, if none holds a file; None for any other job.
+    """A failed job's folders, if there are any and none holds a file;
+    None for any other job. A failed job with no folder on the share has
+    nothing to delete, and nothing left (`stages.nothing_left`).
 
     Only a failed job: one that succeeded and left nothing made its output
     somewhere no manifest says, which is a person's to look into. Only the
@@ -260,18 +263,12 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
         return None
     folders: list[Folder] = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
-    if any(folder.files for folder in folders):
+    if not folders or any(folder.files for folder in folders):
         return None
     check = Checks()
     check(Rule.STATE, True, "the job failed, and left no file")
     check.extend(_recorded_paths(analysis))
-    check(
-        Rule.LEFTOVERS,
-        True,
-        f"empty: {', '.join(folder.path for folder in folders)}"
-        if folders
-        else "no folder of the job's is on the share",
-    )
+    check(Rule.LEFTOVERS, True, f"empty: {', '.join(f.path for f in folders)}")
     return Step(Leftovers(folders=folders), check.checks)
 
 

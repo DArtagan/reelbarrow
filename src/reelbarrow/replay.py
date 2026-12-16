@@ -47,13 +47,13 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from reelbarrow import case_dir, provenance
 from reelbarrow import plan as planner
-from reelbarrow import provenance
 from reelbarrow.answerers import Recording, Unanswerable
-from reelbarrow.case import Case, Recorded
+from reelbarrow.case import Case, Recorded, case_name
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import Gate, Plan, Rule
-from reelbarrow.needs import Evidence, LibraryPath
+from reelbarrow.needs import Evidence, FiledCase, LibraryPath
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -63,25 +63,28 @@ FIXTURE_FILE = "reelbarrow.json"
 MANY = 10
 
 
-def settled(case: Case, movies: str = "movies") -> tuple[Plan, Evidence]:
+def settled(
+    case: Case, movies: str = "movies", beside: Path | None = None
+) -> tuple[Plan, Evidence]:
     """Plan `case` again on today's code, from its recorded inputs alone:
     the plan, and the evidence it was made from, every need answered.
 
     Its own answers are the evidence to start from, so a plan that asks
     what it asked when the case was made settles at once, and the loop
-    asks only what a rule changed since needs.
+    asks only what a rule changed since needs. A filed case it names by
+    its hash is read from `beside`, the folder its file is in.
 
     `movies` is the film library's folder, as `Settings.movies` names it.
     Raises `Unanswerable` for a question the case can't answer. Whatever
     else the planner raises is passed on.
     """
-    answerer = Recording(case, movies).answerer()
+    answerer = Recording(case, movies, beside).answerer()
     return Gatherer(answerer, movies).settle(case.evidence)
 
 
-def replan(case: Case, movies: str = "movies") -> Plan:
+def replan(case: Case, movies: str = "movies", beside: Path | None = None) -> Plan:
     """`case`'s plan, made again as `settled` makes it."""
-    made, _ = settled(case, movies)
+    made, _ = settled(case, movies, beside)
     return made
 
 
@@ -104,6 +107,11 @@ def compare_answers(case: Case, settled: Evidence, movies: str = "movies") -> di
             Recorded.of(answer).model_dump(mode="json")["need"]
             for answer in recorded
             if answer.need not in settled.answers
+        ]
+        + [
+            Recorded(need=need).model_dump(mode="json")["need"]
+            for need in sorted(case.references, key=repr)
+            if need not in settled.answers
         ],
     }
 
@@ -480,7 +488,7 @@ def replay_one(
         # Replay takes a file's name as its identity, never computing it
         # again; a fixture's file has no hash in its name.
         result |= _described(case, result["hash"] or case.hash)
-        made, evidence = _replanned(case, movies)
+        made, evidence = _replanned(case, movies, file.parent)
     except _Failed as failure:
         return result | {"error": failure.error}
     old = _old_plan(case, result["hash"], baseline)
@@ -529,12 +537,12 @@ def _described(case: Case, named: str) -> dict:
     }
 
 
-def _replanned(case: Case, movies: str) -> tuple[Plan, Evidence]:
+def _replanned(case: Case, movies: str, beside: Path) -> tuple[Plan, Evidence]:
     """The case planned again (`settled`), with any failure raised as
     `_Failed`: `unanswerable` for a question the case can't answer,
     `planner_error` for anything else."""
     try:
-        return settled(case, movies)
+        return settled(case, movies, beside)
     except Unanswerable as error:
         asked = {"service": error.service, "request": error.request}
         raise _Failed(_error("unanswerable", error.detail, asked=asked)) from error
@@ -1057,22 +1065,38 @@ class Refused(Exception):
     write guard's rule forbids it to write in."""
 
 
-def export(case: Case, folder: Path, video_root: Path) -> list[Path]:
+def export(
+    case: Case, folder: Path, video_root: Path, beside: Path | None = None
+) -> list[Path]:
     """Write `case` as a test fixture in `folder`, made if it doesn't exist.
 
-    It writes two files and returns their paths:
+    It writes these files and returns their paths:
 
     - `reelbarrow.json`, the case without `result`, `started`, `finished`,
       and `steps`. Its `sidecar_replies` stay, so a test can carry the plan
       out.
     - `plan.txt`, its plan as `plan.render` prints it.
+    - each filed case it names by its hash (`Case.references`), copied as
+      it is from `beside`, the folder the case's file was in, so the
+      fixture replays as the case did.
 
-    Raises `Refused` if `folder` is `video_root` or inside it.
+    Raises `Refused` if `folder` is `video_root` or inside it, or a filed
+    case it names isn't beside it, before anything is written.
     """
     target = folder.resolve()
     root = video_root.resolve()
     if target == root or target.is_relative_to(root):
         raise Refused(f"{folder} is inside the video root, {video_root}")
+    copies = []
+    for need in sorted(case.references, key=repr):
+        assert isinstance(need, FiledCase)
+        try:
+            filed = case_dir.filed(beside or folder, need.hash)
+        except case_dir.Unreadable as error:
+            raise Refused(
+                f"the filed case reelbarrow-{need.hash} isn't beside it: {error}"
+            ) from error
+        copies.append(filed)
     planned = case.model_copy(
         update={"result": None, "started": None, "finished": None, "steps": None}
     )
@@ -1080,4 +1104,8 @@ def export(case: Case, folder: Path, video_root: Path) -> list[Path]:
     written = [target / FIXTURE_FILE, target / "plan.txt"]
     written[0].write_bytes(planned.to_bytes())
     written[1].write_text(planner.render(case.plan) + "\n")
+    for filed in copies:
+        copy = target / case_name(filed.hash)
+        copy.write_bytes(filed.to_bytes())
+        written.append(copy)
     return written

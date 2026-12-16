@@ -208,9 +208,85 @@ class LibraryFolders(Need[FilmFolders]):
         return Answer(self, {"folders": self.read(given).folders})
 
 
+class CarriedOutCase(_Given):
+    """A case of the manifest's whose plan was carried out, as the case
+    folder holds it: enough to say what filed the unit, and when, and
+    whether the manifest has changed since."""
+
+    hash: str
+    result: Literal["filed", "incomplete"]
+    finished: AwareDatetime
+    manifest_sha256: str
+
+
+class CarriedOutGiven(_Given):
+    """The case folder's answer: every carried-out case of the manifest,
+    in order by hash."""
+
+    cases: list[CarriedOutCase]
+
+
+@dataclass(frozen=True)
+class CarriedOut(Need[list[CarriedOutCase]]):
+    """The cases of a manifest that were carried out, as the case folder
+    holds them: none where nothing of its was ever filed, or no case folder
+    is set. Asked only of a manifest with nothing left on the share
+    (*Nothing left*, in the design)."""
+
+    source: str
+    id: str
+    kind: Literal["carried_out"] = _tag("carried_out")
+
+    def read(self, given: object) -> list[CarriedOutCase]:
+        try:
+            stated = CarriedOutGiven.model_validate(given)
+        except ValueError as error:
+            raise WrongAnswer(self, given) from error
+        return sorted(stated.cases, key=lambda case: case.hash)
+
+    def answered(self, given: object) -> Answer[list[CarriedOutCase]]:
+        """The answer as a case records it: the cases, in order by hash."""
+        cases = CarriedOutGiven(cases=self.read(given))
+        return Answer(self, cases.model_dump(mode="json"))
+
+
+@dataclass(frozen=True)
+class FiledCase(Need["Evidence"]):
+    """The evidence a carried-out case of the manifest was planned from:
+    its manifest, its analysis, and its answers. Asked only where the
+    manifest has changed since that case filed it, so the planner can plan
+    the filing again with today's manifest in its place (*A changed
+    manifest*, in the design).
+
+    The case is named by its hash, which covers exactly this evidence. A
+    case records the answer whole, as it records every answer, so it plans
+    again from its own file."""
+
+    source: str
+    id: str
+    hash: str
+    kind: Literal["filed_case"] = _tag("filed_case")
+
+    # Recorded by reference: the hash names the filed case's evidence
+    # exactly, which that case's own file holds, so a case asking for it
+    # records the need alone (*The planner's structure*, in the design).
+    by_reference: ClassVar[bool] = True
+
+    def read(self, given: object) -> "Evidence":
+        if not isinstance(given, Evidence):
+            raise WrongAnswer(self, given)
+        return given
+
+
 # Every kind of need, as a case records it: tagged by `kind`.
 AnyNeed = Annotated[
-    TmdbFind | TmdbMovie | DiscLabels | LibraryPath | LibraryFolders,
+    TmdbFind
+    | TmdbMovie
+    | DiscLabels
+    | LibraryPath
+    | LibraryFolders
+    | CarriedOut
+    | FiledCase,
     Field(discriminator="kind"),
 ]
 

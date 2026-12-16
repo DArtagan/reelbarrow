@@ -45,7 +45,7 @@ from pathlib import Path, PurePosixPath
 
 from reelbarrow import answerers, fanart
 from reelbarrow.analyse import Analysis, Entry
-from reelbarrow.answerers import Answerers, Recording
+from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
@@ -97,11 +97,17 @@ class Library:
         return PathState(path=path, present=False)
 
 
-def _settle(case: Case, library: LibraryInterface | None) -> tuple[Plan, Evidence]:
+def _settle(
+    case: Case, library: LibraryInterface | None, case_folder: Path | None = None
+) -> tuple[Plan, Evidence]:
     """`case` planned afresh as `reelbarrow plan` plans one: from its
     manifest and analysis alone, every need asked again, of its recording
-    for the services, and of `library` (by default, an empty one)."""
-    answerer = Recording(case).answerer(library or Library())
+    for the services, of `library` (by default, an empty one), and of
+    `case_folder` (by default, none set, which records nothing carried
+    out)."""
+    answerer = Recording(case).answerer(
+        library or Library(), CaseFolderAnswers(case_folder)
+    )
     return Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
 
 
@@ -118,10 +124,14 @@ def settled(case: Case, library: LibraryInterface | None = None) -> Evidence:
     return evidence
 
 
-def made(case: Case, library: LibraryInterface | None = None) -> Case:
+def made(
+    case: Case,
+    library: LibraryInterface | None = None,
+    case_folder: Path | None = None,
+) -> Case:
     """`case` planned afresh, as the case `reelbarrow plan` would record:
     what the executor carries out, planned at `PLANNED`."""
-    return Case.made(*_settle(case, library), PLANNED)
+    return Case.made(*_settle(case, library, case_folder), PLANNED)
 
 
 def with_(
@@ -188,7 +198,7 @@ def checked(case: Case, root: Path) -> Answerers:
     command line gives it: the services as the case recorded them, the
     library as the share under `root` stands."""
     services = RecordedReplies(case)
-    return answerers.live(services, services, ShareLibrary(root, "movies"))
+    return answerers.live(services, services, ShareLibrary(root, "movies"), None)
 
 
 class RecordedReplies:

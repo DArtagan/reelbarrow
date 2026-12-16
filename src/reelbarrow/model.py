@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, Literal, Self
+from typing import Annotated, ClassVar, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -64,6 +64,7 @@ class Rule(StrEnum):
     IGNORE_MARKERS = "ignore markers"
     LIBRARY = "library"
     LEFTOVERS = "leftovers"
+    NOTHING_LEFT = "nothing left"
 
 
 class Check(Model):
@@ -161,6 +162,12 @@ class Need[T](ABC):
     same fields, so a set of needs is a fact the gatherer can compare from
     one pass to the next. The kinds of need are `reelbarrow.needs`', each
     tagged by its `kind`, as a case records it."""
+
+    # Whether a case records its answer by the need alone: where the need
+    # names its answer's content exactly, as a hash does, which another
+    # file already holds. Recorded so, the answer is had again from that
+    # file, never from the case.
+    by_reference: ClassVar[bool] = False
 
     @abstractmethod
     def read(self, given: object) -> T:
@@ -356,3 +363,23 @@ class Plan(Model):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json", by_alias=True)
+
+    @property
+    def nothing_left(self) -> bool:
+        """Whether it plans nothing left: none of the manifest's files is
+        on the share, and its `nothing left` check passed. It has nothing
+        to do, so it is listed apart and never carried out. Why, filed or
+        gone, is its case's to say (`Case.left`)."""
+        return any(
+            check.rule is Rule.NOTHING_LEFT and check.passed for check in self.checks
+        )
+
+
+class NothingLeft(StrEnum):
+    """Why a manifest with nothing left on the share needs nothing done,
+    as its `nothing left` check's detail opens."""
+
+    # A case in the case folder carried this manifest out.
+    FILED = "filed"
+    # No case records where its files went.
+    GONE = "gone"

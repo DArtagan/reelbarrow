@@ -1,4 +1,2 @@
 arm 4-177657555473: automatic
-  ok   state           the job failed, and left no file
-  ok   recorded paths  every path the manifest records is on the share
-  ok   leftovers       no folder of the job's is on the share
+  ok   nothing left  gone: no file of the job's is on the share, and no case records carrying it out

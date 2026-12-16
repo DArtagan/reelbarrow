@@ -472,10 +472,13 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     # Named for what the plan was made from, which the file holds.
     assert record.name == case_name(Case.read(record.read_bytes()).hash)
 
-    # A second run finds the share says it was filed: its manifest's files
-    # have moved and its film is in the library, so its plan is for review.
+    # A second run finds none of the manifest's files left on the share,
+    # so it has nothing to do. No case folder is set, so nothing records
+    # where they went: gone, which is still nothing left.
     code, out, _ = run(monkeypatch, capsys, "file")
-    assert "arm 34-178993082181: review" in out
+    assert code == 0, out
+    assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
+    assert out.rstrip().endswith("Nothing left: 1 gone (arm 34).")
 
 
 # REELBARROW_CASE_DIR: a case for every plan made, in dry run too.
@@ -650,3 +653,38 @@ def test_a_filing_keeps_the_same_bytes_in_the_library_and_the_case_folder(
     assert library.name == folder.name
     assert library.read_bytes() == folder.read_bytes()
     assert Case.read(folder.read_bytes()).result == "filed"
+
+
+def test_a_filed_unit_plans_nothing_left_filed_on_the_next_run(
+    share, tmp_path, monkeypatch, capsys
+):
+    """Filed, its files gone from `import/`: the next run finds the case
+    that filed it, lists it apart as nothing left, and carries nothing out.
+    `--json` gives its plan in full."""
+    cases = tmp_path / "cases"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
+    live(monkeypatch)
+    monkeypatch.setattr(plex.Plex, "scan", lambda self, folder: "scanned")
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    (filed,) = kept(cases)
+
+    before = listing(share)
+    code, out, _ = run(monkeypatch, capsys, "file")
+    assert code == 0, out
+    assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
+    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")
+    assert listing(share) == before
+    again = [p for p in kept(cases) if p != filed]
+    (case,) = [Case.read(p.read_bytes()) for p in again]
+    assert case.plan.nothing_left
+    assert f"case {filed.stem} carried this manifest out" in case.plan.checks[0].detail
+
+    code, out, _ = run(monkeypatch, capsys, "file", "--json")
+    (document,) = json.loads(out)
+    assert document["plan"]["checks"][0]["rule"] == "nothing left"
+    assert document["report"] is None
+
+    code, out, _ = run(monkeypatch, capsys, "plan")
+    assert code == 0
+    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")

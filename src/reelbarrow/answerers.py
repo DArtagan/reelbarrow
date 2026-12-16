@@ -4,13 +4,15 @@ routes each need to the one for its kind. Every answerer has one shape,
 or recorded:
 
 - **live** (`live`): a service's replies by request (`ReplyAnswers`, over
-  TMDB's or TheDiscDB's client), and the share's library
-  (`LibraryAnswers`). The gatherer plans with these, and the executor asks
-  every recorded need of them again before filing.
+  TMDB's or TheDiscDB's client), the share's library (`LibraryAnswers`),
+  and the case folder (`CaseFolderAnswers`). The gatherer plans with
+  these, and the executor asks every recorded need of them again before
+  filing.
 - **recorded** (`Recording`): a case's own answers (`RecordedAnswers`), so a
   case plans again through the same loop and planner it was planned by.
   Replay plans so, and a test plans a fixture's case so, with a library of
-  its own in place of the case's.
+  its own in place of the case's. A filed case the case names by its hash
+  is read from beside it (`FiledBeside`).
 
 Each answer is made by its need (`Need.answered`), which keeps what the
 source gave in the form a case records it.
@@ -18,16 +20,20 @@ source gave in the form a case records it.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Protocol
 
+from reelbarrow import case_dir
 from reelbarrow.case import Case
 from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
 from reelbarrow.model import Answer, Need, PathState
 from reelbarrow.needs import (
     Answers,
+    CarriedOut,
+    CarriedOutCase,
     DiscLabels,
+    FiledCase,
     LibraryFolders,
     LibraryPath,
     ServiceReply,
@@ -128,6 +134,77 @@ class LibraryAnswers:
         return answers
 
 
+@dataclass(frozen=True)
+class CaseFolderAnswers:
+    """The case folder's record of a unit, as `REELBARROW_CASE_DIR` holds
+    it: the cases of its that were carried out (`CarriedOut`), and a filed
+    case's evidence by its hash (`FiledCase`). `folder` is None where no
+    case folder is set, which records nothing carried out: a unit filed
+    then plans gone, which still buries nothing.
+
+    Never cached: the run writes the case folder as it files."""
+
+    folder: Path | None
+
+    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
+        answers: list[Answer] = []
+        for need in needs:
+            match need:
+                case CarriedOut(source=source, id=id):
+                    found = (
+                        []
+                        if self.folder is None
+                        else case_dir.carried_out(self.folder, source, id)
+                    )
+                    answers.append(need.answered({"cases": _carried(found)}))
+                case FiledCase(source=source, id=id, hash=hash):
+                    if self.folder is None:
+                        raise case_dir.Unreadable("no case folder is set")
+                    unit = case_dir.unit(self.folder, source, id)
+                    answers.append(need.answered(case_dir.filed(unit, hash).evidence))
+                case _:
+                    raise TypeError(f"the case folder doesn't answer {need!r}")
+        return answers
+
+
+def _carried(found: Sequence[Case]) -> list[dict]:
+    """Each carried-out case as `CarriedOut`'s answer holds it."""
+    return [
+        CarriedOutCase(
+            hash=case.hash,
+            result=case.result.value,
+            finished=case.finished,
+            manifest_sha256=case.manifest.sha256,
+        ).model_dump(mode="json")
+        for case in found
+        if case.result is not None and case.finished is not None
+    ]
+
+
+@dataclass(frozen=True)
+class FiledBeside:
+    """A filed case a recorded case names by its hash (`FiledCase`), read
+    from beside it: the case folder's unit folder a case file is in, or a
+    fixture's folder, where `replay --export` copies it. `folder` is None
+    where the case has no file, which answers nothing."""
+
+    folder: Path | None
+
+    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
+        answers: list[Answer] = []
+        for need in needs:
+            if not isinstance(need, FiledCase):
+                raise TypeError(f"a filed case beside doesn't answer {need!r}")
+            if self.folder is None:
+                raise _gap(need)
+            try:
+                filed = case_dir.filed(self.folder, need.hash)
+            except case_dir.Unreadable as error:
+                raise _gap(need, str(error)) from error
+            answers.append(need.answered(filed.evidence))
+        return answers
+
+
 # Each source as a sentence names it.
 _NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
 
@@ -198,9 +275,22 @@ def inferred(path: str, answers: Answers, movies: str) -> tuple[PathState, str] 
     return None
 
 
-def _gap(need: Need) -> Unanswerable:
+def _gap(need: Need, why: str | None = None) -> Unanswerable:
     """A need a case holds no answer to, named as replay reports it."""
     match need:
+        case CarriedOut(source=source, id=id):
+            return Unanswerable(
+                "case folder",
+                f"cases carried out of {source} {id}",
+                f"the cases carried out of {source} {id} are not among the "
+                "case's answers",
+            )
+        case FiledCase(hash=hash):
+            return Unanswerable(
+                "case folder",
+                f"filed case reelbarrow-{hash}",
+                why or f"the filed case reelbarrow-{hash} isn't beside the case",
+            )
         case ServiceReply():
             named = _NAMED.get(need.service, need.service)
             return Unanswerable(
@@ -232,35 +322,58 @@ class Recording:
 
     case: Case
     movies: str = "movies"
+    # The folder the case's file is in, where a filed case it names by its
+    # hash is read from (`FiledBeside`). None: the case has no file.
+    beside: Path | None = None
 
     @property
     def answers(self) -> RecordedAnswers:
         return RecordedAnswers(self.case.evidence.answers, self.movies)
 
-    def answerer(self, library: Library | None = None) -> Answerers:
+    def answerer(
+        self, library: Library | None = None, cases: Answerer | None = None
+    ) -> Answerers:
+        """The case's answers, routed as live ones are. `library` puts a
+        library in the case's place, and `cases` a case folder."""
         recorded = self.answers
         return _routed(
             tmdb=recorded,
             thediscdb=recorded,
             library=recorded if library is None else LibraryAnswers(library),
+            carried_out=recorded if cases is None else cases,
+            filed=FiledBeside(self.beside) if cases is None else cases,
         )
 
 
 def live(
-    tmdb: TrimmedReplies, thediscdb: TrimmedReplies, library: Library
+    tmdb: TrimmedReplies,
+    thediscdb: TrimmedReplies,
+    library: Library,
+    case_folder: Path | None,
 ) -> Answerers:
-    """Every need the planner has, answered by the services' replies and
-    the share's library, as `reelbarrow plan` answers them, and the
-    executor asks them again before filing. Of a service, only its
-    replies by request are asked (`trimmed`)."""
+    """Every need the planner has, answered by the services' replies, the
+    share's library, and the case folder (`REELBARROW_CASE_DIR`, None where
+    it is unset), as `reelbarrow plan` answers them, and the executor asks
+    them again before filing. Of a service, only its replies by request are
+    asked (`trimmed`)."""
+    cases = CaseFolderAnswers(case_folder)
     return _routed(
         tmdb=ReplyAnswers(tmdb),
         thediscdb=ReplyAnswers(thediscdb),
         library=LibraryAnswers(library),
+        carried_out=cases,
+        filed=cases,
     )
 
 
-def _routed(*, tmdb: Answerer, thediscdb: Answerer, library: Answerer) -> Answerers:
+def _routed(
+    *,
+    tmdb: Answerer,
+    thediscdb: Answerer,
+    library: Answerer,
+    carried_out: Answerer,
+    filed: Answerer,
+) -> Answerers:
     """Each kind of need the planner has, routed to its source's answerer:
     the one table, live or recorded."""
     return Answerers(
@@ -270,5 +383,7 @@ def _routed(*, tmdb: Answerer, thediscdb: Answerer, library: Answerer) -> Answer
             DiscLabels: thediscdb,
             LibraryPath: library,
             LibraryFolders: library,
+            CarriedOut: carried_out,
+            FiledCase: filed,
         }
     )

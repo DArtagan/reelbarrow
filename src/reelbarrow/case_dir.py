@@ -32,6 +32,7 @@ from pydantic import ValidationError
 
 from reelbarrow.atomic import write_atomically
 from reelbarrow.case import Case, case_name
+from reelbarrow.model import ServiceError
 
 
 class SharedName(Exception):
@@ -42,7 +43,64 @@ class SharedName(Exception):
 
 def path(folder: Path, case: Case) -> Path:
     """Where the case folder keeps a case."""
-    return folder / f"{case.source}-{case.id}" / case_name(case.hash)
+    return unit(folder, case.source, case.id) / case_name(case.hash)
+
+
+def unit(folder: Path, source: str, id: str) -> Path:
+    """The case folder's folder for one manifest's unit: its cases, by
+    hash."""
+    return folder / f"{source}-{id}"
+
+
+class Unreadable(ServiceError):
+    """The case folder couldn't be read, or holds a file that isn't what
+    its name says. Not an answer, as a service that doesn't answer isn't:
+    the manifest is left unplanned, and the next run asks again."""
+
+
+def carried_out(folder: Path, source: str, id: str) -> list[Case]:
+    """Every case of the unit whose plan was carried out, as the case folder
+    holds them, in order by name. None where the unit has no folder.
+
+    Each file's case is read whole and named by its own hash: a file whose
+    contents don't match its name isn't taken for that case."""
+    found = []
+    try:
+        files = sorted(unit(folder, source, id).glob("reelbarrow-*.json"))
+        for file in files:
+            case = _read(file)
+            if case.result is not None:
+                found.append(case)
+    except OSError as error:
+        raise Unreadable(f"the case folder, {source} {id}: {error}") from error
+    return found
+
+
+def filed(folder: Path, hash: str) -> Case:
+    """The case named `hash` in `folder`, a unit's folder of cases, carried
+    out. Raises `Unreadable` where there is none, it wasn't carried out, or
+    its contents aren't its name's."""
+    file = folder / case_name(hash)
+    try:
+        case = _read(file)
+    except OSError as error:
+        raise Unreadable(f"the filed case {file}: {error}") from error
+    if case.result is None:
+        raise Unreadable(f"{file} wasn't carried out")
+    return case
+
+
+def _read(file: Path) -> Case:
+    """The case in `file`, which must be named by its own hash."""
+    try:
+        case = Case.read(file.read_bytes())
+    except ValidationError as error:
+        raise Unreadable(
+            f"{file} isn't a case: {error.error_count()} errors"
+        ) from error
+    if file.name != case_name(case.hash):
+        raise Unreadable(f"{file} holds the case {case_name(case.hash)}")
+    return case
 
 
 def keep(folder: Path, case: Case) -> bool:
