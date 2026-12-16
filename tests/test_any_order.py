@@ -117,20 +117,12 @@ def run(root: Path, loaded: dict[str, cases.Case], order: list[str]) -> list[str
     filed = []
     for name in order:
         case = loaded[name]
-        analysis = seen(root, case.analysis)
-        gathered = cases.Case(
-            case.manifest,
-            analysis,
-            case.tmdb_replies,
-            case.fanart_replies,
-            case.thediscdb_replies,
-        ).gathered(library)
+        gathered = case.gathered(library, analysis=seen(root, case.analysis))
         made = gathered.plan
         if made.gate is not Gate.AUTOMATIC or not made.operations:
             continue
-        given = case.planned(gathered)
         report = executor.carry_out(
-            given,
+            gathered.case(cases.PLANNED),
             Sources(
                 tmdb=Recorded(case.tmdb_replies),
                 fanart=fanart.Recorded(case.fanart_replies),

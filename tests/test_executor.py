@@ -176,12 +176,14 @@ class Run:
         return self.case.plan(ShareLibrary(self.root, "movies"), tmdb=self.sources.tmdb)
 
     def given(self, made: Plan, manifest=None) -> Case:
-        """The plan as the gatherer gives it: as its case, its evidence the
-        unit's own, answered from the case's replies."""
-        given = self.case.planned(self.case.gathered(), plan=made)
+        """`made` as the gatherer gives it: as its case, its evidence the
+        unit's own, answered from the case's replies. A test hands in a
+        plan it has changed, so the case takes `made` in place of the one
+        gathered; and `manifest`, where given, in place of the case's."""
+        update: dict = {"plan": made}
         if manifest is not None:
-            given = given.model_copy(update={"manifest": manifest})
-        return given
+            update["manifest"] = manifest
+        return self.case.gathered().case(cases.PLANNED).model_copy(update=update)
 
     def carry_out(self, made: Plan, manifest=None):
         return self.executor.carry_out(self.given(made, manifest), self.sources)
@@ -404,8 +406,7 @@ def test_a_reply_is_the_evidences_or_the_outcomes_never_both(root, case):
 def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
     """Each character is 5 bits of the digest, in order: the name is the
     digest's prefix, so two names agree only as far as two digests do."""
-    case = cases.load("dvd-film-raw-unrecorded")
-    given = case.planned(case.gathered())
+    given = cases.load("dvd-film-raw-unrecorded").gathered().case(cases.PLANNED)
     evidence = {
         "analysis": given.analysis.to_json(),
         "replies": given.replies.model_dump(mode="json"),

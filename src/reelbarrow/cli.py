@@ -307,7 +307,6 @@ def _planned(
 
     from reelbarrow import answerers, intake
     from reelbarrow.analyse.measure import analyse
-    from reelbarrow.executor import planned_case
     from reelbarrow.gather import Gatherer, Unsettled
     from reelbarrow.library import ShareLibrary
     from reelbarrow.manifest import State
@@ -342,8 +341,7 @@ def _planned(
         except Unsettled as error:
             yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
             continue
-        case = planned_case(gathered.plan, gathered.evidence, planned=datetime.now(UTC))
-        yield Planned(case, unit_tmdb)
+        yield Planned(gathered.case(planned=datetime.now(UTC)), unit_tmdb)
 
 
 def _kept(

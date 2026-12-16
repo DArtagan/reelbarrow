@@ -879,7 +879,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
     # What the planner was given; the sidecars ask the same client more.
-    given = case.planned(gathered)
+    given = gathered.case(cases.PLANNED)
     report = Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
@@ -963,7 +963,7 @@ def test_a_stamp_changed_since_planning_is_left(tmp_path, guarded):
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        case.planned(gathered),
+        gathered.case(cases.PLANNED),
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
@@ -992,7 +992,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
         plex=None,
         clock=lambda: NOW,
     ).carry_out(
-        case.planned(gathered),
+        gathered.case(cases.PLANNED),
         Sources(
             tmdb=tmdb, fanart=fanart.Recorded(case.fanart_replies), images=Images()
         ),
@@ -1013,7 +1013,7 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     made = gathered.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
-    again = cases.replanned(case.planned(gathered))
+    again = cases.replanned(gathered.case(cases.PLANNED))
     assert again == made
     assert again.basis.library is not None
     assert again.basis.library.films[0].folders == [f"movies/{other}"]

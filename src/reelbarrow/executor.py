@@ -610,6 +610,26 @@ class Case(Model):
         return base64.b32encode(digest[:10]).decode()[:characters].lower()
 
     @classmethod
+    def made(cls, plan: Plan, evidence: Evidence, planned: datetime) -> "Case":
+        """A plan just made, as its case: `evidence` is what it was made
+        from. The services' replies among its answers are the case's
+        `replies`, and the library's are in the plan's basis already."""
+        answers = evidence.answers
+        return cls(
+            source=plan.source,
+            id=plan.id,
+            version=version("reelbarrow"),
+            planned=planned,
+            manifest=evidence.manifest,
+            analysis=evidence.analysis,
+            replies=Replies(
+                tmdb=dict(sorted(answers.replies("tmdb").items())),
+                thediscdb=dict(sorted(answers.replies("thediscdb").items())),
+            ),
+            plan=plan,
+        )
+
+    @classmethod
     def read(cls, data: bytes | str) -> "Case":
         """A case as written by any reelbarrow of its `schema`: fields this
         one doesn't know are ignored, so a newer writer's case loads."""
@@ -619,27 +639,6 @@ class Case(Model):
         return (
             self.model_dump_json(by_alias=True, indent=2, ensure_ascii=False) + "\n"
         ).encode()
-
-
-def planned_case(plan: Plan, evidence: Evidence, planned: datetime) -> Case:
-    """A plan made, as its case: computed by the gatherer once the plan is
-    made, its hash included. `evidence` is what it was made from: the
-    services' replies among its answers are the case's `replies`, and the
-    library's are in the plan's basis already."""
-    answers = evidence.answers
-    return Case(
-        source=plan.source,
-        id=plan.id,
-        version=version("reelbarrow"),
-        planned=planned,
-        manifest=evidence.manifest,
-        analysis=evidence.analysis,
-        replies=Replies(
-            tmdb=dict(sorted(answers.replies("tmdb").items())),
-            thediscdb=dict(sorted(answers.replies("thediscdb").items())),
-        ),
-        plan=plan,
-    )
 
 
 # A report carries the case it carried out, which is defined after it.
@@ -742,7 +741,7 @@ class Executor:
         self.clock = clock
 
     def carry_out(self, planned: Case, sources: Sources) -> Report:
-        """Carry out a plan made, given as its case (`planned_case`).
+        """Carry out a plan made, given as its case (`Case.made`).
         `sources` are the unit's own: what they recorded while it was planned
         and filed goes into the case written."""
         plan, manifest = planned.plan, planned.manifest

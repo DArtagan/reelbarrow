@@ -26,8 +26,10 @@ import hashlib
 import json
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime
 
 from reelbarrow.answerers import Answerer
+from reelbarrow.executor import Case
 from reelbarrow.model import Need, Plan
 from reelbarrow.needs import Evidence
 from reelbarrow.plan import Needed, Outcome, Planned, plan
@@ -54,6 +56,11 @@ class Gathered:
 
     plan: Plan
     evidence: Evidence
+
+    def case(self, planned: datetime) -> Case:
+        """This plan as its case, planned at `planned`: what the case
+        folder keeps and the executor carries out."""
+        return Case.made(self.plan, self.evidence, planned)
 
 
 type Planner = Callable[[Evidence], Outcome]

@@ -38,8 +38,8 @@ def root(tmp_path, guarded) -> Path:
 
 
 def planned(root: Path) -> Case:
-    case = cases.load(EMPTY)
-    return case.planned(case.gathered(ShareLibrary(root, "movies")))
+    gathered = cases.load(EMPTY).gathered(ShareLibrary(root, "movies"))
+    return gathered.case(cases.PLANNED)
 
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):

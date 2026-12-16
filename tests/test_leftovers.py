@@ -172,7 +172,7 @@ def carry_out(root: Path, *, dry_run: bool):
         clock=lambda: NOW,
     )
     sources = Sources(tmdb=Recorded({}), fanart=Fanart({}), images=NoImages())
-    return executor.carry_out(case.planned(gathered), sources)
+    return executor.carry_out(gathered.case(cases.PLANNED), sources)
 
 
 def test_the_empty_folder_is_deleted_and_the_report_is_the_account(root):
