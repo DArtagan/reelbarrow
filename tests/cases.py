@@ -1,5 +1,5 @@
 """The planner's cases, as a test plans and carries them out: each fixture
-is a case (`reelbarrow.executor.Case`), planned as the application plans
+is a case (`reelbarrow.case.Case`), planned as the application plans
 one.
 
 A fixture is a folder in `fixtures/`, named for the situation it holds,
@@ -39,7 +39,7 @@ from pathlib import Path, PurePosixPath
 from reelbarrow import fanart, replay
 from reelbarrow.analyse import Analysis, Entry
 from reelbarrow.answerers import Recording
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.gather import Gathered, Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
 from reelbarrow.library import film_folders

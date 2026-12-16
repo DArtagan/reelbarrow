@@ -10,8 +10,9 @@ import cases
 import pytest
 
 from reelbarrow.atomic import TEMP_PREFIX
+from reelbarrow.case import Case, Outcome, Result, case_name
 from reelbarrow.case_dir import SharedName, keep, path
-from reelbarrow.executor import Case, Executor, Outcome, Result, Writer, case_name
+from reelbarrow.executor import Executor, Writer
 from reelbarrow.library import ShareLibrary
 
 EMPTY = "dvd-failed-rip-empty"

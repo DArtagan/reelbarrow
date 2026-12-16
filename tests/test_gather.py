@@ -11,7 +11,7 @@ import cases
 import pytest
 
 from reelbarrow.answerers import Answerers, Recording, Unanswered
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.gather import Gatherer, Unsettled
 from reelbarrow.model import Answer, Need, ServiceError
 from reelbarrow.needs import (

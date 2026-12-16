@@ -11,7 +11,7 @@ import cases
 import pytest
 
 from reelbarrow.analyse import File, Video
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.model import Basis, BlurayPlaylist, Check, Gate, Role, Rule
 from reelbarrow.needs import (
     Answers,

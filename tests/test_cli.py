@@ -12,7 +12,7 @@ import pytest
 
 from reelbarrow import cli, fanart, plex, sidecars
 from reelbarrow.analysis.probe import probe
-from reelbarrow.executor import Case, case_name
+from reelbarrow.case import Case, case_name
 from reelbarrow.thediscdb import client as thediscdb
 from reelbarrow.tmdb import client as tmdb
 

@@ -1507,7 +1507,7 @@ The pipeline, per ARM job (and later per backlog folder):
    carried out, and any case's name is computed again from its own
    contents. Its format is
    [`case.schema.json`](case.schema.json), generated from
-   `reelbarrow.executor.Case`. A reader ignores fields it doesn't know, so a
+   `reelbarrow.case.Case`. A reader ignores fields it doesn't know, so a
    case written by a newer reelbarrow loads on an older one.
 
    **An operation that fails stops the rest**, and the report and the

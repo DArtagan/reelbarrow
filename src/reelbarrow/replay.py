@@ -51,7 +51,7 @@ from pydantic import ValidationError
 
 from reelbarrow import plan as planner
 from reelbarrow.answerers import Recording, Unanswerable
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import Gate, Plan, Rule
 

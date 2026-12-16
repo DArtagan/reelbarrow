@@ -24,7 +24,8 @@ import cases
 import pytest
 
 from reelbarrow.analyse import Analysis, Folder
-from reelbarrow.executor import Case, Executor, Result, Writer
+from reelbarrow.case import Case, Result
+from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
 from reelbarrow.library import ShareLibrary
 from reelbarrow.model import Gate

@@ -15,7 +15,7 @@ import cases
 import pytest
 
 from reelbarrow import cli, gather, replay
-from reelbarrow.executor import Case, case_name
+from reelbarrow.case import Case, case_name
 from reelbarrow.plan import render
 from reelbarrow.stages import classify
 

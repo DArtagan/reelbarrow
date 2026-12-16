@@ -48,7 +48,8 @@ over every manifest once, started by hand until
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: which folders hold a film, and a path's state |
-| `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out; `Case` and `Report`; generates `case.schema.json` |
+| `case` | the case, the one record of a unit of work: `Case`, its steps and outcomes, its name and hash; generates `case.schema.json`. Every part reads or writes it, so it lives apart from each |
+| `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
 | `disc_record` | `disc.json`'s models; generates `disc.schema.json` |
 | `case_dir` | the case folder, written in dry run too |
@@ -57,7 +58,7 @@ over every manifest once, started by hand until
 | `web` | the web UI: a status page and `/healthz` |
 
 The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
-`python -m reelbarrow.disc_record`, and `python -m reelbarrow.executor`
+`python -m reelbarrow.disc_record`, and `python -m reelbarrow.case`
 write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 
 ## The planner, as built

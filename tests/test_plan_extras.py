@@ -37,15 +37,9 @@ from reelbarrow.analyse import (
     Unmeasured,
     UnreadDisc,
 )
+from reelbarrow.case import Case, Result, case_name
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import (
-    Case,
-    Executor,
-    Result,
-    Writer,
-    case_folder,
-    case_name,
-)
+from reelbarrow.executor import Executor, Writer, case_folder
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (

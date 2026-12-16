@@ -24,7 +24,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from reelbarrow.atomic import write_atomically
-from reelbarrow.executor import Case, case_name
+from reelbarrow.case import Case, case_name
 
 
 class SharedName(Exception):

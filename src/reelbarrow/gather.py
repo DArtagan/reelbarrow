@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from reelbarrow.answerers import Answerer
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.model import Need, Plan
 from reelbarrow.needs import Evidence
 from reelbarrow.plan import Needed, Outcome, Planned, plan

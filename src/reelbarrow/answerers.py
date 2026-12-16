@@ -24,7 +24,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import PurePosixPath
 from typing import Protocol
 
-from reelbarrow.executor import Case
+from reelbarrow.case import Case
 from reelbarrow.interfaces import Library, TheDiscDb, TmdbRecording
 from reelbarrow.library import holds_film
 from reelbarrow.model import Answer, Basis, FilmFolders, Need, PathState

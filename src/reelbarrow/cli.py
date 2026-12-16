@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from reelbarrow.case import Case
     from reelbarrow.config import Settings
-    from reelbarrow.executor import Case, Report
+    from reelbarrow.executor import Report
     from reelbarrow.interfaces import TheDiscDb, TmdbSidecars
     from reelbarrow.model import Plan
 
@@ -186,8 +187,8 @@ def _replay(args: argparse.Namespace) -> int:
     from pydantic import ValidationError
 
     from reelbarrow import replay
+    from reelbarrow.case import Case
     from reelbarrow.config import Settings
-    from reelbarrow.executor import Case
 
     settings = Settings()
     paths = args.path
@@ -511,7 +512,8 @@ def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str |
     """A report's last line, where its plan deletes and files nothing and no
     case folder is set: setting one is the one way to keep a deletion's
     case."""
-    from reelbarrow.executor import Outcome, Result, case_folder
+    from reelbarrow.case import Outcome, Result
+    from reelbarrow.executor import case_folder
     from reelbarrow.model import DeleteFolder
 
     if settings.case_dir is not None or case_folder(made, [settings.movies]):

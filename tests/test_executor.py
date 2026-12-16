@@ -24,19 +24,21 @@ import httpx
 import pytest
 
 from reelbarrow import replay
-from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import (
+from reelbarrow.case import (
     CASE_SCHEMA_FILE,
     Case,
-    Executor,
     Outcome,
-    Refused,
     Result,
+    case_name,
+    case_schema,
+)
+from reelbarrow.disc_record import DiscRecord
+from reelbarrow.executor import (
+    Executor,
+    Refused,
     Writer,
     WriterError,
     case_folder,
-    case_name,
-    case_schema,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
@@ -424,7 +426,7 @@ def test_a_case_hash_is_the_first_60_bits_of_its_sha256():
 
 def test_the_case_schema_file_is_current():
     committed = json.loads(CASE_SCHEMA_FILE.read_text())
-    assert committed == case_schema(), "run: python -m reelbarrow.executor"
+    assert committed == case_schema(), "run: python -m reelbarrow.case"
 
 
 def test_a_unit_filed_is_not_filed_again(root, case):

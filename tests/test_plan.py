@@ -14,8 +14,8 @@ import cases
 import pytest
 
 from reelbarrow.analyse import Analysis, DvdDisc, File, Subtitle, UnreadDisc, Video
+from reelbarrow.case import Case
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import Case
 from reelbarrow.intake import FoundBy
 from reelbarrow.manifest import IdentityReason, Manifest, State
 from reelbarrow.model import (
