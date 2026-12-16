@@ -14,7 +14,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA = 1
+SCHEMA = 2
 
 
 class Model(BaseModel):
@@ -152,19 +152,15 @@ class ExtractedTitle:
 type DiscTitle = DvdTitle | BlurayPlaylist | ExtractedTitle
 
 
-# How an answer was come by (`Answer.how`), where it is one of these two.
-ASKED = "asked"
-RECORDED = "recorded"
-
-
 class Need[T](ABC):
     """Evidence the planner is missing, as a value: what a stage asks for
     rather than asking (*Needs*, in the design). An answerer meets it with
     an `Answer`, which the need makes (`answered`).
 
-    A need is frozen, hashable, and equal to another of its type with the
+    A need is frozen, hashable, and equal to another of its kind with the
     same fields, so a set of needs is a fact the gatherer can compare from
-    one pass to the next. The kinds of need are in `reelbarrow.needs`."""
+    one pass to the next. The kinds of need are `reelbarrow.needs`', each
+    tagged by its `kind`, as a case records it."""
 
     @abstractmethod
     def read(self, given: object) -> T:
@@ -174,12 +170,12 @@ class Need[T](ABC):
         answer to one kind of question has one form; `Answer.value` calls
         it."""
 
-    def answered(self, given: object, how: str = ASKED) -> "Answer[T]":
-        """This need's answer: `given`, as the source gave it, and `how` the
-        source came by it. Read once here, so an answer of the wrong form
-        fails where it is made, not where a stage first reads it."""
+    def answered(self, given: object) -> "Answer[T]":
+        """This need's answer: `given`, as the source gave it. Read once
+        here, so an answer of the wrong form fails where it is made, not
+        where a stage first reads it."""
         self.read(given)
-        return Answer(self, given, how)
+        return Answer(self, given)
 
 
 @dataclass(frozen=True)
@@ -192,10 +188,6 @@ class Answer[T]:
 
     need: Need[T]
     given: object
-    # How the source came by it: `ASKED` of a live source, `RECORDED` from a
-    # case, or how a case's basis implies it ("inside movies/A (1), recorded
-    # absent"). Replay reports it; the planner never reads it.
-    how: str = ASKED
 
     @property
     def value(self) -> T:
@@ -305,7 +297,8 @@ class Write(Model):
 class DeleteFile(Model):
     """A file a leftover: superseded by what the filing writes, as a raw
     folder's `arm-job.json` is by `disc.json`. Its size and modification time
-    are in the basis, so one changed since planning isn't deleted."""
+    are in the analysis, which the executor compares before anything is
+    done, so one changed since planning isn't deleted."""
 
     op: Literal["delete_file"] = "delete_file"
     path: str
@@ -334,9 +327,9 @@ class PathState(Model):
 
 
 class FilmFolders(Model):
-    """The planner's one question of the library and its answer: which of
-    its folders hold this film, by its name or by its TMDB id. The library's
-    client matches; the planner reads the answer."""
+    """Which of the library's folders hold a film, by its name or by its
+    TMDB id: the library's answer, by which the planner reads it. The
+    library's client matches."""
 
     name: str = Field(description="The film's name, `Title (Year)`.")
     tmdb_id: int
@@ -345,43 +338,19 @@ class FilmFolders(Model):
     )
 
 
-class LibraryAnswers(Model):
-    films: list[FilmFolders]
-
-
-class Basis(Model):
-    """What must still hold when the plan is carried out: the manifest, by
-    its hash; every path the plan reads or writes, as it stood; and the
-    library's answer to which of its folders hold the film. The executor
-    checks each again immediately before changing anything, and if any
-    differs, nothing is done and the manifest is planned again."""
-
-    manifest_sha256: str
-    paths: list[PathState] = Field(
-        description="Every path it reads, and every library path it writes, "
-        "renames onto or deletes, absent ones included."
-    )
-    library: LibraryAnswers | None = Field(
-        default=None,
-        exclude_if=lambda answers: answers is None,
-        description="What the library answered the planner, which the "
-        "executor asks again before it changes anything. Left out: nothing "
-        "was asked, the plan having stopped before lay out.",
-    )
-
-
 class Plan(Model):
-    """What a plan decided. Where its case is kept follows from its
-    operations, the one film folder they write into (`executor.film_folder`),
-    so the plan doesn't name it."""
+    """What a plan decided: its gate, the checks that set it, and the
+    operations. What it was decided from is its case's (`reelbarrow.case`):
+    the evidence, every answer once. Where its case is kept follows from its
+    operations, the one film folder they write into
+    (`executor.case_folder`), so the plan doesn't name it."""
 
-    schema_: Literal[1] = Field(alias="schema", default=SCHEMA)
+    schema_: Literal[2] = Field(alias="schema", default=SCHEMA)
     source: str
     id: str
     gate: Gate
     checks: list[Check]
     operations: list[Operation]
-    basis: Basis
 
     model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 

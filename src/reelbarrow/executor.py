@@ -11,11 +11,14 @@ mounts the library, writes only in its own output directory.
 
 Carrying out a plan is step 7 of *The service*, in the design:
 
-1. The plan's basis is compared with the share. If anything differs, nothing
-   is done, and the manifest is planned again. A unit already filed is never
-   filed again: its film's folder is in the library, and its files have left
-   `import/`. The library is asked again which of its folders hold the film,
-   so one of the film's appearing since planning, under any name, is seen.
+1. The plan's evidence, its basis, is checked to be today's
+   (`differences`): the manifest, every path the analysis found, and every
+   need the case recorded, asked again. If anything differs, nothing is
+   done, and the manifest is planned again. A unit already filed is never
+   filed again: its film's folder is in the library, and its files have
+   left `import/`. The library is asked again which of its folders hold
+   the film, so one of the film's appearing since planning, under any
+   name, is seen.
 2. Every sidecar is rendered, so a provider that can't be reached stops the
    filing before anything has moved.
 3. The operations, in the plan's order: the feature's edit, folders,
@@ -50,27 +53,27 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from reelbarrow.analysis.probe import Probe, probe
 from reelbarrow.analysis.tools import AnalysisError
+from reelbarrow.answerers import Answerer
 from reelbarrow.case import Case, Outcome, Result, SidecarReplies, Step, case_name
 from reelbarrow.fanart import FanartError
-from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.model import (
-    Basis,
     DeleteFile,
     DeleteFolder,
     Edit,
-    FilmFolders,
     Gate,
     MakeFolder,
+    Need,
     Operation,
     PathState,
     Plan,
     Rename,
+    ServiceError,
     SubtitleFlags,
     TargetTags,
     Write,
 )
-from reelbarrow.plan import manifest_sha256
+from reelbarrow.needs import LibraryFolders, LibraryPath, ServiceReply
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError
@@ -128,7 +131,7 @@ class Writer:
         found = os.lstat(old)
         if not (stat.S_ISREG(found.st_mode) or stat.S_ISDIR(found.st_mode)):
             raise WriterError(f"{source} is neither a file nor a folder")
-        # rename() replaces a file silently. The basis was compared moments
+        # rename() replaces a file silently. The evidence was checked moments
         # ago and one worker files, so checking here, just before, is enough.
         if os.path.lexists(new):
             raise WriterError(f"{target} is already there")
@@ -408,32 +411,49 @@ class Report(BaseModel):
 
 
 def differences(
-    basis: Basis,
+    planned: Case,
     manifest: Manifest,
-    stat_path: Callable[[str], PathState],
-    film_folders: Callable[[str, int], FilmFolders],
+    listing: Callable[[str], tuple[int | None, datetime] | None],
+    answerer: Answerer,
 ) -> list[str]:
-    """What of a plan's basis the share, the library, and the manifest no
-    longer match."""
+    """What of a case's evidence today's no longer matches: its manifest,
+    each path its analysis found as `listing` finds it now (a file's size
+    and time, a folder's time, or None where it is gone), and every need
+    it recorded as `answerer` answers it now. Its evidence is today's only
+    where every one matches, and then its plan is the one today's would
+    make, the planner being a function of its evidence alone."""
     found = []
-    if manifest_sha256(manifest) != basis.manifest_sha256:
+    if manifest.sha256 != planned.manifest.sha256:
         found.append("the manifest")
-    answers = basis.library.films if basis.library is not None else []
-    found += [
-        f"the library's folders for {answered.name}"
-        for answered in answers
-        if film_folders(answered.name, answered.tmdb_id) != answered
-    ]
-    for planned in basis.paths:
-        now = stat_path(planned.path)
-        if now.present != planned.present:
-            found.append(f"{planned.path} {'appeared' if now.present else 'went'}")
-        elif planned.present and (
-            (planned.size is not None and now.size != planned.size)
-            or (planned.mtime is not None and now.mtime != planned.mtime)
-        ):
-            found.append(f"{planned.path} changed")
-    return found
+    for path, recorded in planned.analysis.listing.items():
+        now = listing(path)
+        if now is None:
+            found.append(f"{path} went")
+        elif now != recorded:
+            found.append(f"{path} changed")
+    answers = planned.evidence.answers
+    for answer in answerer.answer(answers.needs):
+        then = answers[answer.need]
+        if answer.value != then:
+            found.append(_changed(answer.need, then, answer.value))
+    return sorted(found)
+
+
+def _changed(need: Need, then: object, now: object) -> str:
+    """A recorded need whose answer today differs from its answer then, in
+    words."""
+    match need:
+        case LibraryPath(path=path):
+            assert isinstance(then, PathState)
+            assert isinstance(now, PathState)
+            if then.present != now.present:
+                return f"{path} {'appeared' if now.present else 'went'}"
+            return f"{path} changed"
+        case LibraryFolders(name=name):
+            return f"the library's folders for {name}"
+        case ServiceReply():
+            return f"{need.service}'s {need.recorded_as}"
+    return repr(need)
 
 
 def _path(op: Operation) -> str:
@@ -472,23 +492,35 @@ def case_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
 
 
 class Executor:
+    """Carries a case's plan out on the share, once today's evidence is
+    found to be the plan's: its manifest, its listing, and every need it
+    recorded, which `answerer` answers again, the same live answerers the
+    gatherer planned with (`answerers.live`)."""
+
     def __init__(
         self,
         writer: Writer,
         libraries: Sequence[str],
         plex: Plex | None,
+        answerer: Answerer,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.writer = writer
         self.libraries = list(libraries)
         self.plex = plex
+        self.answerer = answerer
         self.clock = clock
 
-    def carry_out(self, planned: Case, sources: Sources) -> Report:
+    def carry_out(
+        self, planned: Case, sources: Sources, manifest: Manifest | None = None
+    ) -> Report:
         """Carry out a plan made, given as its case (`Case.made`).
         `sources` are the unit's own: what they recorded while it was planned
-        and filed goes into the case written."""
-        plan, manifest = planned.plan, planned.manifest
+        and filed goes into the case written. `manifest` is the manifest as
+        it stands now, compared with the case's before anything is done; by
+        default the case's own, as when filing follows planning at once."""
+        plan = planned.plan
+        manifest = planned.manifest if manifest is None else manifest
         if planned.result is not None:
             raise ValueError(f"{plan.source} {plan.id} was carried out already")
         if plan.gate is not Gate.AUTOMATIC:
@@ -510,16 +542,22 @@ class Executor:
         def step(name: str, outcome: Outcome, detail: str) -> Step:
             return Step(step=name, path=None, outcome=outcome, detail=detail)
 
-        # The planner's own measure of a path, and its own question of the
-        # library, so the two compare exactly. A plan asks of the film
-        # library, the first of the libraries.
-        library = ShareLibrary(self.writer.video_root, self.libraries[0])
-        changed = differences(plan.basis, manifest, library.stat, library.film_folders)
+        # Today's evidence, by the planner's own measure of a path and its
+        # own answerers, so the two compare exactly.
+        try:
+            changed = differences(planned, manifest, self._listing, self.answerer)
+        except (OSError, ServiceError) as error:
+            steps.append(step("basis", Outcome.FAILED, f"not asked again: {error}"))
+            return report(Result.NOT_CHECKED)
         if changed:
             detail = f"changed since planned: {', '.join(changed)}"
             steps.append(step("basis", Outcome.FAILED, detail))
             return report(Result.BASIS_CHANGED)
-        detail = f"the manifest and {len(plan.basis.paths)} paths as planned"
+        listed = len(planned.analysis.listing)
+        detail = (
+            f"the manifest, {listed} paths, and {len(planned.answers)} answers "
+            "as planned"
+        )
         steps.append(step("basis", Outcome.DONE, detail))
 
         rendered: dict[int, Rendered] = {}
@@ -565,7 +603,7 @@ class Executor:
                         tmdb={
                             request: reply
                             for request, reply in sorted(sources.tmdb.recorded.items())
-                            if request not in planned.replies.tmdb
+                            if request not in planned.tmdb_requests
                         },
                         fanart=dict(sorted(sources.fanart.recorded.items())),
                     ),
@@ -620,6 +658,16 @@ class Executor:
             self._scan(touched) for touched in touched_folders(plan, self.libraries)
         ]
         return report(Result.DRY_RUN if self.writer.dry_run else Result.FILED, case)
+
+    def _listing(self, path: str) -> tuple[int | None, datetime] | None:
+        """A path under the video root as `Analysis.listing` holds one: a
+        file's size and time, a folder's time, or None where it is gone."""
+        try:
+            found = os.stat(self.writer.video_root / path, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        when = datetime.fromtimestamp(found.st_mtime, UTC)
+        return (None if stat.S_ISDIR(found.st_mode) else found.st_size), when
 
     def _case(self, path: str, case: Case) -> Step:
         def step(outcome: Outcome, detail: str) -> Step:

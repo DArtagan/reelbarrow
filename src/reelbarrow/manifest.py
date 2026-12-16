@@ -11,6 +11,7 @@ none. Models are built from what was recorded and dumped with
 `exclude_unset`, so the two never blur.
 """
 
+import hashlib
 import json
 import re
 from enum import StrEnum
@@ -395,6 +396,14 @@ class Manifest(Model):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json", by_alias=True, exclude_unset=True)
+
+    @property
+    def sha256(self) -> str:
+        """Of its content, not its bytes, so a copy reformatted is the same:
+        what a case and `disc.json` name it by, and what the executor
+        compares before filing."""
+        canonical = json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(canonical.encode()).hexdigest()
 
 
 def schema() -> dict:

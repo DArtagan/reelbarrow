@@ -16,6 +16,7 @@ import pytest
 
 from reelbarrow import cli, gather, replay
 from reelbarrow.case import Case, case_name
+from reelbarrow.needs import TmdbFind, TmdbMovie
 from reelbarrow.plan import render
 from reelbarrow.stages import classify
 
@@ -131,6 +132,8 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
     check that turned, copies changed alike named on one line, and the
     operations no longer planned counted by kind."""
     text = replay.render(run(DOWNTON))
+    written = cases.load(DOWNTON)
+    when = replay._time(written.planned)
     assert text.startswith(
         "replay: 1 case on reelbarrow 0.10.0 (checkout 4f1c2ab), against each "
         "case's recorded plan\n"
@@ -142,7 +145,7 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
         "\n"
         "arm 79-179276153586  automatic → review\n"
         f"  from          {fixture(DOWNTON)}\n"
-        "  written by    0.9.0, planned 2026-11-10T11:59:00Z, not carried out\n"
+        f"  written by    {written.version}, planned {when}, not carried out\n"
         "\n"
         "  checks\n"
         f"    {C}/extras/title_76.mkv\n"
@@ -223,9 +226,7 @@ def test_a_baseline_matches_by_hash_and_a_case_it_lacks_is_new():
 
 def test_a_question_the_case_cant_answer_fails_it_naming_what(tmp_path):
     case = cases.load(MONTE_CARLO)
-    lacking = case.model_copy(
-        update={"replies": case.replies.model_copy(update={"tmdb": {}})}
-    )
+    lacking = cases.with_(case, without=[TmdbFind("tt0064688"), TmdbMovie(38792)])
     path = tmp_path / "reelbarrow-aaaaaaaaaaaa.json"
     path.write_bytes(lacking.to_bytes())
     document = replay.replay([path], CODE)
@@ -234,14 +235,14 @@ def test_a_question_the_case_cant_answer_fails_it_naming_what(tmp_path):
     assert failure["error"] == {
         "kind": "unanswerable",
         "asked": {"service": "tmdb", "request": "find/tt0064688"},
-        "detail": "TMDB find/tt0064688 is not among the case's replies",
+        "detail": "TMDB find/tt0064688 is not among the case's answers",
         "traceback": None,
     }
     assert replay.failed(document)
     assert replay.render(document).endswith(
         "failed\n"
         "  arm 34-178993082181   unanswerable: TMDB find/tt0064688 is not among "
-        "the case's replies\n"
+        "the case's answers\n"
         f"                        {path}"
     )
 
@@ -335,7 +336,7 @@ def test_artwork_matches_by_its_kind():
 def test_same_is_only_the_two_plans_equal():
     plan = cases.load(MONTE_CARLO).plan.to_json()
     other = json.loads(json.dumps(plan))
-    other["basis"]["paths"][0]["mtime"] = "2000-01-01T00:00:00Z"
+    other["checks"][0]["detail"] += ", reworded"
     assert replay.verdict(plan, plan) is replay.Verdict.SAME
     assert replay.verdict(plan, other) is replay.Verdict.CHANGED
 

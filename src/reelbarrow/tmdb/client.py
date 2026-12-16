@@ -16,6 +16,7 @@ from typing import Any
 import httpx
 from pydantic import BaseModel
 
+from reelbarrow.run_cache import cached_per_run
 from reelbarrow.tmdb import (
     CAST,
     DIRECTING,
@@ -153,6 +154,7 @@ class Client(Replies):
             transport=transport,
         )
 
+    @cached_per_run
     def get(self, request: str) -> Mapping[str, Any]:
         params = {}
         if request.startswith("find/"):

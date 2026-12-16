@@ -842,7 +842,7 @@ reads the world (the share, the analysis tools, TMDB, TheDiscDB, the
 library) and records what it found as evidence. The *planner* turns
 evidence into a plan, and is pure: it reads nothing and changes nothing
 but its result, so the same evidence always gives the same plan (E39), a
-fixture is recorded evidence, and a plan's basis is the evidence it was
+fixture is recorded evidence, and a case holds the evidence its plan was
 made from. The *executor*, behind its one `Writer`, carries a plan out.
 Only the gatherer and the executor have effects, the one reading, the
 other writing.
@@ -1081,7 +1081,7 @@ the feature. The JSON keeps `Rule`'s order.
 **The library, as a question.** The planner asks the library one thing:
 which of its folders hold this film, by its name or by its TMDB id. The
 library's client matches (`library.holds_film`) and answers with the
-folders as share paths, usually none. The basis keeps the question and the
+folders as share paths, usually none. The case keeps the question and the
 answer, so a replay answers as recorded, and the executor asks again
 before it changes anything: a folder of the film appearing under another
 name since planning holds none of the plan's paths, and only the question
@@ -1106,10 +1106,10 @@ and a filed name changes only by a plan of its own.
 hash the disc is identified by, and plans nothing until it has one: not
 asked is not an answer. A disc with no content hash, and a failed job with
 nothing to file, ask it nothing. The reply (`thediscdb.Reply`) is kept,
-trimmed and by content hash, in the case's `replies`, beside TMDB's, and
-nowhere else: the executor never asks it again, so it isn't in the basis
-(*What a case holds*, step 7 of *The service*). So a filed plan replays
-with the labels it was named by. `reelbarrow plan` reports TheDiscDB
+trimmed, as the answer to its need among the case's `answers`, beside
+TMDB's (*What a case holds*, step 7 of *The service*), and asked again
+before filing as every answer is. So a filed plan replays with the labels
+it was named by. `reelbarrow plan` reports TheDiscDB
 failing, as it does TMDB, and plans nothing for that unit. The next run
 asks again.
 
@@ -1478,13 +1478,15 @@ The pipeline, per ARM job (and later per backlog folder):
    a case is that evidence, the plan, and the outcome, and each fact is
    held once (Will, 2026-12-13):
 
-   - **`manifest`** as it was, **`analysis`**, the job's files measured
-     before they moved, and **`replies`**, the replies the planner was
-     given, trimmed, by service and then by request: TMDB's and
-     TheDiscDB's. With needs, these are the needs answered.
-   - **`plan`**, whose basis holds the rest of the evidence: the paths'
-     states and the library's answer, which the executor asks again. A
-     plan doesn't repeat what the replies hold.
+   - **`manifest`** as it was, and **`analysis`**, the job's files
+     measured before they moved.
+   - **`answers`**: every need the planner was given, and its answer, each
+     once, ordered by the need, each need tagged by its `kind`. That is
+     TMDB's and TheDiscDB's replies, trimmed, and the library's answers
+     without what their needs say. They are the evidence beside the
+     manifest and the analysis, and the executor asks every one again
+     before filing.
+   - **`plan`**: the decision alone, its gate, checks, and operations.
    - **`version`** and **`planned`**: the reelbarrow that planned it, and
      when.
    - **The outcome**, present only once the plan has been carried out:
@@ -1493,11 +1495,11 @@ The pipeline, per ARM job (and later per backlog folder):
      images, and fanart.tv's art). A reply is the evidence's or the
      outcome's, never both.
 
-   Its hash is SHA-256, as canonical JSON, of `analysis`, `replies`, and
-   the plan's basis (`Case.hash`): every answer the planner had,
-   each counted once, so planning the same evidence again names the same
-   file. The manifest is in it as the basis's `manifest_sha256`, and the
-   unit's `source` and `id` as the analysis's (Will, 2026-12-14). The name
+   Its hash is SHA-256, as canonical JSON, of the manifest's hash, the
+   `analysis`, and the `answers` (`Case.hashed`): everything the planner
+   had, each fact once, so planning the same evidence again names the
+   same file. The unit's `source` and `id` are in it as the analysis's
+   (Will, 2026-12-14). The plan isn't, since it follows from these. The name
    keeps the hash's first 60 bits, as 12 characters of lowercase base32:
    two of 100,000 cases share a name about 1 in 230 million times, so a
    name can be matched across every job's cases. It is lowercase alone
@@ -1575,12 +1577,13 @@ recorded plan or a baseline's. It asks no provider and reads nothing on the
 share. [`replay.md`](replay.md) describes it, and how a corpus of cases is
 captured and used.
 
-**Plans and their basis.** A plan is what steps
+**Plans and their evidence.** A plan is what steps
 1–6 make of one manifest: every operation with its reasons, and the gate's
-outcome. It records its **basis**, the state it was made from. That is the
-manifest's content, and the size and modification time of every path the plan
-reads, writes, renames onto, or deletes. Absent paths are included. It also
-holds the library's answer to which of its folders hold the film (*The
+outcome. Its case holds what it was made from: the manifest, the analysis
+with the size and modification time of every path it found, and every
+answer, among them the state of every library path the plan writes,
+renames onto, or deletes, absent ones included. The answers also hold
+the library's answer to which of its folders hold the film (*The
 library, as a question*).
 The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
 analysis, which a later run reuses from an earlier case where a file's size
@@ -1603,9 +1606,13 @@ Every run plans every manifest again:
   run collects.
 - Otherwise an automatic plan goes straight to the executor, with no
   confirmation step (*Confidence*).
-- The executor compares the basis with the share immediately before a plan's
-  first operation. If anything differs it executes nothing, and the next run
-  plans the manifest again. Once a unit is filed, a change to its manifest
+- The executor checks that the evidence is still today's immediately
+  before a plan's first operation: the manifest, every path the analysis
+  found, and every recorded need, asked again, the planner being a
+  function of its evidence alone. If anything differs it executes
+  nothing, and the next run plans the manifest again. TMDB's and
+  TheDiscDB's answers are kept for the run, so asking them again doesn't
+  reach them; the library, which the run changes, is asked afresh. Once a unit is filed, a change to its manifest
   goes to review instead (*The manifest*).
 
 **Any order** (Will, 2026-11-09): *"the rules should ensure that manifests can
@@ -1675,7 +1682,7 @@ read as a test case.
 | a title is a whole of others: a play-all, or a documentary in parts | the manifest's titles were compared and give it `parts`, **or** its raw keeps the disc's structure and ≥2 others each ≥95% inside it, overlapping one another by <5%, play ≥99% of it (*Title identity* 4), **or** its length within 0.5% of the sum of ≥2 others **and** each of those others' audio is found inside it | treat as an ordinary title |
 | … which of a whole and its parts is kept | as the deployment's ARM decides (Will, 2026-10-28): a series keeps the parts, and the whole's transcode is a leftover; a movie disc keeps the whole when each part after the first starts within 1 s of one of its chapters and the parts follow one another, and the parts' transcodes are leftovers; parts that interleave are kept, and the whole's transcode is a leftover | keep both |
 | a file is a duplicate | identical video MD5 to a file being kept | not a duplicate |
-| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the basis one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library (Will, 2026-12-08). Its case goes to the case folder when `REELBARROW_CASE_DIR` is set, the one way to keep it (Will, 2026-12-11); unset, the report is the account, and its last line says no case was kept. A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
+| a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the check of the evidence one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library (Will, 2026-12-08). Its case goes to the case folder when `REELBARROW_CASE_DIR` is set, the one way to keep it (Will, 2026-12-11); unset, the report is the account, and its last line says no case was kept. A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
 | best copy | rule 1: identical MD5 → the copies are equal, and the one filed stays. Rule 2: same disc identity, one copy incomplete (failed job, a raw copy whose `sizes` didn't pass or whose `hashes` failed, missing files other than titles with a `reason` for having no transcode, decoded length short of its raw title's) → keep the complete one. Rule 3: same disc identity, both complete, one raw copy's `hashes` `passed` and the other's `not_run` → keep the one checked (Will, 2026-12-11) | ask — never choose by size or bitrate |
 | a transcode is raw title X | by the raw's form. **DVD image:** the manifest's `titles` pair them **and** the image's `disc_title` matches the transcode as in *which raw survives*. **DVD MKVs:** the MKV, which is the transcode's source, matches it in length and chapters within 0.25 s, one to one, the MKV allowed one final chapter more where it starts within 1.5 s of its end, which HandBrake drops from an MKV as from a playlist (E38). **Blu-ray:** the manifest's `titles` pair them **and** the transcode's video stream's length is within 0.15 s of the one predicted from the playlist (the video's, not the file's, which is its longest stream's: job 25's `title_26.mkv` runs its audio 0.25 s past its video, E59); without a map, that prediction assigned one to one, playlists that differ only by clips of black silence counting as one. The prediction is HandBrake's (1.10 and 1.11): the playlist's length, except that where a chapter mark starts within 1.5 s of the end, the transcode stops at the keyframe at or before that mark, which the clip's `.clpi` lists (E35) | pair by fingerprint; candidates that share their audio, as featurette variants do, → review |
 | a title is an extra of film X | shorter than the feature, not another cut or another work (fingerprint), from a disc identified as X or as X's bonus disc | review |
@@ -1985,8 +1992,8 @@ As in the manifest, absent means not recorded: a raw copy never checked has no
 
 A Blu-ray backup files whole. Its folders are each renamed into the disc's
 folder, beside `disc.json`: `BDMV/`, `CERTIFICATE/`, and `MAKEMKV/`. Its `arm-job.json` is
-deleted, since `disc.json` supersedes it. The basis holds that stamp's size
-and time, so a stamp changed since planning is left.
+deleted, since `disc.json` supersedes it. The analysis holds that stamp's
+size and time, so a stamp changed since planning is left.
 
 A backup goes to review where any of these hold:
 

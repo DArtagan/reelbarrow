@@ -107,12 +107,6 @@ def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
     names of those whose plan changed the share. A failed job that named no
     folder plans automatic with nothing to do, every run."""
     library = ShareLibrary(root, "movies")
-    executor = Executor(
-        writer=Writer(root, dry_run=False),
-        libraries=["movies"],
-        plex=None,
-        clock=lambda: NOW,
-    )
     filed = []
     for name in order:
         case = loaded[name]
@@ -120,6 +114,13 @@ def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
         given = cases.made(now, library)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
+        executor = Executor(
+            writer=Writer(root, dry_run=False),
+            libraries=["movies"],
+            plex=None,
+            answerer=cases.checked(case, root),
+            clock=lambda: NOW,
+        )
         report = executor.carry_out(given, cases.sidecars(case, Images()))
         # Plex isn't configured here, so its scan alone fails.
         assert report.result is Result.FILED, (name, report.result)

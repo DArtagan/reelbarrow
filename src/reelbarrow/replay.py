@@ -13,24 +13,23 @@ the one write replay makes, and it refuses a folder inside the video root.
 
 A case is planned again exactly as the gatherer planned it (`replan`): its
 evidence, by the gatherer's loop, each need answered from the case's own
-recording (`answerers.Recording`):
-
-- TMDB and TheDiscDB answer from the case's replies.
-- The library answers from the plan's basis. It says which of its folders
-  hold the film from `library.films`, and a path's state from `paths`. A
-  path inside a folder recorded absent is absent. So is a path in a folder
-  for the film where the library answered none.
+answers (`answers.Recording`). A library path the case didn't record is
+answered where its answers imply it: a path inside a folder recorded
+absent is absent, and so is one in a folder for the film where the
+library answered none.
 
 A question the case can't answer raises `answerers.Unanswerable`, and
-replay reports the case failed, naming what was asked. A rule that reads something no case
-recorded shows up that way, never as a guess. Replay asks no provider and
-reads and writes nothing on the share.
+replay reports the case failed, naming what was asked. A rule that reads
+something no case recorded shows up that way, never as a guess. Replay
+asks no provider and reads and writes nothing on the share.
 
 Two plans are compared as JSON (`compared`): checks are matched by rule and
-path (`compare_checks`), operations by what each acts on
-(`compare_operations`), and the basis by path (`compare_basis`). Only the
-two plans being equal as canonical JSON makes a case `same`: matching
-explains a difference and can't hide one. Each case is in one class
+path (`compare_checks`), and operations by what each acts on
+(`compare_operations`). Only the two plans being equal as canonical JSON
+makes a case `same`: matching explains a difference and can't hide one.
+Beside them, what the new plan asked is compared with what the case
+recorded (`compare_answers`): each answer it was given by inference, and
+each recorded answer it no longer asked. Each case is in one class
 (`Verdict`). The report (`render`) is a view of the document `--json`
 writes whole, and reads nothing else.
 """
@@ -51,9 +50,9 @@ from pydantic import ValidationError
 
 from reelbarrow import plan as planner
 from reelbarrow.answerers import Recording, Unanswerable
-from reelbarrow.case import Case
+from reelbarrow.case import Case, Recorded
 from reelbarrow.gather import Gatherer
-from reelbarrow.model import RECORDED, Gate, Plan, Rule
+from reelbarrow.model import Gate, Plan, Rule
 from reelbarrow.needs import Evidence, LibraryPath
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
@@ -66,8 +65,11 @@ MANY = 10
 
 def settled(case: Case, movies: str = "movies") -> tuple[Plan, Evidence]:
     """Plan `case` again on today's code, from its recorded inputs alone:
-    the plan, and its evidence with every need answered, each answer saying
-    how the case gave it.
+    the plan, and the evidence it was made from, every need answered.
+
+    Its own answers are the evidence to start from, so a plan that asks
+    what it asked when the case was made settles at once, and the loop
+    asks only what a rule changed since needs.
 
     `movies` is the film library's folder, as `Settings.movies` names it.
     Raises `Unanswerable` for a question the case can't answer. Whatever
@@ -83,13 +85,26 @@ def replan(case: Case, movies: str = "movies") -> Plan:
     return made
 
 
-def how_paths_were_answered(evidence: Evidence) -> dict[str, str]:
-    """How each library path whose state the plan asked was answered
-    (`Answer.how`), by path: each path's `answered_by` in `--json`."""
+def compare_answers(case: Case, settled: Evidence, movies: str = "movies") -> dict:
+    """What the plan made again asked, against what the case recorded:
+    each answer it was given by inference, the case not holding it, with
+    why; and each answer the case holds that it no longer asked."""
+    recorded = case.evidence.answers
+    implied = Recording(case, movies).answers
     return {
-        answer.need.path: answer.how
-        for answer in evidence.answers
-        if isinstance(answer.need, LibraryPath)
+        "inferred": [
+            {
+                **Recorded.of(answer).model_dump(mode="json"),
+                "why": implied.inferred(answer.need.path),
+            }
+            for answer in settled.answers
+            if answer.need not in recorded and isinstance(answer.need, LibraryPath)
+        ],
+        "unused": [
+            Recorded.of(answer).model_dump(mode="json")["need"]
+            for answer in recorded
+            if answer.need not in settled.answers
+        ],
     }
 
 
@@ -115,9 +130,8 @@ def normalised(document: dict) -> dict:
 
 
 class Change(StrEnum):
-    """How one part of a plan differs between the old plan and the new.
-    It is the `change` of each check, operation, and basis path in
-    `--json`, and the basis's `manifest_sha256` and `library`."""
+    """How one part of a plan differs between the old plan and the new:
+    the `change` of each check and operation in `--json`."""
 
     SAME = "same"
     CHANGED = "changed"
@@ -352,44 +366,6 @@ def _in_order(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
     return run
 
 
-def compare_basis(
-    old: dict, new: dict, answered_by: dict[str, str] | None = None
-) -> dict:
-    """Compare two plans' `basis`, as JSON.
-
-    Returns the change to the manifest's hash, the change to the library's
-    answer (`not recorded` if neither plan holds one), and an entry for
-    each path of either basis, matched by path. `answered_by` gives each
-    new path's `answered_by` (`how_paths_were_answered`). A path it doesn't
-    name was answered as `recorded`.
-    """
-    answered_by = answered_by or {}
-    old_paths = {state["path"]: state for state in old.get("paths", [])}
-    new_paths = {state["path"]: state for state in new.get("paths", [])}
-    # New paths in their order, then those only the old plan held.
-    every = dict.fromkeys([*new_paths, *old_paths])
-    old_library, new_library = old.get("library"), new.get("library")
-    return {
-        "manifest_sha256": Change.SAME
-        if old.get("manifest_sha256") == new.get("manifest_sha256")
-        else Change.CHANGED,
-        "library": "not recorded"
-        if old_library is None and new_library is None
-        else _change(old_library, new_library),
-        "paths": [
-            {
-                "change": _change(old_paths.get(path), new_paths.get(path)),
-                "old": old_paths.get(path),
-                "new": new_paths.get(path),
-                "answered_by": answered_by.get(path, RECORDED)
-                if path in new_paths
-                else None,
-            }
-            for path in every
-        ],
-    }
-
-
 # --- Cases and their classes -----------------------------------------------
 
 
@@ -495,7 +471,7 @@ def replay_one(
         "gate": None,
         "checks": [],
         "operations": [],
-        "basis": None,
+        "answers": None,
         "plans": {"old": None, "new": None},
         "error": None,
     }
@@ -504,11 +480,15 @@ def replay_one(
         # Replay takes a file's name as its identity, never computing it
         # again; a fixture's file has no hash in its name.
         result |= _described(case, result["hash"] or case.hash)
-        made, answered_by = _replanned(case, movies)
+        made, evidence = _replanned(case, movies)
     except _Failed as failure:
         return result | {"error": failure.error}
     old = _old_plan(case, result["hash"], baseline)
-    return result | compared(old, made.to_json(), answered_by)
+    return (
+        result
+        | compared(old, made.to_json())
+        | {"answers": compare_answers(case, evidence, movies)}
+    )
 
 
 def _read(file: Path) -> Case:
@@ -524,8 +504,8 @@ def _read(file: Path) -> Case:
 
 def _described(case: Case, named: str) -> dict:
     """What a case says of itself, for its entry: who wrote it and when,
-    whether it was carried out, and how many replies it holds. `named` is
-    the hash the entry is known by."""
+    whether it was carried out, and how many answers it holds, by kind.
+    `named` is the hash the entry is known by."""
     return {
         "source": case.source,
         "id": case.id,
@@ -542,23 +522,19 @@ def _described(case: Case, named: str) -> dict:
             },
         },
         "inputs": {
-            "replies": {
-                "tmdb": len(case.replies.tmdb),
-                "thediscdb": len(case.replies.thediscdb),
-            }
+            "answers": dict(
+                sorted(Counter(recorded.need.kind for recorded in case.answers).items())
+            )
         },
     }
 
 
-def _replanned(case: Case, movies: str) -> tuple[Plan, dict[str, str]]:
-    """The case planned again (`settled`), and how each library path was
-    answered (`how_paths_were_answered`), with any failure raised as
-    `_Failed`:
-    `unanswerable` for a question the case can't answer, `planner_error`
-    for anything else."""
+def _replanned(case: Case, movies: str) -> tuple[Plan, Evidence]:
+    """The case planned again (`settled`), with any failure raised as
+    `_Failed`: `unanswerable` for a question the case can't answer,
+    `planner_error` for anything else."""
     try:
-        made, evidence = settled(case, movies)
-        return made, how_paths_were_answered(evidence)
+        return settled(case, movies)
     except Unanswerable as error:
         asked = {"service": error.service, "request": error.request}
         raise _Failed(_error("unanswerable", error.detail, asked=asked)) from error
@@ -583,17 +559,14 @@ def _old_plan(case: Case, named: str, baseline: dict[str, dict] | None) -> dict 
     return None if planned is None else normalised(planned)
 
 
-def compared(
-    old: dict | None, new: dict, answered_by: dict[str, str] | None = None
-) -> dict:
+def compared(old: dict | None, new: dict) -> dict:
     """Compare an old plan's JSON with a new one's, as one case's entry
     reports it.
 
     Returns the two plans, the case's `verdict`, and its `gate` on each
     side. Where there is an old plan, it also returns the comparison of
-    their `checks`, `operations`, and `basis`. `old` is None for a case a
-    baseline doesn't hold. `answered_by` is how each library path was
-    answered (`how_paths_were_answered`).
+    their `checks` and `operations`. `old` is None for a case a baseline
+    doesn't hold.
     """
     differences = (
         {}
@@ -603,7 +576,6 @@ def compared(
             "operations": compare_operations(
                 old.get("operations", []), new["operations"]
             ),
-            "basis": compare_basis(old.get("basis", {}), new["basis"], answered_by),
         }
     )
     return {
@@ -831,7 +803,7 @@ def _block(case: dict, *, brief: bool) -> list[str]:
     checks = _checks(case["checks"])
     if checks:
         lines += ["", "  checks", *checks]
-    operations = _operations(case["operations"], case["basis"], brief=brief)
+    operations = _operations(case["operations"], case["answers"], brief=brief)
     if operations:
         lines += ["", *operations]
     return lines
@@ -1018,14 +990,14 @@ def _counted(entries: Sequence[dict], side: str) -> str:
 
 
 def _operations(
-    entries: Sequence[dict], basis: dict | None, *, brief: bool
+    entries: Sequence[dict], answers: dict | None, *, brief: bool
 ) -> list[str]:
     """The report's lines for the operations that changed, from
-    `compare_operations`'s entries and `compare_basis`'s result.
+    `compare_operations`'s entries and `compare_answers`'s result.
 
     More than `MANY` added, or removed, are counted by kind first. Then come
     the lines for each operation that isn't the same, those moved, and a
-    line for the basis. With `brief`, the operations counted are left out.
+    line for the answers. With `brief`, the operations counted are left out.
     Returns no lines if nothing changed.
     """
     removed = [e for e in entries if e["change"] == Change.REMOVED]
@@ -1046,7 +1018,7 @@ def _operations(
         if len(some) > MANY
     }
     hidden = {Change.SAME} | (counted if brief else set())
-    said = _basis_line(basis) if basis is not None else ""
+    said = _answers_line(answers) if answers is not None else ""
     body = [
         *(
             line
@@ -1055,7 +1027,7 @@ def _operations(
             for line in _operation_lines(entry)
         ),
         *_moved_lines([e for e in entries if e["moved"]]),
-        *([f"      {'basis':<16}  {said}"] if said else []),
+        *([f"      {'answers':<16}  {said}"] if said else []),
     ]
     if not body and not counts:
         return []
@@ -1105,29 +1077,16 @@ def _moved_lines(moved: Sequence[dict]) -> list[str]:
     ]
 
 
-def _basis_line(basis: dict) -> str:
-    """What changed in the basis, in one line, from `compare_basis`'s
-    result: `the manifest's hash changed; 2 paths added, 1 changed`. Empty
-    if nothing did."""
-    parts = []
-    if basis["manifest_sha256"] != Change.SAME:
-        parts.append("the manifest's hash changed")
-    if basis["library"] not in (Change.SAME, "not recorded"):
-        parts.append(f"the library's answer {basis['library']}")
-    counts = Counter(p["change"] for p in basis["paths"])
-    changes = [
-        (counts[change], change.value)
-        for change in (Change.ADDED, Change.REMOVED, Change.CHANGED)
-        if counts[change]
+def _answers_line(answers: dict) -> str:
+    """How what the new plan asked differs from what the case recorded,
+    in one line, from `compare_answers`'s result: `2 inferred, 18 no longer
+    asked`. Empty if it asked what the case recorded."""
+    parts = [
+        f"{len(answers[key])} {words}"
+        for key, words in (("inferred", "inferred"), ("unused", "no longer asked"))
+        if answers[key]
     ]
-    if changes:
-        # "1 path added" alone, else "paths" after the first count.
-        noun = "path" if changes == [(1, changes[0][1])] else "paths"
-        (count, word), *rest = changes
-        parts.append(
-            ", ".join([f"{count} {noun} {word}", *(f"{n} {w}" for n, w in rest)])
-        )
-    return "; ".join(parts)
+    return ", ".join(parts)
 
 
 # --- Export ---------------------------------------------------------------

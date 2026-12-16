@@ -29,6 +29,7 @@ from reelbarrow.model import (
     SubtitleFlags,
     Write,
 )
+from reelbarrow.needs import DiscLabels, LibraryFolders, LibraryPath
 from reelbarrow.plan import render
 from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
@@ -68,13 +69,10 @@ def planned(
     """The case planned, with what is given in place of its own: its
     manifest, its analysis, TMDB's replies, TheDiscDB's reply, and the
     library."""
-    varied = cases.with_(
-        case,
-        manifest=manifest,
-        analysis=analysis,
-        tmdb=tmdb,
-        thediscdb=None if thediscdb is None else thediscdb.to_json(),
-    )
+    answers = cases.tmdb_answers(tmdb or {})
+    if thediscdb is not None:
+        answers.append(DiscLabels(thediscdb.content_hash).answered(thediscdb.body))
+    varied = cases.with_(case, manifest=manifest, analysis=analysis, answers=answers)
     return cases.plan(varied, library)
 
 
@@ -124,7 +122,7 @@ def test_its_sidecars_are_planned_and_disc_json_says_what_became_what(case):
         "from": {
             "source": "arm",
             "id": "34-178993082181",
-            "manifest_sha256": made.basis.manifest_sha256,
+            "manifest_sha256": case.manifest.sha256,
         },
         "films": [{"tmdb_id": 38792, "imdb_id": "tt0064688"}],
         "disc": {
@@ -344,29 +342,33 @@ def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
     assert ignore_markers([marker]) == {}
 
 
-def test_the_basis_holds_every_path_read_and_every_path_written(case):
+def test_the_evidence_holds_every_path_read_and_every_path_written(case):
+    """What the executor checks again before filing: every path the
+    analysis found, and every library path an operation writes, asked of
+    the library."""
     made = planned(case)
-    basis = {state.path: state for state in made.basis.paths}
+    listed = case.analysis.listing
+    asked = {
+        answer.need.path: answer.value
+        for answer in cases.settled(case).answers
+        if isinstance(answer.need, LibraryPath)
+    }
 
     for file in case.analysis.completed.files + case.analysis.raw[0].files:
-        assert basis[file.path].present
-        assert (basis[file.path].size, basis[file.path].mtime) == (
-            file.size,
-            file.mtime,
-        )
-    assert basis[COMPLETED].present
-    assert basis[RAW].present
+        assert listed[file.path] == (file.size, file.mtime)
+    assert COMPLETED in listed
+    assert RAW in listed
     for op in made.operations:
         target = op.target if isinstance(op, Rename) else op.path
         if isinstance(op, Edit):
             # Read and changed in place: the feature, where ARM left it.
-            assert basis[target].present
+            assert target in listed
         elif not isinstance(op, DeleteFolder):
-            assert basis[target].present is False
-    # The case's name is its hash, which the basis can't hold, so the basis
-    # lists no file of it.
-    assert not [path for path in basis if "/reelbarrow-" in path]
-    assert re.fullmatch(r"[0-9a-f]{64}", made.basis.manifest_sha256)
+            assert asked[target].present is False
+    # The case's name is its hash, which no answer can hold, so the library
+    # is asked of no file of it.
+    assert not [path for path in asked if "/reelbarrow-" in path]
+    assert re.fullmatch(r"[0-9a-f]{64}", case.manifest.sha256)
 
 
 def test_a_plan_reads_back_as_written(case):
@@ -384,9 +386,9 @@ def test_the_rendered_plan_names_its_gate_and_every_path(case):
 
 
 def with_movie(case: Case, **fields) -> dict:
-    replies = {k: dict(v) for k, v in case.replies.tmdb.items()}
+    replies = {k: dict(v) for k, v in cases.tmdb_replies(case).items()}
     replies["movie/38792"].update(fields)
-    return replies
+    return {k: v for k, v in replies.items() if k.count("/") == 1}
 
 
 def with_files(analysis: Analysis, where: str, files: list[File]) -> Analysis:
@@ -445,8 +447,7 @@ def test_an_identity_arm_did_not_look_up_is_reviewed(case, reason):
 
 
 def test_an_imdb_id_tmdb_has_twice_is_reviewed(case):
-    replies = dict(case.replies.tmdb)
-    replies["find/tt0064688"] = {"movie_results": [{"id": 38792}, {"id": 1}]}
+    replies = {"find/tt0064688": {"movie_results": [{"id": 38792}, {"id": 1}]}}
     made = planned(case, tmdb=replies)
     assert failed(made) == ["tmdb"]
 
@@ -592,9 +593,6 @@ def test_a_content_hash_names_the_discs_folder_whatever_computed_it(case):
         manifest, analysis = with_hash(case, recorded=recorded, computed=computed)
         made = planned(case, manifest=manifest, analysis=analysis, thediscdb=UNKNOWN)
         assert made.gate is Gate.AUTOMATIC, render(made)
-        # TheDiscDB's answer is the case's, not the basis's: the executor
-        # never asks it again.
-        assert "thediscdb" not in made.to_json()["basis"]
         assert disc_folder(made) == HASHED
         disc_json = next(
             op.content
@@ -665,29 +663,29 @@ def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
     ],
 )
 def test_a_film_already_in_the_library_is_reviewed(case, existing):
-    made = planned(case, library=cases.Library(folders=[existing, "Dredd (2012)"]))
+    library = cases.Library(folders=[existing, "Dredd (2012)"])
+    made = planned(case, library=library)
     assert failed(made) == ["library"]
-    # The library's answer, kept in the basis, holds only the film's folder.
-    assert made.basis.library is not None
-    (answer,) = made.basis.library.films
-    assert (answer.name, answer.tmdb_id) == ("Monte Carlo or Bust! (1969)", 38792)
-    assert answer.folders == [f"movies/{existing}"]
+    # The library's answer, among the case's, holds only the film's folder.
+    answers = cases.settled(case, library).answers
+    folders = answers[LibraryFolders("Monte Carlo or Bust! (1969)", 38792)]
+    assert folders.folders == [f"movies/{existing}"]
 
 
 def test_a_plan_that_stops_before_lay_out_asks_the_library_nothing(case):
-    made = planned(case, tmdb=with_movie(case, runtime=60))
-    assert failed(made) == ["runtime"]
-    assert made.basis.library is None
-    assert "library" not in made.to_json()["basis"]
+    varied = cases.with_(case, answers=cases.tmdb_answers(with_movie(case, runtime=60)))
+    assert failed(cases.plan(varied)) == ["runtime"]
+    asked = cases.settled(varied).answers
+    assert not [a for a in asked if isinstance(a.need, LibraryPath | LibraryFolders)]
 
 
 def test_a_target_already_there_is_reviewed(case):
     when = datetime(2026, 1, 1, tzinfo=UTC)
-    made = planned(
-        case, library=cases.Library.holding(f"{FOLDER}/poster.jpg", when=when)
-    )
+    library = cases.Library.holding(f"{FOLDER}/poster.jpg", when=when)
+    made = planned(case, library=library)
     assert failed(made) == ["library"]
-    assert {s.path: s.present for s in made.basis.paths}[f"{FOLDER}/poster.jpg"]
+    answers = cases.settled(case, library).answers
+    assert answers[LibraryPath(f"{FOLDER}/poster.jpg")].present
 
 
 def test_a_name_with_nothing_writable_is_reviewed(case):

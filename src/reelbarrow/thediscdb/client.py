@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx
 
+from reelbarrow.run_cache import cached_per_run
 from reelbarrow.thediscdb import Reply, TheDiscDbError
 
 API = "https://thediscdb.com/graphql"
@@ -118,6 +119,7 @@ class Client(Replies):
             transport=transport,
         )
 
+    @cached_per_run
     def get(self, content_hash: str) -> Mapping[str, Any]:
         body = {"query": QUERY, "variables": {"hash": content_hash}}
         try:

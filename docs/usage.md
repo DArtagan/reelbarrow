@@ -67,7 +67,8 @@ A report's `result`:
 |---|---|
 | `filed` | every operation done, the case written, Plex asked to scan |
 | `dry_run` | every change refused; the share as it was |
-| `basis_changed` | the share changed since planning, so nothing was done; plan again |
+| `basis_changed` | the evidence changed since planning, so nothing was done; plan again |
+| `not_checked` | a source couldn't be asked again before filing, so nothing was done; plan again |
 | `not_rendered` | a sidecar couldn't be rendered, so nothing was done |
 | `incomplete` | an operation failed; each step says whether it was done, and nothing is undone |
 
@@ -188,10 +189,13 @@ Then the operations, in the order the executor carries them out:
 | `write` | a sidecar: `movie.nfo`, artwork, `raw/`'s markers, or `disc.json` |
 | `delete` | a leftover: an emptied folder, or a stamp `disc.json` supersedes |
 
-`--json` gives the same plan as data, its `basis` included: the manifest's
-hash, the size and time of every path read or changed, and the library's
-answer. `file` compares the basis with the share before the first
-operation.
+`--json` gives the same plan as data. Its case, in the case folder, holds
+what it was made from: the manifest, the analysis, and every need the
+planner was given with its answer. Before the first operation, `file`
+checks that this evidence is still today's: the manifest, every path the
+analysis found, and every recorded need, asked again. TMDB's and
+TheDiscDB's replies are kept for the run, so asking them again doesn't
+reach them; the library is asked afresh.
 
 ## Running a branch's code in the pod
 

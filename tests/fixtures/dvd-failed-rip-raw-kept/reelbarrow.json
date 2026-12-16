@@ -1,9 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "source": "arm",
   "id": "31-178986306879",
-  "version": "0.9.0",
-  "planned": "2026-11-10T11:59:00Z",
+  "version": "0.10.1",
+  "planned": "2026-12-16T08:47:21.421643Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -111,27 +111,63 @@
     ],
     "missing": []
   },
-  "replies": {
-    "tmdb": {
-      "find/tt0097351": {
+  "answers": [
+    {
+      "need": {
+        "imdb_id": "tt0097351",
+        "kind": "tmdb_find"
+      },
+      "given": {
         "movie_results": [
           {
             "id": 2323
           }
         ]
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 2323,
+        "kind": "tmdb_movie"
       },
-      "movie/2323": {
+      "given": {
         "id": 2323,
         "title": "Field of Dreams",
         "release_date": "1989-04-21",
         "runtime": 105,
-        "imdb_id": "tt0097351"
+        "imdb_id": "tt0097351",
+        "original_title": "Field of Dreams",
+        "overview": "Ray Kinsella is an Iowa farmer who hears a mysterious voice telling him to turn his cornfield into a baseball diamond. He does, but the voice's directions don't stop -- even after the spirits of deceased ballplayers turn up to play.",
+        "tagline": "All his life, Ray Kinsella was searching for his dreams. Then one day, his dreams came looking for him.",
+        "genres": [
+          {
+            "name": "Drama"
+          },
+          {
+            "name": "Fantasy"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Universal Pictures"
+          },
+          {
+            "name": "Gordon Company"
+          },
+          {
+            "name": "Carolco Pictures"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
       }
-    },
-    "thediscdb": {}
-  },
+    }
+  ],
   "plan": {
-    "schema": 1,
+    "schema": 2,
     "source": "arm",
     "id": "31-178986306879",
     "gate": "review",
@@ -209,29 +245,6 @@
         "detail": "no transcode of it"
       }
     ],
-    "operations": [],
-    "basis": {
-      "manifest_sha256": "c4f7c64c4587f3bb1be2ba89b4cd68790edf432f8cd445cd55d260fa1ad33d25",
-      "paths": [
-        {
-          "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879",
-          "present": true,
-          "size": null,
-          "mtime": "2026-09-20T00:21:15.017421Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
-          "present": true,
-          "size": null,
-          "mtime": "2026-09-20T03:37:50.183289Z"
-        },
-        {
-          "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879/A1_t00.mkv",
-          "present": true,
-          "size": 4125135211,
-          "mtime": "2026-09-20T01:25:48.439317Z"
-        }
-      ]
-    }
+    "operations": []
   }
 }

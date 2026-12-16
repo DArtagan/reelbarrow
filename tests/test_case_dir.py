@@ -14,6 +14,7 @@ from reelbarrow.case import Case, Outcome, Result, case_name
 from reelbarrow.case_dir import SharedName, keep, path
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.library import ShareLibrary
+from reelbarrow.needs import TmdbFind
 
 EMPTY = "dvd-failed-rip-empty"
 COMPLETED = (
@@ -41,6 +42,7 @@ def planned(root: Path) -> Case:
 
 def carry_out(root: Path, given: Case, *, dry_run: bool):
     executor = Executor(
+        answerer=cases.checked(cases.load(EMPTY), root),
         writer=Writer(root, dry_run=dry_run),
         libraries=["movies"],
         plex=None,
@@ -76,8 +78,8 @@ def test_other_evidence_under_the_same_name_is_never_written_over(root, tmp_path
     folder = tmp_path / "cases"
     given = planned(root)
     kept = path(folder, given)
-    other = given.model_copy(
-        update={"replies": given.replies.model_copy(update={"tmdb": {"movie/1": {}}})}
+    other = cases.with_(
+        given, answers=[TmdbFind("tt1").answered({"movie_results": []})]
     )
     kept.parent.mkdir(parents=True)
     kept.write_bytes(other.to_bytes())
@@ -168,5 +170,5 @@ def test_a_case_folder_file_is_json_a_reader_loads(root, tmp_path):
     given = planned(root)
     keep(folder, given)
     document = json.loads(path(folder, given).read_text())
-    assert document["schema"] == 1
+    assert document["schema"] == 2
     assert "result" not in document

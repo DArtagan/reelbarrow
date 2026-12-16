@@ -196,8 +196,7 @@ def hashed(share: Path) -> None:
 
 
 def test_plan_asks_theDiscDB_and_plans_from_its_reply(share, monkeypatch, capsys):
-    """Its reply is the case's evidence, not the basis's: the executor never
-    asks it again."""
+    """Its reply is among the case's answers, which the plan reads."""
     hashed(share)
     monkeypatch.setattr(
         thediscdb, "Client", lambda: thediscdb.Recorded({HASH: UNKNOWN})
@@ -207,7 +206,6 @@ def test_plan_asks_theDiscDB_and_plans_from_its_reply(share, monkeypatch, capsys
     assert code == 0
     (asked,) = [check for check in plan["checks"] if check["rule"] == "thediscdb"]
     assert asked["passed"], asked
-    assert "thediscdb" not in plan["basis"]
 
 
 def test_theDiscDB_failing_leaves_its_unit_unplanned_and_says_why(
@@ -416,11 +414,9 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     assert document["result"] == "filed"
     # Planning's replies in the evidence and filing's in the outcome, from
     # the unit's one client.
-    assert set(document["replies"]["tmdb"]) == {"find/tt0064688", "movie/38792"}
-    assert {
-        *document["replies"]["tmdb"],
-        *document["sidecar_replies"]["tmdb"],
-    } == set(REPLIES)
+    filed = Case.read(record.read_bytes())
+    assert filed.tmdb_requests == {"find/tt0064688", "movie/38792"}
+    assert {*filed.tmdb_requests, *document["sidecar_replies"]["tmdb"]} == set(REPLIES)
     assert document["analysis"]["id"] == "34-178993082181"
     # Named for what the plan was made from, which the file holds.
     assert record.name == case_name(Case.read(record.read_bytes()).hash)
@@ -519,7 +515,12 @@ def test_a_name_shared_with_other_evidence_fails_the_run(
     (path,) = kept(cases)
     failed(share)
     other = json.loads(path.read_text())
-    other["replies"]["tmdb"]["movie/1"] = {}
+    other["answers"].append(
+        {
+            "need": {"kind": "tmdb_find", "imdb_id": "tt1"},
+            "given": {"movie_results": []},
+        }
+    )
     path.write_text(json.dumps(other))
 
     before = listing(share)

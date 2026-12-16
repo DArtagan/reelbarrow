@@ -65,42 +65,6 @@
       "title": "Analysis",
       "type": "object"
     },
-    "Basis": {
-      "additionalProperties": false,
-      "description": "What must still hold when the plan is carried out: the manifest, by\nits hash; every path the plan reads or writes, as it stood; and the\nlibrary's answer to which of its folders hold the film. The executor\nchecks each again immediately before changing anything, and if any\ndiffers, nothing is done and the manifest is planned again.",
-      "properties": {
-        "manifest_sha256": {
-          "title": "Manifest Sha256",
-          "type": "string"
-        },
-        "paths": {
-          "description": "Every path it reads, and every library path it writes, renames onto or deletes, absent ones included.",
-          "items": {
-            "$ref": "#/$defs/PathState"
-          },
-          "title": "Paths",
-          "type": "array"
-        },
-        "library": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/LibraryAnswers"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "What the library answered the planner, which the executor asks again before it changes anything. Left out: nothing was asked, the plan having stopped before lay out."
-        }
-      },
-      "required": [
-        "manifest_sha256",
-        "paths"
-      ],
-      "title": "Basis",
-      "type": "object"
-    },
     "BlurayDisc": {
       "description": "A Blu-ray backup, its structure read.",
       "properties": {
@@ -179,7 +143,7 @@
     },
     "DeleteFile": {
       "additionalProperties": false,
-      "description": "A file a leftover: superseded by what the filing writes, as a raw\nfolder's `arm-job.json` is by `disc.json`. Its size and modification time\nare in the basis, so one changed since planning isn't deleted.",
+      "description": "A file a leftover: superseded by what the filing writes, as a raw\nfolder's `arm-job.json` is by `disc.json`. Its size and modification time\nare in the analysis, which the executor compares before anything is\ndone, so one changed since planning isn't deleted.",
       "properties": {
         "op": {
           "const": "delete_file",
@@ -297,6 +261,26 @@
         }
       },
       "title": "DiscKey",
+      "type": "object"
+    },
+    "DiscLabels": {
+      "description": "TheDiscDB's reply for a disc's content hash, trimmed: every release\nrecord of the disc, none where TheDiscDB doesn't know it. TheDiscDB\nkeys a disc by its hash in capitals, so the need does too, and one\nhash in either case is one need.",
+      "properties": {
+        "content_hash": {
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "kind": {
+          "const": "disc_labels",
+          "default": "disc_labels",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content_hash"
+      ],
+      "title": "DiscLabels",
       "type": "object"
     },
     "DvdDisc": {
@@ -428,36 +412,6 @@
       "title": "File",
       "type": "object"
     },
-    "FilmFolders": {
-      "additionalProperties": false,
-      "description": "The planner's one question of the library and its answer: which of\nits folders hold this film, by its name or by its TMDB id. The library's\nclient matches; the planner reads the answer.",
-      "properties": {
-        "name": {
-          "description": "The film's name, `Title (Year)`.",
-          "title": "Name",
-          "type": "string"
-        },
-        "tmdb_id": {
-          "title": "Tmdb Id",
-          "type": "integer"
-        },
-        "folders": {
-          "description": "Each matching folder, as a share path. Usually none.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Folders",
-          "type": "array"
-        }
-      },
-      "required": [
-        "name",
-        "tmdb_id",
-        "folders"
-      ],
-      "title": "FilmFolders",
-      "type": "object"
-    },
     "Folder": {
       "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
@@ -550,6 +504,7 @@
       "title": "IdentityReason",
       "type": "string"
     },
+    "JsonValue": {},
     "KindClaim": {
       "properties": {
         "value": {
@@ -578,21 +533,49 @@
       "title": "KindClaim",
       "type": "object"
     },
-    "LibraryAnswers": {
-      "additionalProperties": false,
+    "LibraryFolders": {
+      "description": "Which of the film library's folders hold a film, by its name or its\nTMDB id (*The library, as a question*, in the design). Given as\n`FoldersGiven`, or the library's `FilmFolders` for this film.",
       "properties": {
-        "films": {
-          "items": {
-            "$ref": "#/$defs/FilmFolders"
-          },
-          "title": "Films",
-          "type": "array"
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "tmdb_id": {
+          "title": "Tmdb Id",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "library_folders",
+          "default": "library_folders",
+          "title": "Kind",
+          "type": "string"
         }
       },
       "required": [
-        "films"
+        "name",
+        "tmdb_id"
       ],
-      "title": "LibraryAnswers",
+      "title": "LibraryFolders",
+      "type": "object"
+    },
+    "LibraryPath": {
+      "description": "A library path's state: its size and time, or its absence. Given as\n`PathGiven`, or the library's `PathState` of this path.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "const": "library_path",
+          "default": "library_path",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "LibraryPath",
       "type": "object"
     },
     "MakeFolder": {
@@ -762,57 +745,13 @@
       "title": "Part",
       "type": "object"
     },
-    "PathState": {
-      "additionalProperties": false,
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "present": {
-          "title": "Present",
-          "type": "boolean"
-        },
-        "size": {
-          "anyOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Size"
-        },
-        "mtime": {
-          "anyOf": [
-            {
-              "format": "date-time",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Mtime"
-        }
-      },
-      "required": [
-        "path",
-        "present"
-      ],
-      "title": "PathState",
-      "type": "object"
-    },
     "Plan": {
       "additionalProperties": false,
-      "description": "What a plan decided. Where its case is kept follows from its\noperations, the one film folder they write into (`executor.film_folder`),\nso the plan doesn't name it.",
+      "description": "What a plan decided: its gate, the checks that set it, and the\noperations. What it was decided from is its case's (`reelbarrow.case`):\nthe evidence, every answer once. Where its case is kept follows from its\noperations, the one film folder they write into\n(`executor.case_folder`), so the plan doesn't name it.",
       "properties": {
         "schema": {
-          "const": 1,
-          "default": 1,
+          "const": 2,
+          "default": 2,
           "title": "Schema",
           "type": "integer"
         },
@@ -870,9 +809,6 @@
           },
           "title": "Operations",
           "type": "array"
-        },
-        "basis": {
-          "$ref": "#/$defs/Basis"
         }
       },
       "required": [
@@ -880,8 +816,7 @@
         "id",
         "gate",
         "checks",
-        "operations",
-        "basis"
+        "operations"
       ],
       "title": "Plan",
       "type": "object"
@@ -1078,6 +1013,51 @@
       "title": "RawForm",
       "type": "string"
     },
+    "Recorded": {
+      "additionalProperties": false,
+      "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, or what the library said\nbeside the path or film the need names.",
+      "properties": {
+        "need": {
+          "discriminator": {
+            "mapping": {
+              "disc_labels": "#/$defs/DiscLabels",
+              "library_folders": "#/$defs/LibraryFolders",
+              "library_path": "#/$defs/LibraryPath",
+              "tmdb_find": "#/$defs/TmdbFind",
+              "tmdb_movie": "#/$defs/TmdbMovie"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TmdbFind"
+            },
+            {
+              "$ref": "#/$defs/TmdbMovie"
+            },
+            {
+              "$ref": "#/$defs/DiscLabels"
+            },
+            {
+              "$ref": "#/$defs/LibraryPath"
+            },
+            {
+              "$ref": "#/$defs/LibraryFolders"
+            }
+          ],
+          "title": "Need"
+        },
+        "given": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "Recorded",
+      "type": "object"
+    },
     "Rename": {
       "additionalProperties": false,
       "properties": {
@@ -1106,31 +1086,6 @@
         "reason"
       ],
       "title": "Rename",
-      "type": "object"
-    },
-    "Replies": {
-      "additionalProperties": false,
-      "description": "The replies the planner was given, trimmed, by service and then by\nrequest, as the unit's clients recorded them by the time the plan was\nmade: its evidence, and nothing else. A need answered later is one more\nentry of this kind.",
-      "properties": {
-        "tmdb": {
-          "additionalProperties": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "title": "Tmdb",
-          "type": "object"
-        },
-        "thediscdb": {
-          "additionalProperties": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "description": "TheDiscDB's reply for the disc, by content hash. Empty: not asked, the disc having no content hash.",
-          "title": "Thediscdb",
-          "type": "object"
-        }
-      },
-      "title": "Replies",
       "type": "object"
     },
     "Rule": {
@@ -1237,7 +1192,7 @@
               "type": "null"
             }
           ],
-          "description": "What it acted on: an operation's `path`, or a rename's `source`, so a step lines up with its operation and the checks about that path; the case's file; the folder Plex scans. Null: about the plan as a whole, as the basis is.",
+          "description": "What it acted on: an operation's `path`, or a rename's `source`, so a step lines up with its operation and the checks about that path; the case's file; the folder Plex scans. Null: about the plan as a whole, as the check of its evidence is.",
           "title": "Path"
         },
         "outcome": {
@@ -1448,6 +1403,46 @@
       "title": "TitleReason",
       "type": "string"
     },
+    "TmdbFind": {
+      "description": "TMDB's films for an IMDb id: its `find` reply, trimmed.",
+      "properties": {
+        "imdb_id": {
+          "title": "Imdb Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "tmdb_find",
+          "default": "tmdb_find",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "imdb_id"
+      ],
+      "title": "TmdbFind",
+      "type": "object"
+    },
+    "TmdbMovie": {
+      "description": "TMDB's record of one film: its `movie` reply, trimmed.",
+      "properties": {
+        "tmdb_id": {
+          "title": "Tmdb Id",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "tmdb_movie",
+          "default": "tmdb_movie",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tmdb_id"
+      ],
+      "title": "TmdbMovie",
+      "type": "object"
+    },
     "Unmeasured": {
       "description": "A video that couldn't be measured, and why.",
       "properties": {
@@ -1652,8 +1647,8 @@
   "description": "Everything about one unit of work, in one file named\n`reelbarrow-<hash>.json`: what the planner was given, the plan it made,\nand, once the plan is carried out, what that did.",
   "properties": {
     "schema": {
-      "const": 1,
-      "default": 1,
+      "const": 2,
+      "default": 2,
       "title": "Schema",
       "type": "integer"
     },
@@ -1683,9 +1678,13 @@
       "$ref": "#/$defs/Analysis",
       "description": "`reelbarrow analyse`'s document."
     },
-    "replies": {
-      "$ref": "#/$defs/Replies",
-      "description": "TMDB's and TheDiscDB's, trimmed, as the planner was given them: its evidence, which the hash covers."
+    "answers": {
+      "description": "Every need the planner was given, and its answer, each once, ordered by the need: its evidence beside the manifest and the analysis, which the hash covers, and which the executor asks again before filing.",
+      "items": {
+        "$ref": "#/$defs/Recorded"
+      },
+      "title": "Answers",
+      "type": "array"
     },
     "plan": {
       "$ref": "#/$defs/Plan"
@@ -1768,7 +1767,7 @@
     "planned",
     "manifest",
     "analysis",
-    "replies",
+    "answers",
     "plan"
   ],
   "title": "reelbarrow case",

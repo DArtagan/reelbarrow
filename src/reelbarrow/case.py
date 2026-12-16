@@ -2,12 +2,17 @@
 `reelbarrow-<hash>.json` (*What a case holds*, step 7 of *The service*, in
 the design).
 
-It is the record every part reads or writes: the gatherer makes it once a
-plan is made (`reelbarrow.gather`), the case folder keeps it
+It is the record every part reads or writes: the command line makes it
+once a plan is made (`Case.made`), the case folder keeps it
 (`reelbarrow.case_dir`), the executor carries its plan out and writes it
 into the film's folder (`reelbarrow.executor`), and replay plans it again
 (`reelbarrow.replay`). So it lives apart from all of them, and holds no
 behaviour but its own: its name, its hash, and reading and writing itself.
+
+It holds the plan's evidence whole, each fact once: the manifest, the
+analysis, and every need the planner was given with its answer
+(`answers`). So `evidence` plans its plan again, asking nothing, and the
+executor asks every recorded need again before filing.
 
 `python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
 """
@@ -15,6 +20,7 @@ behaviour but its own: its name, its hash, and reading and writing itself.
 import base64
 import hashlib
 import json
+from collections.abc import Iterable
 from datetime import datetime
 from enum import StrEnum
 from importlib.metadata import version
@@ -26,14 +32,16 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    JsonValue,
+    RootModel,
     field_serializer,
     model_validator,
 )
 
 from reelbarrow.analyse import Analysis
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Plan
-from reelbarrow.needs import Evidence
+from reelbarrow.model import Answer, Plan
+from reelbarrow.needs import Answers, AnyNeed, Evidence, ServiceReply
 
 
 class Outcome(StrEnum):
@@ -57,6 +65,9 @@ class Result(StrEnum):
     BASIS_CHANGED = "basis_changed"
     # A sidecar couldn't be rendered, so nothing was done.
     NOT_RENDERED = "not_rendered"
+    # Today's evidence couldn't be had to compare, a source unreadable, so
+    # nothing was done; the next run plans it again.
+    NOT_CHECKED = "not_checked"
 
 
 class Model(BaseModel):
@@ -69,23 +80,39 @@ class Step(Model):
         description="What it acted on: an operation's `path`, or a rename's "
         "`source`, so a step lines up with its operation and the checks "
         "about that path; the case's file; the folder Plex scans. Null: "
-        "about the plan as a whole, as the basis is."
+        "about the plan as a whole, as the check of its evidence is."
     )
     outcome: Outcome
     detail: str
 
 
-class Replies(Model):
-    """The replies the planner was given, trimmed, by service and then by
-    request, as the unit's clients recorded them by the time the plan was
-    made: its evidence, and nothing else. A need answered later is one more
-    entry of this kind."""
+class Recorded(Model):
+    """One need the planner was given, and the answer as its source gave
+    it: TMDB's or TheDiscDB's reply trimmed, or what the library said
+    beside the path or film the need names."""
 
-    tmdb: dict[str, dict] = Field(default_factory=dict)
-    thediscdb: dict[str, dict] = Field(
-        default_factory=dict,
-        description="TheDiscDB's reply for the disc, by content hash. Empty: "
-        "not asked, the disc having no content hash.",
+    need: AnyNeed
+    given: JsonValue
+
+    @classmethod
+    def of(cls, answer: Answer) -> "Recorded":
+        return cls.model_validate({"need": answer.need, "given": answer.given})
+
+    @property
+    def answer(self) -> Answer:
+        return self.need.answered(self.given)
+
+
+def recorded(answers: Iterable[Answer]) -> list[Recorded]:
+    """Answers as a case records them: in order by each need's kind, then
+    its fields, so a case reads, and diffs, the same however it was
+    planned."""
+    return sorted(map(Recorded.of, answers), key=_order)
+
+
+def _order(answer: Recorded) -> str:
+    return json.dumps(
+        RootModel[AnyNeed](answer.need).model_dump(mode="json"), sort_keys=True
     )
 
 
@@ -125,16 +152,18 @@ class Case(Model):
         title="reelbarrow case",
     )
 
-    schema_: Literal[1] = Field(alias="schema", default=1)
+    schema_: Literal[2] = Field(alias="schema", default=2)
     source: str
     id: str
     version: str = Field(description="reelbarrow's, that planned it.")
     planned: AwareDatetime
     manifest: Manifest = Field(description="As it was when it was planned.")
     analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
-    replies: Replies = Field(
-        description="TMDB's and TheDiscDB's, trimmed, as the planner was "
-        "given them: its evidence, which the hash covers."
+    answers: list[Recorded] = Field(
+        description="Every need the planner was given, and its answer, "
+        "each once, ordered by the need: its evidence beside the manifest "
+        "and the analysis, which the hash covers, and which the executor "
+        "asks again before filing."
     )
     plan: Plan
     # What carrying the plan out did: the outcome, never hashed. Left out:
@@ -174,8 +203,11 @@ class Case(Model):
         # always has them.
         if self.result is not None and self.sidecar_replies is None:
             raise ValueError("a case carried out keeps its sidecar_replies")
+        needs = [recorded.need for recorded in self.answers]
+        if len(set(needs)) != len(needs):
+            raise ValueError("a need answered twice")
         asked_twice = self.sidecar_replies and (
-            self.sidecar_replies.tmdb.keys() & self.replies.tmdb.keys()
+            self.sidecar_replies.tmdb.keys() & self.tmdb_requests
         )
         if asked_twice:
             raise ValueError(f"{sorted(asked_twice)} are the plan's evidence")
@@ -190,24 +222,37 @@ class Case(Model):
         return manifest.to_json()
 
     @property
+    def tmdb_requests(self) -> frozenset[str]:
+        """Each TMDB request the planner was given the reply to: the
+        evidence's, which the sidecars' own replies never repeat."""
+        return frozenset(
+            recorded.need.recorded_as
+            for recorded in self.answers
+            if isinstance(recorded.need, ServiceReply)
+            and recorded.need.service == "tmdb"
+        )
+
+    @property
     def evidence(self) -> Evidence:
-        """What the planner starts from: the manifest and the analysis, no
-        need answered yet. Its recorded answers are `answerers.Recording`'s,
-        so planning this with them makes the case's plan again."""
-        return Evidence(self.manifest, self.analysis)
+        """What its plan was made from, whole: the manifest, the analysis,
+        and every answer. Planning it asks nothing."""
+        return Evidence(
+            self.manifest,
+            self.analysis,
+            Answers(recorded.answer for recorded in self.answers),
+        )
 
     @property
     def hashed(self) -> dict:
-        """What its hash covers, as JSON: every answer the planner had, each
-        counted once. That is the analysis, the replies it was given, and
-        the plan's basis, which holds the rest (the manifest's own hash, the
-        library's answer, and every path's state). The manifest is the
-        basis's `manifest_sha256`, and the unit's `source` and `id` are the
-        analysis's. Never the outcome, `planned`, or `version`."""
+        """What its hash covers, as JSON: everything the planner had, each
+        fact once. That is the manifest, by its hash; the analysis, whose
+        `source` and `id` are the unit's; and every answer. Never the plan,
+        which follows from these, nor the outcome, `planned`, or
+        `version`."""
         return {
+            "manifest_sha256": self.manifest.sha256,
             "analysis": self.analysis.to_json(),
-            "replies": self.replies.model_dump(mode="json"),
-            "basis": self.plan.basis.model_dump(mode="json"),
+            "answers": [recorded.model_dump(mode="json") for recorded in self.answers],
         }
 
     @property
@@ -236,9 +281,7 @@ class Case(Model):
     @classmethod
     def made(cls, plan: Plan, evidence: Evidence, planned: datetime) -> "Case":
         """A plan just made, as its case: `evidence` is what it was made
-        from. The services' replies among its answers are the case's
-        `replies`, and the library's are in the plan's basis already."""
-        answers = evidence.answers
+        from, every answer recorded once."""
         return cls(
             source=plan.source,
             id=plan.id,
@@ -246,17 +289,15 @@ class Case(Model):
             planned=planned,
             manifest=evidence.manifest,
             analysis=evidence.analysis,
-            replies=Replies(
-                tmdb=dict(sorted(answers.replies("tmdb").items())),
-                thediscdb=dict(sorted(answers.replies("thediscdb").items())),
-            ),
+            answers=recorded(evidence.answers),
             plan=plan,
         )
 
     @classmethod
     def read(cls, data: bytes | str) -> "Case":
-        """A case as written by any reelbarrow of its `schema`: fields this
-        one doesn't know are ignored, so a newer writer's case loads."""
+        """A case as written by any reelbarrow of this `schema`: fields
+        this one doesn't know are ignored, so a newer writer's case loads.
+        One of another `schema` is refused, never guessed at."""
         return cls.model_validate_json(data, extra="ignore")
 
     def to_bytes(self) -> bytes:
