@@ -875,7 +875,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     guarded(root)
     tmdb = Recorded(case.tmdb_replies)
     gathered = case.gathered(ShareLibrary(root, "movies"), tmdb=tmdb)
-    made = gathered.planned.plan
+    made = gathered.plan
     assert made.gate is Gate.AUTOMATIC
     before = tree(root)
     # What the planner was given; the sidecars ask the same client more.
@@ -985,7 +985,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
     guarded(root)
     tmdb = Recorded(case.tmdb_replies)
     gathered = case.gathered(ShareLibrary(root, "movies"), tmdb=tmdb)
-    made = gathered.planned.plan
+    made = gathered.plan
     Executor(
         writer=Writer(root, dry_run=False),
         libraries=["movies"],
@@ -1010,7 +1010,7 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     other = "Downton Abbey (2019) {edition-theatrical}"
     library = cases.Library(folders=[other])
     gathered = case.gathered(library)
-    made = gathered.planned.plan
+    made = gathered.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
     again = cases.replanned(case.planned(gathered))

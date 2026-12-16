@@ -342,9 +342,7 @@ def _planned(
         except Unsettled as error:
             yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
             continue
-        case = planned_case(
-            gathered.planned.plan, gathered.evidence, planned=datetime.now(UTC)
-        )
+        case = planned_case(gathered.plan, gathered.evidence, planned=datetime.now(UTC))
         yield Planned(case, unit_tmdb)
 
 

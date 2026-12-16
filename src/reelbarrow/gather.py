@@ -28,7 +28,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from reelbarrow.answerers import Answerer
-from reelbarrow.model import Need
+from reelbarrow.model import Need, Plan
 from reelbarrow.needs import Evidence
 from reelbarrow.plan import Needed, Outcome, Planned, plan
 
@@ -52,7 +52,7 @@ class Gathered:
     """A plan, and the evidence it was made from: every need answered on
     the way, which the case records."""
 
-    planned: Planned
+    plan: Plan
     evidence: Evidence
 
 
@@ -82,8 +82,8 @@ class Gatherer:
                 raise Unsettled("a pass repeated an earlier one", passes)
             seen.add(key)
             match outcome:
-                case Planned():
-                    return Gathered(outcome, evidence)
+                case Planned(plan=made):
+                    return Gathered(made, evidence)
                 case Needed(needs=needs):
                     again = [need for need in needs if need in evidence.answers]
                     if again:

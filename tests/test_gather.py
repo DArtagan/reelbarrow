@@ -60,7 +60,7 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
 
     answerer = FromCase()
     gathered = Gatherer(answerer).plan(evidence)
-    assert gathered.planned.plan == case.plan()
+    assert gathered.plan == case.plan()
     first, second, third = answerer.asked
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})

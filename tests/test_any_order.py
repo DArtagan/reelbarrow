@@ -125,7 +125,7 @@ def run(root: Path, loaded: dict[str, cases.Case], order: list[str]) -> list[str
             case.fanart_replies,
             case.thediscdb_replies,
         ).gathered(library)
-        made = gathered.planned.plan
+        made = gathered.plan
         if made.gate is not Gate.AUTOMATIC or not made.operations:
             continue
         given = case.planned(gathered)

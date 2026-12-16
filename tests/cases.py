@@ -81,7 +81,7 @@ class Case:
 
     def plan(self, library: "LibraryInterface | None" = None, **given) -> Plan:
         """This case's plan, as `gathered` makes it."""
-        return self.gathered(library, **given).planned.plan
+        return self.gathered(library, **given).plan
 
     def planned(
         self, gathered: Gathered, plan: Plan | None = None, when: datetime = PLANNED
@@ -89,7 +89,7 @@ class Case:
         """A plan of this case, as the gatherer gives it to the executor:
         `plan` in place of the one gathered, for a test that changes it."""
         return executor.planned_case(
-            plan or gathered.planned.plan, gathered.evidence, planned=when
+            plan or gathered.plan, gathered.evidence, planned=when
         )
 
     @property

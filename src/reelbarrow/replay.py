@@ -226,7 +226,7 @@ def replan(case: Case, movies: str = "movies") -> tuple[Plan, dict[str, str]]:
         library,
     )
     gathered = Gatherer(recorded, movies).plan(Evidence(case.manifest, case.analysis))
-    return gathered.planned.plan, library.answered_by
+    return gathered.plan, library.answered_by
 
 
 # --- Comparing two plans ---------------------------------------------------
