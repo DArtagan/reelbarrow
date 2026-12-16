@@ -14,6 +14,7 @@ from reelbarrow.case import Case, Outcome, Result, case_name
 from reelbarrow.case_dir import SharedName, keep, path
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.library import ShareLibrary
+from reelbarrow.model import Gate
 from reelbarrow.needs import TmdbFind
 
 EMPTY = "dvd-failed-rip-empty"
@@ -60,16 +61,35 @@ def test_a_plan_made_is_kept_under_its_unit_and_its_hash(root, tmp_path):
     assert Case.read(kept.read_bytes()).result is None
 
 
-def test_the_same_evidence_planned_again_writes_nothing(root, tmp_path):
+def test_the_same_evidence_planned_again_alike_writes_nothing(root, tmp_path):
     folder = tmp_path / "cases"
     first = planned(root)
     keep(folder, first)
     kept = path(folder, first)
     before = kept.stat().st_mtime_ns, kept.read_bytes()
-    # Planned later, by another version: neither is evidence.
+    # Planned later, by another version, to the same plan: neither changes
+    # what it decided.
     again = first.model_copy(update={"planned": NOW, "version": "99.0.0"})
     assert not keep(folder, again)
     assert (kept.stat().st_mtime_ns, kept.read_bytes()) == before
+
+
+def test_the_same_evidence_planned_otherwise_by_new_code_is_written_again(
+    root, tmp_path
+):
+    """A release that plans the same evidence otherwise, a review it now
+    files: the case's file holds the new plan, and who made it, under the
+    same name, so the case folder shows what today's code decides."""
+    folder = tmp_path / "cases"
+    first = planned(root)
+    held = first.model_copy(
+        update={"plan": first.plan.model_copy(update={"gate": Gate.REVIEW})}
+    )
+    keep(folder, held)
+    assert keep(folder, first.model_copy(update={"version": "99.0.0"}))
+    kept = Case.read(path(folder, first).read_bytes())
+    assert (kept.plan.gate, kept.version) == (Gate.AUTOMATIC, "99.0.0")
+    assert path(folder, first) == path(folder, held)
 
 
 def test_other_evidence_under_the_same_name_is_never_written_over(root, tmp_path):

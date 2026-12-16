@@ -1534,13 +1534,17 @@ The pipeline, per ARM job (and later per backlog folder):
 
    | the plan | unset | set |
    |---|---|---|
-   | made, in dry run too | nothing | the case, unless that file is there with the same evidence |
+   | made, in dry run too | nothing | the case, unless that file is there with the same evidence and plan |
    | carried out, filed into the library | the case in the film's folder | the same, and the case folder's file rewritten to the same bytes |
    | carried out, deleting and filing nothing | nothing, and the report's last line says so | the case folder's file rewritten with what was done |
    | carried out in dry run, every change refused | nothing | nothing: the share didn't change |
 
-   A file already at a case's name is compared, never assumed: the same
-   evidence is the same plan, and nothing is written. Other evidence is two
+   A file already at a case's name is compared, never assumed. The same
+   evidence planned alike writes nothing. The same evidence planned
+   otherwise - a release whose rules now decide it differently - rewrites
+   the file under its name with the new plan and the version that made
+   it, so a case not carried out always holds today's code's plan of its
+   evidence, which is what replay and a person read. Other evidence is two
    cases sharing a name, so the plan's case isn't written, the unit is left
    unplanned naming both, and the run fails. A carried-out plan's file is
    rewritten once, as a temporary file in its folder renamed over it, so an
