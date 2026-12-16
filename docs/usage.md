@@ -212,24 +212,46 @@ Then the operations, in the order the executor carries them out:
 what it was made from: the manifest, the analysis, and every need the
 planner was given with its answer.
 
-## Running a branch's code in the pod
+## Running a branch's code in the cluster
 
 To measure or plan the share with code not yet released, run the branch's
-`src/reelbarrow` as a zipapp in the deployed pod, whose environment already
-has its dependencies. It is read-only against the share, and the pod's
-read-only mount holds that.
+`src/reelbarrow` as a zipapp in a one-off pod made from the CronJob's own
+template, so it has the deployment's image, environment, secrets, and
+volumes. The pod sleeps rather than files, and its share is mounted
+read-only whatever the CronJob's mount is, so it can't change the share.
+It lands beside the CronJob's runs on the node that holds `/data`, which
+is `ReadWriteOnce` and pinned there.
 
 ```bash
+kubectl -n apps get cronjob reelbarrow -o json | jq '{
+  apiVersion: "v1", kind: "Pod",
+  metadata: {name: "reelbarrow-branch", namespace: "apps"},
+  spec: (.spec.jobTemplate.spec.template.spec
+    | .restartPolicy = "Never"
+    | .activeDeadlineSeconds = 14400
+    | .containers[0].command = ["sleep", "14400"]
+    | .containers[0].args = []
+    | .containers[0].volumeMounts |= map(
+        if .mountPath == "/video" then .readOnly = true else . end))
+}' | kubectl apply -f -
+kubectl -n apps wait --for=condition=Ready pod/reelbarrow-branch
+
 work=$(mktemp -d)
 cp -r src/reelbarrow "$work/"
 git rev-parse --short=7 HEAD > "$work/reelbarrow/COMMIT"
 printf 'from reelbarrow.cli import main\n\nmain()\n' > "$work/__main__.py"
 python -m zipapp "$work" --output "$work/rb.pyz"
 sha256sum "$work/rb.pyz"
-kubectl -n apps exec -i deploy/reelbarrow -- sh -c 'cat > /tmp/rb.pyz && sha256sum /tmp/rb.pyz'
-kubectl -n apps exec deploy/reelbarrow -- python /tmp/rb.pyz plan --json > plans.json
-kubectl -n apps exec deploy/reelbarrow -- rm /tmp/rb.pyz
+kubectl -n apps exec -i reelbarrow-branch -- sh -c 'cat > /tmp/rb.pyz && sha256sum /tmp/rb.pyz'
+kubectl -n apps exec reelbarrow-branch -- python /tmp/rb.pyz plan --json > plans.json
+kubectl -n apps delete pod reelbarrow-branch
 ```
+
+The pod deletes nothing of the share and ends itself after four hours if
+left. Run `plan` in it, which changes nothing in the library: `file`
+there would be refused by the read-only mount, and two `file` runs at once
+could both pass one plan's check before filing (*One run at a time*,
+below).
 
 `COMMIT` names the code, so a case the zipapp writes records it as
 `0.10.1+gfee1b67`, its commit after the image's release, and not as the
@@ -248,4 +270,17 @@ it.
 `plan` there writes its cases among the service's. For a one-off corpus,
 point it at an empty folder in `/tmp` instead
 (`REELBARROW_CASE_DIR=/tmp/corpus python /tmp/rb.pyz plan`), as
-[replay.md](replay.md)'s *Capturing* says.
+[replay.md](replay.md)'s *Capturing* says. A branch's `plan` with the
+case folder in `/tmp` finds no filing there, so every finished unit plans
+nothing left, gone, where the service's plans it filed.
+
+## One run at a time
+
+reelbarrow takes no lock. The CronJob forbids two of its runs at once,
+but a run started by hand beside it isn't stopped by that: two `file`
+runs could both pass one plan's check before filing in the seconds its
+sidecars take to render, then both edit the same transcode. So while
+filing is live, a run by hand is `plan`, which changes nothing in the
+library, or the CronJob is suspended first
+(`kubectl -n apps patch cronjob reelbarrow -p '{"spec":{"suspend":true}}'`),
+and resumed after.

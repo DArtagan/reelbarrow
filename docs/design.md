@@ -1880,10 +1880,10 @@ fixture is the analyse command's output.
   Compare a checksum of the output taken in the pod with one taken after the
   copy.
 - **Captured by the branch's code, before it is released**, since a case's
-  fixture lands with the rule that reads it. The pod's environment already
-  has reelbarrow's dependencies, so the branch's `src/reelbarrow` as a zipapp
-  runs there read-only against the share, as *Running a branch's code in
-  the pod* in [usage.md](usage.md) says.
+  fixture lands with the rule that reads it. A pod made from the CronJob's
+  template already has reelbarrow's dependencies, so the branch's
+  `src/reelbarrow` as a zipapp runs there read-only against the share, as
+  *Running a branch's code in the cluster* in [usage.md](usage.md) says.
 - **Checked against a fresh listing** from the pod: its file count, sizes and
   durations. That catches a truncated capture.
 - **No Whisper transcripts** until [episode-matching](../todos/episode-matching.md),
