@@ -108,6 +108,18 @@ TheDiscDB's answers are cached for the run (`run_cache`), so asking them
 again doesn't reach them; the library is asked afresh. The evidence
 matching, the plan is the one today's would make.
 
+A source's answers are cached only as long as nothing can change them
+unseen:
+
+| source | cached for | why |
+|---|---|---|
+| the library | never | the run changes it: a later manifest must see an earlier filing, and the check before filing the share as it is |
+| TMDB, TheDiscDB | the run, one process | nothing reelbarrow does changes them, and two manifests of one film ask once. Never longer: a source corrected between runs is seen by the next |
+
+A kind of need added later takes a row: a measurement, while its file's
+size and time are unchanged ([plan-cache](../todos/plan-cache.md)); and
+the case folder, which the run writes, never.
+
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
 checks into `Rule`'s order, refuses two of one rule and path, and gates.
