@@ -1356,6 +1356,20 @@ succeeded job's empty folders stay, since no rule deletes them yet, and it
 plans nothing left. A job still running is never nothing left: its folders
 may yet fill.
 
+**A later job's files in a filed unit's folder** leave it filed. ARM names a
+completed folder by its title, adding the job's stage only where the name
+is taken, and filing empties and deletes the job's folders, so a re-rip of
+the same disc takes the same name: job 126 took *The Great Race*'s, job
+29's, the night after it was filed. The folder's name is no evidence of
+whose its files are; when each was written is. A filed unit whose folders
+hold only files written after its latest filing finished plans nothing
+left, filed, and its check says its folders hold a later job's files. One
+file written before the filing, or a unit with no filing on record, is
+planned as any job, since such a file may be the job's own, restored with
+its time. The case folder is asked only where every file was written
+after the job finished, which a job's own files aren't unless replaced by
+hand, as job 78's transcode was.
+
 **What identifies a manifest.** A manifest has two identities. Its unit,
 `(source, id)`, is fixed for the job: ARM's is `<job_id>-<stage>`, the
 stage being the rip's start time, which never repeats, so it survives
