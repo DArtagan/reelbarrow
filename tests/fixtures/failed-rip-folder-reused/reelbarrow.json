@@ -2,8 +2,8 @@
   "schema": 2,
   "source": "arm",
   "id": "38-179003926579",
-  "version": "0.10.1+gfee1b67",
-  "planned": "2026-12-16T08:47:34.445283Z",
+  "version": "0.11.0+gcfc227f",
+  "planned": "2026-12-17T15:53:27.271215Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -127,7 +127,16 @@
     "raw": [],
     "missing": []
   },
-  "answers": [],
+  "answers": [
+    {
+      "need": {
+        "source": "arm",
+        "id": "38-179003926579",
+        "kind": "carried_out"
+      },
+      "given": []
+    }
+  ],
   "plan": {
     "schema": 2,
     "source": "arm",

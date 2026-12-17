@@ -24,6 +24,11 @@ filed, and the check says it changed. Whether today's manifest would have
 filed otherwise is library-conformance's to ask of the filed film, beside
 the case in its folder, not every run's.
 
+A file a later job wrote isn't the unit's either. A filed unit whose
+folders now hold only files written since its filing, by a re-rip that
+took the same folder name, is still nothing left, filed
+(`_since_filed`).
+
 Three jobs with no file on the share aren't one:
 
 - a failed job whose folders are there and empty: its folders are
@@ -36,7 +41,7 @@ Three jobs with no file on the share aren't one:
 
 from datetime import UTC
 
-from reelbarrow.analyse import Analysis
+from reelbarrow.analyse import Analysis, File
 from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import NothingLeft, Rule, Step
 from reelbarrow.needs import Answers, CarriedOut, Filing
@@ -49,11 +54,14 @@ def nothing_left(
     """The unit's one check where nothing of its is on the share; None where
     something is, or may be. Needs the unit's filings, from the case
     folder."""
+    if analysis.unreadable or job.state is State.RUNNING:
+        return None
     folders = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
-    if analysis.unreadable or any(folder.files for folder in folders):
-        return None
-    if job.state is State.RUNNING or (job.state is State.FAILED and folders):
+    files = [file for folder in folders for file in folder.files]
+    if files:
+        return _since_filed(job, files, answers)
+    if job.state is State.FAILED and folders:
         return None
     asked = CarriedOut(job.source, job.id)
     if asked not in answers:
@@ -68,21 +76,78 @@ def nothing_left(
             "case records carrying it out",
         )
         return Step(None, check.checks)
-    last = max(filings, key=lambda filing: (filing.finished, filing.hash))
-    named, when = f"case reelbarrow-{last.hash}", _when(last)
+    last = _latest(filings)
     if last.result == "incomplete":
-        check(Rule.NOTHING_LEFT, False, f"{named} was carried out incomplete, {when}")
+        check(
+            Rule.NOTHING_LEFT,
+            False,
+            f"{_named(last)} was carried out incomplete, {_when(last)}",
+        )
         return Step(None, check.checks)
-    changed = (
-        "" if last.manifest_sha256 == job.sha256 else "; the manifest has changed since"
-    )
+    check(Rule.NOTHING_LEFT, True, _filed(job, last))
+    return Step(None, check.checks)
+
+
+def _since_filed(
+    job: Manifest, files: list[File], answers: Answers
+) -> Step[None] | None:
+    """Files in the unit's folders, every one written since the unit was
+    filed: a later job's, not this one's, so nothing of this job's is left.
+
+    ARM names a completed folder by its title, and adds the job's stage only
+    where the name is taken. Filing empties the job's folders and deletes
+    them, so a re-rip of the same disc takes the same name, and the filed
+    job's manifest, which records that path, finds the re-rip's files
+    there. A folder's name is no evidence of whose its files are
+    (`AGENTS.md`); when each was written is. Filing moved every file of the
+    job's before it finished, so a file written after is another job's.
+
+    The case folder is asked only where every file was written after the
+    job finished, which a job's own files never are, unless replaced by
+    hand, as job 78's transcode was re-encoded. A unit with no filing on
+    record, or a file older than its filing, is planned as any job is: a
+    file restored with its original time counts as the job's."""
+    finished = job.finish_time
+    if finished is None or any(file.mtime <= finished for file in files):
+        return None
+    asked = CarriedOut(job.source, job.id)
+    if asked not in answers:
+        return Step(None, needs=frozenset({asked}))
+    filings = answers[asked]
+    if not filings:
+        return None
+    last = _latest(filings)
+    if last.result != "filed" or any(file.mtime <= last.finished for file in files):
+        return None
+    check = Checks()
     check(
         Rule.NOTHING_LEFT,
         True,
-        f"{NothingLeft.FILED}: {named} carried this manifest out, filed {when}"
-        + changed,
+        f"{_filed(job, last)}; its folders now hold only files written since, "
+        f"a later job's: {len(files)} file{'' if len(files) == 1 else 's'}",
     )
     return Step(None, check.checks)
+
+
+def _latest(filings: list[Filing]) -> Filing:
+    return max(filings, key=lambda filing: (filing.finished, filing.hash))
+
+
+def _named(filing: Filing) -> str:
+    return f"case reelbarrow-{filing.hash}"
+
+
+def _filed(job: Manifest, filing: Filing) -> str:
+    """The check's detail for a unit filed by `filing`."""
+    changed = (
+        ""
+        if filing.manifest_sha256 == job.sha256
+        else "; the manifest has changed since"
+    )
+    return (
+        f"{NothingLeft.FILED}: {_named(filing)} carried this manifest out, "
+        f"filed {_when(filing)}{changed}"
+    )
 
 
 def _when(filing: Filing) -> str:
