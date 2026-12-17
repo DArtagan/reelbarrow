@@ -142,7 +142,7 @@ Locally, the secrets come from the system keyring through `secretspec`
 **Live or dry run** is two settings changed together: `REELBARROW_DRY_RUN`,
 and whether the video mount is writable. Whenever dry run is on, the
 deployment mounts the share read-only, so a bug in the flag's handling meets
-`EROFS`. The deployment files live, nightly, as a CronJob.
+`EROFS`.
 
 ## Reading a plan
 

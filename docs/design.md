@@ -62,13 +62,9 @@ Recorded verbatim where Will gave words, so they are not relitigated.
 - **A command run on a schedule.** A Kubernetes CronJob runs `reelbarrow
   file`. A plan the gate doesn't pass waits unfiled as a hard case, until
   a new rule or a source's new data lets a later run file it. See *The
-  service*. It replaced a long-running service with an inbox of plans, a
-  `/metrics` endpoint, and a page where a person decided review plans:
-  the case folder is the record of plans not yet carried out, the
-  CronJob's last success is what is alerted on, and there is no review
-  page. Of cases nothing seems to decide (2026-12-14): *"these are just
-  another form of hard cases that we will eventually solve for. No
-  reason to decide now."*
+  service*. There is no inbox and no review page: the case folder is the
+  record of plans not yet carried out, and the CronJob's last success is
+  what is alerted on.
 - **Transcoding stays in ARM** (2026-10-03): *"I currently like having
   Transcode as part of ARM because it provides a way to surface to the user
   what's going on. The wasted time is currently not of concern, though maybe a
@@ -1365,8 +1361,7 @@ may yet fill.
 **A later job's files in a filed unit's folder** leave it filed. ARM names a
 completed folder by its title, adding the job's stage only where the name
 is taken, and filing empties and deletes the job's folders, so a re-rip of
-the same disc takes the same name: job 126 took *The Great Race*'s, job
-29's, the night after it was filed. The folder's name is no evidence of
+the same disc takes the same name. The folder's name is no evidence of
 whose its files are; when each was written is. A filed unit whose folders
 hold only files written after its latest filing finished plans nothing
 left, filed, and its check says its folders hold a later job's files. One
@@ -1374,7 +1369,7 @@ file written before the filing, or a unit with no filing on record, is
 planned as any job, since such a file may be the job's own, restored with
 its time. The case folder is asked only where every file was written
 after the job finished, which a job's own files aren't unless replaced by
-hand, as job 78's transcode was.
+hand.
 
 **What identifies a manifest.** A manifest has two identities. Its unit,
 `(source, id)`, is fixed for the job: ARM's is `<job_id>-<stage>`, the
@@ -1442,8 +1437,7 @@ solved by a new rule or by a source learning the disc; it isn't a
 failure. A run fails, exiting 1, where a manifest is left unplanned (a
 source that doesn't answer, a planner that doesn't settle) or a filing
 doesn't succeed, and the deployment alerts on a run that hasn't
-succeeded within a day. So one source's bad minute alerts the next
-morning, and the next night's run asks again. This repository's
+succeeded within a day. The next run asks again. This repository's
 CI builds and releases the image; Flux deploys it from the deployment
 repository ([releasing.md](releasing.md)).
 
@@ -1453,8 +1447,7 @@ is true unless the deployment sets it to `false`, so a missing variable can only
 fail safe. In dry run each run plans and keeps a case for every job, and
 changes nothing in the library. Whenever dry run is on, the deployment also
 mounts the share read-only, so a bug in the flag's handling meets `EROFS`
-rather than the library. The deployment files live: the nightly run carries
-out each automatic plan.
+rather than the library.
 
 The pipeline, per ARM job (and later per backlog folder):
 

@@ -145,30 +145,25 @@ Flux deploys reelbarrow from the deployment repository (see *The deployment
 half* in `AGENTS.md`). It polls GHCR, and an `ImagePolicy` with the semver range
 `>=0.1.0 <1.0.0` selects the newest release. Flux Bot then commits the new tag
 into reelbarrow's CronJob there, and into the exporter's sidecar in ARM's pod,
-which share the policy. The next nightly run is the release's first. Crossing
-to 1.0 is a deliberate edit of that range.
+which share the policy. Crossing to 1.0 is a deliberate edit of that range.
 
 The CronJob runs at 03:00 America/Denver, after ARM's evening rips and the
-cluster's nightly backup. It runs daily because a run reads every byte of
-every transcode, 35 minutes for 125 manifests; a run that reads only what
-changed can run hourly ([plan-cache](../todos/plan-cache.md)). It runs one
-at a time, never retries a failed run, since the next night's is the
-retry, and keeps a few finished runs, whose logs are their reports. The
-deployment alerts on a run that hasn't succeeded within 26 hours. A
-second CronJob, beside ARM, alerts where the exporter's `exporter.json`
-is stale (*Liveness*, in [exporter.md](exporter.md)), since a run of
-reelbarrow can't tell a dead exporter from no new discs.
+cluster's nightly backup. It runs daily, since a run reads every byte of
+every transcode. It runs one at a time, never retries a failed run, since
+the next run is the retry, and keeps a few finished runs, whose logs are
+their reports. The deployment alerts on a run that hasn't succeeded within
+26 hours. A second CronJob, beside ARM, alerts where the exporter's
+`exporter.json` is stale (*Liveness*, in [exporter.md](exporter.md)),
+since a run of reelbarrow can't tell a dead exporter from no new discs.
 
-Dry run or live is a property of the deployment, not of a release. The
-deployment files live. Going back to dry run means setting
-`REELBARROW_DRY_RUN` to `"true"` **and** making the share mount read-only,
-together, in the deployment repository.
+Dry run or live is a property of the deployment, not of a release: it is
+`REELBARROW_DRY_RUN` and whether the share mount is writable, changed
+together in the deployment repository.
 
 A release that raises the case's `schema` leaves the case folder's older
 cases unread, and a filed unit's nothing-left plan reads its filing's case.
-So it needs a reader for the old schema, or the old cases set aside as
-0.11.0's release did, with every finished unit then planning gone, not
-filed.
+So it needs a reader for the old schema. Without one, the old cases are set
+aside, and every finished unit plans gone, not filed.
 
 ## Checking a release
 

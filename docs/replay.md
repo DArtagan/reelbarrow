@@ -190,11 +190,8 @@ captures/
 ```
 
 Both are under `captures/`, which git ignores, since a corpus and a replay
-name the library's every film. A corpus is read at the case schema it was
-written in: `corpus-2026-12-14` is schema 1, which 0.11.0 and later don't
-read, so it is history, and the corpus since is the deployment's case
-folder from 2026-12-16 on. Its 0.10 cases are kept beside it there, in
-`/data/cases-0.10`. A worktree reaches them by path, as
+name the library's every film. A corpus replays only at the case schema
+reelbarrow reads; one written at an older schema is history. A worktree reaches them by path, as
 `../../captures/…` (Will, 2026-12-13: no link into each worktree).
 
 ### Capturing
