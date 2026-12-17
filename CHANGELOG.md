@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.1](https://github.com/DArtagan/reelbarrow/compare/v0.11.0...v0.11.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **plan:** a later job's files in a filed unit's folder leave it filed ([#71](https://github.com/DArtagan/reelbarrow/issues/71)) ([3b0dfc1](https://github.com/DArtagan/reelbarrow/commit/3b0dfc14b8d84bc88fcdcd14dc01cd4ee82afb37))
+
+
+### Documentation
+
+* **todos:** retire going-live spec ([#70](https://github.com/DArtagan/reelbarrow/issues/70)) ([8e95910](https://github.com/DArtagan/reelbarrow/commit/8e95910e5302d2bfc6e1fa8063e216f77a7dd794))
+
 ## [0.11.0](https://github.com/DArtagan/reelbarrow/compare/v0.10.1...v0.11.0) (2026-12-16)
 
 
