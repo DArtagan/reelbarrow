@@ -18,7 +18,7 @@ manifests: *The Sylvester & Tweety Mysteries* (21, 22, 33), *Pinky and the
 Brain* (74–77, 89–92), *Sherlock Holmes in the 22nd Century* (50, 51, 53,
 54), *Sherlock* (49), and *The Mummy* (63).
 
-There is no review page (Will, 2026-12-14, in [going-live](going-live.md)),
+There is no review page (Will, 2026-12-14, in going-live),
 so where the matcher and its second signal don't agree, the disc waits
 unfiled. Its case keeps the transcripts and the matcher's answer, ready for
 a better reference source or a better rule.

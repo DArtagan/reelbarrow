@@ -26,7 +26,7 @@ Will, 2026-12-14:
 > double-checking all hashes is worthwhile. … In short: can we use our
 > collection of planned cases to speed-up future planning runs?
 
-Once [going-live](going-live.md) has made reelbarrow a CronJob, each run
+reelbarrow is a nightly CronJob (going-live, retired 2026-12-17). Each run
 plans every manifest, and each plan measures the share again. A pass over
 123 manifests took 35 minutes on 2026-12-14 (E61), and most of it went on
 video MD5s and subtitle counts, which read every byte of each transcode.

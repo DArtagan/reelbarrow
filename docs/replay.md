@@ -190,7 +190,8 @@ captures/
 ```
 
 Both are under `captures/`, which git ignores, since a corpus and a replay
-name the library's every film. A worktree reaches them by path, as
+name the library's every film. A corpus replays only at the case schema
+reelbarrow reads; one written at an older schema is history. A worktree reaches them by path, as
 `../../captures/…` (Will, 2026-12-13: no link into each worktree).
 
 ### Capturing

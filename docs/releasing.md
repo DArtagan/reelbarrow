@@ -144,12 +144,26 @@ record its review, and say what changed along the way.
 Flux deploys reelbarrow from the deployment repository (see *The deployment
 half* in `AGENTS.md`). It polls GHCR, and an `ImagePolicy` with the semver range
 `>=0.1.0 <1.0.0` selects the newest release. Flux Bot then commits the new tag
-into reelbarrow's `Deployment` there. Crossing to 1.0 is a deliberate edit of
-that range.
+into reelbarrow's CronJob there, and into the exporter's sidecar in ARM's pod,
+which share the policy. Crossing to 1.0 is a deliberate edit of that range.
 
-Dry run or live is a property of the deployment, not of a release. Turning
-filing on means setting `REELBARROW_DRY_RUN` to `"false"` **and** making the
-share mount writable, together, in the deployment repository.
+The CronJob runs at 03:00 America/Denver, after ARM's evening rips and the
+cluster's nightly backup. It runs daily, since a run reads every byte of
+every transcode. It runs one at a time, never retries a failed run, since
+the next run is the retry, and keeps a few finished runs, whose logs are
+their reports. The deployment alerts on a run that hasn't succeeded within
+26 hours. A second CronJob, beside ARM, alerts where the exporter's
+`exporter.json` is stale (*Liveness*, in [exporter.md](exporter.md)),
+since a run of reelbarrow can't tell a dead exporter from no new discs.
+
+Dry run or live is a property of the deployment, not of a release: it is
+`REELBARROW_DRY_RUN` and whether the share mount is writable, changed
+together in the deployment repository.
+
+A release that raises the case's `schema` leaves the case folder's older
+cases unread, and a filed unit's nothing-left plan reads its filing's case.
+So it needs a reader for the old schema. Without one, the old cases are set
+aside, and every finished unit plans gone, not filed.
 
 ## Checking a release
 

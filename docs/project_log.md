@@ -17,3 +17,4 @@ request(s). It is the registry that stops a retired slug from being reused.
 | replay | 2026-12-14 | #54, #56, #58, #59, #60 |
 | manifest-loop | 2026-12-14 | #45, #46, #47, #48, #49, #52, #62 |
 | planner-needs | 2026-12-16 | #66, #67 |
+| going-live | 2026-12-17 | #68, #69 |

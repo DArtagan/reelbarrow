@@ -29,10 +29,9 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 9 | [going-live](going-live.md) | `reelbarrow file` as a daily CronJob, the web UI gone; a manifest with nothing left planned so, decided by replay where its manifest changed; every automatic plan checked, then dry run off | — |
-| 10 | [plan-cache](plan-cache.md) | Measurements become needs, read only where a stage reads them and answered from earlier cases for unchanged files; afresh before a live filing, and all of them in a capture; the CronJob then runs hourly | going-live |
+| 10 | [plan-cache](plan-cache.md) | Measurements become needs, read only where a stage reads them and answered from earlier cases for unchanged files; afresh before a live filing, and all of them in a capture; the CronJob then runs hourly | — |
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
-| 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | going-live, dvd-images |
+| 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | dvd-images |
 | 13 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
 | 14 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |
 | 15 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Around the World across two discs, Spider-Verse's split feature; wholes and parts no manifest records | library-reconciliation, editions |
