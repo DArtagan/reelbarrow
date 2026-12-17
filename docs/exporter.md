@@ -105,7 +105,12 @@ exported, each named for its case.
 manifest that changed, in UTC. A pass that failed doesn't rewrite it, so a
 `passed_at` older than two intervals means the exporter is stopped or failing,
 which a run of reelbarrow can't tell from no discs. The exporter's own
-deployment alerts on it. `skipped_jobs` lists, by
+deployment alerts on it: a CronJob beside ARM reads it every 15 minutes,
+opening and closing it once (*Reading the manifests*, below), and fails
+where `passed_at` is more than two minutes old. It is a CronJob, not a
+probe on the sidecar: a readiness probe failing would mark ARM's whole pod
+unready, and a liveness probe would restart a sidecar whose fault is
+usually ARM's schema. `skipped_jobs` lists, by
 ARM's job id, the jobs the pass couldn't export. Intake reads only
 `manifest-*.json`.
 
