@@ -24,8 +24,8 @@ cli (the gatherer)
 ```
 
 `reelbarrow plan` and `reelbarrow file` are the gatherer. Each run goes
-over every manifest once, started by hand until
-[going-live](../todos/going-live.md) runs it as a CronJob.
+over every manifest once. The deployment runs `file` nightly, as a
+CronJob.
 
 ## Modules
 

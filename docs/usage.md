@@ -139,9 +139,10 @@ All of them are read from the environment, prefixed `REELBARROW_`
 Locally, the secrets come from the system keyring through `secretspec`
 (see the README). The deployment's come from its own repository.
 
-**Going live** takes two changes together: `REELBARROW_DRY_RUN=false`, and
-the video mount made writable. While dry run is on, the deployment mounts the
-share read-only, so a bug in the flag's handling meets `EROFS`.
+**Live or dry run** is two settings changed together: `REELBARROW_DRY_RUN`,
+and whether the video mount is writable. Whenever dry run is on, the
+deployment mounts the share read-only, so a bug in the flag's handling meets
+`EROFS`. The deployment files live, nightly, as a CronJob.
 
 ## Reading a plan
 

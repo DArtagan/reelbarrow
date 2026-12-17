@@ -144,12 +144,20 @@ record its review, and say what changed along the way.
 Flux deploys reelbarrow from the deployment repository (see *The deployment
 half* in `AGENTS.md`). It polls GHCR, and an `ImagePolicy` with the semver range
 `>=0.1.0 <1.0.0` selects the newest release. Flux Bot then commits the new tag
-into reelbarrow's `Deployment` there. Crossing to 1.0 is a deliberate edit of
-that range.
+into reelbarrow's CronJob there, and into the exporter's sidecar in ARM's pod,
+which share the policy. The next nightly run is the release's first. Crossing
+to 1.0 is a deliberate edit of that range.
 
-Dry run or live is a property of the deployment, not of a release. Turning
-filing on means setting `REELBARROW_DRY_RUN` to `"false"` **and** making the
-share mount writable, together, in the deployment repository.
+Dry run or live is a property of the deployment, not of a release. The
+deployment files live. Going back to dry run means setting
+`REELBARROW_DRY_RUN` to `"true"` **and** making the share mount read-only,
+together, in the deployment repository.
+
+A release that raises the case's `schema` leaves the case folder's older
+cases unread, and a filed unit's nothing-left plan reads its filing's case.
+So it needs a reader for the old schema, or the old cases set aside as
+0.11.0's release did, with every finished unit then planning gone, not
+filed.
 
 ## Checking a release
 

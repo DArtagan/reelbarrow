@@ -20,12 +20,14 @@ dvd-images, and before episode-matching.
 
 The design is settled (*Any order*, *Situation 9*, and *Confidence*'s best
 copy rows), but none of it is built. Today a film already in the library
-fails `library` and goes to review. Once [going-live](going-live.md) files
-automatically, the library fills, and this becomes the common case: every
+fails `library` and goes to review. reelbarrow files automatically since
+2026-12-16, so the library fills, and this becomes the common case: every
 re-rip of a filed disc, and every disc of a film filed by hand in 2024. In
 the 2026-12-14 corpus, three manifests fail only this way, all of *Shrek
-the Third* (jobs 28, 44, and 105). Ten more films are filed once
-going-live switches, after which every manifest of the same disc meets it.
+the Third* (jobs 28, 44, and 105). Ten more films were filed when it went
+live, after which every manifest of the same disc meets it. The first
+night already had two: jobs 126 and 128, *The Great Race* and *Pale
+Rider* ripped again, each a DVD image, both for review.
 
 ## The groups it has to decide, from the corpus
 

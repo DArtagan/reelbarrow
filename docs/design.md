@@ -453,7 +453,7 @@ evidence is in *The situations*. "Leftovers" means deleted once filing succeeds.
 | ARM output (under `completed/`) | jobs | expected outcome |
 |---|---|---|
 | `movies/The-Hallelujah-Trail (1965)_178824223068` | 18 ok; 15–17 failed | **review**: the feature runs 155.5 min against TMDB's 165 (`23194`), −5.7%, outside the runtime bar (E38). Otherwise film → `The Hallelujah Trail (1965) {tmdb-23194}`; raw `raw/The-Hallelujah-Trail/B1_t00.mkv`, its pairing within 0.13 s; leftovers: jobs 15–17's three empty completed folders, each planned **automatic** by its own manifest (*Confidence*, a failed job's folders), and their `transcode/` twins, which no manifest names, left for [superseded-sources](../todos/superseded-sources.md) |
-| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49). Its manifest now plans review, its files having left `import/`; knowing a unit is filed is [going-live](../todos/going-live.md)'s (E62) |
+| `movies/Those-Daring-Young-Men-…-Jalopies (1969)` | 34 | **auto**: film only, → `Monte Carlo or Bust! (1969) {tmdb-38792}`, TMDB's English name, the disc's being the US release's (Will, 2026-11-10: *"Sure, I'll accept the English title on this one."*); raw `raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv`; the job's emptied folders are leftovers (E38). **Filed**, by one deliberate run of `reelbarrow file` (E49). Its files having left `import/`, its manifest plans nothing left, gone: it was filed before the case folder held filings (E62, *Nothing left*) |
 | `movies/The-Great-Race (1965)` | 29 | **auto**: film + 1 extra, → `The Great Race (1965) {tmdb-11575}`. `extras/title_2.mkv` → `Other/THE_GREAT_RACE_B2_t01.mkv` by the fallback, since there is no content hash to ask TheDiscDB by. Both raw MKVs go to `raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/`, each paired with its transcode (E56) |
 | `movies/The-Polar-Express (2004)` | 25 ok; 24 and 26 abandoned by hand | **auto**: film + 3 extras by the fallback, two of them play-alls of featurettes too short for ARM to transcode alone. The raw copy is the complete backup the manifest records, in `raw/The-Adventures-of-Mary-Kate-and-Ashley--…` (14.3 GB), the name job 24's misidentification gave it; its `hashes` is `not_run`, its record written afterwards. Pairs by the manifest's titles and each video's length (E59). `raw/The-Polar-Express`, a 0.4 GB partial, is job 26's, which no manifest names, so it is left for superseded-sources |
 | `movies/Field-of-Dreams (1989)` | 30, 31 — **both failed**; file recovered by hand | **review**: no successful job vouches for the file. Two raw copies whose video hashes match (disc-ripping, 2026-09-20): keep one |
@@ -1190,7 +1190,7 @@ the specs bring them:
 | needs | built: TMDB, TheDiscDB, and the library are needs, answered in a loop that stops on its own ([architecture.md](architecture.md)) |
 | `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
-| nothing left | [going-live](../todos/going-live.md): a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't |
+| nothing left | built: a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't (*Nothing left*, in *The manifest*) |
 
 How the design's situations and later specs fit it:
 
@@ -1426,8 +1426,10 @@ repository ([releasing.md](releasing.md)).
 just do dry-runs and collect data - might be worth an flag."* `REELBARROW_DRY_RUN`
 is true unless the deployment sets it to `false`, so a missing variable can only
 fail safe. In dry run each run plans and keeps a case for every job, and
-changes nothing in the library. The deployment also mounts the share read-only for as long as dry
-run is on, so a bug in the flag's handling meets `EROFS` rather than the library.
+changes nothing in the library. Whenever dry run is on, the deployment also
+mounts the share read-only, so a bug in the flag's handling meets `EROFS`
+rather than the library. The deployment files live: the nightly run carries
+out each automatic plan.
 
 The pipeline, per ARM job (and later per backlog folder):
 

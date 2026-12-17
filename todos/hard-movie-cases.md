@@ -12,7 +12,7 @@
 
 ## How this is worked
 
-There is no review page (Will, 2026-12-14, in [going-live](going-live.md)).
+There is no review page (Will, 2026-12-14, in going-live).
 A plan that isn't automatic stays unfiled until a rule or a source decides
 it, and a case that seems undecidable is a hard case not yet solved (Will,
 2026-12-14: *"these are just another form of hard cases that we will
