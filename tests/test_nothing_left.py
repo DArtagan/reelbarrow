@@ -182,6 +182,81 @@ def test_some_files_left_is_planned_as_any_job(folder):
     )
 
 
+REFILLED = datetime(2026, 12, 17, 4, 34, tzinfo=UTC)
+
+
+def refilled(case: Case, *times: datetime) -> Case:
+    """`case` with its completed folder there again, and nothing else of
+    its: a later job's re-rip took the folder's name, as job 126 took job
+    29's, its files written at `times`."""
+    emptied_case = emptied(case)
+    completed = case.analysis.completed
+    assert completed is not None
+    (template,) = completed.files
+    files = [
+        template.model_copy(
+            update={"path": f"{completed.path}/title_{n}.mkv", "mtime": when}
+        )
+        for n, when in enumerate(times, 1)
+    ]
+    analysis = emptied_case.analysis.model_copy(
+        update={
+            "completed": completed.model_copy(
+                update={"files": files, "mtime": times[0]}
+            ),
+            "missing": [],
+        }
+    )
+    return cases.with_(case, analysis=analysis)
+
+
+def test_a_later_jobs_files_in_a_filed_units_folder_leave_it_filed(folder):
+    """A re-rip of the same disc, after the filing emptied and deleted the
+    folder, takes its name. Every file there was written since the filing,
+    so none is the filed job's: still nothing left, filed."""
+    filed = kept(folder, carried_out(cases.load(FILM)))
+    made = cases.made(
+        refilled(cases.load(FILM), REFILLED, REFILLED.replace(minute=46)),
+        case_folder=folder,
+    )
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == []
+    assert made.left == "filed"
+    assert check(made).detail == (
+        f"filed: case reelbarrow-{filed.hash} carried this manifest out, "
+        "filed 2026-12-16 10:04 UTC; its folders now hold only files written "
+        "since, a later job's: 2 files"
+    )
+
+
+def test_a_file_older_than_the_filing_is_the_jobs_and_is_planned_as_any_job(
+    folder,
+):
+    """One file written before the filing finished, among later ones: it
+    may be the job's, restored with its own time, so the unit is planned in
+    full."""
+    kept(folder, carried_out(cases.load(FILM)))
+    before = FINISHED.replace(hour=9)
+    made = cases.made(refilled(cases.load(FILM), REFILLED, before), case_folder=folder)
+    assert not made.plan.nothing_left
+
+
+def test_later_files_in_a_unit_never_filed_are_planned_as_any_job(folder):
+    """No filing on record says where the job's files went, so files in
+    its folder, however late, are planned as the job's."""
+    made = cases.made(refilled(cases.load(FILM), REFILLED), case_folder=folder)
+    assert not made.plan.nothing_left
+    assert Rule.NOTHING_LEFT not in [c.rule for c in made.plan.checks]
+
+
+def test_a_jobs_own_files_never_ask_the_case_folder(folder):
+    """Files written while it ran are the job's: the case folder isn't
+    asked, as for any job with files left."""
+    kept(folder, carried_out(cases.load(FILM)))
+    made = cases.made(cases.load(FILM), case_folder=folder)
+    assert not any(isinstance(a.need, CarriedOut) for a in made.evidence.answers)
+
+
 def test_a_path_the_share_wont_tell_of_is_never_nothing_left():
     """It may hold files: planned as any job, for review on it."""
     case = emptied(cases.load(FILM))
