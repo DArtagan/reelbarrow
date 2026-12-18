@@ -147,9 +147,10 @@ half* in `AGENTS.md`). It polls GHCR, and an `ImagePolicy` with the semver range
 into reelbarrow's CronJob there, and into the exporter's sidecar in ARM's pod,
 which share the policy. Crossing to 1.0 is a deliberate edit of that range.
 
-The CronJob runs at 03:00 America/Denver, after ARM's evening rips and the
-cluster's nightly backup. It runs daily, since a run reads every byte of
-every transcode. It runs one at a time, never retries a failed run, since
+The CronJob runs daily at 03:00 America/Denver, after ARM's evening rips
+and the cluster's nightly backup. A run measures only the files that are
+new or changed since the case folder's earlier cases, and those it files.
+It runs one at a time, never retries a failed run, since
 the next run is the retry, and keeps a few finished runs, whose logs are
 their reports. The deployment alerts on a run that hasn't succeeded within
 26 hours. A second CronJob, beside ARM, alerts where the exporter's
@@ -162,8 +163,13 @@ together in the deployment repository.
 
 A release that raises the case's `schema` leaves the case folder's older
 cases unread, and a filed unit's nothing-left plan reads its filing's case.
-So it needs a reader for the old schema. Without one, the old cases are set
-aside, and every finished unit plans gone, not filed.
+So it needs a reader for the old schema, as schema 3 reads schema 2
+(`case._from_schema_2`). Without one, the old cases are set aside, and
+every finished unit plans gone, not filed.
+
+A release that raises `MEASURE_VERSION` measures every file again on its
+first run, which then takes as long as a run with no case folder: 35
+minutes over the share's 123 manifests on 2026-12-14.
 
 ## Checking a release
 

@@ -24,11 +24,11 @@ from typing import assert_never
 
 from reelbarrow import thediscdb
 from reelbarrow.analyse import (
-    Analysis,
     BlurayDisc,
     DvdDisc,
     File,
     Folder,
+    Measured,
     Playlist,
     RawFolder,
     UnreadDisc,
@@ -185,10 +185,10 @@ class Leftovers:
     folders: list[Folder]
 
 
-def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | None]:
+def join(job: Manifest, analysis: Measured, answers: Answers) -> Step[Joined | None]:
     """Needs TheDiscDB's reply for the disc's content hash, where it has
-    one; None until it is answered. `analysis` is `job`'s, as `Evidence`
-    holds."""
+    one; None until it is answered. `analysis` is `job`'s, measured
+    (`stages.measured`)."""
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
     check.extend(_recorded_paths(analysis))
@@ -243,7 +243,7 @@ def join(job: Manifest, analysis: Analysis, answers: Answers) -> Step[Joined | N
     )
 
 
-def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None:
+def nothing_to_file(job: Manifest, analysis: Measured) -> Step[Leftovers] | None:
     """A failed job's folders, if there are any and none holds a file;
     None for any other job. A failed job with no folder on the share has
     nothing to delete, and nothing left (`stages.nothing_left`).
@@ -272,7 +272,7 @@ def nothing_to_file(job: Manifest, analysis: Analysis) -> Step[Leftovers] | None
     return Step(Leftovers(folders=folders), check.checks)
 
 
-def _recorded_paths(analysis: Analysis) -> list[Check]:
+def _recorded_paths(analysis: Measured) -> list[Check]:
     """Whether every path the manifest records is on the share. One the
     share won't say the state of fails it too: it may hold files."""
     problems = []
@@ -293,7 +293,7 @@ def _recorded_paths(analysis: Analysis) -> list[Check]:
     ]
 
 
-def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
+def _raw(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
     """The job's raw copy, if it is one that can be planned: MKVs alone,
     written while the job ran, or a whole Blu-ray backup its manifest
     records."""
@@ -347,7 +347,7 @@ def _raw(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
     return Step(RawCopy(folder, RawForm.MKV_TITLES), check.checks)
 
 
-def _backup(job: Manifest, analysis: Analysis) -> Step[RawCopy | None]:
+def _backup(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
     """A Blu-ray backup the manifest records: whole as far as its checks can
     still say (`Check.whole_enough`), the disc's structure at its top and
     nothing else, and its playlists read. Whether the manifest records its
@@ -725,7 +725,7 @@ def pairing(source: Video, transcode: Video) -> tuple[bool, str]:
     return length <= PAIRING_TOLERANCE and worst <= PAIRING_TOLERANCE, detail
 
 
-def disc_identity(job: Manifest, analysis: Analysis) -> DiscIdentity | Unidentified:
+def disc_identity(job: Manifest, analysis: Measured) -> DiscIdentity | Unidentified:
     disc = job.disc or Disc()
     recorded = disc.thediscdb_content_hash
     measured = {

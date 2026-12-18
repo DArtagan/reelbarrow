@@ -3,9 +3,10 @@
   "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
   "$defs": {
     "Analysis": {
+      "description": "A unit's listing: what its paths hold, found without reading media.",
       "properties": {
         "schema": {
-          "const": 1,
+          "const": 2,
           "title": "Schema",
           "type": "integer"
         },
@@ -20,7 +21,7 @@
         "completed": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Folder"
+              "$ref": "#/$defs/ListedFolder"
             },
             {
               "type": "null"
@@ -31,7 +32,7 @@
         "raw": {
           "description": "Each raw folder intake found.",
           "items": {
-            "$ref": "#/$defs/RawFolder"
+            "$ref": "#/$defs/ListedRaw"
           },
           "title": "Raw",
           "type": "array"
@@ -63,37 +64,6 @@
         "missing"
       ],
       "title": "Analysis",
-      "type": "object"
-    },
-    "BlurayDisc": {
-      "description": "A Blu-ray backup, its structure read.",
-      "properties": {
-        "kind": {
-          "const": "bluray",
-          "default": "bluray",
-          "title": "Kind",
-          "type": "string"
-        },
-        "content_hash": {
-          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
-          "pattern": "^[0-9A-F]{32}$",
-          "title": "Content Hash",
-          "type": "string"
-        },
-        "playlists": {
-          "description": "Its playlists, in name order.",
-          "items": {
-            "$ref": "#/$defs/Playlist"
-          },
-          "title": "Playlists",
-          "type": "array"
-        }
-      },
-      "required": [
-        "content_hash",
-        "playlists"
-      ],
-      "title": "BlurayDisc",
       "type": "object"
     },
     "CarriedOut": {
@@ -308,26 +278,29 @@
       "title": "DiscLabels",
       "type": "object"
     },
-    "DvdDisc": {
-      "description": "A DVD, as a `VIDEO_TS` folder or an image, its structure read.",
+    "DiscStructure": {
+      "description": "A raw folder's disc: its content hash, and a Blu-ray's playlists.\nKeyed by the folder's contents (`ListedFolder.contents`), every path\nunder it with its size and time, so a folder that gained or changed a\nfile is read again.",
       "properties": {
-        "kind": {
-          "const": "dvd",
-          "default": "dvd",
-          "title": "Kind",
+        "path": {
+          "title": "Path",
           "type": "string"
         },
-        "content_hash": {
-          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
-          "pattern": "^[0-9A-F]{32}$",
-          "title": "Content Hash",
+        "contents": {
+          "title": "Contents",
+          "type": "string"
+        },
+        "kind": {
+          "const": "disc_structure",
+          "default": "disc_structure",
+          "title": "Kind",
           "type": "string"
         }
       },
       "required": [
-        "content_hash"
+        "path",
+        "contents"
       ],
-      "title": "DvdDisc",
+      "title": "DiscStructure",
       "type": "object"
     },
     "Edit": {
@@ -394,86 +367,6 @@
         "mtime"
       ],
       "title": "Entry",
-      "type": "object"
-    },
-    "File": {
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "video": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Video"
-            },
-            {
-              "$ref": "#/$defs/Unmeasured"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "A video file's measurements, or why they couldn't be taken. Null: not a video.",
-          "title": "Video"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "size"
-      ],
-      "title": "File",
-      "type": "object"
-    },
-    "Folder": {
-      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "folders": {
-          "description": "Every folder under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/Entry"
-          },
-          "title": "Folders",
-          "type": "array"
-        },
-        "files": {
-          "description": "Every file under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/File"
-          },
-          "title": "Files",
-          "type": "array"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "folders",
-        "files"
-      ],
-      "title": "Folder",
       "type": "object"
     },
     "FoundBy": {
@@ -601,6 +494,112 @@
         "path"
       ],
       "title": "LibraryPath",
+      "type": "object"
+    },
+    "ListedFile": {
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "size"
+      ],
+      "title": "ListedFile",
+      "type": "object"
+    },
+    "ListedFolder": {
+      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "folders": {
+          "description": "Every folder under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "title": "Folders",
+          "type": "array"
+        },
+        "files": {
+          "description": "Every file under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/ListedFile"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "folders",
+        "files"
+      ],
+      "title": "ListedFolder",
+      "type": "object"
+    },
+    "ListedRaw": {
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "folders": {
+          "description": "Every folder under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "title": "Folders",
+          "type": "array"
+        },
+        "files": {
+          "description": "Every file under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/ListedFile"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "found": {
+          "$ref": "#/$defs/FoundBy"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "folders",
+        "files",
+        "found"
+      ],
+      "title": "ListedRaw",
       "type": "object"
     },
     "MakeFolder": {
@@ -846,75 +845,6 @@
       "title": "Plan",
       "type": "object"
     },
-    "PlayItem": {
-      "description": "One stretch of a clip a Blu-ray playlist plays.",
-      "properties": {
-        "clip": {
-          "description": "The clip's number, which names its `.m2ts`.",
-          "title": "Clip",
-          "type": "string"
-        },
-        "start": {
-          "description": "Its in time, in the clip's 45 kHz ticks.",
-          "title": "Start",
-          "type": "integer"
-        },
-        "end": {
-          "description": "Its out time, in the clip's 45 kHz ticks.",
-          "title": "End",
-          "type": "integer"
-        },
-        "whole": {
-          "description": "It plays the clip from its first frame to its last, as its `.clpi` times them: a clip TheDiscDB labels is that extra only where it is played whole.",
-          "title": "Whole",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "clip",
-        "start",
-        "end",
-        "whole"
-      ],
-      "title": "PlayItem",
-      "type": "object"
-    },
-    "Playlist": {
-      "description": "A Blu-ray backup's playlist, a disc title: what it plays, and how\nlong its transcode comes out.",
-      "properties": {
-        "name": {
-          "description": "Its file name in `BDMV/PLAYLIST/`.",
-          "title": "Name",
-          "type": "string"
-        },
-        "duration": {
-          "description": "Seconds, its play items' summed.",
-          "title": "Duration",
-          "type": "number"
-        },
-        "handbrake_duration": {
-          "description": "Seconds HandBrake's transcode of it comes out at (`analysis.bluray.Backup.handbrake_duration`).",
-          "title": "Handbrake Duration",
-          "type": "number"
-        },
-        "items": {
-          "description": "Its play items, in play order.",
-          "items": {
-            "$ref": "#/$defs/PlayItem"
-          },
-          "title": "Items",
-          "type": "array"
-        }
-      },
-      "required": [
-        "name",
-        "duration",
-        "handbrake_duration",
-        "items"
-      ],
-      "title": "Playlist",
-      "type": "object"
-    },
     "Raw": {
       "properties": {
         "form": {
@@ -956,79 +886,6 @@
       "title": "Raw",
       "type": "object"
     },
-    "RawFolder": {
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "folders": {
-          "description": "Every folder under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/Entry"
-          },
-          "title": "Folders",
-          "type": "array"
-        },
-        "files": {
-          "description": "Every file under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/File"
-          },
-          "title": "Files",
-          "type": "array"
-        },
-        "found": {
-          "$ref": "#/$defs/FoundBy"
-        },
-        "disc": {
-          "anyOf": [
-            {
-              "discriminator": {
-                "mapping": {
-                  "bluray": "#/$defs/BlurayDisc",
-                  "dvd": "#/$defs/DvdDisc",
-                  "unread": "#/$defs/UnreadDisc"
-                },
-                "propertyName": "kind"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/BlurayDisc"
-                },
-                {
-                  "$ref": "#/$defs/DvdDisc"
-                },
-                {
-                  "$ref": "#/$defs/UnreadDisc"
-                }
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Null: the folder holds no disc structure, as a DVD ripped to MKVs alone doesn't.",
-          "title": "Disc"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "folders",
-        "files",
-        "found"
-      ],
-      "title": "RawFolder",
-      "type": "object"
-    },
     "RawForm": {
       "enum": [
         "bluray-backup",
@@ -1047,10 +904,14 @@
             "mapping": {
               "carried_out": "#/$defs/CarriedOut",
               "disc_labels": "#/$defs/DiscLabels",
+              "disc_structure": "#/$defs/DiscStructure",
               "library_folders": "#/$defs/LibraryFolders",
               "library_path": "#/$defs/LibraryPath",
+              "subtitle_counts": "#/$defs/SubtitleCounts",
               "tmdb_find": "#/$defs/TmdbFind",
-              "tmdb_movie": "#/$defs/TmdbMovie"
+              "tmdb_movie": "#/$defs/TmdbMovie",
+              "video_md5": "#/$defs/VideoMd5",
+              "video_probe": "#/$defs/VideoProbe"
             },
             "propertyName": "kind"
           },
@@ -1072,6 +933,18 @@
             },
             {
               "$ref": "#/$defs/CarriedOut"
+            },
+            {
+              "$ref": "#/$defs/VideoProbe"
+            },
+            {
+              "$ref": "#/$defs/VideoMd5"
+            },
+            {
+              "$ref": "#/$defs/SubtitleCounts"
+            },
+            {
+              "$ref": "#/$defs/DiscStructure"
             }
           ],
           "title": "Need"
@@ -1242,52 +1115,35 @@
       "title": "Step",
       "type": "object"
     },
-    "Subtitle": {
+    "SubtitleCounts": {
+      "description": "A transcode's subtitle tracks, each with its flags and its events,\nwhich name reads to judge the forced flag. Reads the whole file. None:\nnot taken, as an upgraded case can record.",
       "properties": {
-        "codec": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Codec"
+        "path": {
+          "title": "Path",
+          "type": "string"
         },
-        "language": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "Language"
-        },
-        "default": {
-          "type": "boolean",
-          "title": "Default"
-        },
-        "forced": {
-          "title": "Forced",
-          "type": "boolean"
-        },
-        "events": {
-          "description": "Lines of text or pictures put on screen.",
-          "title": "Events",
+        "size": {
+          "title": "Size",
           "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "subtitle_counts",
+          "default": "subtitle_counts",
+          "title": "Kind",
+          "type": "string"
         }
       },
       "required": [
-        "codec",
-        "language",
-        "default",
-        "forced",
-        "events"
+        "path",
+        "size",
+        "mtime"
       ],
-      "title": "Subtitle",
+      "title": "SubtitleCounts",
       "type": "object"
     },
     "SubtitleFlags": {
@@ -1473,104 +1329,66 @@
       "title": "TmdbMovie",
       "type": "object"
     },
-    "Unmeasured": {
-      "description": "A video that couldn't be measured, and why.",
+    "VideoMd5": {
+      "description": "A transcode's video MD5, which classify reads for duplicates. Reads\nthe whole file. None: not taken, as an upgraded case can record.",
       "properties": {
-        "error": {
-          "title": "Error",
+        "path": {
+          "title": "Path",
           "type": "string"
-        }
-      },
-      "required": [
-        "error"
-      ],
-      "title": "Unmeasured",
-      "type": "object"
-    },
-    "UnreadDisc": {
-      "description": "A disc's structure that couldn't be read, and why.",
-      "properties": {
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
         "kind": {
-          "const": "unread",
-          "default": "unread",
+          "const": "video_md5",
+          "default": "video_md5",
           "title": "Kind",
           "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "VideoMd5",
+      "type": "object"
+    },
+    "VideoProbe": {
+      "description": "A video's lengths and chapters, by ffprobe: asked of every video, a\ntranscode's and a raw MKV's, since pairing reads both.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
         },
-        "error": {
-          "title": "Error",
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "video_probe",
+          "default": "video_probe",
+          "title": "Kind",
           "type": "string"
         }
       },
       "required": [
-        "error"
+        "path",
+        "size",
+        "mtime"
       ],
-      "title": "UnreadDisc",
-      "type": "object"
-    },
-    "Video": {
-      "properties": {
-        "duration": {
-          "description": "Seconds, the container's.",
-          "title": "Duration",
-          "type": "number"
-        },
-        "video_duration": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Seconds, the video stream's own, which the container's is longer than where audio runs past it. A Blu-ray transcode is paired by it, as HandBrake's predicted length is where its video stops. Null: not measured, as a raw copy's isn't.",
-          "title": "Video Duration"
-        },
-        "chapters": {
-          "description": "Each chapter's start, in seconds. Empty: none listed.",
-          "items": {
-            "type": "number"
-          },
-          "title": "Chapters",
-          "type": "array"
-        },
-        "subtitles": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Subtitle"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Each subtitle track, in the file's order. Null: not counted, as a raw copy's aren't: counting reads the whole file, and only a transcode's flags are edited.",
-          "title": "Subtitles"
-        },
-        "md5": {
-          "anyOf": [
-            {
-              "pattern": "^[0-9a-f]{32}$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "MD5 of the video stream's packets, undecoded: equal in two files, the same video. Null: not measured, as a raw copy's isn't, since only a transcode is classified.",
-          "title": "Md5"
-        }
-      },
-      "required": [
-        "duration",
-        "chapters"
-      ],
-      "title": "Video",
+      "title": "VideoProbe",
       "type": "object"
     },
     "Write": {
@@ -1677,8 +1495,8 @@
   "description": "Everything about one unit of work, in one file named\n`reelbarrow-<hash>.json`: what the planner was given, the plan it made,\nand, once the plan is carried out, what that did.",
   "properties": {
     "schema": {
-      "const": 2,
-      "default": 2,
+      "const": 3,
+      "default": 3,
       "title": "Schema",
       "type": "integer"
     },
@@ -1706,10 +1524,10 @@
     },
     "analysis": {
       "$ref": "#/$defs/Analysis",
-      "description": "`reelbarrow analyse`'s document."
+      "description": "The unit's listing: every folder and file its paths hold, with each one's size and time. Its measurements are among the `answers`."
     },
     "answers": {
-      "description": "Every need the planner was given, and its answer, each once, ordered by the need: its evidence beside the manifest and the analysis, which the hash covers, and which the executor asks again before filing.",
+      "description": "Every need the planner was given, and its answer, each once, ordered by the need: its evidence beside the manifest and the analysis, which the hash covers, and which the executor asks again before filing. A measurement's answer is `{measure_version, measured}`.",
       "items": {
         "$ref": "#/$defs/Recorded"
       },

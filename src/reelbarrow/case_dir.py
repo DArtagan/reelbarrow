@@ -60,20 +60,21 @@ class Unreadable(ServiceError):
 
 def carried_out(folder: Path, source: str, id: str) -> list[Case]:
     """Every case of the unit whose plan was carried out, as the case folder
-    holds them, in order by name. None where the unit has no folder.
+    holds them, in order by name. None where the unit has no folder."""
+    return [case for case in cases(folder, source, id) if case.result is not None]
+
+
+def cases(folder: Path, source: str, id: str) -> list[Case]:
+    """Every case of the unit, as the case folder holds them, in order by
+    name. None where the unit has no folder.
 
     Each file's case is read whole and named by its own hash: a file whose
     contents don't match its name isn't taken for that case."""
-    found = []
     try:
         files = sorted(unit(folder, source, id).glob("reelbarrow-*.json"))
-        for file in files:
-            case = _read(file)
-            if case.result is not None:
-                found.append(case)
+        return [_read(file) for file in files]
     except OSError as error:
         raise Unreadable(f"the case folder, {source} {id}: {error}") from error
-    return found
 
 
 def _read(file: Path) -> Case:

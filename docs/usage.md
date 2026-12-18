@@ -37,9 +37,27 @@ Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (arm 1, arm 4, …).
 carried the manifest out, so without the case folder every finished unit
 is gone.
 
-It reads every byte of each job's transcodes, as `analyse` does, so a
-pass over the whole share takes most of an hour. To see one job, give its
-manifest:
+Each plan measures its unit's files first: every video's length and
+chapters, a transcode's video MD5 and subtitle counts, and a raw folder's
+disc. A measurement is taken from the unit's earlier cases in
+`REELBARROW_CASE_DIR` where its file's size and time are unchanged, so a
+run reads only what is new, changed, measured by older code, or failed
+last time. A plan that read the share says so, and why, under its checks:
+
+```
+  measured  3 of 7 videos: 2 new, 1 changed since its last case
+```
+
+The run's last line totals it:
+
+```
+Measured 3 of 412 videos and 0 of 57 discs; the rest from earlier cases.
+```
+
+With `--json`, each plan gains `measured`, each path read and why. With no
+case folder set, every run measures every file, reading every byte of each
+transcode, which over the whole share takes most of an hour. To see one
+job, give its manifest:
 
 ```bash
 reelbarrow plan /video/import/automatic-ripping-machine/manifests/manifest-arm-29-178977980949.json
@@ -76,14 +94,19 @@ live.`
 It needs `REELBARROW_TMDB_TOKEN` and `REELBARROW_FANART_KEY`, since every
 sidecar is rendered before the first operation. Live, it also needs the
 three Plex settings, so that a filing ends with Plex scanning the folder.
-With `--json`, each manifest gives `{"plan", "report", "case_kept"}`.
+With `--json`, each manifest gives `{"plan", "report", "case_kept",
+"measured", "measured_again"}`.
 
 Before a plan's first operation, `file` checks that what the plan was
 made from is still today's: the manifest, every path the analysis found,
 and every need the planner was given, asked again. The report's first
 step, `basis`, says how many of each matched, or what changed. TMDB's and
 TheDiscDB's replies are kept for the run, so asking them again doesn't
-reach them; the library is asked afresh.
+reach them; the library is asked afresh. So are the measurements: one this
+run made isn't made again, and one taken from an earlier case is measured
+afresh, in dry run too. The `basis` step says so, as `measured again: 2
+videos and 1 disc from earlier cases`, and the run's last line counts them,
+`and 3 again before filing`.
 
 A report's `result`:
 
@@ -105,18 +128,18 @@ unless `REELBARROW_CASE_DIR` is set.
 
 ### `analyse`
 
-`analyse` prints the document the planner reads for one manifest. It holds
-the completed folder and each raw folder intake found, every file's size
-and modification time, and for each video:
+`analyse` prints one manifest's unit as the planner's stages read it: the
+completed folder and each raw folder intake found, every file's size and
+modification time, and every measurement made afresh, reusing no case:
 
-- its length, and its video stream's length;
-- its chapter starts and its subtitle tracks;
-- its video MD5;
+- each video's length and chapter starts;
+- a transcode's video stream's length, subtitle tracks, and video MD5;
 - for a disc's structure, its content hash and a Blu-ray's playlists.
 
-It reads every byte of each transcode, for the MD5s and the subtitle counts,
-so a whole pass over the share takes most of an hour (E58). It writes
-nothing. A planner fixture's `analysis` is this document.
+It reads every byte of each transcode, for the MD5s and the subtitle
+counts. It writes nothing. A case records the same unit apart: its
+`analysis` is the listing alone, and each measurement is among its
+`answers`.
 
 ## Settings
 

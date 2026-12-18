@@ -38,8 +38,9 @@ from reelbarrow.model import Need, Plan
 from reelbarrow.needs import Evidence
 from reelbarrow.plan import Needed, plan
 
-# More passes than any real plan takes: today's deepest asks TheDiscDB,
-# TMDB twice, and the library once, four passes in all.
+# More passes than any real plan takes: today's deepest asks its
+# measurements, TheDiscDB, TMDB twice, and the library once, five passes in
+# all.
 MAX_PASSES = 32
 
 # What the planner gives each pass: a plan, or the needs it is waiting on.

@@ -947,8 +947,8 @@ beside the feature is an extra only where no earlier rule could claim it. It
 goes to review where a rule could claim it but can't yet decide. Three
 conditions stand in for those rules:
 
-- **Every copy's video MD5 is measured, and no two are equal.** `reelbarrow
-  analyse` takes the MD5 for a completed folder's videos. Two equal are one
+- **Every copy's video MD5 is measured, and no two are equal.** A
+  completed folder's videos have their MD5 measured. Two equal are one
   title twice, for choose to decide between once it is built.
 - **The manifest's titles were compared for wholes and parts**
   (`raw.titles_compared`). Or there are fewer than three titles, since a whole
@@ -1190,7 +1190,7 @@ the specs bring them:
 | a check's copies and evidence | the first reader of them; until then a check is its rule, whether it passed, and its sentence |
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
 | needs | built: TMDB, TheDiscDB, and the library are needs, answered in a loop that stops on its own ([architecture.md](architecture.md)) |
-| `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
+| `Measure` | built for a video's lengths, MD5, and subtitles and a raw folder's disc, each a need answered from earlier cases (*Plans and their evidence*); a fingerprint is one more kind, with the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
 | nothing left | built: a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't (*Nothing left*, in *The manifest*) |
 
@@ -1545,13 +1545,19 @@ The pipeline, per ARM job (and later per backlog folder):
    held once (Will, 2026-12-13):
 
    - **`manifest`** as it was, and **`analysis`**, the job's files
-     measured before they moved.
+     listed before they moved: every folder and file, its size and time.
    - **`answers`**: every need the planner was given, and its answer, each
      once, ordered by the need, each need tagged by its `kind`. That is
-     TMDB's and TheDiscDB's replies, trimmed, and the library's answers
-     without what their needs say. They are the evidence beside the
-     manifest and the analysis, and the executor asks every one again
-     before filing.
+     every measurement of the listed files, each with the
+     `measure_version` that made it; TMDB's and TheDiscDB's replies,
+     trimmed; and the library's answers without what their needs say. They
+     are the evidence beside the manifest and the analysis, and the
+     executor asks every one again before filing.
+
+   A case of an older `schema` is read through its upgrade. Schema 2 held
+   its measurements in its analysis. Read as schema 3, they are answers
+   at `measure_version` 0, which no run reuses, and the case keeps the
+   name its file has.
    - **`plan`**: the decision alone, its gate, checks, and operations.
    - **`version`** and **`planned`**: the reelbarrow that planned it, and
      when. A release records its version, `0.10.1`; code after one, a
@@ -1658,9 +1664,54 @@ answer, among them the state of every library path the plan writes,
 renames onto, or deletes, absent ones included. The answers also hold
 the library's answer to which of its folders hold the film (*The
 library, as a question*).
-The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
-analysis, which a later run reuses from an earlier case where a file's size
-and time are unchanged ([plan-cache](../todos/plan-cache.md)).
+Its answers also hold every measurement of the files the analysis lists:
+each video's lengths and chapters, a transcode's video MD5 and subtitle
+counts, and a raw folder's disc. Each is a need keyed by its file's path,
+size, and time, so a later run reuses it from an earlier case of the unit
+where the file is unchanged, and measures only what is new.
+
+**Measured once, and every measurement recorded.** A pass over every
+manifest took 35 minutes on 2026-12-14 (E61), most of it on video MD5s and
+subtitle counts, which read every byte of each transcode. Will, of
+re-planning every manifest every run (2026-12-14): *"If the input file's
+time/size hasn't changed, and there's already a record of a plan in the
+Cases directory, then there's no reason to re-do that plan."* So the
+planner asks every measurement of a unit's listing before it plans, and
+the gatherer answers each from the newest of the unit's own cases that
+holds it, where its file's size and time are unchanged; never from
+another unit's case of the same path, so a measurement can't leave its
+job. A measurement isn't reused:
+
+- **where it failed**, as a service that didn't answer is asked again;
+- **where the measuring has changed since**: each answer carries the
+  `measure_version` that made it, raised by any change to what is
+  measured or how, and a test fails any change to the measuring code
+  until the version is raised or the change is declared not to measure
+  differently. The version is the measuring's, not the release's, which
+  would measure everything again at every release.
+
+Every measurement is asked, not only those a stage reads, because a case
+must hold what a later rule will read: a plan stopped at identify that
+recorded no MD5s would replay as `unanswerable` the day a rule let it
+reach classify, as two cases did for library paths when E61 widened
+`RUNTIME_TOLERANCE`. Once measurements are reused, measuring them all
+costs only a new file's first reading. Each kind of measurement says
+which entries of a listing it is asked of, so "every" is mechanical, and
+a test holds that no stage reads one that isn't asked.
+
+**Before filing, measured afresh, and only once a run.** The check before
+filing asks every recorded need again, and a measurement is asked of the
+measurer alone, never of an earlier case (Will, 2026-12-14: *"once the
+plan has cleared all gates and is being filed for real - then maybe
+double-checking all hashes is worthwhile"*). So a measurement carried
+over from a case days old, of a file rewritten in place since, stops the
+filing as `basis_changed`. A measurement this run made is kept for the run
+and isn't made again (Will, 2026-12-16: *"we might not want to re-measure
+a second time"*): a process's own measurement minutes old isn't that risk.
+Dry run checks the same way, so a dry-run night shows the filing's cost.
+Size and time can't see a file rewritten in place to the same size within
+the share's time resolution; nothing on the share is known to do that, and
+the fresh measurement before filing is the guard if something does.
 
 The gate gives a plan one of three outcomes:
 
@@ -1878,14 +1929,14 @@ the tests nothing. Where it came from is in the commit that added it.
 
 **The planner's fixtures, case by case.** A fixture is a folder under
 `tests/fixtures/<situation>/` holding one job's case, `reelbarrow.json`, as
-`reelbarrow replay --export` writes it. It holds the job's manifest,
-`reelbarrow analyse`'s document of the job, the replies the planner was given
+`reelbarrow replay --export` writes it. It holds the job's manifest, the
+listing of its files and each measurement of them, the replies the planner was given
 (TMDB's as `python -m reelbarrow.tmdb.client <imdb_id>` records them, and
 TheDiscDB's as `python -m reelbarrow.thediscdb.client <content hash>` does),
 and the plan, with its plan as a person reads it in `plan.txt`.
 `tests/cases.py` loads it as intake would see the job on the share. The
-planner reads the same document from a fixture as from the share, so a
-fixture is the analyse command's output.
+planner reads the same evidence from a fixture as from the share, so a
+fixture is what `reelbarrow plan` records.
 
 - **Captured with the rule that reads it, never ahead of it** (Will,
   2026-11-09). A capture made before its rules has to guess at what they need

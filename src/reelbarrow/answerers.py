@@ -5,9 +5,11 @@ or recorded:
 
 - **live** (`live`): a service's replies by request (`ReplyAnswers`, over
   TMDB's or TheDiscDB's client), the share's library (`LibraryAnswers`),
-  and the case folder (`CaseFolderAnswers`). The gatherer plans with
-  these, and the executor asks every recorded need of them again before
-  filing.
+  the case folder (`CaseFolderAnswers`), and the share's files measured
+  (`Measurer`). The gatherer plans with these, its measurements answered
+  from the unit's earlier cases first (`Measuring`), and the executor asks
+  every recorded need of them again before filing, its measurements of
+  the measurer alone.
 - **recorded** (`Recording`): a case's own answers (`RecordedAnswers`), so a
   case plans again through the same loop and planner it was planned by.
   Replay plans so, and a test plans a fixture's case so, with a library of
@@ -18,26 +20,31 @@ source gave in the form a case records it.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
 from reelbarrow import case_dir
+from reelbarrow.analyse import MEASURE_VERSION, measure
 from reelbarrow.case import Case
 from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
-from reelbarrow.model import Answer, Need, PathState
+from reelbarrow.model import Answer, Need, PathState, ServiceError
 from reelbarrow.needs import (
+    MEASUREMENTS,
     Answers,
     CarriedOut,
     DiscLabels,
     Filing,
     LibraryFolders,
     LibraryPath,
+    Measurement,
     ServiceReply,
     TmdbFind,
     TmdbMovie,
 )
+from reelbarrow.run_cache import cached_per_run
 
 
 class Answerer(Protocol):
@@ -173,6 +180,130 @@ def _filings(found: Sequence[Case]) -> list[Filing]:
     ]
 
 
+class ShareChanged(ServiceError):
+    """A file or folder changed between its listing and its measuring: not
+    measured, since its new content would be recorded under its old key.
+    The unit is left unplanned, and the next run lists it again."""
+
+
+@dataclass(eq=False)
+class Measurer:
+    """The share's files measured, live: the one answerer that reads
+    media. Each measurement is kept for the run (`cached_per_run`), keyed
+    by its need, so a file is measured once a run however often it is
+    asked, the check before filing included.
+
+    It refuses a need whose file no longer matches it, rather than measure
+    the file's new content under the old key (`ShareChanged`). `read` is
+    each need it measured, not served from the run's cache: what this run
+    read of the share for whoever holds this measurer."""
+
+    video_root: Path
+    read: list[Measurement] = field(default_factory=list)
+
+    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
+        answers: list[Answer] = []
+        for need in needs:
+            if not isinstance(need, Measurement):
+                raise TypeError(f"the measurer doesn't answer {need!r}")
+            answers.append(self._measured(need))
+        return answers
+
+    @cached_per_run
+    def _measured(self, need: Measurement) -> Answer:
+        changed = measure.unchanged(self.video_root, need)
+        if changed is not None:
+            raise ShareChanged(f"{changed} since it was listed, so it isn't measured")
+        self.read.append(need)
+        return need.made(measure.measure(self.video_root, need))
+
+
+class Why(StrEnum):
+    """Why a measurement wasn't answered from an earlier case, and so was
+    measured."""
+
+    NEW = "new"
+    CHANGED = "changed since its last case"
+    VERSION = "measured by older code"
+    FAILED = "failed last time"
+
+
+@dataclass(eq=False)
+class EarlierCases:
+    """The measurements a unit's earlier cases hold, as the case folder
+    keeps them, the newest case's first. Only the unit's own: a file is
+    never answered from another manifest's case of the same path, so a
+    measurement can't leave its job. None where no case folder is set,
+    which holds none."""
+
+    folder: Path | None
+    source: str
+    id: str
+    _held: dict[Need, Answer] | None = None
+    _paths: set[tuple[str, str]] | None = None
+
+    def find(self, need: Measurement) -> Answer | Why:
+        """The answer to reuse, or why there is none."""
+        held, paths = self._read()
+        found = held.get(need)
+        if found is None:
+            return Why.CHANGED if (need.kind, need.at) in paths else Why.NEW
+        assert isinstance(found.need, Measurement)
+        if found.need.version(found.given) != MEASURE_VERSION:
+            return Why.VERSION
+        if need.failed(found.value):
+            return Why.FAILED
+        return found
+
+    def _read(self) -> tuple[dict[Need, Answer], set[tuple[str, str]]]:
+        if self._held is None or self._paths is None:
+            cases = (
+                []
+                if self.folder is None
+                else case_dir.cases(self.folder, self.source, self.id)
+            )
+            held: dict[Need, Answer] = {}
+            paths: set[tuple[str, str]] = set()
+            for case in sorted(cases, key=lambda case: case.planned, reverse=True):
+                for recorded in case.answers:
+                    if isinstance(recorded.need, Measurement):
+                        held.setdefault(recorded.need, recorded.answer)
+                        paths.add((recorded.need.kind, recorded.need.at))
+            self._held, self._paths = held, paths
+        return self._held, self._paths
+
+
+@dataclass(eq=False)
+class Measuring:
+    """A unit's measurements while it is planned: each answered from its
+    earlier cases where its file is unchanged, and measured by `live`
+    where not. The account of what it asked, and what it read and why, is
+    the run's report of its measuring."""
+
+    earlier: EarlierCases
+    live: Measurer
+    # Each path asked of, as a person counts it: a video, or a disc.
+    asked: dict[str, str] = field(default_factory=dict)
+    # Each path read of the share, and why it wasn't answered from a case.
+    measured: dict[str, Why] = field(default_factory=dict)
+
+    def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
+        answers: list[Answer] = []
+        for need in sorted(needs, key=repr):
+            if not isinstance(need, Measurement):
+                raise TypeError(f"measuring doesn't answer {need!r}")
+            self.asked[need.at] = need.counted_as
+            found = self.earlier.find(need)
+            if isinstance(found, Answer):
+                answers.append(found)
+                continue
+            before = len(self.live.read)
+            answers += self.live.answer(frozenset({need}))
+            if len(self.live.read) > before:
+                self.measured.setdefault(need.at, found)
+        return answers
+
+
 # Each source as a sentence names it.
 _NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
 
@@ -270,6 +401,11 @@ def _gap(need: Need) -> Unanswerable:
                 f"the library's folders for {name} or TMDB {tmdb_id} are not "
                 "among the case's answers",
             )
+        case Measurement():
+            what = f"{need.kind.replace('_', ' ')} of {need.at}"
+            return Unanswerable(
+                "share", what, f"the {what} is not among the case's answers"
+            )
     return Unanswerable("", repr(need), f"{need!r} is not among the case's answers")
 
 
@@ -299,6 +435,7 @@ class Recording:
             thediscdb=recorded,
             library=recorded if library is None else LibraryAnswers(library),
             carried_out=recorded if cases is None else cases,
+            measurements=recorded,
         )
 
 
@@ -307,17 +444,21 @@ def live(
     thediscdb: TrimmedReplies,
     library: Library,
     case_folder: Path | None,
+    measurements: Answerer,
 ) -> Answerers:
     """Every need the planner has, answered by the services' replies, the
-    share's library, and the case folder (`REELBARROW_CASE_DIR`, None where
-    it is unset), as `reelbarrow plan` answers them, and the executor asks
-    them again before filing. Of a service, only its replies by request are
-    asked (`trimmed`)."""
+    share's library, the case folder (`REELBARROW_CASE_DIR`, None where it
+    is unset), and `measurements`, as `reelbarrow plan` answers them, and
+    the executor asks them again before filing. Of a service, only its
+    replies by request are asked (`trimmed`). `measurements` is `Measuring`
+    while planning, and the `Measurer` alone before filing, so a file whose
+    measurement came from an earlier case is measured afresh."""
     return _routed(
         tmdb=ReplyAnswers(tmdb),
         thediscdb=ReplyAnswers(thediscdb),
         library=LibraryAnswers(library),
         carried_out=CaseFolderAnswers(case_folder),
+        measurements=measurements,
     )
 
 
@@ -327,6 +468,7 @@ def _routed(
     thediscdb: Answerer,
     library: Answerer,
     carried_out: Answerer,
+    measurements: Answerer,
 ) -> Answerers:
     """Each kind of need the planner has, routed to its source's answerer:
     the one table, live or recorded."""
@@ -338,5 +480,6 @@ def _routed(
             LibraryPath: library,
             LibraryFolders: library,
             CarriedOut: carried_out,
+            **dict.fromkeys(MEASUREMENTS, measurements),
         }
     )

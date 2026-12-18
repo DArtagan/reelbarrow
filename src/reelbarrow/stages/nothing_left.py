@@ -41,7 +41,7 @@ Three jobs with no file on the share aren't one:
 
 from datetime import UTC
 
-from reelbarrow.analyse import Analysis, File
+from reelbarrow.analyse import File, Measured
 from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import NothingLeft, Rule, Step
 from reelbarrow.needs import Answers, CarriedOut, Filing
@@ -49,7 +49,7 @@ from reelbarrow.stages import Checks
 
 
 def nothing_left(
-    job: Manifest, analysis: Analysis, answers: Answers
+    job: Manifest, analysis: Measured, answers: Answers
 ) -> Step[None] | None:
     """The unit's one check where nothing of its is on the share; None where
     something is, or may be. Needs the unit's filings, from the case

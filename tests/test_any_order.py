@@ -23,7 +23,7 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow.analyse import Analysis, Folder
+from reelbarrow.analyse import Analysis, ListedFolder
 from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
@@ -77,7 +77,7 @@ def seen(root: Path, analysis: Analysis) -> Analysis:
     moved or deleted is gone from it, as `reelbarrow analyse` would no
     longer find it, and a recorded folder that went is missing."""
 
-    def present(folder: Folder) -> dict:
+    def present(folder: ListedFolder) -> dict:
         return {
             "folders": [f for f in folder.folders if (root / f.path).is_dir()],
             "files": [f for f in folder.files if (root / f.path).is_file()],
