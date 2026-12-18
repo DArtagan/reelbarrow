@@ -1,6 +1,7 @@
-"""Measurements answered from earlier cases (plan-cache): each case of
-`todos/plan-cache.md`'s, run as the pod runs `plan` and `file`, on a share
-whose media is real, so what is read is what a run would read.
+"""Measurements answered from earlier cases (*Plans and their evidence*,
+in the design): each case a run meets, run as the pod runs `plan` and
+`file`, on a share whose media is real, so what is read is what a run
+would read.
 
 What a run reads is counted by the tools it starts: `analysis.tools` is
 the one place a measurement starts one (`test_write_guard.py`), so every
