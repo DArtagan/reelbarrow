@@ -1,0 +1,143 @@
+"""Every measurement a stage reads is one the planner asks before it plans.
+
+The planner asks every measurement of a unit's listing first
+(`needs.measurements`), so a case holds them all whichever stage its plan
+stops at, and a rule added later finds them recorded. "Every" is
+mechanical: each kind of measurement says which entries it is asked of
+(`Measurement.asked_of`). These tests hold the two together: a stage that
+read a measurement no kind asks would plan from something no case records.
+"""
+
+from typing import get_args
+
+import cases
+import pytest
+
+from reelbarrow.analyse import Measured
+from reelbarrow.case import Case
+from reelbarrow.model import Answer, Need
+from reelbarrow.needs import MEASUREMENTS, AnyNeed, Measurement, measurements
+from reelbarrow.stages.measured import measured, split
+
+
+class Watched:
+    """Answers, recording every need read."""
+
+    def __init__(self, answers) -> None:
+        self._answers = answers
+        self.read: set[Need] = set()
+
+    def __contains__(self, need: Need) -> bool:
+        return need in self._answers
+
+    def __getitem__(self, need: Need):
+        self.read.add(need)
+        return self._answers[need]
+
+    def missing(self, needs):
+        return self._answers.missing(needs)
+
+
+@pytest.mark.parametrize("name", cases.names())
+def test_every_measurement_read_is_asked_up_front(name):
+    case = cases.load(name)
+    asked = measurements(case.analysis)
+    watched = Watched(case.evidence.answers)
+    view = measured(case.analysis, watched)  # ty: ignore[invalid-argument-type]
+    assert view.value is not None
+    read = {need for need in watched.read if isinstance(need, Measurement)}
+    assert read == asked
+
+
+@pytest.mark.parametrize("name", cases.names())
+def test_every_case_holds_every_measurement_of_its_listing(name):
+    case = cases.load(name)
+    recorded = {a.need for a in case.answers if isinstance(a.need, Measurement)}
+    assert recorded == measurements(case.analysis)
+
+
+def test_every_kind_of_measurement_is_asked():
+    """A kind added to the case's needs is asked of a listing too."""
+    (union, _) = get_args(AnyNeed)
+    kinds = {kind for kind in get_args(union) if issubclass(kind, Measurement)}
+    assert kinds == set(MEASUREMENTS)
+
+
+@pytest.mark.parametrize("name", cases.names())
+def test_split_and_measured_are_inverses(name):
+    """A measured view taken apart into its listing and measurements, and
+    joined again, is the view: so a test varying the view varies exactly
+    the case's measurements."""
+    case = cases.load(name)
+    view = cases.view(case)
+    analysis, answers = split(view, 1)
+    from reelbarrow.needs import Answers
+
+    again = measured(analysis, Answers(answers)).value
+    assert again == view
+    assert analysis == case.analysis
+
+
+def test_a_case_of_schema_2_reads_through_its_upgrade(fixtures):
+    """Its measurements become answers at `measure_version` 0, which no
+    run reuses; it keeps the name its file has; and it plans as it did."""
+    from reelbarrow import replay
+
+    for path in sorted((fixtures / "case-schema-2").glob("*.json")):
+        old = Case.read(path.read_bytes())
+        current = cases.load(path.stem)
+        assert old.hash != current.hash
+        # Named as its file was, by its evidence as it was written.
+        assert old.schema_ == 3
+        assert old.hash == _schema_2_name(path)
+        versions = {
+            answer.need.version(answer.given)
+            for answer in old.evidence.answers
+            if isinstance(answer.need, Measurement)
+        }
+        assert versions <= {0}
+        assert replay.replan(old) == old.plan
+        # Its view is the analysis it held.
+        assert cases.view(old) == Measured.model_validate(
+            __import__("json").loads(path.read_text())["analysis"]
+        )
+
+
+def _schema_2_name(path) -> str:
+    """The name schema 2 gave a case: the hash of its file's evidence as
+    written."""
+    import base64
+    import hashlib
+    import json
+
+    from reelbarrow.manifest import Manifest
+
+    document = json.loads(path.read_text())
+    hashed = {
+        "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
+        "analysis": document["analysis"],
+        "answers": document["answers"],
+    }
+    canonical = json.dumps(
+        hashed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    digest = hashlib.sha256(canonical.encode()).digest()
+    return base64.b32encode(digest[:10]).decode()[:12].lower()
+
+
+def test_an_upgraded_case_varied_takes_a_name_of_its_own():
+    """The name an upgrade keeps is its evidence's as written: a copy with
+    other evidence is another case, named by its own hash."""
+    from reelbarrow.case import _hashed
+
+    path = cases.FIXTURES / "case-schema-2" / "dvd-film-raw-unrecorded.json"
+    old = Case.read(path.read_bytes())
+    varied = cases.with_(old, answers=[_any_answer(old)])
+    assert varied.hash == _hashed(varied.hashed)
+    assert varied.hash != old.hash
+
+
+def _any_answer(case: Case) -> Answer:
+    from reelbarrow.needs import TmdbFind
+
+    return TmdbFind("tt1").answered({"movie_results": []})

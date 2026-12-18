@@ -1,0 +1,777 @@
+{
+  "schema": 2,
+  "source": "arm",
+  "id": "34-178993082181",
+  "version": "0.10.1+gfee1b67",
+  "planned": "2026-11-10T11:59:00Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "34-178993082181",
+    "state": "succeeded",
+    "start_time": "2026-09-20T19:00:21.899522Z",
+    "finish_time": "2026-09-20T21:48:45.463707Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "THOSE_DARING_YOUNG_MEN",
+      "crc64": "ef68a3c769a42a4f"
+    },
+    "identity": {
+      "title": {
+        "value": "Those-Daring-Young-Men-in-Their-Jaunty-Jalopies",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1969",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0064688",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)"
+      }
+    }
+  },
+  "analysis": {
+    "schema": 1,
+    "source": "arm",
+    "id": "34-178993082181",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)",
+      "mtime": "2026-09-20T21:48:45.113643Z",
+      "folders": [],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+          "mtime": "2026-09-20T21:48:45.082030Z",
+          "size": 1821842964,
+          "video": {
+            "duration": 7487.913,
+            "video_duration": null,
+            "chapters": [
+              0.0,
+              413.179,
+              914.614,
+              1213.546,
+              1482.982,
+              1803.969,
+              2267.198,
+              2550.481,
+              3033.364,
+              3475.806,
+              4113.276,
+              4752.915,
+              5179.307,
+              5359.821,
+              5751.98,
+              6026.888,
+              6345.873,
+              6560.087,
+              7066.526,
+              7394.053
+            ],
+            "subtitles": [
+              {
+                "codec": "subrip",
+                "language": "eng",
+                "default": true,
+                "forced": true,
+                "events": 1790
+              }
+            ],
+            "md5": null
+          }
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies",
+        "mtime": "2026-09-20T19:11:23.586100Z",
+        "folders": [],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv",
+            "mtime": "2026-09-20T20:04:36.951216Z",
+            "size": 4331224636,
+            "video": {
+              "duration": 7487.913,
+              "video_duration": null,
+              "chapters": [
+                0.0,
+                413.079333,
+                914.6137,
+                1213.545667,
+                1482.9815,
+                1803.968833,
+                2267.098167,
+                2550.381167,
+                3033.363667,
+                3475.805667,
+                4113.275833,
+                4752.914833,
+                5179.207367,
+                5359.721033,
+                5751.979567,
+                6026.887533,
+                6345.872867,
+                6560.086867,
+                7066.426033,
+                7393.953233,
+                7486.8794
+              ],
+              "subtitles": null,
+              "md5": null
+            }
+          }
+        ],
+        "found": "written_during_run",
+        "disc": null
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "imdb_id": "tt0064688",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 38792
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "Monte Carlo or Bust! (1969)",
+        "tmdb_id": 38792,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/Monte Carlo or Bust! (1969).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/B1_t00.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 38792,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 38792,
+        "title": "Monte Carlo or Bust!",
+        "release_date": "1969-04-28",
+        "runtime": 122,
+        "imdb_id": "tt0064688",
+        "original_title": "Monte Carlo or Bust!",
+        "overview": "Sequel to \"Those Magnificent Men In Their Flying Machines\". This time an international car rally from England to Monte Carlo provides the comedic farce.",
+        "tagline": "",
+        "genres": [
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "Comedy"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Paramount Pictures"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "France"
+          },
+          {
+            "name": "Italy"
+          },
+          {
+            "name": "United Kingdom"
+          }
+        ]
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "34-178993082181",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)",
+        "passed": true,
+        "detail": "1 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0064688, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0064688 is TMDB 38792"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'Monte Carlo or Bust!', 1969, 122 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv 124.8 min (+2.3%) within 3% of TMDB's 122 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "1 title, too few for a whole and its parts"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "passed": true,
+        "detail": "s1 eng subrip, 1,790 events, 14.3 a minute: a full track, forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "a DVD with no content hash, CRC64 ef68a3c769a42a4f"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies",
+        "passed": true,
+        "detail": "written while the job ran"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies",
+        "passed": true,
+        "detail": "1 MKVs"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "passed": true,
+        "detail": "B1_t00.mkv is its source: lengths 0.000 s apart, 20 chapters within 0.100 s, and the source's last, 1.03 s from its end, which HandBrake drops"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'Monte Carlo or Bust! (1969)', from TMDB's 'Monte Carlo or Bust!'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "passed": true,
+        "detail": "Monte Carlo or Bust! (1969).mkv"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw",
+        "passed": true,
+        "detail": ".ignore written before anything moves in"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "Monte Carlo or Bust! (1969) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "reason": "the feature's identity and its subtitles' flags, inside the file",
+        "title": "Monte Carlo or Bust!",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "Monte Carlo or Bust!",
+              "DATE_RELEASED": "1969-04-28",
+              "IMDB": "tt0064688",
+              "TMDB": "movie/38792"
+            }
+          }
+        ],
+        "subtitles": [
+          {
+            "track": 1,
+            "forced": false,
+            "reason": "a full track, forced: 1,790 events, 14.3 a minute"
+          }
+        ]
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}",
+        "reason": "Monte Carlo or Bust!'s folder, TMDB 38792"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw",
+        "reason": "raw copies, one folder for each disc"
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}",
+        "reason": "disc THOSE_DARING_YOUNG_MEN, a DVD with no content hash, CRC64 ef68a3c769a42a4f"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "target": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/Monte Carlo or Bust! (1969).mkv",
+        "reason": "the feature: 124.8 min against TMDB's 122 min"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv",
+        "target": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/B1_t00.mkv",
+        "reason": "the feature's source, written while the job ran"
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 38792,
+          "imdb_id": "tt0064688"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 38792,
+          "kind": "disc"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "34-178993082181",
+            "manifest_sha256": "e121082792925666b3c35fe8436b268f31d640eaa7453e58eefb47fca1f83ba5"
+          },
+          "films": [
+            {
+              "tmdb_id": 38792,
+              "imdb_id": "tt0064688"
+            }
+          ],
+          "disc": {
+            "type": "dvd",
+            "label": "THOSE_DARING_YOUNG_MEN",
+            "crc64": "ef68a3c769a42a4f"
+          },
+          "raw": {
+            "form": "mkv-titles"
+          },
+          "titles": [
+            {
+              "extracted": {
+                "path": "B1_t00.mkv"
+              },
+              "transcode": {
+                "path": "../../Monte Carlo or Bust! (1969).mkv"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/38792/credits": {
+        "cast": [
+          {
+            "name": "Bourvil",
+            "character": "Monsieur Dupont",
+            "order": 0
+          },
+          {
+            "name": "Lando Buzzanca",
+            "character": "Marcello Agost",
+            "order": 1
+          },
+          {
+            "name": "Walter Chiari",
+            "character": "Angelo Pincelli",
+            "order": 2
+          },
+          {
+            "name": "Peter Cook",
+            "character": "Maj. Digby Dawlish",
+            "order": 3
+          },
+          {
+            "name": "Tony Curtis",
+            "character": "Chester Schofield",
+            "order": 4
+          },
+          {
+            "name": "Mireille Darc",
+            "character": "Marie-Claude",
+            "order": 5
+          },
+          {
+            "name": "Marie Dubois",
+            "character": "Pascale",
+            "order": 6
+          },
+          {
+            "name": "Gert Fröbe",
+            "character": "Willi Schickel & Horst Muller",
+            "order": 7
+          },
+          {
+            "name": "Susan Hampshire",
+            "character": "Betty",
+            "order": 8
+          },
+          {
+            "name": "Jack Hawkins",
+            "character": "Count Levinovitch",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "Jack Davies",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Ken Annakin",
+            "job": "Director"
+          },
+          {
+            "name": "Ken Annakin",
+            "job": "Screenplay"
+          }
+        ]
+      },
+      "movie/38792/images": {
+        "posters": [
+          {
+            "file_path": "/10RJ70j2aZG4iboDoN6sbTTkI7v.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/21mBl3ohfohEdvfbNcHEbxmXVkX.jpg",
+            "iso_639_1": "en",
+            "vote_average": 8.596,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/nkZCuMsYNoJGG6jcs2M1RRtR0VY.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/5cCeuaKAACpe5NxtujWgejhHtPZ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 3
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/r7CCDKvb58DxC57v4XUZPe4k1TN.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/xyDjMvvCAbObFLg5COhH2KKR5xX.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          }
+        ],
+        "logos": []
+      }
+    },
+    "fanart": {
+      "movies/38792": {
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/those-daring-young-men-in-their-jaunty-jalopies-689ae5184a064.png",
+            "lang": "de",
+            "likes": "0"
+          }
+        ]
+      }
+    }
+  }
+}

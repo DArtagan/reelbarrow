@@ -11,13 +11,14 @@ cases:
 Everything else plans for review, with the checks that say why, so no case
 the rules don't yet cover can file itself.
 
-The stages are in `reelbarrow.stages` (*The planner's structure*): join,
-identify, classify, corroborate, name, lay out, and gate. This runs them in
-order, gives each what it reads, and gathers their checks into the plan.
+The stages are in `reelbarrow.stages` (*The planner's structure*):
+measured, join, identify, classify, corroborate, name, lay out, and gate.
+This runs them in order, gives each what it reads, and gathers their checks
+into the plan.
 
 The planner reads its evidence (`reelbarrow.needs.Evidence`) and nothing
-else: the manifest, its analysis (`reelbarrow.analyse`), and the needs
-answered. A stage missing an answer returns a need, and the planner
+else: the manifest, its analysis (`reelbarrow.analyse`, the unit's
+listing), and the needs answered, its measurements among them. A stage missing an answer returns a need, and the planner
 returns the needs (`Needed`) for the gatherer to answer. It measures and
 asks nothing itself, so a case's evidence plans exactly as the share and
 the services did.
@@ -47,6 +48,7 @@ from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
+from reelbarrow.stages.measured import measured
 from reelbarrow.stages.name import name
 from reelbarrow.stages.nothing_left import nothing_left
 
@@ -81,19 +83,27 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     the film library's folder, as `Settings.movies` names it."""
     job, analysis, answers = evidence.manifest, evidence.analysis, evidence.answers
 
+    # Every measurement of the listing first, whatever reads it, so a case
+    # holds them all wherever its plan stops.
+    view = measured(analysis, answers)
+    if view.needs:
+        return Needed(view.needs)
+    unit = view.value
+    assert unit is not None
+
     # Nothing to file, so nothing to identify: TMDB isn't asked.
-    empty = nothing_to_file(job, analysis)
+    empty = nothing_to_file(job, unit)
     if empty is not None:
         return assemble(job, empty.checks, lay_out_leftovers(empty.value))
 
     # Nothing of the job's on the share: nothing to do, whatever its state.
-    left = nothing_left(job, analysis, answers)
+    left = nothing_left(job, unit, answers)
     if left is not None:
         if left.needs:
             return Needed(left.needs)
         return assemble(job, left.checks, [])
 
-    joined = join(job, analysis, answers)
+    joined = join(job, unit, answers)
     if joined.needs:
         return Needed(joined.needs)
     found = joined.value

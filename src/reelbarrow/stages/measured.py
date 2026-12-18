@@ -1,0 +1,208 @@
+"""Measured: the unit's listing, each of its files and folders measured.
+
+The planner's first stage. It needs every measurement of the listing
+(`needs.measurements`), whichever stage reads it, so a case holds every
+measurement whatever stage its plan stops at, and a rule added later finds
+them recorded. The gatherer answers them from earlier cases where the file
+is unchanged, and measures the rest.
+
+Its value is the measured view (`analyse.Measured`), the form every later
+stage reads: each video with its measurements joined, each raw folder with
+its disc. A transcode is a copy only where every measurement of it was
+made, since classify, pairing, and the subtitle flags each read one, and a
+copy half measured would pass a check it can't. So any failure among them
+makes it `Unmeasured`, saying the first, as the analysis said before the
+measurements were needs. A raw MKV is paired by its probe alone.
+
+A case upgraded from schema 2 can record an MD5 or subtitle counts as not
+taken, where the reelbarrow that planned it didn't take them. The view
+holds them as it did then, None, and the rule that reads each fails its
+check, so an old case replays as it was planned.
+"""
+
+from reelbarrow.analyse import (
+    SCHEMA,
+    Analysis,
+    Counted,
+    File,
+    Folder,
+    ListedFile,
+    ListedFolder,
+    ListedRaw,
+    Md5,
+    Measured,
+    Probed,
+    RawFolder,
+    Read,
+    Unmeasured,
+    Video,
+)
+from reelbarrow.model import Answer, Step
+from reelbarrow.needs import (
+    Answers,
+    DiscStructure,
+    SubtitleCounts,
+    VideoMd5,
+    VideoProbe,
+    measurements,
+)
+
+
+def measured(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
+    """The measured view of `analysis`; None, with the measurements it
+    needs, until every one is answered."""
+    needed = answers.missing(measurements(analysis))
+    if needed:
+        return Step(None, needs=needed)
+    completed = None
+    if analysis.completed is not None:
+        completed = _folder(analysis.completed, answers, transcodes=True)
+    raw = [
+        RawFolder(
+            **dict(_folder(folder, answers, transcodes=False)),
+            found=folder.found,
+            disc=answers[DiscStructure(folder.path, folder.contents)].disc,
+        )
+        for folder in analysis.raw
+    ]
+    return Step(
+        Measured(
+            source=analysis.source,
+            id=analysis.id,
+            completed=completed,
+            raw=raw,
+            missing=analysis.missing,
+            unreadable=analysis.unreadable,
+        )
+    )
+
+
+def split(view: Measured, version: int) -> tuple[Analysis, list[Answer]]:
+    """A measured view as the listing it was joined from and an answer to
+    each measurement of it, made at `version`: the inverse of `measured`,
+    so `measured(*split(view))` is `view` again.
+
+    A case of schema 2 recorded its analysis in this form, so its upgrade
+    reads it so (`case`); and a test varies a case's measurements by
+    changing its view.
+
+    A video that couldn't be measured gives every measurement of it the
+    same failure. A transcode's MD5 or subtitles not taken give `None`."""
+    answers: list[Answer] = []
+
+    def listed(folder: Folder, *, transcodes: bool) -> ListedFolder:
+        for file in folder.files:
+            if file.video is None:
+                continue
+            key = (file.path, file.size, file.mtime)
+            video = file.video
+            if isinstance(video, Unmeasured):
+                answers.append(VideoProbe(*key).made(video, version))
+                if transcodes:
+                    answers.append(VideoMd5(*key).made(video, version))
+                    answers.append(SubtitleCounts(*key).made(video, version))
+                continue
+            probed = Probed(
+                duration=video.duration,
+                video_duration=video.video_duration,
+                chapters=video.chapters,
+            )
+            answers.append(VideoProbe(*key).made(probed, version))
+            if transcodes:
+                md5 = None if video.md5 is None else Md5(md5=video.md5)
+                counted = (
+                    None
+                    if video.subtitles is None
+                    else Counted(subtitles=video.subtitles)
+                )
+                answers.append(VideoMd5(*key).made(md5, version))
+                answers.append(SubtitleCounts(*key).made(counted, version))
+        return ListedFolder(
+            path=folder.path,
+            mtime=folder.mtime,
+            folders=folder.folders,
+            files=[
+                ListedFile(path=f.path, mtime=f.mtime, size=f.size)
+                for f in folder.files
+            ],
+        )
+
+    completed = None
+    if view.completed is not None:
+        completed = listed(view.completed, transcodes=True)
+    raw = []
+    for folder in view.raw:
+        found = ListedRaw(**dict(listed(folder, transcodes=False)), found=folder.found)
+        answers.append(
+            DiscStructure(found.path, found.contents).made(
+                Read(disc=folder.disc), version
+            )
+        )
+        raw.append(found)
+    analysis = Analysis(
+        schema=SCHEMA,
+        source=view.source,
+        id=view.id,
+        completed=completed,
+        raw=raw,
+        missing=view.missing,
+        unreadable=view.unreadable,
+    )
+    return analysis, answers
+
+
+def _folder(folder: ListedFolder, answers: Answers, *, transcodes: bool) -> Folder:
+    return Folder(
+        path=folder.path,
+        mtime=folder.mtime,
+        folders=folder.folders,
+        files=[_file(file, answers, transcodes=transcodes) for file in folder.files],
+    )
+
+
+def _file(file: ListedFile, answers: Answers, *, transcodes: bool) -> File:
+    video = None
+    if file.is_video:
+        key = (file.path, file.size, file.mtime)
+        probed = answers[VideoProbe(*key)]
+        if transcodes:
+            video = _transcode(
+                probed, answers[SubtitleCounts(*key)], answers[VideoMd5(*key)]
+            )
+        else:
+            video = _raw(probed)
+    return File(path=file.path, mtime=file.mtime, size=file.size, video=video)
+
+
+def _transcode(
+    probed: Probed | Unmeasured,
+    counted: Counted | Unmeasured | None,
+    md5: Md5 | Unmeasured | None,
+) -> Video | Unmeasured:
+    """A transcode's measurements, or the first that failed, in the order
+    they were once taken in one pass: its probe, its subtitles, its video
+    stream's length, and its MD5."""
+    if isinstance(probed, Unmeasured):
+        return probed
+    if isinstance(counted, Unmeasured):
+        return counted
+    if probed.video_unread is not None:
+        return Unmeasured(error=probed.video_unread)
+    if isinstance(md5, Unmeasured):
+        return md5
+    return Video(
+        duration=probed.duration,
+        video_duration=probed.video_duration,
+        chapters=probed.chapters,
+        subtitles=None if counted is None else counted.subtitles,
+        md5=None if md5 is None else md5.md5,
+    )
+
+
+def _raw(probed: Probed | Unmeasured) -> Video | Unmeasured:
+    """A raw MKV's measurements: its probe alone, which pairing reads. Its
+    video stream's length isn't read, so not being able to doesn't fail
+    it."""
+    if isinstance(probed, Unmeasured):
+        return probed
+    return Video(duration=probed.duration, chapters=probed.chapters)

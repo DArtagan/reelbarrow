@@ -14,6 +14,11 @@ analysis, and every need the planner was given with its answer
 (`answers`). So `evidence` plans its plan again, asking nothing, and the
 executor asks every recorded need again before filing.
 
+A case of schema 2, from before the measurements were needs, is read
+through its upgrade (`_from_schema_2`): its analysis's measurements become
+answers, at `measure_version` 0, so no later run reuses them, and it keeps
+the hash its file is named by.
+
 `python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
 """
 
@@ -32,16 +37,19 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    PrivateAttr,
     RootModel,
+    ValidationInfo,
     field_serializer,
     model_validator,
 )
 
 from reelbarrow import provenance
-from reelbarrow.analyse import Analysis
+from reelbarrow.analyse import Analysis, Measured
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, NothingLeft, Plan
 from reelbarrow.needs import Answers, AnyNeed, CarriedOut, Evidence, ServiceReply
+from reelbarrow.stages.measured import split
 
 
 class Outcome(StrEnum):
@@ -153,7 +161,7 @@ class Case(Model):
         title="reelbarrow case",
     )
 
-    schema_: Literal[2] = Field(alias="schema", default=2)
+    schema_: Literal[3] = Field(alias="schema", default=3)
     source: str
     id: str
     version: str = Field(
@@ -162,12 +170,17 @@ class Case(Model):
     )
     planned: AwareDatetime
     manifest: Manifest = Field(description="As it was when it was planned.")
-    analysis: Analysis = Field(description="`reelbarrow analyse`'s document.")
+    analysis: Analysis = Field(
+        description="The unit's listing: every folder and file its paths "
+        "hold, with each one's size and time. Its measurements are among "
+        "the `answers`."
+    )
     answers: list[Recorded] = Field(
         description="Every need the planner was given, and its answer, "
         "each once, ordered by the need: its evidence beside the manifest "
         "and the analysis, which the hash covers, and which the executor "
-        "asks again before filing."
+        "asks again before filing. A measurement's answer is "
+        "`{measure_version, measured}`."
     )
     plan: Plan
     # What carrying the plan out did: the outcome, never hashed. Left out:
@@ -194,6 +207,20 @@ class Case(Model):
         "Left out: not carried out. A fixture keeps them without the rest of "
         "the outcome, so a test can carry its plan out.",
     )
+
+    # A case of an older schema: the name its file has, and the hash its
+    # evidence has in today's form, which the name stands for. Changed
+    # evidence (a copy with another manifest, say) has another hash, and
+    # so its own name.
+    _named: tuple[str, str] | None = PrivateAttr(default=None)
+
+    @model_validator(mode="after")
+    def _named_as(self, info: ValidationInfo) -> Self:
+        """Given `named` in its context by an upgrade, keep that name."""
+        named = (info.context or {}).get("named")
+        if named is not None:
+            self._named = (named, _hashed(self.hashed))
+        return self
 
     @model_validator(mode="after")
     def _carried_out_whole(self) -> Self:
@@ -279,19 +306,12 @@ class Case(Model):
 
         Planning the same evidence again gives the same hash, a case carried
         out keeps the name it was planned under, and any case's name is
-        computed again from its own contents."""
-        canonical = json.dumps(
-            self.hashed,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
-        digest = hashlib.sha256(canonical.encode()).digest()
-        # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so
-        # the first 10 bytes give 16, and the first 12 of those are the
-        # first 60 bits.
-        characters = CASE_HASH_BITS // 5
-        return base64.b32encode(digest[:10]).decode()[:characters].lower()
+        computed again from its own contents. A case of schema 2 keeps the
+        hash it was written under, computed from its file as written."""
+        hashed = _hashed(self.hashed)
+        if self._named is not None and self._named[1] == hashed:
+            return self._named[0]
+        return hashed
 
     @classmethod
     def made(cls, plan: Plan, evidence: Evidence, planned: datetime) -> "Case":
@@ -310,15 +330,71 @@ class Case(Model):
 
     @classmethod
     def read(cls, data: bytes | str) -> "Case":
-        """A case as written by any reelbarrow of this `schema`: fields
-        this one doesn't know are ignored, so a newer writer's case loads.
-        One of another `schema` is refused, never guessed at."""
-        return cls.model_validate_json(data, extra="ignore")
+        """A case as written by any reelbarrow of this `schema`, or of
+        schema 2 through its upgrade: fields this one doesn't know are
+        ignored, so a newer writer's case loads. One of another `schema` is
+        refused, never guessed at."""
+        document = json.loads(data)
+        if isinstance(document, dict) and document.get("schema") == 2:
+            return _from_schema_2(document)
+        return cls.model_validate(document, extra="ignore")
 
     def to_bytes(self) -> bytes:
         return (
             self.model_dump_json(by_alias=True, indent=2, ensure_ascii=False) + "\n"
         ).encode()
+
+
+def _hashed(document: dict) -> str:
+    """The first 60 bits of `document`'s SHA-256, as canonical JSON, in
+    12 characters of lowercase base32."""
+    canonical = json.dumps(
+        document, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    digest = hashlib.sha256(canonical.encode()).digest()
+    # Base32 turns each 5 bytes into 8 characters, each of 5 bits, so the
+    # first 10 bytes give 16, and the first 12 of those are the first 60
+    # bits.
+    characters = CASE_HASH_BITS // 5
+    return base64.b32encode(digest[:10]).decode()[:characters].lower()
+
+
+# The measuring version an upgraded case's measurements are recorded at:
+# none that measures today, so none is ever reused from it.
+UPGRADED_MEASURE_VERSION = 0
+
+
+def _from_schema_2(document: dict) -> Case:
+    """A case of schema 2, whose analysis held its measurements, as this
+    schema holds it: the analysis its listing alone, each measurement an
+    answer to its need.
+
+    Its hash is the one its file is named by, computed from the file as
+    written, so the case folder and replay still find it by its name. Its
+    measurements are recorded at `UPGRADED_MEASURE_VERSION`, so replay
+    reads them as recorded, and no run reuses one: the first run on this
+    code measures each file once."""
+    named = _hashed(
+        {
+            "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
+            "analysis": document["analysis"],
+            "answers": document["answers"],
+        }
+    )
+    # Schema 2's analysis is the measured view, which `split` takes apart.
+    view = Measured.model_validate(document["analysis"])
+    analysis, measurements = split(view, UPGRADED_MEASURE_VERSION)
+    every = [
+        *(Recorded.model_validate(a) for a in document["answers"]),
+        *map(Recorded.of, measurements),
+    ]
+    upgraded = {
+        **document,
+        "schema": 3,
+        "analysis": analysis.to_json(),
+        "answers": [a.model_dump(mode="json") for a in sorted(every, key=_order)],
+    }
+    return Case.model_validate(upgraded, extra="ignore", context={"named": named})
 
 
 def case_name(hash: str) -> str:

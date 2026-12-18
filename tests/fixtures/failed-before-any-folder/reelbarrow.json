@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "source": "arm",
   "id": "4-177657555473",
   "version": "0.10.1+gfa4dd52",
@@ -38,7 +38,7 @@
     "completed": null
   },
   "analysis": {
-    "schema": 1,
+    "schema": 2,
     "source": "arm",
     "id": "4-177657555473",
     "completed": null,

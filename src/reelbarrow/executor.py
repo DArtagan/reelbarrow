@@ -53,7 +53,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from reelbarrow.analysis.probe import Probe, probe
 from reelbarrow.analysis.tools import AnalysisError
-from reelbarrow.answerers import Answerer
+from reelbarrow.answerers import Answerer, Measurer
 from reelbarrow.case import Case, Outcome, Result, SidecarReplies, Step, case_name
 from reelbarrow.fanart import FanartError
 from reelbarrow.manifest import Manifest, ShareRef
@@ -73,7 +73,7 @@ from reelbarrow.model import (
     TargetTags,
     Write,
 )
-from reelbarrow.needs import LibraryFolders, LibraryPath, ServiceReply
+from reelbarrow.needs import LibraryFolders, LibraryPath, Measurement, ServiceReply
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError
@@ -431,8 +431,15 @@ def differences(
             found.append(f"{path} went")
         elif now != recorded:
             found.append(f"{path} changed")
+    # The listing first: where it changed, the filing stops, and nothing is
+    # measured, since a file changed since planning would be measured under
+    # the key it was listed by. Every other need is still asked, so the
+    # report names all that changed.
     answers = planned.evidence.answers
-    for answer in answerer.answer(answers.needs):
+    asked = answers.needs
+    if found:
+        asked = frozenset(n for n in asked if not isinstance(n, Measurement))
+    for answer in answerer.answer(asked):
         then = answers[answer.need]
         if answer.value != then:
             found.append(_changed(answer.need, then, answer.value))
@@ -453,6 +460,8 @@ def _changed(need: Need, then: object, now: object) -> str:
             return f"the library's folders for {name}"
         case ServiceReply():
             return f"{need.service}'s {need.recorded_as}"
+        case Measurement():
+            return f"{need.at}'s {need.kind.replace('_', ' ')}, measured again"
     return repr(need)
 
 
@@ -494,8 +503,11 @@ def case_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
 class Executor:
     """Carries a case's plan out on the share, once today's evidence is
     found to be the plan's: its manifest, its listing, and every need it
-    recorded, which `answerer` answers again, the same live answerers the
-    gatherer planned with (`answerers.live`)."""
+    recorded, which `answerer` answers again, the live answerers the
+    gatherer planned with (`answerers.live`), its measurements of the
+    measurer alone. `measurer` is that measurer, whose reads the `basis`
+    step counts: the files measured again, having been answered from
+    earlier cases while planning."""
 
     def __init__(
         self,
@@ -504,12 +516,14 @@ class Executor:
         plex: Plex | None,
         answerer: Answerer,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        measurer: Measurer | None = None,
     ) -> None:
         self.writer = writer
         self.libraries = list(libraries)
         self.plex = plex
         self.answerer = answerer
         self.clock = clock
+        self.measurer = measurer
 
     def carry_out(
         self, planned: Case, sources: Sources, manifest: Manifest | None = None
@@ -544,19 +558,33 @@ class Executor:
 
         # Today's evidence, by the planner's own measure of a path and its
         # own answerers, so the two compare exactly.
+        read = self.measurer.read if self.measurer is not None else []
+        before = len(read)
+
+        def again() -> str:
+            paths = {need.at: need.counted_as for need in read[before:]}
+            if not paths:
+                return ""
+            counts = [
+                f"{n} {kind}{'' if n == 1 else 's'}"
+                for kind in ("video", "disc")
+                if (n := sum(1 for k in paths.values() if k == kind))
+            ]
+            return f"; measured again: {' and '.join(counts)} from earlier cases"
+
         try:
             changed = differences(planned, manifest, self._listing, self.answerer)
         except (OSError, ServiceError) as error:
             steps.append(step("basis", Outcome.FAILED, f"not asked again: {error}"))
             return report(Result.NOT_CHECKED)
         if changed:
-            detail = f"changed since planned: {', '.join(changed)}"
+            detail = f"changed since planned: {', '.join(changed)}{again()}"
             steps.append(step("basis", Outcome.FAILED, detail))
             return report(Result.BASIS_CHANGED)
         listed = len(planned.analysis.listing)
         detail = (
             f"the manifest, {listed} paths, and {len(planned.answers)} answers "
-            "as planned"
+            f"as planned{again()}"
         )
         steps.append(step("basis", Outcome.DONE, detail))
 
