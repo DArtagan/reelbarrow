@@ -188,7 +188,7 @@ class Leftovers:
 def join(job: Manifest, analysis: Measured, answers: Answers) -> Step[Joined | None]:
     """Needs TheDiscDB's reply for the disc's content hash, where it has
     one; None until it is answered. `analysis` is `job`'s, measured
-    (`stages.measured`)."""
+    (`stages.measure`)."""
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
     check.extend(_recorded_paths(analysis))

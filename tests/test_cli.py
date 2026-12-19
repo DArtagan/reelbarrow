@@ -514,9 +514,7 @@ def test_file_live_files_the_film_and_scans_it(share, monkeypatch, capsys):
     code, out, _ = run(monkeypatch, capsys, "file")
     assert code == 0, out
     assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
-    assert out.rstrip().endswith(
-        "Nothing left: 1 gone (arm 34).\nMeasured nothing: no video or disc to measure."
-    )
+    assert out.rstrip().endswith("Nothing left: 1 gone (arm 34).")
 
 
 # REELBARROW_CASE_DIR: a case for every plan made, in dry run too.
@@ -711,10 +709,7 @@ def test_a_filed_unit_plans_nothing_left_filed_on_the_next_run(
     code, out, _ = run(monkeypatch, capsys, "file")
     assert code == 0, out
     assert "arm 34-178993082181" not in out.split("Nothing left:")[0]
-    assert out.rstrip().endswith(
-        "Nothing left: 1 filed (arm 34).\n"
-        "Measured nothing: no video or disc to measure."
-    )
+    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")
     assert listing(share) == before
     again = [p for p in kept(cases) if p != filed]
     (case,) = [Case.read(p.read_bytes()) for p in again]

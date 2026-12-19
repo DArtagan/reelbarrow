@@ -27,7 +27,7 @@ def emptied(case: Case) -> Case:
     job's on the share, the one the manifest records missing."""
     recorded = case.manifest.completed
     assert recorded is not None
-    analysis = cases.view(case).model_copy(
+    analysis = case.measured.model_copy(
         update={"completed": None, "raw": [], "missing": [recorded.folder.path]}
     )
     return cases.with_(case, analysis=analysis)
@@ -190,7 +190,7 @@ def refilled(case: Case, *times: datetime) -> Case:
     its: a later job's re-rip took the folder's name, as job 126 took job
     29's, its files written at `times`."""
     emptied_case = emptied(case)
-    completed = cases.view(case).completed
+    completed = case.measured.completed
     assert completed is not None
     (template,) = completed.files
     files = [
@@ -199,7 +199,7 @@ def refilled(case: Case, *times: datetime) -> Case:
         )
         for n, when in enumerate(times, 1)
     ]
-    analysis = cases.view(emptied_case).model_copy(
+    analysis = emptied_case.measured.model_copy(
         update={
             "completed": completed.model_copy(
                 update={"files": files, "mtime": times[0]}
@@ -260,7 +260,7 @@ def test_a_jobs_own_files_never_ask_the_case_folder(folder):
 def test_a_path_the_share_wont_tell_of_is_never_nothing_left():
     """It may hold files: planned as any job, for review on it."""
     case = emptied(cases.load(FILM))
-    analysis = cases.view(case).model_copy(update={"unreadable": ["somewhere"]})
+    analysis = case.measured.model_copy(update={"unreadable": ["somewhere"]})
     made = cases.made(cases.with_(case, analysis=analysis))
     assert not made.plan.nothing_left
 

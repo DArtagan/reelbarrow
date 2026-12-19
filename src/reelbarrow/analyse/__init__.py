@@ -1,22 +1,21 @@
-"""The files a manifest's unit of work holds, and their measurements.
+"""The files a manifest's job holds, and their measurements.
 
 Two documents, each holding what a different part reads:
 
-- **The analysis** (`Analysis`) is the unit's listing: every folder and
-  file its paths hold, with each one's size and modification time, found
-  by a walk that reads no media. A case records it, and the executor walks
-  it again before filing.
+- **The analysis** (`Analysis`): every folder and file the job's folders
+  hold, with each one's size and modification time, found by a walk that
+  reads no media. A case records it, and the executor walks it again
+  before filing.
 - **The measurements** are needs (`reelbarrow.needs`), each keyed by the
-  file it measures, answered by the measurer or from an earlier case of the
-  unit where the file is unchanged: a video's probe (`Probed`), its video
-  MD5 (`Md5`), its subtitle counts (`Counted`), and a raw folder's disc
-  (`Read`). Each kind of need says which entries of the listing it asks
-  of, so every unit is measured whole.
+  file it measures, answered by the measurer or from an earlier case of
+  the same manifest where the file is unchanged: a video's probe
+  (`Probed`), its video MD5 (`Md5`), its subtitle counts (`Counted`), and
+  a raw folder's disc (`Read`). Each kind of need says which entries of
+  the analysis it is asked of, so every file is measured.
 
-The planner's first stage joins the two into the measured view
-(`Measured`), the form every later stage reads: each video with its
-measurements, each raw folder with its disc. `reelbarrow analyse` prints
-that view.
+The planner's first stage, measure, joins the two (`Measured`): the form
+every later stage reads, each video with its measurements and each raw
+folder with its disc. `reelbarrow analyse` prints it.
 
 This module holds types alone, which the planner imports.
 `reelbarrow.analyse.measure` lists and measures the share, and only the
@@ -45,7 +44,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 1
-MEASURING_SHA256 = "c5da3942e167aecc3990bd01178641b48ce931bd24189df73f5edc8344cdd1a1"
+MEASURING_SHA256 = "f05c9fb7172092e217d9de30ae3b04b7d363bc092762e65638ad93df3ef1334b"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -186,7 +185,7 @@ class Read(Strict):
     )
 
 
-# --- The analysis: the unit's listing, which a case records ------------------
+# --- The analysis, which a case records ---------------------------------------
 
 
 class Entry(Model):
@@ -232,7 +231,7 @@ class ListedRaw(ListedFolder):
 
 
 class Analysis(Model):
-    """A unit's listing: what its paths hold, found without reading media."""
+    """What the job's folders hold, found without reading media."""
 
     schema_: Literal[2] = Field(alias="schema")
     source: str
@@ -273,7 +272,7 @@ class Analysis(Model):
         return found
 
 
-# --- The measured view, which the planner's stages read ----------------------
+# --- The analysis measured, which the planner's stages read ------------------
 
 
 class Video(Model):

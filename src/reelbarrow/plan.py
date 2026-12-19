@@ -12,7 +12,7 @@ Everything else plans for review, with the checks that say why, so no case
 the rules don't yet cover can file itself.
 
 The stages are in `reelbarrow.stages` (*The planner's structure*):
-measured, join, identify, classify, corroborate, name, lay out, and gate.
+measure, join, identify, classify, corroborate, name, lay out, and gate.
 This runs them in order, gives each what it reads, and gathers their checks
 into the plan.
 
@@ -48,7 +48,7 @@ from reelbarrow.stages.gate import gate
 from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
-from reelbarrow.stages.measured import measured
+from reelbarrow.stages.measure import measure
 from reelbarrow.stages.name import name
 from reelbarrow.stages.nothing_left import nothing_left
 
@@ -85,25 +85,25 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
 
     # Every measurement of the listing first, whatever reads it, so a case
     # holds them all wherever its plan stops.
-    view = measured(analysis, answers)
-    if view.needs:
-        return Needed(view.needs)
-    unit = view.value
-    assert unit is not None
+    measuring = measure(analysis, answers)
+    if measuring.needs:
+        return Needed(measuring.needs)
+    measured = measuring.value
+    assert measured is not None
 
     # Nothing to file, so nothing to identify: TMDB isn't asked.
-    empty = nothing_to_file(job, unit)
+    empty = nothing_to_file(job, measured)
     if empty is not None:
         return assemble(job, empty.checks, lay_out_leftovers(empty.value))
 
     # Nothing of the job's on the share: nothing to do, whatever its state.
-    left = nothing_left(job, unit, answers)
+    left = nothing_left(job, measured, answers)
     if left is not None:
         if left.needs:
             return Needed(left.needs)
         return assemble(job, left.checks, [])
 
-    joined = join(job, unit, answers)
+    joined = join(job, measured, answers)
     if joined.needs:
         return Needed(joined.needs)
     found = joined.value

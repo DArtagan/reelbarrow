@@ -148,9 +148,7 @@ into reelbarrow's CronJob there, and into the exporter's sidecar in ARM's pod,
 which share the policy. Crossing to 1.0 is a deliberate edit of that range.
 
 The CronJob runs daily at 03:00 America/Denver, after ARM's evening rips
-and the cluster's nightly backup. A run measures only the files that are
-new or changed since the case folder's earlier cases, and those it files.
-It runs one at a time, never retries a failed run, since
+and the cluster's nightly backup. It runs one at a time, never retries a failed run, since
 the next run is the retry, and keeps a few finished runs, whose logs are
 their reports. The deployment alerts on a run that hasn't succeeded within
 26 hours. A second CronJob, beside ARM, alerts where the exporter's

@@ -71,8 +71,9 @@ def last_line(out: str) -> str:
 
 
 def test_nothing_changed_measures_nothing(share, cases, reads, monkeypatch, capsys):
-    """A run straight after another measures no video and no disc, and plans
-    alike."""
+    """A run straight after another measures no video and no disc, plans
+    alike, and says nothing of measuring: a run that read nothing ends
+    with its plans."""
     code, out, _ = run(monkeypatch, capsys, "plan")
     assert code == 0, out
     assert read_files(reads, share) == {FILM, MKV}
@@ -84,10 +85,7 @@ def test_nothing_changed_measures_nothing(share, cases, reads, monkeypatch, caps
     code, again, _ = run(monkeypatch, capsys, "plan")
     assert code == 0, again
     assert reads == []
-    assert "measured  " not in again
-    assert last_line(again) == (
-        "Measured 0 of 2 videos and 0 of 1 disc; the rest from earlier cases."
-    )
+    assert "measured" not in again.lower()
     # The same evidence, so the same case, kept once.
     assert sorted(cases.rglob("reelbarrow-*.json")) == [first]
 

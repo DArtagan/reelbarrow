@@ -49,7 +49,7 @@ from reelbarrow.analyse import Analysis, Measured
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, NothingLeft, Plan
 from reelbarrow.needs import Answers, AnyNeed, CarriedOut, Evidence, ServiceReply
-from reelbarrow.stages.measured import split
+from reelbarrow.stages.measure import measure, split
 
 
 class Outcome(StrEnum):
@@ -274,6 +274,16 @@ class Case(Model):
         )
 
     @property
+    def measured(self) -> Measured:
+        """Its analysis with every measurement it recorded joined in, as
+        the planner's stages read it (`stages.measure`). A case holds every
+        measurement of its analysis, so it is never short of one."""
+        measured = measure(self.analysis, self.evidence.answers).value
+        if measured is None:
+            raise ValueError(f"{self.source} {self.id}'s case lacks a measurement")
+        return measured
+
+    @property
     def left(self) -> NothingLeft | None:
         """Why its plan is nothing left, where it is (`Plan.nothing_left`):
         filed, where the case folder recorded a case carrying the manifest
@@ -381,9 +391,10 @@ def _from_schema_2(document: dict) -> Case:
             "answers": document["answers"],
         }
     )
-    # Schema 2's analysis is the measured view, which `split` takes apart.
-    view = Measured.model_validate(document["analysis"])
-    analysis, measurements = split(view, UPGRADED_MEASURE_VERSION)
+    # Schema 2's analysis held its measurements joined, as `Measured` does,
+    # which `split` takes apart.
+    measured = Measured.model_validate(document["analysis"])
+    analysis, measurements = split(measured, UPGRADED_MEASURE_VERSION)
     every = [
         *(Recorded.model_validate(a) for a in document["answers"]),
         *map(Recorded.of, measurements),

@@ -3,7 +3,7 @@
   "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",
   "$defs": {
     "Analysis": {
-      "description": "A unit's listing: what its paths hold, found without reading media.",
+      "description": "What the job's folders hold, found without reading media.",
       "properties": {
         "schema": {
           "const": 2,

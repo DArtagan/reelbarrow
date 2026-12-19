@@ -1,4 +1,4 @@
-"""Measured: the unit's listing, each of its files and folders measured.
+"""Measure: the analysis, each of its files and folders measured.
 
 The planner's first stage. It needs every measurement of the listing
 (`needs.measurements`), whichever stage reads it, so a case holds every
@@ -6,8 +6,8 @@ measurement whatever stage its plan stops at, and a rule added later finds
 them recorded. The gatherer answers them from earlier cases where the file
 is unchanged, and measures the rest.
 
-Its value is the measured view (`analyse.Measured`), the form every later
-stage reads: each video with its measurements joined, each raw folder with
+Its value is the analysis measured (`analyse.Measured`), the form every
+later stage reads: each video with its measurements joined, each raw folder with
 its disc. A transcode is a copy only where every measurement of it was
 made, since classify, pairing, and the subtitle flags each read one, and a
 copy half measured would pass a check it can't. So any failure among them
@@ -15,8 +15,8 @@ makes it `Unmeasured`, saying the first, as the analysis said before the
 measurements were needs. A raw MKV is paired by its probe alone.
 
 A case upgraded from schema 2 can record an MD5 or subtitle counts as not
-taken, where the reelbarrow that planned it didn't take them. The view
-holds them as it did then, None, and the rule that reads each fails its
+taken, where the reelbarrow that planned it didn't take them. `Measured`
+holds them as the analysis did then, None, and the rule that reads each fails its
 check, so an old case replays as it was planned.
 """
 
@@ -48,9 +48,9 @@ from reelbarrow.needs import (
 )
 
 
-def measured(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
-    """The measured view of `analysis`; None, with the measurements it
-    needs, until every one is answered."""
+def measure(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
+    """`analysis` with every measurement of it joined in; None, with the
+    measurements it needs, until every one is answered."""
     needed = answers.missing(measurements(analysis))
     if needed:
         return Step(None, needs=needed)
@@ -77,14 +77,14 @@ def measured(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
     )
 
 
-def split(view: Measured, version: int) -> tuple[Analysis, list[Answer]]:
-    """A measured view as the listing it was joined from and an answer to
-    each measurement of it, made at `version`: the inverse of `measured`,
-    so `measured(*split(view))` is `view` again.
+def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
+    """The analysis `measured` was joined from, and an answer to each
+    measurement of it, made at `version`: the inverse of `measure`, so
+    `measure(*split(measured))` is `measured` again.
 
     A case of schema 2 recorded its analysis in this form, so its upgrade
     reads it so (`case`); and a test varies a case's measurements by
-    changing its view.
+    changing `Case.measured`.
 
     A video that couldn't be measured gives every measurement of it the
     same failure. A transcode's MD5 or subtitles not taken give `None`."""
@@ -128,10 +128,10 @@ def split(view: Measured, version: int) -> tuple[Analysis, list[Answer]]:
         )
 
     completed = None
-    if view.completed is not None:
-        completed = listed(view.completed, transcodes=True)
+    if measured.completed is not None:
+        completed = listed(measured.completed, transcodes=True)
     raw = []
-    for folder in view.raw:
+    for folder in measured.raw:
         found = ListedRaw(**dict(listed(folder, transcodes=False)), found=folder.found)
         answers.append(
             DiscStructure(found.path, found.contents).made(
@@ -141,12 +141,12 @@ def split(view: Measured, version: int) -> tuple[Analysis, list[Answer]]:
         raw.append(found)
     analysis = Analysis(
         schema=SCHEMA,
-        source=view.source,
-        id=view.id,
+        source=measured.source,
+        id=measured.id,
         completed=completed,
         raw=raw,
-        missing=view.missing,
-        unreadable=view.unreadable,
+        missing=measured.missing,
+        unreadable=measured.unreadable,
     )
     return analysis, answers
 

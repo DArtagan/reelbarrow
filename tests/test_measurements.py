@@ -1,6 +1,6 @@
 """Every measurement a stage reads is one the planner asks before it plans.
 
-The planner asks every measurement of a unit's listing first
+The planner asks every measurement of a case's analysis first
 (`needs.measurements`), so a case holds them all whichever stage its plan
 stops at, and a rule added later finds them recorded. "Every" is
 mechanical: each kind of measurement says which entries it is asked of
@@ -17,7 +17,7 @@ from reelbarrow.analyse import Measured
 from reelbarrow.case import Case
 from reelbarrow.model import Answer, Need
 from reelbarrow.needs import MEASUREMENTS, AnyNeed, Measurement, measurements
-from reelbarrow.stages.measured import measured, split
+from reelbarrow.stages.measure import measure, split
 
 
 class Watched:
@@ -43,8 +43,8 @@ def test_every_measurement_read_is_asked_up_front(name):
     case = cases.load(name)
     asked = measurements(case.analysis)
     watched = Watched(case.evidence.answers)
-    view = measured(case.analysis, watched)  # ty: ignore[invalid-argument-type]
-    assert view.value is not None
+    measuring = measure(case.analysis, watched)  # ty: ignore[invalid-argument-type]
+    assert measuring.value is not None
     read = {need for need in watched.read if isinstance(need, Measurement)}
     assert read == asked
 
@@ -64,17 +64,16 @@ def test_every_kind_of_measurement_is_asked():
 
 
 @pytest.mark.parametrize("name", cases.names())
-def test_split_and_measured_are_inverses(name):
-    """A measured view taken apart into its listing and measurements, and
-    joined again, is the view: so a test varying the view varies exactly
-    the case's measurements."""
-    case = cases.load(name)
-    view = cases.view(case)
-    analysis, answers = split(view, 1)
+def test_split_and_measure_are_inverses(name):
+    """A case's analysis measured, taken apart into its analysis and its
+    measurements, and measured again, is what it was: so a test varying
+    `Case.measured` varies exactly the case's measurements."""
     from reelbarrow.needs import Answers
 
-    again = measured(analysis, Answers(answers)).value
-    assert again == view
+    case = cases.load(name)
+    analysis, answers = split(case.measured, 1)
+    again = measure(analysis, Answers(answers)).value
+    assert again == case.measured
     assert analysis == case.analysis
 
 
@@ -97,8 +96,8 @@ def test_a_case_of_schema_2_reads_through_its_upgrade(fixtures):
         }
         assert versions <= {0}
         assert replay.replan(old) == old.plan
-        # Its view is the analysis it held.
-        assert cases.view(old) == Measured.model_validate(
+        # Measured, it is the analysis it held.
+        assert old.measured == Measured.model_validate(
             __import__("json").loads(path.read_text())["analysis"]
         )
 

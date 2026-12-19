@@ -227,23 +227,23 @@ def _replay(args: argparse.Namespace) -> int:
 
 
 def _analyse(path: Path) -> int:
-    """Print one manifest's unit, listed and every measurement of it made,
+    """Print one manifest's files, listed and every measurement of them made,
     as the planner's stages read it. Reuses no earlier case."""
     from reelbarrow import intake
     from reelbarrow.analyse.measure import listing
     from reelbarrow.answerers import Measurer
     from reelbarrow.config import Settings
     from reelbarrow.needs import Answers, measurements
-    from reelbarrow.stages.measured import measured
+    from reelbarrow.stages.measure import measure
 
     settings = Settings()
     job = intake.read(path)
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     listed = listing(job, settings.video_root, index)
     answers = Answers(Measurer(settings.video_root).answer(measurements(listed)))
-    view = measured(listed, answers).value
-    assert view is not None
-    print(json.dumps(view.to_json(), indent=2, ensure_ascii=False))
+    measured = measure(listed, answers).value
+    assert measured is not None
+    print(json.dumps(measured.to_json(), indent=2, ensure_ascii=False))
     return 0
 
 
@@ -295,7 +295,7 @@ def _planned(
     manifest folder). Gathering lists the manifest's files, then plans
     them, answering what the planner needs from TMDB, TheDiscDB, the
     library, and the measurements until it needs nothing
-    (`gather.Gatherer`). A measurement is answered from the unit's earlier
+    (`gather.Gatherer`). A measurement is answered from the manifest's earlier
     cases where its file is unchanged, and by `measurer` otherwise.
 
     A job still running is left until it ends. A manifest that can't be read
@@ -428,7 +428,8 @@ def _plan(path: Path | None, as_json: bool) -> int:
     else:
         if nothing := left.line():
             print(nothing)
-        print(measured.total(measurer.read))
+        if total := measured.total(measurer.read):
+            print(total)
     return 1 if failed else 0
 
 
@@ -570,7 +571,8 @@ def _file(path: Path | None, as_json: bool) -> int:
     else:
         if nothing := left.line():
             print(nothing)
-        print(measured.total(measurer.read, checking.read))
+        if total := measured.total(measurer.read, checking.read):
+            print(total)
     return 1 if failed else 0
 
 
@@ -609,14 +611,15 @@ def _measured(measuring: "Measuring") -> dict[str, str]:
 
 class MeasuredTally:
     """What the run measured: a line under each plan that read the share,
-    and the run's total at the end. A run that reads nothing says so in
-    its last line alone."""
+    and the run's total at the end. A run that reads nothing prints
+    neither: most runs, which find nothing new, stay as short as their
+    plans."""
 
     def __init__(self) -> None:
         self._asked: dict[str, str] = {}
 
     def counted(self, measuring: "Measuring") -> str | None:
-        """Count one unit's measuring; its line, `measured 3 of 7 videos:
+        """Count one manifest's measuring; its line, `measured 3 of 7 videos:
         2 new, 1 changed since its last case`, or None where it measured
         nothing."""
         self._asked |= measuring.asked
@@ -636,13 +639,12 @@ class MeasuredTally:
 
     def total(
         self, read: "list[Measurement]", again: "list[Measurement] | None" = None
-    ) -> str:
+    ) -> str | None:
         """The run's last line: `Measured 3 of 412 videos and 0 of 57
         discs, and 4 again before filing; the rest from earlier cases.`
-        Nothing to measure is `Measured nothing: no video or disc to
-        measure.`"""
-        if not self._asked:
-            return "Measured nothing: no video or disc to measure."
+        None where the run read nothing of the share."""
+        if not read and not again:
+            return None
         counts = []
         reused = False
         for kind in ("video", "disc"):

@@ -1676,10 +1676,10 @@ subtitle counts, which read every byte of each transcode. Will, of
 re-planning every manifest every run (2026-12-14): *"If the input file's
 time/size hasn't changed, and there's already a record of a plan in the
 Cases directory, then there's no reason to re-do that plan."* So the
-planner asks every measurement of a unit's listing before it plans, and
-the gatherer answers each from the newest of the unit's own cases that
+planner asks every measurement of the analysis before it plans, and the
+gatherer answers each from the newest of the manifest's own cases that
 holds it, where its file's size and time are unchanged; never from
-another unit's case of the same path, so a measurement can't leave its
+another manifest's case of the same path, so a measurement can't leave its
 job. A measurement isn't reused:
 
 - **where it failed**, as a service that didn't answer is asked again;

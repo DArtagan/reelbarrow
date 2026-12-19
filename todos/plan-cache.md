@@ -3,7 +3,7 @@
 ## Opening prompt
 
 > Make the analysis's measurements needs: the planner asks every
-> measurement of a unit's listing (a file's probe, video MD5, and
+> measurement of the analysis (a file's probe, video MD5, and
 > subtitle counts, and a disc's structure) before it plans, and the
 > gatherer answers each from an earlier case where the file is unchanged,
 > measuring only what is new. So a run over every manifest reads almost
@@ -245,7 +245,9 @@ Measured 3 of 412 videos and 0 of 57 discs, and 4 again before filing; the rest 
   case*, *measured by older code*, or *failed last time*.
 - **The check before filing** says on its `basis` step what it measured
   again.
-- **The last line** is the run's total.
+- **The last line** is the run's total. A run that read nothing prints
+  neither line (Will, on the PR, 2026-12-18: *"Is this useful or is it
+  overly chatty?"*), so most nights end with their plans.
 - **With `--json`**, each entry gains `"measured": {path: "new" |
   "changed" | "version" | "failed"}`, and `file`'s `"measured_again":
   [paths]`.

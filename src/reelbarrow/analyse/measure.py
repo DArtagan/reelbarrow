@@ -1,10 +1,10 @@
-"""Listing and measuring a manifest's unit of work on the share.
+"""Listing and measuring a manifest's job's files on the share.
 
 The gatherer's: it runs the analysis tools, so the planner never imports it
 (`tests/test_planner_imports.py`). Two halves:
 
-- **`listing`** walks the unit's paths, reading no media, into the analysis
-  a case records: every folder and file, its size and time.
+- **`listing`** walks the job's folders, reading no media, into the
+  analysis a case records: every folder and file, its size and time.
 - **`measure`** makes one measurement need's measurement: a video's probe,
   its MD5, its subtitle counts, or a raw folder's disc. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
@@ -56,7 +56,7 @@ from reelbarrow.needs import (
 
 
 def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
-    """The unit's analysis: its folders, walked, and nothing read."""
+    """The job's analysis: its folders, walked, and nothing read."""
     location = intake.locate(job, video_root, raw_index)
     completed = None
     if location.completed is not None:

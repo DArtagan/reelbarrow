@@ -37,9 +37,9 @@ Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (arm 1, arm 4, …).
 carried the manifest out, so without the case folder every finished unit
 is gone.
 
-Each plan measures its unit's files first: every video's length and
+Each plan measures its job's files first: every video's length and
 chapters, a transcode's video MD5 and subtitle counts, and a raw folder's
-disc. A measurement is taken from the unit's earlier cases in
+disc. A measurement is taken from the manifest's earlier cases in
 `REELBARROW_CASE_DIR` where its file's size and time are unchanged, so a
 run reads only what is new, changed, measured by older code, or failed
 last time. A plan that read the share says so, and why, under its checks:
@@ -53,6 +53,9 @@ The run's last line totals it:
 ```
 Measured 3 of 412 videos and 0 of 57 discs; the rest from earlier cases.
 ```
+
+A run that read nothing of the share prints neither, so a night with no
+new rips ends with its plans.
 
 With `--json`, each plan gains `measured`, each path read and why. With no
 case folder set, every run measures every file, reading every byte of each
@@ -128,7 +131,7 @@ unless `REELBARROW_CASE_DIR` is set.
 
 ### `analyse`
 
-`analyse` prints one manifest's unit as the planner's stages read it: the
+`analyse` prints one manifest's files as the planner's stages read them: the
 completed folder and each raw folder intake found, every file's size and
 modification time, and every measurement made afresh, reusing no case:
 

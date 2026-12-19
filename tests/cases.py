@@ -61,7 +61,7 @@ from reelbarrow.needs import (
 )
 from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.sidecars import ImageFetcher, Sources
-from reelbarrow.stages.measured import measured, split
+from reelbarrow.stages.measure import split
 from reelbarrow.tmdb.client import Recorded as RecordedTmdb
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -141,14 +141,6 @@ def made(
     return Case.made(*_settle(case, library, case_folder), PLANNED)
 
 
-def view(case: Case) -> Measured:
-    """`case`'s listing with its measurements joined, as the planner's
-    stages read it: the form a test varies a unit's files in."""
-    joined = measured(case.analysis, case.evidence.answers).value
-    assert joined is not None
-    return joined
-
-
 def with_(
     case: Case,
     *,
@@ -161,9 +153,9 @@ def with_(
     the manifest, the analysis, `answers` in place of the case's to their
     needs, and the needs in `without` answered no more.
 
-    `analysis` given as a measured view (`view`) is its listing, and its
-    measurements in place of every one the case recorded, made by this
-    code's measuring."""
+    `analysis` given measured, as `Case.measured` gives it, is its
+    analysis, and its measurements in place of every one the case
+    recorded, made by this code's measuring."""
     given = {answer.need: answer for answer in case.evidence.answers}
     if isinstance(analysis, Measured):
         analysis, made = split(analysis, MEASURE_VERSION)

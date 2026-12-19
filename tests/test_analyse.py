@@ -29,7 +29,7 @@ from reelbarrow.needs import (
     VideoProbe,
     measurements,
 )
-from reelbarrow.stages.measured import measured
+from reelbarrow.stages.measure import measure
 
 ARM = "import/automatic-ripping-machine"
 START = datetime(2026, 9, 20, 19, 0, 21, tzinfo=UTC)
@@ -70,13 +70,13 @@ def share(tmp_path, ffmpeg, chapters):
 
 
 def analyse(job: Manifest, root, index: RawIndex) -> Measured:
-    """The unit listed, every measurement of it made, and the two joined:
-    what `reelbarrow analyse` prints."""
+    """The job's folders listed, every measurement of them made, and the
+    two joined: what `reelbarrow analyse` prints."""
     listed = listing(job, root, index)
     answers = Answers(Measurer(root).answer(measurements(listed)))
-    view = measured(listed, answers).value
-    assert view is not None
-    return view
+    measured = measure(listed, answers).value
+    assert measured is not None
+    return measured
 
 
 def job() -> Manifest:
@@ -318,7 +318,7 @@ def test_a_missing_completed_folder_is_reported_not_raised(tmp_path):
 
 
 def test_the_listing_reads_no_media(share, monkeypatch):
-    """Listing a unit starts no tool: every measurement is a need, which
+    """Listing a job's folders starts no tool: every measurement is a need, which
     only the measurer reads."""
     from reelbarrow.analysis import tools
 

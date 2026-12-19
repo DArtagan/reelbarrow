@@ -15,7 +15,7 @@ cli (the gatherer)
   analyse        what they hold, listed              ─► the evidence
   gather         plan, answer its needs, plan again  ─► the plan, its evidence
     plan         the planner: pure, its evidence alone
-      measured → join → identify → classify → corroborate → name → lay out → gate
+      measure → join → identify → classify → corroborate → name → lay out → gate
     answerers    the measurements, TMDB, TheDiscDB, the library, and the case folder
   case           the plan and its evidence recorded  ─► the case
   case_dir       the case kept, where REELBARROW_CASE_DIR is set
@@ -40,7 +40,7 @@ CronJob.
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
 | `intake` | where a manifest's unit is on the share: the paths it records, checked, and for a job with no recorded raw copy, the MKVs written into `raw/` while it ran |
-| `analyse` | the types of a unit's listing (`Analysis`), its measurements, and the measured view the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
+| `analyse` | the types of the analysis (`Analysis`), the job's folders listed; its measurements; and the analysis measured, which the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
 | `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
@@ -88,7 +88,7 @@ say why:
 The stages, as their signatures stand:
 
 ```python
-measured(analysis, answers)                 -> Step[Measured | None]
+measure(analysis, answers)                  -> Step[Measured | None]
 join(job, measured, answers)                -> Step[Joined | None]
 identify(identity, answers)                 -> Step[Work | None]
 classify(copies, movie, titles_compared)    -> Step[list[Classified]]
@@ -98,11 +98,12 @@ lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | No
 gate(checks)                                -> Gate
 ```
 
-First, `measured` needs every measurement of the unit's listing
+First, `measure` needs every measurement of the analysis
 (`needs.measurements`), whatever stage reads it, so a case holds them all
 wherever its plan stops, and a rule added later finds them recorded. It
-joins them into the measured view the later stages read: each video with
-its measurements, each raw folder with its disc. A transcode any of whose
+joins them into the analysis measured (`Measured`), which the later stages
+read: each video with its measurements, each raw folder with its disc.
+`Case.measured` gives a case's, for replay and the tests. A transcode any of whose
 measurements failed is `Unmeasured`, so it is no copy. Each kind of
 measurement says which entries it is asked of, so "every" is mechanical,
 and `test_measurements.py` holds that a stage reads none it doesn't ask:

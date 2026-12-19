@@ -7,7 +7,7 @@ or recorded:
   TMDB's or TheDiscDB's client), the share's library (`LibraryAnswers`),
   the case folder (`CaseFolderAnswers`), and the share's files measured
   (`Measurer`). The gatherer plans with these, its measurements answered
-  from the unit's earlier cases first (`Measuring`), and the executor asks
+  from the manifest's earlier cases first (`Measuring`), and the executor asks
   every recorded need of them again before filing, its measurements of
   the measurer alone.
 - **recorded** (`Recording`): a case's own answers (`RecordedAnswers`), so a
@@ -230,8 +230,8 @@ class Why(StrEnum):
 
 @dataclass(eq=False)
 class EarlierCases:
-    """The measurements a unit's earlier cases hold, as the case folder
-    keeps them, the newest case's first. Only the unit's own: a file is
+    """The measurements a manifest's earlier cases hold, as the case
+    folder keeps them, the newest case's first. Only its own: a file is
     never answered from another manifest's case of the same path, so a
     measurement can't leave its job. None where no case folder is set,
     which holds none."""
@@ -275,7 +275,7 @@ class EarlierCases:
 
 @dataclass(eq=False)
 class Measuring:
-    """A unit's measurements while it is planned: each answered from its
+    """A manifest's measurements while it is planned: each answered from its
     earlier cases where its file is unchanged, and measured by `live`
     where not. The account of what it asked, and what it read and why, is
     the run's report of its measuring."""
