@@ -156,7 +156,7 @@ cases, else from the measurer, and keeps what it read and why for the
 run's report: *new*, *changed since its last case*, *measured by older
 code*, or *failed last time*.
 
-A case of schema 2, from before measurements were needs, is read through
+A case of schema 2, whose analysis held its measurements, is read through
 its upgrade (`case._from_schema_2`): its analysis's measurements become
 answers at `measure_version` 0, which no run reuses, and it keeps the name
 its file has. So the case folder's filed units, which nothing left reads,

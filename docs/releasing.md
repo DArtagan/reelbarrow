@@ -166,8 +166,8 @@ So it needs a reader for the old schema, as schema 3 reads schema 2
 every finished unit plans gone, not filed.
 
 A release that raises `MEASURE_VERSION` measures every file again on its
-first run, which then takes as long as a run with no case folder: 35
-minutes over the share's 123 manifests on 2026-12-14.
+first run, which then takes as long as a run with no case folder, most of
+an hour over the whole share (E64, in the design).
 
 ## Checking a release
 
