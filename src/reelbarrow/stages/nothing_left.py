@@ -41,7 +41,7 @@ Three jobs with no file on the share aren't one:
 
 from datetime import UTC
 
-from reelbarrow.analyse import File, Measured
+from reelbarrow.analyse import Measured, MeasuredFile
 from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import NothingLeft, Rule, Step
 from reelbarrow.needs import Answers, CarriedOut, Filing
@@ -89,7 +89,7 @@ def nothing_left(
 
 
 def _since_filed(
-    job: Manifest, files: list[File], answers: Answers
+    job: Manifest, files: list[MeasuredFile], answers: Answers
 ) -> Step[None] | None:
     """Files in the unit's folders, every one written since the unit was
     filed: a later job's, not this one's, so nothing of this job's is left.

@@ -23,17 +23,17 @@ check, so an old case replays as it was planned.
 from reelbarrow.analyse import (
     SCHEMA,
     Analysis,
-    Counted,
     File,
     Folder,
-    ListedFile,
-    ListedFolder,
-    ListedRaw,
     Md5,
     Measured,
+    MeasuredFile,
+    MeasuredFolder,
+    MeasuredRawFolder,
     Probed,
     RawFolder,
     Read,
+    Tracks,
     Unmeasured,
     Video,
 )
@@ -41,7 +41,7 @@ from reelbarrow.model import Answer, Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    SubtitleCounts,
+    SubtitleTracks,
     VideoMd5,
     VideoProbe,
     measurements,
@@ -58,7 +58,7 @@ def measure(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
     if analysis.completed is not None:
         completed = _folder(analysis.completed, answers, transcodes=True)
     raw = [
-        RawFolder(
+        MeasuredRawFolder(
             **dict(_folder(folder, answers, transcodes=False)),
             found=folder.found,
             disc=answers[DiscStructure(folder.path, folder.contents)].disc,
@@ -90,7 +90,7 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
     same failure. A transcode's MD5 or subtitles not taken give `None`."""
     answers: list[Answer] = []
 
-    def listed(folder: Folder, *, transcodes: bool) -> ListedFolder:
+    def listed(folder: MeasuredFolder, *, transcodes: bool) -> Folder:
         for file in folder.files:
             if file.video is None:
                 continue
@@ -100,7 +100,7 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
                 answers.append(VideoProbe(*key).made(video, version))
                 if transcodes:
                     answers.append(VideoMd5(*key).made(video, version))
-                    answers.append(SubtitleCounts(*key).made(video, version))
+                    answers.append(SubtitleTracks(*key).made(video, version))
                 continue
             probed = Probed(
                 duration=video.duration,
@@ -110,21 +110,18 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
             answers.append(VideoProbe(*key).made(probed, version))
             if transcodes:
                 md5 = None if video.md5 is None else Md5(md5=video.md5)
-                counted = (
+                tracks = (
                     None
                     if video.subtitles is None
-                    else Counted(subtitles=video.subtitles)
+                    else Tracks(subtitles=video.subtitles)
                 )
                 answers.append(VideoMd5(*key).made(md5, version))
-                answers.append(SubtitleCounts(*key).made(counted, version))
-        return ListedFolder(
+                answers.append(SubtitleTracks(*key).made(tracks, version))
+        return Folder(
             path=folder.path,
             mtime=folder.mtime,
             folders=folder.folders,
-            files=[
-                ListedFile(path=f.path, mtime=f.mtime, size=f.size)
-                for f in folder.files
-            ],
+            files=[File(path=f.path, mtime=f.mtime, size=f.size) for f in folder.files],
         )
 
     completed = None
@@ -132,7 +129,7 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
         completed = listed(measured.completed, transcodes=True)
     raw = []
     for folder in measured.raw:
-        found = ListedRaw(**dict(listed(folder, transcodes=False)), found=folder.found)
+        found = RawFolder(**dict(listed(folder, transcodes=False)), found=folder.found)
         answers.append(
             DiscStructure(found.path, found.contents).made(
                 Read(disc=folder.disc), version
@@ -151,8 +148,8 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
     return analysis, answers
 
 
-def _folder(folder: ListedFolder, answers: Answers, *, transcodes: bool) -> Folder:
-    return Folder(
+def _folder(folder: Folder, answers: Answers, *, transcodes: bool) -> MeasuredFolder:
+    return MeasuredFolder(
         path=folder.path,
         mtime=folder.mtime,
         folders=folder.folders,
@@ -160,23 +157,23 @@ def _folder(folder: ListedFolder, answers: Answers, *, transcodes: bool) -> Fold
     )
 
 
-def _file(file: ListedFile, answers: Answers, *, transcodes: bool) -> File:
+def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
     video = None
     if file.is_video:
         key = (file.path, file.size, file.mtime)
         probed = answers[VideoProbe(*key)]
         if transcodes:
             video = _transcode(
-                probed, answers[SubtitleCounts(*key)], answers[VideoMd5(*key)]
+                probed, answers[SubtitleTracks(*key)], answers[VideoMd5(*key)]
             )
         else:
             video = _raw(probed)
-    return File(path=file.path, mtime=file.mtime, size=file.size, video=video)
+    return MeasuredFile(path=file.path, mtime=file.mtime, size=file.size, video=video)
 
 
 def _transcode(
     probed: Probed | Unmeasured,
-    counted: Counted | Unmeasured | None,
+    tracks: Tracks | Unmeasured | None,
     md5: Md5 | Unmeasured | None,
 ) -> Video | Unmeasured:
     """A transcode's measurements, or the first that failed, in the order
@@ -184,8 +181,8 @@ def _transcode(
     stream's length, and its MD5."""
     if isinstance(probed, Unmeasured):
         return probed
-    if isinstance(counted, Unmeasured):
-        return counted
+    if isinstance(tracks, Unmeasured):
+        return tracks
     if probed.video_unread is not None:
         return Unmeasured(error=probed.video_unread)
     if isinstance(md5, Unmeasured):
@@ -194,7 +191,7 @@ def _transcode(
         duration=probed.duration,
         video_duration=probed.video_duration,
         chapters=probed.chapters,
-        subtitles=None if counted is None else counted.subtitles,
+        subtitles=None if tracks is None else tracks.subtitles,
         md5=None if md5 is None else md5.md5,
     )
 

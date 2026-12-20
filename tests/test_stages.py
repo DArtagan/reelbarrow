@@ -10,7 +10,7 @@ from pathlib import Path
 import cases
 import pytest
 
-from reelbarrow.analyse import File, Video
+from reelbarrow.analyse import MeasuredFile, Video
 from reelbarrow.case import Case
 from reelbarrow.model import BlurayPlaylist, Check, Gate, Plan, Role, Rule
 from reelbarrow.needs import (
@@ -171,7 +171,7 @@ def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
         assert found is not None
         video = Video(duration=5751.7, chapters=[])
         return Copy(
-            transcode=File(
+            transcode=MeasuredFile(
                 path=f"completed/{playlist}.mkv",
                 mtime=datetime(2026, 1, 1, tzinfo=UTC),
                 size=1,

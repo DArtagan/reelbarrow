@@ -11,7 +11,7 @@ evidence, and the executor asks again before filing.
 from pathlib import PurePosixPath
 
 from reelbarrow import disc_record, names
-from reelbarrow.analyse import Folder
+from reelbarrow.analyse import MeasuredFolder
 from reelbarrow.disc_record import (
     DiscRecord,
     FiledFrom,
@@ -373,7 +373,7 @@ def _backup(
     return moves, titles, filed_raw, stamps
 
 
-def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
+def _emptied(folder: MeasuredFolder, what: str) -> list[DeleteFolder]:
     """A folder the plan empties, and those under it, deepest first."""
     return [
         DeleteFolder(
@@ -386,7 +386,7 @@ def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
     ]
 
 
-def _deepest_first(folder: Folder) -> list[str]:
+def _deepest_first(folder: MeasuredFolder) -> list[str]:
     """A folder's path and those of the folders under it, deepest first, the
     order they can be removed in."""
     under = sorted(

@@ -57,11 +57,11 @@ from reelbarrow import thediscdb
 from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
-    Counted,
-    ListedFile,
+    File,
     Md5,
     Probed,
     Read,
+    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -352,11 +352,11 @@ _PROBED = TypeAdapter(Probed | Unmeasured)
 # None: not taken, which only a case upgraded from schema 2 records, of a
 # file the reelbarrow that planned it didn't measure so (`case`).
 _MD5 = TypeAdapter(Md5 | Unmeasured | None)
-_COUNTED = TypeAdapter(Counted | Unmeasured | None)
+_TRACKS = TypeAdapter(Tracks | Unmeasured | None)
 _READ = TypeAdapter(Read)
 
 
-def _videos(analysis: Analysis, *, transcodes: bool) -> list[ListedFile]:
+def _videos(analysis: Analysis, *, transcodes: bool) -> list[File]:
     """The listing's videos: the completed folder's alone, its transcodes,
     or every folder's."""
     folders = [analysis.completed] if analysis.completed else []
@@ -422,16 +422,17 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
 
 
 @dataclass(frozen=True)
-class SubtitleCounts(Measurement[Counted | Unmeasured | None]):
-    """A transcode's subtitle tracks, each with its flags and its events,
-    which name reads to judge the forced flag. Reads the whole file. None:
-    not taken, as an upgraded case can record."""
+class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
+    """A transcode's subtitle tracks, each with its codec, language, flags,
+    and events, which name reads to judge the forced flag. Counting the
+    events reads the whole file. None: not taken, as an upgraded case can
+    record."""
 
     counted_as: ClassVar[Literal["video", "disc"]] = "video"
     path: str
     size: int
     mtime: AwareDatetime
-    kind: Literal["subtitle_counts"] = _tag("subtitle_counts")
+    kind: Literal["subtitle_tracks"] = _tag("subtitle_tracks")
 
     @property
     def at(self) -> str:
@@ -443,17 +444,17 @@ class SubtitleCounts(Measurement[Counted | Unmeasured | None]):
             cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
         ]
 
-    def measured(self, given: object) -> Counted | Unmeasured | None:
-        return _form(self, _COUNTED, given)
+    def measured(self, given: object) -> Tracks | Unmeasured | None:
+        return _form(self, _TRACKS, given)
 
-    def failed(self, value: Counted | Unmeasured | None) -> bool:
-        return not isinstance(value, Counted)
+    def failed(self, value: Tracks | Unmeasured | None) -> bool:
+        return not isinstance(value, Tracks)
 
 
 @dataclass(frozen=True)
 class DiscStructure(Measurement[Read]):
     """A raw folder's disc: its content hash, and a Blu-ray's playlists.
-    Keyed by the folder's contents (`ListedFolder.contents`), every path
+    Keyed by the folder's contents (`Folder.contents`), every path
     under it with its size and time, so a folder that gained or changed a
     file is read again."""
 
@@ -489,7 +490,7 @@ class DiscStructure(Measurement[Read]):
 MEASUREMENTS: tuple[type[Measurement], ...] = (
     VideoProbe,
     VideoMd5,
-    SubtitleCounts,
+    SubtitleTracks,
     DiscStructure,
 )
 
@@ -510,7 +511,7 @@ AnyNeed = Annotated[
     | CarriedOut
     | VideoProbe
     | VideoMd5
-    | SubtitleCounts
+    | SubtitleTracks
     | DiscStructure,
     Field(discriminator="kind"),
 ]

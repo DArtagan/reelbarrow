@@ -291,7 +291,7 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
         "size": 1700229040,
         "mtime": "2026-09-19T06:25:21.691384Z",
-        "kind": "subtitle_counts"
+        "kind": "subtitle_tracks"
       },
       "given": {
         "measure_version": 0,
@@ -369,7 +369,7 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
         "size": 175944527,
         "mtime": "2026-09-19T06:36:14.005507Z",
-        "kind": "subtitle_counts"
+        "kind": "subtitle_tracks"
       },
       "given": {
         "measure_version": 0,

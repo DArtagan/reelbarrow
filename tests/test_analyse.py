@@ -10,8 +10,8 @@ from pydantic import TypeAdapter
 from reelbarrow.analyse import (
     Analysis,
     DvdDisc,
-    File,
     Measured,
+    MeasuredFile,
     RawDisc,
     Unmeasured,
     UnreadDisc,
@@ -24,7 +24,7 @@ from reelbarrow.manifest import Manifest
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    SubtitleCounts,
+    SubtitleTracks,
     VideoMd5,
     VideoProbe,
     measurements,
@@ -202,9 +202,11 @@ def test_a_raw_disc_is_one_kind_whole(fields):
 def test_a_file_is_a_measured_video_an_unmeasured_one_or_no_video():
     when = START
     with pytest.raises(ValueError, match="only a video"):
-        File(path="a/notes.txt", mtime=when, size=1, video=Unmeasured(error="x"))
+        MeasuredFile(
+            path="a/notes.txt", mtime=when, size=1, video=Unmeasured(error="x")
+        )
     with pytest.raises(ValueError, match="only a video"):
-        File(path="a/film.mkv", mtime=when, size=1)
+        MeasuredFile(path="a/film.mkv", mtime=when, size=1)
 
 
 def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, ffmpeg):
@@ -344,7 +346,7 @@ def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
     assert asked == {
         *(
             (kind, path)
-            for kind in ("VideoProbe", "VideoMd5", "SubtitleCounts")
+            for kind in ("VideoProbe", "VideoMd5", "SubtitleTracks")
             for path in (film, broken)
         ),
         ("VideoProbe", f"{raw}/B1_t00.mkv"),
@@ -415,7 +417,7 @@ def test_a_measurement_records_how_it_was_measured(share):
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
     (counted,) = Measurer(share).answer(
-        frozenset({SubtitleCounts(film.path, film.size, film.mtime)})
+        frozenset({SubtitleTracks(film.path, film.size, film.mtime)})
     )
     from reelbarrow.analyse import MEASURE_VERSION
 

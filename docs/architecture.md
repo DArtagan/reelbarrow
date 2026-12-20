@@ -112,7 +112,7 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 |---|---|
 | `VideoProbe(path, size, mtime)`: its lengths and chapter starts | every video |
 | `VideoMd5(path, size, mtime)` | the completed folder's videos |
-| `SubtitleCounts(path, size, mtime)` | the completed folder's videos |
+| `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash and playlists | every raw folder, keyed by the hash of every path under it with its size and time |
 
 Before join, `nothing_left(job, measured, answers)` decides

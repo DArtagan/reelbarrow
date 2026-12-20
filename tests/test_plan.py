@@ -16,8 +16,8 @@ import pytest
 from reelbarrow.analyse import (
     Analysis,
     DvdDisc,
-    File,
     Measured,
+    MeasuredFile,
     Subtitle,
     UnreadDisc,
     Video,
@@ -401,7 +401,7 @@ def with_movie(case: Case, **fields) -> dict:
     return {k: v for k, v in replies.items() if k.count("/") == 1}
 
 
-def with_files(analysis: Measured, where: str, files: list[File]) -> Measured:
+def with_files(analysis: Measured, where: str, files: list[MeasuredFile]) -> Measured:
     if where == "completed":
         completed = analysis.completed.model_copy(update={"files": files})
         return analysis.model_copy(update={"completed": completed})

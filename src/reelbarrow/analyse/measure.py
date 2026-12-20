@@ -25,19 +25,19 @@ from reelbarrow.analyse import (
     SCHEMA,
     Analysis,
     BlurayDisc,
-    Counted,
     DvdDisc,
     Entry,
-    ListedFile,
-    ListedFolder,
-    ListedRaw,
+    File,
+    Folder,
     Md5,
     PlayItem,
     Playlist,
     Probed,
     RawDisc,
+    RawFolder,
     Read,
     Subtitle,
+    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -49,7 +49,7 @@ from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.needs import (
     DiscStructure,
     Measurement,
-    SubtitleCounts,
+    SubtitleTracks,
     VideoMd5,
     VideoProbe,
 )
@@ -62,7 +62,7 @@ def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
     if location.completed is not None:
         completed = folder(video_root, location.completed)
     raw = [
-        ListedRaw(**dict(folder(video_root, found.path)), found=found.found)
+        RawFolder(**dict(folder(video_root, found.path)), found=found.found)
         for found in location.raw
     ]
     return Analysis(
@@ -76,19 +76,19 @@ def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
     )
 
 
-def folder(video_root: Path, path: str) -> ListedFolder:
+def folder(video_root: Path, path: str) -> Folder:
     """A folder and everything under it, as the walk finds it."""
     resolved = ShareRef(path=path).resolve(video_root)
     folders: list[Entry] = []
-    files: list[ListedFile] = []
+    files: list[File] = []
     for share, stat, is_folder in intake.walk(video_root, path):
         if is_folder:
             folders.append(Entry(path=share, mtime=_time(stat.st_mtime)))
         else:
             files.append(
-                ListedFile(path=share, mtime=_time(stat.st_mtime), size=stat.st_size)
+                File(path=share, mtime=_time(stat.st_mtime), size=stat.st_size)
             )
-    return ListedFolder(
+    return Folder(
         path=path,
         mtime=_time(resolved.stat().st_mtime),
         folders=folders,
@@ -106,8 +106,8 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _probed(target))
         case VideoMd5():
             return _failed_as_unmeasured(lambda: Md5(md5=video.md5(target)))
-        case SubtitleCounts():
-            return _failed_as_unmeasured(lambda: _counted(target))
+        case SubtitleTracks():
+            return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
     raise TypeError(f"no measurement of {need!r}")
@@ -136,7 +136,7 @@ def _probed(path: Path) -> Probed:
     )
 
 
-def _counted(path: Path) -> Counted:
+def _tracks(path: Path) -> Tracks:
     """Each subtitle track's codec, language, flags, and events. Reads the
     whole file."""
     tracks = probe(path).of_type("subtitle")
@@ -145,7 +145,7 @@ def _counted(path: Path) -> Counted:
         raise AnalysisError(
             f"{len(tracks)} subtitle tracks, but events counted for {len(events)}"
         )
-    return Counted(
+    return Tracks(
         subtitles=[
             Subtitle(
                 codec=track.codec_name,
@@ -172,7 +172,7 @@ def _video_duration(measured: Probe) -> float:
     return stream.duration
 
 
-def disc(video_root: Path, measured: ListedFolder) -> RawDisc | None:
+def disc(video_root: Path, measured: Folder) -> RawDisc | None:
     """The disc in a raw folder: a Blu-ray backup's `BDMV/`, a `VIDEO_TS/`,
     or one DVD image at its top. None: the folder holds no disc's
     structure, as a DVD ripped to MKVs alone doesn't."""
@@ -235,7 +235,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case VideoProbe() | VideoMd5() | SubtitleCounts():
+        case VideoProbe() | VideoMd5() | SubtitleTracks():
             try:
                 found = os.stat(
                     ShareRef(path=need.path).resolve(video_root),

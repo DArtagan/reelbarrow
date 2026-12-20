@@ -32,8 +32,8 @@ from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
-    File,
     Measured,
+    MeasuredFile,
     RawDisc,
     Unmeasured,
     UnreadDisc,
@@ -224,7 +224,7 @@ def test_an_extras_tags_hold_its_film_and_its_fallback_name():
     ]
 
 
-def with_completed(case: Case, *files: File) -> Measured:
+def with_completed(case: Case, *files: MeasuredFile) -> Measured:
     measured = case.measured
     completed = measured.completed
     assert completed is not None
@@ -281,7 +281,7 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
-def transcodes(case: Case) -> dict[str, File]:
+def transcodes(case: Case) -> dict[str, MeasuredFile]:
     """The completed folder's transcodes, by file name."""
     return {PurePosixPath(f.path).name: f for f in case.measured.completed.files}
 
@@ -399,7 +399,7 @@ def test_a_video_that_couldnt_be_measured_is_reviewed_and_its_folder_kept():
     plan: what it holds stays where it is, the folder with it."""
     case = cases.load(GREAT_RACE)
     feature, extra = case.measured.completed.files
-    unread = File(
+    unread = MeasuredFile(
         path=extra.path,
         mtime=extra.mtime,
         size=extra.size,

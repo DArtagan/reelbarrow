@@ -21,7 +21,7 @@
         "completed": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ListedFolder"
+              "$ref": "#/$defs/Folder"
             },
             {
               "type": "null"
@@ -32,7 +32,7 @@
         "raw": {
           "description": "Each raw folder intake found.",
           "items": {
-            "$ref": "#/$defs/ListedRaw"
+            "$ref": "#/$defs/RawFolder"
           },
           "title": "Raw",
           "type": "array"
@@ -279,7 +279,7 @@
       "type": "object"
     },
     "DiscStructure": {
-      "description": "A raw folder's disc: its content hash, and a Blu-ray's playlists.\nKeyed by the folder's contents (`ListedFolder.contents`), every path\nunder it with its size and time, so a folder that gained or changed a\nfile is read again.",
+      "description": "A raw folder's disc: its content hash, and a Blu-ray's playlists.\nKeyed by the folder's contents (`Folder.contents`), every path\nunder it with its size and time, so a folder that gained or changed a\nfile is read again.",
       "properties": {
         "path": {
           "title": "Path",
@@ -367,6 +367,70 @@
         "mtime"
       ],
       "title": "Entry",
+      "type": "object"
+    },
+    "File": {
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "size"
+      ],
+      "title": "File",
+      "type": "object"
+    },
+    "Folder": {
+      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "folders": {
+          "description": "Every folder under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "title": "Folders",
+          "type": "array"
+        },
+        "files": {
+          "description": "Every file under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "folders",
+        "files"
+      ],
+      "title": "Folder",
       "type": "object"
     },
     "FoundBy": {
@@ -494,112 +558,6 @@
         "path"
       ],
       "title": "LibraryPath",
-      "type": "object"
-    },
-    "ListedFile": {
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "size"
-      ],
-      "title": "ListedFile",
-      "type": "object"
-    },
-    "ListedFolder": {
-      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "folders": {
-          "description": "Every folder under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/Entry"
-          },
-          "title": "Folders",
-          "type": "array"
-        },
-        "files": {
-          "description": "Every file under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/ListedFile"
-          },
-          "title": "Files",
-          "type": "array"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "folders",
-        "files"
-      ],
-      "title": "ListedFolder",
-      "type": "object"
-    },
-    "ListedRaw": {
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "folders": {
-          "description": "Every folder under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/Entry"
-          },
-          "title": "Folders",
-          "type": "array"
-        },
-        "files": {
-          "description": "Every file under it, at any depth.",
-          "items": {
-            "$ref": "#/$defs/ListedFile"
-          },
-          "title": "Files",
-          "type": "array"
-        },
-        "found": {
-          "$ref": "#/$defs/FoundBy"
-        }
-      },
-      "required": [
-        "path",
-        "mtime",
-        "folders",
-        "files",
-        "found"
-      ],
-      "title": "ListedRaw",
       "type": "object"
     },
     "MakeFolder": {
@@ -886,6 +844,48 @@
       "title": "Raw",
       "type": "object"
     },
+    "RawFolder": {
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "folders": {
+          "description": "Every folder under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "title": "Folders",
+          "type": "array"
+        },
+        "files": {
+          "description": "Every file under it, at any depth.",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "found": {
+          "$ref": "#/$defs/FoundBy"
+        }
+      },
+      "required": [
+        "path",
+        "mtime",
+        "folders",
+        "files",
+        "found"
+      ],
+      "title": "RawFolder",
+      "type": "object"
+    },
     "RawForm": {
       "enum": [
         "bluray-backup",
@@ -907,7 +907,7 @@
               "disc_structure": "#/$defs/DiscStructure",
               "library_folders": "#/$defs/LibraryFolders",
               "library_path": "#/$defs/LibraryPath",
-              "subtitle_counts": "#/$defs/SubtitleCounts",
+              "subtitle_tracks": "#/$defs/SubtitleTracks",
               "tmdb_find": "#/$defs/TmdbFind",
               "tmdb_movie": "#/$defs/TmdbMovie",
               "video_md5": "#/$defs/VideoMd5",
@@ -941,7 +941,7 @@
               "$ref": "#/$defs/VideoMd5"
             },
             {
-              "$ref": "#/$defs/SubtitleCounts"
+              "$ref": "#/$defs/SubtitleTracks"
             },
             {
               "$ref": "#/$defs/DiscStructure"
@@ -1115,37 +1115,6 @@
       "title": "Step",
       "type": "object"
     },
-    "SubtitleCounts": {
-      "description": "A transcode's subtitle tracks, each with its flags and its events,\nwhich name reads to judge the forced flag. Reads the whole file. None:\nnot taken, as an upgraded case can record.",
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "kind": {
-          "const": "subtitle_counts",
-          "default": "subtitle_counts",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "size",
-        "mtime"
-      ],
-      "title": "SubtitleCounts",
-      "type": "object"
-    },
     "SubtitleFlags": {
       "additionalProperties": false,
       "description": "A subtitle track's flags as they are to be. Only `forced` is set:\na track's default flag is left as it is (*Subtitle flags*).",
@@ -1171,6 +1140,37 @@
         "reason"
       ],
       "title": "SubtitleFlags",
+      "type": "object"
+    },
+    "SubtitleTracks": {
+      "description": "A transcode's subtitle tracks, each with its codec, language, flags,\nand events, which name reads to judge the forced flag. Counting the\nevents reads the whole file. None: not taken, as an upgraded case can\nrecord.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "subtitle_tracks",
+          "default": "subtitle_tracks",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "SubtitleTracks",
       "type": "object"
     },
     "TargetTags": {

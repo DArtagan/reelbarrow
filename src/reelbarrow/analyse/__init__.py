@@ -9,7 +9,7 @@ Two documents, each holding what a different part reads:
 - **The measurements** are needs (`reelbarrow.needs`), each keyed by the
   file it measures, answered by the measurer or from an earlier case of
   the same manifest where the file is unchanged: a video's probe
-  (`Probed`), its video MD5 (`Md5`), its subtitle counts (`Counted`), and
+  (`Probed`), its video MD5 (`Md5`), its subtitle tracks (`Tracks`), and
   a raw folder's disc (`Read`). Each kind of need says which entries of
   the analysis it is asked of, so every file is measured.
 
@@ -44,7 +44,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 1
-MEASURING_SHA256 = "f05c9fb7172092e217d9de30ae3b04b7d363bc092762e65638ad93df3ef1334b"
+MEASURING_SHA256 = "d348304ec6f5ed2fd6bbccfd762ac54ee680d74c6c68772f9a902c3c196af319"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -110,9 +110,10 @@ class Md5(Strict):
     )
 
 
-class Counted(Strict):
+class Tracks(Strict):
     subtitles: list[Subtitle] = Field(
-        description="Each subtitle track, in the file's order."
+        description="Each subtitle track, in the file's order: its codec, "
+        "language, flags, and events."
     )
 
 
@@ -193,7 +194,7 @@ class Entry(Model):
     mtime: AwareDatetime
 
 
-class ListedFile(Entry):
+class File(Entry):
     size: int
 
     @property
@@ -205,12 +206,12 @@ class ListedFile(Entry):
         return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
 
 
-class ListedFolder(Entry):
+class Folder(Entry):
     """A folder and everything under it, flat: each entry's path says where
     it is, so a reader wanting every file or every path needn't walk a tree."""
 
     folders: list[Entry] = Field(description="Every folder under it, at any depth.")
-    files: list[ListedFile] = Field(description="Every file under it, at any depth.")
+    files: list[File] = Field(description="Every file under it, at any depth.")
 
     @property
     def contents(self) -> str:
@@ -226,7 +227,7 @@ class ListedFolder(Entry):
         return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-class ListedRaw(ListedFolder):
+class RawFolder(Folder):
     found: FoundBy
 
 
@@ -236,10 +237,10 @@ class Analysis(Model):
     schema_: Literal[2] = Field(alias="schema")
     source: str
     id: str
-    completed: ListedFolder | None = Field(
+    completed: Folder | None = Field(
         description="The completed folder. Null: none recorded, or not there."
     )
-    raw: list[ListedRaw] = Field(description="Each raw folder intake found.")
+    raw: list[RawFolder] = Field(description="Each raw folder intake found.")
     missing: list[str] = Field(
         description="Paths the manifest records that aren't on the share."
     )
@@ -273,6 +274,9 @@ class Analysis(Model):
 
 
 # --- The analysis measured, which the planner's stages read ------------------
+#
+# Held in memory alone, never recorded: each type is its analysis type with
+# the measurements joined in, and named for it.
 
 
 class Video(Model):
@@ -299,7 +303,7 @@ class Video(Model):
     )
 
 
-class File(ListedFile):
+class MeasuredFile(File):
     video: Video | Unmeasured | None = Field(
         default=None,
         description="A video file's measurements, or why they couldn't be "
@@ -315,14 +319,14 @@ class File(ListedFile):
         return self
 
 
-class Folder(Entry):
-    """A folder of the listing, each of its videos measured."""
+class MeasuredFolder(Entry):
+    """A folder of the analysis, each of its videos measured."""
 
     folders: list[Entry]
-    files: list[File]
+    files: list[MeasuredFile]
 
 
-class RawFolder(Folder):
+class MeasuredRawFolder(MeasuredFolder):
     found: FoundBy
     disc: RawDisc | None = Field(
         default=None,
@@ -337,8 +341,8 @@ class Measured(Model):
 
     source: str
     id: str
-    completed: Folder | None
-    raw: list[RawFolder]
+    completed: MeasuredFolder | None
+    raw: list[MeasuredRawFolder]
     missing: list[str]
     unreadable: list[str] = []
 

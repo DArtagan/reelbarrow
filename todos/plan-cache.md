@@ -68,14 +68,23 @@ is cheap.
 |---|---|---|---|
 | `VideoProbe(path, size, mtime)` | ffprobe's lengths (container and video stream) and chapter starts, or why they couldn't be read | every video | join, pairing; classify, runtime |
 | `VideoMd5(path, size, mtime)` | the video stream's MD5 | the completed folder's videos | classify, duplicates |
-| `SubtitleCounts(path, size, mtime)` | each subtitle track's codec, language, flags, and event count | the completed folder's videos | name and lay out, the subtitle flags |
+| `SubtitleTracks(path, size, mtime)` | each subtitle track's codec, language, flags, and event count | the completed folder's videos | name and lay out, the subtitle flags |
 | `DiscStructure(path, contents)` | a raw folder's content hash, and a Blu-ray's playlists | every raw folder | join, disc identity and pairing |
 
 `contents` is the folder's every path, size, and time, hashed, so a
 folder whose contents changed is a new need. Each measurement keeps the
 form the analysis had (`Unmeasured`, `BlurayDisc`, `DvdDisc`, and
 `UnreadDisc`), and the planner's first stage joins them back into the
-view the stages read, so no stage changed.
+form the stages read, so no stage changed.
+
+**Names.** A case records the analysis's types under the names they
+always had (`File`, `Folder`, `RawFolder`), and the measured forms, held
+in memory alone, take a `Measured` prefix (`MeasuredFile`,
+`MeasuredFolder`, `MeasuredRawFolder`), so the case schema reads as
+before. The subtitle need was first named `SubtitleCounts`; Will asked,
+on the pull request on 2026-12-19, *"It's named 'SubtitleCounts' but
+it's much more than 'counts'?"*, and it is `SubtitleTracks`, its answer
+`Tracks`: each track's codec, language, flags, and events, as before.
 
 **Every run measures everything, from earlier cases.** This spec was
 first written to measure lazily, asking a measurement only where a stage

@@ -26,11 +26,11 @@ from reelbarrow import thediscdb
 from reelbarrow.analyse import (
     BlurayDisc,
     DvdDisc,
-    File,
-    Folder,
     Measured,
+    MeasuredFile,
+    MeasuredFolder,
+    MeasuredRawFolder,
     Playlist,
-    RawFolder,
     UnreadDisc,
     Video,
 )
@@ -86,12 +86,12 @@ class Copy:
     completed folder, measured. A video that couldn't be measured is no copy:
     the completed folder's check names it, and the plan goes to review."""
 
-    transcode: File
+    transcode: MeasuredFile
     video: Video
     # The disc title it is a transcode of; None until paired.
     title: DiscTitle | None = None
     # Its raw MKV, where the raw copy is MKVs.
-    source: File | None = None
+    source: MeasuredFile | None = None
     # TheDiscDB's label for its disc title, and the entry that gave it.
     label: Label | None = None
     label_entry: str | None = None
@@ -106,11 +106,11 @@ class RawCopy:
     """The job's raw folder: MKVs written while it ran, or a Blu-ray backup
     its manifest records."""
 
-    folder: RawFolder
+    folder: MeasuredRawFolder
     form: RawForm
 
     @property
-    def files(self) -> list[File]:
+    def files(self) -> list[MeasuredFile]:
         return self.folder.files
 
     @property
@@ -165,7 +165,7 @@ class Joined:
     copies: list[Copy]
     # The completed folder, whose emptying is a leftover once every file in
     # it has moved.
-    completed: Folder | None
+    completed: MeasuredFolder | None
     # None: no raw copy that can be planned yet; the checks say why.
     raw: RawCopy | None
     # Every copy paired with its disc title, and every raw MKV with a copy.
@@ -182,7 +182,7 @@ class Joined:
 @dataclass(frozen=True)
 class Leftovers:
     # Each folder of a failed job's, every one empty of files.
-    folders: list[Folder]
+    folders: list[MeasuredFolder]
 
 
 def join(job: Manifest, analysis: Measured, answers: Answers) -> Step[Joined | None]:
@@ -261,7 +261,7 @@ def nothing_to_file(job: Manifest, analysis: Measured) -> Step[Leftovers] | None
     deleted."""
     if job.state is not State.FAILED:
         return None
-    folders: list[Folder] = [analysis.completed] if analysis.completed else []
+    folders: list[MeasuredFolder] = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
     if not folders or any(folder.files for folder in folders):
         return None
@@ -418,7 +418,7 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
     chapters, one to one."""
     check = Checks()
     files = raw.files
-    candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
+    candidates: dict[str, list[tuple[MeasuredFile, tuple[bool, str]]]] = {}
     for copy in copies:
         candidates[copy.name] = [
             (mkv, pairing(mkv.video, copy.video))

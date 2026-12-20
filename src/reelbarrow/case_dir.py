@@ -47,8 +47,10 @@ def path(folder: Path, case: Case) -> Path:
 
 
 def unit(folder: Path, source: str, id: str) -> Path:
-    """The case folder's folder for one manifest's unit: its cases, by
-    hash."""
+    """The case folder's folder for one manifest, `<source>-<id>`: its
+    cases, by hash, whichever version of the manifest each was planned
+    from. The exporter keeps one manifest per ARM job and rewrites it in
+    place, so this is the job's folder."""
     return folder / f"{source}-{id}"
 
 
@@ -59,14 +61,16 @@ class Unreadable(ServiceError):
 
 
 def carried_out(folder: Path, source: str, id: str) -> list[Case]:
-    """Every case of the unit whose plan was carried out, as the case folder
-    holds them, in order by name. None where the unit has no folder."""
+    """Every case of the manifest `source` `id` whose plan was carried out,
+    as the case folder holds them, in order by name. None where it has no
+    folder there."""
     return [case for case in cases(folder, source, id) if case.result is not None]
 
 
 def cases(folder: Path, source: str, id: str) -> list[Case]:
-    """Every case of the unit, as the case folder holds them, in order by
-    name. None where the unit has no folder.
+    """Every case of the manifest `source` `id`, whichever version of it
+    each was planned from, as the case folder holds them, in order by name.
+    None where it has no folder there.
 
     Each file's case is read whole and named by its own hash: a file whose
     contents don't match its name isn't taken for that case."""
