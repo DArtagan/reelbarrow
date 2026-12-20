@@ -86,9 +86,10 @@ pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 
 Once the pull request is merged, the agent cleans up after it:
 
-1. **It saves the worktree's captures.** Everything in the worktree's own
-   `captures/` goes with the worktree, except the `design` link. So the agent
-   moves whatever is still needed to the main checkout's `captures/<topic>/`.
+1. **It saves the worktree's captures.** Removing the worktree deletes its own
+   `captures/`. Only `captures/design` is safe, since it links to the main
+   checkout's copy. So the agent moves whatever else is still needed to the
+   main checkout's `captures/<topic>/`.
 2. **It pulls `main` in the main checkout** with `git pull --ff-only`, so the
    main checkout has the merge. Nothing is committed to `main` there, so a pull
    that can't fast-forward is something to look into, not to merge.
