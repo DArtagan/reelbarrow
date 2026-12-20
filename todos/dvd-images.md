@@ -38,6 +38,57 @@ build it on what is: the five cases below, each planning to review on
 the check named. The acceptance case then lands as its own pull request
 once such a disc arrives, so new DVDs aren't held back by one title.
 
+## Status (2026-12-20)
+
+Built, its first pull request open: everything below but the acceptance
+case. None of the 17 images ripped since the spec (jobs 126–142) is a disc
+TheDiscDB knows, nor are the twelve before; *The Princess Bride*'s hash
+answers, so the client works. The spec stays open for that case alone,
+which lands as its own pull request. Three images ripped since plan
+automatic (*The Shack*, *Willy Wonka*, *True Crime*), and Will chose to file
+them through a release and an ad hoc run of the CronJob (*"we'll do a
+release"*).
+
+What changed from *What to build*, each decided with Will:
+
+- **Pairing goes through the MKV** (Will: *"I like the thoroughness of
+  approach E."*). Item 2's rule, the transcode against the image title,
+  failed 30 of the share's 149 transcodes: HandBrake keeps a stub's length
+  where it drops its chapter mark, and MakeMKV trims cells from a title's
+  ends. The transcode is paired with its MKV by the DVD-MKV rule, and the
+  MKV must be one unbroken run of the image title's cells. All 149 pair;
+  no MKV fits two runs (E65). The alternatives weighed, in
+  `captures/dvd-images/`: the spec's rule (100 pass), widened (144), the
+  MKV alone with nothing of the image (149, but nothing shows the image
+  holds what `titles/` deletes).
+- **The TheDiscDB length is counted over the cells MakeMKV kept**, the run
+  and the frameless cells beside it, which gives MakeMKV's own count on 74
+  of 79 titles (E65), and the rest a second off. Recording MakeMKV's kept
+  cells instead is [kept-cells](kept-cells.md), optional (Will: *"At the
+  moment, it doesn't seem we need it?"*).
+- **A title of stills** (Will: *"Could we add this kind of still-detection
+  to reelbarrow? And maybe additionally add it to the deployment repo"*,
+  then *"let's go with Option A for the deployment repo. Please include
+  the building of that deployment functionality in with this current
+  spec"*). Jobs 123 and 139 each have a title whose MKV is a fraction of a
+  second (one frame a cell of a still gallery), with no transcode and no
+  reason. reelbarrow tells it by its MKV holding no more than a 25th of a
+  second a cell, and `disc.json` records the reason `stills`, new in the
+  manifest's contract; the deployment records the same reason at
+  extraction, on its branch `dvd-image-stills`.
+- **`arm-job.json`** is deleted as a leftover, as item 4 says (Will asked
+  what it holds: the record's older copy in the raw folder, superseded by
+  the manifest and `disc.json`).
+- **MakeMKV's `MINLENGTH` is a minute** since 2026-12-08 in the deployment;
+  the design said seven minutes, corrected.
+- **Fingerprints wait** for their own spec, [fingerprints](fingerprints.md),
+  before library-reconciliation (Will: *"I'd like to follow both of your
+  suggestions"*).
+
+Found and handed on: *Willy Wonka*'s disc title 8, a play-all ARM kept
+beside its parts, files as an extra (Will: *"Yep, sounds like Willy Wonka
+needs to be added to the hard-movie-cases."*); it is a row there.
+
 ## What exists
 
 - **The manifest and `disc.json`** carry `raw.image` and each title's
@@ -107,10 +158,14 @@ what plays (`analysis/dvd.py`). So labels need the image's titles either way.
   (classify's feature-length stand-in), but its pairing and raw copy pass.
 - **Shrek the Third, job 105**: still review, on the fold (situation 9);
   its four extras are named, where today they fail `name` for being
-  unpaired.
+  unpaired. Measured (E65): it reviews on `library` alone, and its five
+  titles pair and are named.
 - **Pinky and the Brain, jobs 76 and 89**: still review, on their kind; job
   76 exercises the image whose titles weren't compared.
-- **Job 119**: review, its `sizes` failed.
+- **Job 119**: review, its `sizes` failed. Measured (E65): it plans as a
+  failed job with no file, on `recorded paths`, since the share won't say
+  the state of its raw folder, whose name ends in a space; its `sizes` is
+  never reached.
 
 A case recorded before this spec has no image titles in its analysis, so
 replay answers a rule reading them as `unanswerable` for the twelve image
@@ -159,7 +214,9 @@ folder, its `titles/` and their MKVs, and its raw folder are leftovers.
 ## Done when
 
 - The acceptance case, *The Princess Bride* or the disc found in its place,
-  plans automatic from its fixture, laid out as the agreed example.
+  plans automatic from its fixture, laid out as the agreed example. The one
+  condition left open (2026-12-20); the rest are met, but for job 119's,
+  as its case above says.
 - Jobs 76, 89, 105, 119, and 120 plan for review, each on the check named
   above and no other image check.
 - Each fixture's file count, sizes, and durations matched a fresh listing

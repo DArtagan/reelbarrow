@@ -15,8 +15,8 @@
 
 Will, 2026-12-14: *"We need to handle soon the reconciling of films
 already in the library, against copies that haven't been filed yet (and
-deleting the lesser)."* This comes after going-live, plan-cache, and
-dvd-images, and before episode-matching.
+deleting the lesser)."* This comes after going-live, plan-cache,
+dvd-images, and fingerprints, and before episode-matching.
 
 The design is settled (*Any order*, *Situation 9*, and *Confidence*'s best
 copy rows), but none of it is built. Today a film already in the library
@@ -113,8 +113,10 @@ From hard-movie-cases, where they were first raised:
 
 *Shrek the Third*, jobs 28, 44, and 105, as *Situation 9* has it, written
 out as the folder after the fold and each job's plan, in `plan.txt`'s
-form. It isn't drafted here, since it depends on how dvd-images files an
-image. Draft it from the corpus cases once dvd-images has landed.
+form. Draft it from the corpus cases: dvd-images has landed, and files an
+image as the `.iso` and `disc.json` in `raw/<LABEL> {thediscdb-<hash>}/`,
+`titles/` deleted (*Target layout*). Job 105's plan reviews today on
+`library` alone: the library holds `movies/Shrek the Third (2007)`.
 
 ## Done when
 
