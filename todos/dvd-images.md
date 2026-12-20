@@ -40,15 +40,20 @@ once such a disc arrives, so new DVDs aren't held back by one title.
 
 ## Status (2026-12-20)
 
-Built, its first pull request open: everything below but the acceptance
-case. None of the 17 images ripped since the spec (jobs 126–142) is a disc
-TheDiscDB knows, nor are the twelve before; *The Princess Bride*'s hash
-answers, so the client works. The spec stays open for that case alone,
-which lands as its own pull request. Two images ripped since plan
-automatic (*The Shack*, *True Crime*), and Will chose to file them
-through a release and an ad hoc run of the CronJob (*"we'll do a
-release"*). A third, *Willy Wonka*, planned automatic until the review
-rule below.
+Built and live: everything below but the acceptance case, in #75,
+released as 0.12.0, with the deployment's `stills` reason on its branch
+`dvd-image-stills`, deployed. None of the images ripped since the spec
+(jobs 126–143) is a disc TheDiscDB knows, nor are the twelve before;
+*The Princess Bride*'s hash answers, so the client works. The spec stays
+open for that case alone, which lands as its own pull request.
+
+Filed (E66): Will chose to file through a release and an ad hoc run of
+the CronJob (*"we'll do a release"*, then *"please also do the ad-hoc
+dvd-images run and watch that everything goes as expected"*). That run,
+0.12.0, filed *The Shack* (127), *True Crime* (135), and *Dust to Glory*
+(143), each image with its `disc.json` and every MKV of its `titles/`
+deleted; *Dust to Glory* was ripped after the survey, and filed by the
+same rules. *Willy Wonka* reviews on the rule below.
 
 What changed from *What to build*, each decided with Will:
 
