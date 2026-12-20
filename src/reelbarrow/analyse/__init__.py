@@ -28,6 +28,7 @@ where it changes what is measured.
 
 import hashlib
 import json
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
@@ -44,7 +45,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 1
-MEASURING_SHA256 = "d348304ec6f5ed2fd6bbccfd762ac54ee680d74c6c68772f9a902c3c196af319"
+MEASURING_SHA256 = "de62e3a5cafd5ed5653f5de62ad08ba89b6bdd79ba8d2fbd637f9f9a0469ef6d"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -211,7 +212,10 @@ class Folder(Entry):
     it is, so a reader wanting every file or every path needn't walk a tree."""
 
     folders: list[Entry] = Field(description="Every folder under it, at any depth.")
-    files: list[File] = Field(description="Every file under it, at any depth.")
+    # A Sequence, not a list, so a measured folder can hold measured files
+    # and still be a folder (`MeasuredFolder`): a list's items can't be
+    # narrowed by a subclass.
+    files: Sequence[File] = Field(description="Every file under it, at any depth.")
 
     @property
     def contents(self) -> str:
@@ -275,8 +279,10 @@ class Analysis(Model):
 
 # --- The analysis measured, which the planner's stages read ------------------
 #
-# Held in memory alone, never recorded: each type is its analysis type with
-# the measurements joined in, and named for it.
+# Held in memory alone, never recorded: each type is its analysis type, a
+# subclass of it, with the measurements joined in, and named for it. So a
+# measured file is a file, and a measured folder a folder, with its
+# `contents` and every other property the analysis's type has.
 
 
 class Video(Model):
@@ -319,14 +325,17 @@ class MeasuredFile(File):
         return self
 
 
-class MeasuredFolder(Entry):
-    """A folder of the analysis, each of its videos measured."""
+class MeasuredFolder(Folder):
+    """A folder of the analysis, each of its videos measured: the same
+    folder, its files measured files."""
 
-    folders: list[Entry]
-    files: list[MeasuredFile]
+    files: Sequence[MeasuredFile]
 
 
 class MeasuredRawFolder(MeasuredFolder):
+    """A raw folder of the analysis, its files measured and its disc
+    read."""
+
     found: FoundBy
     disc: RawDisc | None = Field(
         default=None,
