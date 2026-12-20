@@ -1171,6 +1171,7 @@ reelbarrow's own, once resolved:
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
+| unit | one unit of work, planned as one: today, one manifest, by its `source` and `id`, which stay the same while the exporter rewrites the manifest, so every version of it is the same unit. Its cases are kept together, in the case folder's `<source>-<id>/`, and a filing is of the unit, not of one version of its manifest. A library entry or a backlog folder, which has no manifest, is a unit too ([library-source](../todos/library-source.md)). Not the job's files, which are its analysis, nor a disc |
 | case | everything about one unit of work, in one file, `reelbarrow-<hash>.json`: what the planner was given, the plan, and what carrying it out did (`case.Case`). Kept in the library, in the film's folder, once filed |
 | situation | a kind of unit an ingest must tell apart, numbered in *The situations an ingest must tell apart*: "situation 9" |
 | report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the case keeps the same steps where there is a library folder for it |
