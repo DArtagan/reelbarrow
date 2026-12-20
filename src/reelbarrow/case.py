@@ -48,7 +48,7 @@ from pydantic import (
 from reelbarrow import provenance
 from reelbarrow.analyse import Analysis, Measured
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, NothingLeft, Plan
+from reelbarrow.model import Answer, NothingLeft, Plan, Unit
 from reelbarrow.needs import (
     KINDS,
     Answers,
@@ -292,13 +292,18 @@ class Case(Model):
         return measured
 
     @property
+    def unit(self) -> Unit:
+        """The unit it is a case of."""
+        return Unit(self.source, self.id)
+
+    @property
     def left(self) -> NothingLeft | None:
         """Why its plan is nothing left, where it is (`Plan.nothing_left`):
         filed, where the case folder recorded a case carrying the manifest
         out, and gone where it recorded none. None for any other plan."""
         if not self.plan.nothing_left:
             return None
-        asked = CarriedOut(self.source, self.id)
+        asked = CarriedOut.of(self.unit)
         answers = self.evidence.answers
         return NothingLeft.FILED if answers[asked] else NothingLeft.GONE
 

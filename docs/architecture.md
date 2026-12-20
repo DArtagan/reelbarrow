@@ -54,7 +54,7 @@ CronJob.
 | `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
 | `disc_record` | `disc.json`'s models; generates `disc.schema.json` |
-| `case_dir` | the case folder, written in dry run too |
+| `case_dir` | the case folder, written in dry run too: `CaseFolder`, `REELBARROW_CASE_DIR` itself, which keeps a case; and `UnitFolder`, one unit's folder in it, whose `cases` and `carried_out` are read afresh each time. A unit is `model.Unit`, its `source` and `id`, which a manifest and a case each give (`.unit`) |
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
 | `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |

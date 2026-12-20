@@ -373,6 +373,26 @@ class Plan(Model):
         )
 
 
+@dataclass(frozen=True)
+class Unit:
+    """One unit of work, planned as one (*Words, one meaning each*, in the
+    design): today, one manifest, by its `source` and `id`. The exporter
+    rewrites a manifest in place, so every version of it is the same unit,
+    and a filing is of the unit, not of one version of its manifest."""
+
+    source: str
+    id: str
+
+    @property
+    def name(self) -> str:
+        """`<source>-<id>`: its folder's name in the case folder."""
+        return f"{self.source}-{self.id}"
+
+    def __str__(self) -> str:
+        """As a person reads it: `arm 34-178993082181`."""
+        return f"{self.source} {self.id}"
+
+
 class NothingLeft(StrEnum):
     """Why a manifest with nothing left on the share needs nothing done,
     as its `nothing left` check's detail opens."""

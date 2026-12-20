@@ -7,13 +7,13 @@ recording the filing.
 """
 
 from datetime import UTC, datetime
-from pathlib import Path
 
 import cases
 import pytest
 
-from reelbarrow import case_dir, replay
+from reelbarrow import replay
 from reelbarrow.case import Case, Result, SidecarReplies
+from reelbarrow.case_dir import CaseFolder, Unreadable
 from reelbarrow.manifest import State
 from reelbarrow.model import Gate, Rule
 from reelbarrow.needs import CarriedOut
@@ -47,14 +47,14 @@ def carried_out(case: Case, result: Result = Result.FILED) -> Case:
 
 
 @pytest.fixture
-def folder(tmp_path) -> Path:
-    return tmp_path / "cases"
+def folder(tmp_path) -> CaseFolder:
+    return CaseFolder(tmp_path / "cases")
 
 
-def kept(folder: Path, case: Case) -> Case:
+def kept(folder: CaseFolder, case: Case) -> Case:
     """`case` kept in the case folder as filing keeps it, and read back."""
-    case_dir.keep(folder, Case.read(case.to_bytes()))
-    return Case.read(case_dir.path(folder, case).read_bytes())
+    folder.keep(Case.read(case.to_bytes()))
+    return Case.read(folder.path(case).read_bytes())
 
 
 def check(made: Case):
@@ -113,7 +113,7 @@ def test_a_filing_carried_out_incomplete_is_reviewed(folder):
 def test_a_plan_never_carried_out_isnt_a_filing(folder):
     """The case folder keeps every plan made; only one carried out records
     where the files went."""
-    case_dir.keep(folder, cases.made(cases.load(FILM)))
+    folder.keep(cases.made(cases.load(FILM)))
     made = cases.made(emptied(cases.load(FILM)), case_folder=folder)
     assert made.left == "gone"
 
@@ -267,10 +267,10 @@ def test_a_path_the_share_wont_tell_of_is_never_nothing_left():
 
 def test_a_case_folder_file_not_named_for_its_contents_stops_the_plan(folder):
     filed = carried_out(cases.load(FILM))
-    unit = case_dir.unit(folder, filed.source, filed.id)
+    unit = folder.unit(filed.unit).path
     unit.mkdir(parents=True)
     (unit / "reelbarrow-aaaaaaaaaaaa.json").write_bytes(filed.to_bytes())
-    with pytest.raises(case_dir.Unreadable, match="holds the case"):
+    with pytest.raises(Unreadable, match="holds the case"):
         cases.made(emptied(cases.load(FILM)), case_folder=folder)
 
 
@@ -285,7 +285,7 @@ def test_a_filed_units_case_replays_from_its_own_file_alone(folder, tmp_path):
     made = cases.made(
         emptied(cases.with_(cases.load(FILM), manifest=today)), case_folder=folder
     )
-    alone = tmp_path / "alone" / case_dir.path(folder, made).name
+    alone = tmp_path / "alone" / folder.path(made).name
     alone.parent.mkdir()
     alone.write_bytes(made.to_bytes())
     entry = replay.replay_one(alone)

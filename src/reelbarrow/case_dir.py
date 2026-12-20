@@ -8,9 +8,10 @@ run doesn't stop it: it holds reelbarrow's own account of its plans, never
 the library. `tests/test_write_guard.py` allows this module and no other to
 write there.
 
-A case is `<folder>/<source>-<id>/reelbarrow-<hash>.json` (`path`). Its name
-is its evidence's hash, so planning the same evidence again names the same
-file. A file of other evidence under the same name, or one that isn't a
+The case folder (`CaseFolder`) holds a folder for each unit
+(`UnitFolder`), `<source>-<id>/`, and each holds that unit's cases, as
+`reelbarrow-<hash>.json` (`CaseFolder.path`). A case's name is its
+evidence's hash, so planning the same evidence again names the same file. A file of other evidence under the same name, or one that isn't a
 case, is never written over (`SharedName`).
 
 The same evidence planned again is written again only where its plan
@@ -26,13 +27,14 @@ made from, which has another name.
 """
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from reelbarrow.atomic import write_atomically
 from reelbarrow.case import Case, case_name
-from reelbarrow.model import ServiceError
+from reelbarrow.model import ServiceError, Unit
 
 
 class SharedName(Exception):
@@ -41,44 +43,93 @@ class SharedName(Exception):
     isn't written, so none is lost unseen."""
 
 
-def path(folder: Path, case: Case) -> Path:
-    """Where the case folder keeps a case."""
-    return unit(folder, case.source, case.id) / case_name(case.hash)
-
-
-def unit(folder: Path, source: str, id: str) -> Path:
-    """The case folder's folder for one manifest, `<source>-<id>`: its
-    cases, by hash, whichever version of the manifest each was planned
-    from. The exporter keeps one manifest per ARM job and rewrites it in
-    place, so this is the job's folder."""
-    return folder / f"{source}-{id}"
-
-
 class Unreadable(ServiceError):
     """The case folder couldn't be read, or holds a file that isn't what
     its name says. Not an answer, as a service that doesn't answer isn't:
     the manifest is left unplanned, and the next run asks again."""
 
 
-def carried_out(folder: Path, source: str, id: str) -> list[Case]:
-    """Every case of the manifest `source` `id` whose plan was carried out,
-    as the case folder holds them, in order by name. None where it has no
-    folder there."""
-    return [case for case in cases(folder, source, id) if case.result is not None]
+@dataclass(frozen=True)
+class CaseFolder:
+    """The case folder: `REELBARROW_CASE_DIR`, a folder for each unit.
+    Where it is unset there is none, and the callers hold `None`: a unit
+    then has no cases kept, no filing on record, and no earlier
+    measurement."""
+
+    root: Path
+
+    def unit(self, unit: Unit) -> "UnitFolder":
+        """`unit`'s folder in it, whether or not it is there yet."""
+        return UnitFolder(self.root / unit.name, unit)
+
+    def path(self, case: Case) -> Path:
+        """Where it keeps `case`."""
+        return self.unit(case.unit).path / case_name(case.hash)
+
+    def keep(self, case: Case) -> bool:
+        """Write a case into the case folder: a plan just made, or, with
+        its outcome, a plan just carried out, which replaces its plan's
+        file. A plan made again from the same evidence replaces the file
+        only where the plan differs. False where nothing was written;
+        SharedName where the file there is anything else."""
+        target = self.path(case)
+        try:
+            data = target.read_bytes()
+        except FileNotFoundError:
+            _write(target, case.to_bytes())
+            return True
+        try:
+            found = Case.read(data)
+        except ValidationError as error:
+            raise SharedName(
+                f"{target} can't be read as a case, so {case.unit}'s isn't "
+                f"written: {error.error_count()} errors"
+            ) from error
+        if found.hashed != case.hashed:
+            raise SharedName(
+                f"{target} holds {found.unit}'s case, planned "
+                f"{found.planned.isoformat()}, of other evidence under the same "
+                f"name, so {case.unit}'s isn't written"
+            )
+        if found.result is not None:
+            raise SharedName(f"{target} was carried out already, as {found.result}")
+        if case.result is None and case.plan == found.plan:
+            # The same plan, made again: planned at another time, or by
+            # another version, neither of which changes what it decided.
+            return False
+        _write(target, case.to_bytes())
+        return True
 
 
-def cases(folder: Path, source: str, id: str) -> list[Case]:
-    """Every case of the manifest `source` `id`, whichever version of it
-    each was planned from, as the case folder holds them, in order by name.
-    None where it has no folder there.
+@dataclass(frozen=True)
+class UnitFolder:
+    """One unit's folder in the case folder, `<source>-<id>/`: its cases,
+    by hash, whichever version of its manifest each was planned from.
 
-    Each file's case is read whole and named by its own hash: a file whose
-    contents don't match its name isn't taken for that case."""
-    try:
-        files = sorted(unit(folder, source, id).glob("reelbarrow-*.json"))
-        return [_read(file) for file in files]
-    except OSError as error:
-        raise Unreadable(f"the case folder, {source} {id}: {error}") from error
+    Its listings are read afresh each time they are asked, since the run
+    writes the case folder as it files."""
+
+    path: Path
+    unit: Unit
+
+    @property
+    def cases(self) -> list[Case]:
+        """Every case it holds, in order by name. None where it isn't
+        there.
+
+        Each file's case is read whole and named by its own hash: a file
+        whose contents don't match its name isn't taken for that case."""
+        try:
+            files = sorted(self.path.glob("reelbarrow-*.json"))
+            return [_read(file) for file in files]
+        except OSError as error:
+            raise Unreadable(f"the case folder, {self.unit}: {error}") from error
+
+    @property
+    def carried_out(self) -> list[Case]:
+        """Every case it holds whose plan was carried out, in order by
+        name."""
+        return [case for case in self.cases if case.result is not None]
 
 
 def _read(file: Path) -> Case:
@@ -92,41 +143,6 @@ def _read(file: Path) -> Case:
     if file.name != case_name(case.hash):
         raise Unreadable(f"{file} holds the case {case_name(case.hash)}")
     return case
-
-
-def keep(folder: Path, case: Case) -> bool:
-    """Write a case into the case folder: a plan just made, or, with its
-    outcome, a plan just carried out, which replaces its plan's file.
-    A plan made again from the same evidence replaces the file only where
-    the plan differs. False where nothing was written; SharedName where
-    the file there is anything else."""
-    target = path(folder, case)
-    try:
-        data = target.read_bytes()
-    except FileNotFoundError:
-        _write(target, case.to_bytes())
-        return True
-    try:
-        found = Case.read(data)
-    except ValidationError as error:
-        raise SharedName(
-            f"{target} can't be read as a case, so {case.source} {case.id}'s "
-            f"isn't written: {error.error_count()} errors"
-        ) from error
-    if found.hashed != case.hashed:
-        raise SharedName(
-            f"{target} holds {found.source} {found.id}'s case, planned "
-            f"{found.planned.isoformat()}, of other evidence under the same "
-            f"name, so {case.source} {case.id}'s isn't written"
-        )
-    if found.result is not None:
-        raise SharedName(f"{target} was carried out already, as {found.result}")
-    if case.result is None and case.plan == found.plan:
-        # The same plan, made again: planned at another time, or by another
-        # version, neither of which changes what it decided.
-        return False
-    _write(target, case.to_bytes())
-    return True
 
 
 def _write(target: Path, content: bytes) -> None:

@@ -25,12 +25,12 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
-from reelbarrow import case_dir
 from reelbarrow.analyse import MEASURE_VERSION, measure
 from reelbarrow.case import Case
+from reelbarrow.case_dir import CaseFolder
 from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
-from reelbarrow.model import Answer, Need, PathState, ServiceError
+from reelbarrow.model import Answer, Need, PathState, ServiceError, Unit
 from reelbarrow.needs import (
     MEASUREMENTS,
     Answers,
@@ -148,17 +148,17 @@ class CaseFolderAnswers:
 
     Never cached: the run writes the case folder as it files."""
 
-    folder: Path | None
+    folder: CaseFolder | None
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
         answers: list[Answer] = []
         for need in needs:
             match need:
-                case CarriedOut(source=source, id=id):
+                case CarriedOut():
                     found = (
                         []
                         if self.folder is None
-                        else case_dir.carried_out(self.folder, source, id)
+                        else self.folder.unit(need.unit).carried_out
                     )
                     answers.append(need.answered(_filings(found)))
                 case _:
@@ -236,9 +236,8 @@ class EarlierCases:
     measurement can't leave its job. None where no case folder is set,
     which holds none."""
 
-    folder: Path | None
-    source: str
-    id: str
+    folder: CaseFolder | None
+    unit: Unit
     _held: dict[Need, Answer] | None = None
     _paths: set[tuple[str, str]] | None = None
 
@@ -257,11 +256,7 @@ class EarlierCases:
 
     def _read(self) -> tuple[dict[Need, Answer], set[tuple[str, str]]]:
         if self._held is None or self._paths is None:
-            cases = (
-                []
-                if self.folder is None
-                else case_dir.cases(self.folder, self.source, self.id)
-            )
+            cases = [] if self.folder is None else self.folder.unit(self.unit).cases
             held: dict[Need, Answer] = {}
             paths: set[tuple[str, str]] = set()
             for case in sorted(cases, key=lambda case: case.planned, reverse=True):
@@ -377,11 +372,11 @@ def inferred(path: str, answers: Answers, movies: str) -> tuple[PathState, str] 
 def _gap(need: Need) -> Unanswerable:
     """A need a case holds no answer to, named as replay reports it."""
     match need:
-        case CarriedOut(source=source, id=id):
+        case CarriedOut():
             return Unanswerable(
                 "case folder",
-                f"filings of {source} {id}",
-                f"the filings of {source} {id} are not among the case's answers",
+                f"filings of {need.unit}",
+                f"the filings of {need.unit} are not among the case's answers",
             )
         case ServiceReply():
             named = _NAMED.get(need.service, need.service)
@@ -443,7 +438,7 @@ def live(
     tmdb: TrimmedReplies,
     thediscdb: TrimmedReplies,
     library: Library,
-    case_folder: Path | None,
+    case_folder: CaseFolder | None,
     measurements: Answerer,
 ) -> Answerers:
     """Every need the planner has, answered by the services' replies, the

@@ -28,6 +28,8 @@ from pydantic import (
 )
 from pydantic.json_schema import SkipJsonSchema
 
+from reelbarrow.model import Unit
+
 # Raised when a field is removed or changes meaning, once reelbarrow's reader is
 # deployed; a field added leaves it alone.
 SCHEMA = 1
@@ -396,6 +398,11 @@ class Manifest(Model):
 
     def to_json(self) -> dict:
         return self.model_dump(mode="json", by_alias=True, exclude_unset=True)
+
+    @property
+    def unit(self) -> Unit:
+        """The unit it is a version of: its `source` and `id`."""
+        return Unit(self.source, self.id)
 
     @property
     def sha256(self) -> str:

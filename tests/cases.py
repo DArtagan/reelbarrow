@@ -47,6 +47,7 @@ from reelbarrow import answerers, fanart
 from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
+from reelbarrow.case_dir import CaseFolder
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
 from reelbarrow.library import ShareLibrary, film_folders
@@ -105,7 +106,9 @@ class Library:
 
 
 def _settle(
-    case: Case, library: LibraryInterface | None, case_folder: Path | None = None
+    case: Case,
+    library: LibraryInterface | None,
+    case_folder: CaseFolder | None = None,
 ) -> tuple[Plan, Evidence]:
     """`case` planned afresh as `reelbarrow plan` plans one: from its
     manifest and analysis alone, every need asked again, of its recording
@@ -134,7 +137,7 @@ def settled(case: Case, library: LibraryInterface | None = None) -> Evidence:
 def made(
     case: Case,
     library: LibraryInterface | None = None,
-    case_folder: Path | None = None,
+    case_folder: CaseFolder | None = None,
 ) -> Case:
     """`case` planned afresh, as the case `reelbarrow plan` would record:
     what the executor carries out, planned at `PLANNED`."""

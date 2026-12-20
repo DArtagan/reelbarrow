@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
     from reelbarrow.answerers import Measurer, Measuring
     from reelbarrow.case import Case
+    from reelbarrow.case_dir import CaseFolder
     from reelbarrow.config import Settings
     from reelbarrow.executor import Report
     from reelbarrow.interfaces import TheDiscDb, Tmdb
@@ -247,6 +248,16 @@ def _analyse(path: Path) -> int:
     return 0
 
 
+def _cases_kept(settings: "Settings") -> "CaseFolder | None":
+    """The case folder `REELBARROW_CASE_DIR` names; None where it is
+    unset, which keeps no case but the one a filing writes into the
+    library. Named apart from `executor.case_folder`, the film's folder a
+    filed case goes into."""
+    from reelbarrow.case_dir import CaseFolder
+
+    return None if settings.case_dir is None else CaseFolder(settings.case_dir)
+
+
 def _missing(*names: str) -> int:
     for name in names:
         print(f"reelbarrow: {name} is not set", file=sys.stderr)
@@ -323,6 +334,7 @@ def _planned(
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
+    folder = _cases_kept(settings)
     for manifest_path in intake.manifest_paths(path or settings.manifest_dir):
         try:
             job = intake.read(manifest_path)
@@ -330,31 +342,29 @@ def _planned(
             yield Unplanned(manifest_path.name, f"unreadable: {error}")
             continue
         if job.state is State.RUNNING:
-            yield Running(f"{job.source} {job.id}")
+            yield Running(str(job.unit))
             continue
         unit_tmdb = tmdb()
         try:
             analysis = listing(job, settings.video_root, index)
         except OSError as error:
-            yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
+            yield Unplanned(str(job.unit), f"unmeasured: {error}")
             continue
-        measuring = Measuring(
-            EarlierCases(settings.case_dir, job.source, job.id), measurer
-        )
+        measuring = Measuring(EarlierCases(folder, job.unit), measurer)
         gatherer = Gatherer(
-            answerers.live(unit_tmdb, thediscdb, library, settings.case_dir, measuring),
+            answerers.live(unit_tmdb, thediscdb, library, folder, measuring),
             settings.movies,
         )
         try:
             made, evidence = gatherer.settle(Evidence(job, analysis))
         except OSError as error:
-            yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
+            yield Unplanned(str(job.unit), f"unmeasured: {error}")
             continue
         except ServiceError as error:
-            yield Unplanned(f"{job.source} {job.id}", str(error))
+            yield Unplanned(str(job.unit), str(error))
             continue
         except Unsettled as error:
-            yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
+            yield Unplanned(str(job.unit), f"the planner: {error}")
             continue
         yield Planned(
             Case.made(made, evidence, datetime.now(UTC)), unit_tmdb, measuring
@@ -368,14 +378,15 @@ def _kept(
     the plan is printed or carried out. A file of other evidence at its
     case's name leaves the unit unplanned, naming both, so no case is lost
     unseen and none is carried out unkept."""
-    from reelbarrow import case_dir
+    from reelbarrow.case_dir import SharedName
 
-    if settings.case_dir is None or not isinstance(planned, Planned):
+    folder = _cases_kept(settings)
+    if folder is None or not isinstance(planned, Planned):
         return planned
     try:
-        case_dir.keep(settings.case_dir, planned.case)
-    except case_dir.SharedName as error:
-        return Unplanned(f"{planned.case.source} {planned.case.id}", str(error))
+        folder.keep(planned.case)
+    except SharedName as error:
+        return Unplanned(str(planned.case.unit), str(error))
     return planned
 
 
@@ -492,7 +503,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             Client(token),
             TheDiscDbClient(),
             ShareLibrary(settings.video_root, settings.movies),
-            settings.case_dir,
+            _cases_kept(settings),
             checking,
         ),
         measurer=checking,
@@ -669,14 +680,15 @@ def _carried_out(
     """Rewrite the case folder's file with what carrying the plan out did,
     where it changed the share and a case folder is set: its path, or why it
     couldn't be kept."""
-    from reelbarrow import case_dir
+    from reelbarrow.case_dir import SharedName
 
-    if settings.case_dir is None or report.case is None:
+    folder = _cases_kept(settings)
+    if folder is None or report.case is None:
         return None, None
     try:
-        case_dir.keep(settings.case_dir, report.case)
-        return str(case_dir.path(settings.case_dir, report.case)), None
-    except (case_dir.SharedName, OSError) as error:
+        folder.keep(report.case)
+        return str(folder.path(report.case)), None
+    except (SharedName, OSError) as error:
         return None, f"its case isn't kept: {error}"
 
 

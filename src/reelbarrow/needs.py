@@ -77,7 +77,7 @@ from reelbarrow.analyse import (
     UnreadDisc,
 )
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, FilmFolders, Need, PathState
+from reelbarrow.model import Answer, FilmFolders, Need, PathState, Unit
 from reelbarrow.tmdb import Movie, find_request, movie_ids, movie_request
 
 
@@ -279,9 +279,18 @@ class CarriedOut(Need[list[Filing]]):
     the share (*Nothing left*, in the design)."""
 
     given_form: ClassVar[Any] = list[Filing]
+    # The unit's, as fields of their own: what a case records.
     source: str
     id: str
     kind: Literal["carried_out"] = _tag("carried_out")
+
+    @classmethod
+    def of(cls, unit: Unit) -> "CarriedOut":
+        return cls(unit.source, unit.id)
+
+    @property
+    def unit(self) -> Unit:
+        return Unit(self.source, self.id)
 
     def read(self, given: object) -> list[Filing]:
         try:

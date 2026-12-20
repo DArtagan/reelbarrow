@@ -64,7 +64,7 @@ def nothing_left(
         return _since_filed(job, files, answers)
     if job.state is State.FAILED and folders:
         return None
-    asked = CarriedOut(job.source, job.id)
+    asked = CarriedOut.of(job.unit)
     if asked not in answers:
         return Step(None, needs=frozenset({asked}))
     check = Checks()
@@ -111,7 +111,7 @@ def _since_filed(
     finished = job.finish_time
     if finished is None or any(file.mtime <= finished for file in files):
         return None
-    asked = CarriedOut(job.source, job.id)
+    asked = CarriedOut.of(job.unit)
     if asked not in answers:
         return Step(None, needs=frozenset({asked}))
     filings = answers[asked]
