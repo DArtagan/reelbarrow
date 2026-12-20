@@ -84,8 +84,9 @@ worktree made with `wt switch --create <slug>`, and lands on `main` through a
 pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 `git worktree add` skips that and shares git hooks with every other checkout.
 
-Once the pull request is merged, its worktree and branch are removed with
-`wt remove <slug>`. That deletes the local branch too, since a squash leaves
+Once the pull request is merged, the main checkout pulls `main`
+(`git pull --ff-only`), so it has the merge, and the pull request's worktree
+and branch are removed with `wt remove <slug>`. That deletes the local branch too, since a squash leaves
 the branch's tree the same as `main`'s; GitHub deletes the remote one on merge,
 and `git fetch --prune` drops its tracking ref. First check the worktree's own
 `captures/`: anything there but the `design` link goes with the worktree, so
