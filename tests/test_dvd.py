@@ -174,4 +174,4 @@ def test_dvd_lengths_are_counted_as_theDiscDB_counts_them():
         chapters=tuple(c * 1.001 for c in cells),
         cells=tuple(Segment(1, 0, 1, c * 1.001) for c in cells),
     )
-    assert title.thediscdb_seconds == 36 + 40 + 38 + 37
+    assert title.makemkv_seconds == 36 + 40 + 38 + 37

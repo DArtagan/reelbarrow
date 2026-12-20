@@ -28,7 +28,8 @@ where it changes what is measured.
 
 import hashlib
 import json
-from collections.abc import Sequence
+import math
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
@@ -44,8 +45,8 @@ SCHEMA = 2
 # file is measured afresh. `tests/test_measure_version.py` holds it: any
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
-MEASURE_VERSION = 1
-MEASURING_SHA256 = "9336bd9113478961a549d7c888583ff953ab8c4bfa8a3557154b659592b92a19"
+MEASURE_VERSION = 2
+MEASURING_SHA256 = "d5c240ea5b59ed9e8a61faddf49e7303af3221d9b819f24ada282d393738d3de"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -163,11 +164,68 @@ class BlurayDisc(Model):
     playlists: list[Playlist] = Field(description="Its playlists, in name order.")
 
 
+# A DVD's IFO keeps time in its own seconds: 30 frames to a second on an
+# NTSC disc, whose video runs at 30000/1001, so each is 1.001 s of playback;
+# PAL's are playback seconds. Lengths here are in playback seconds, scaled
+# from the IFO's by this, by the frame rate the IFO flags.
+IFO_SECOND = {25.0: 1.0, 29.97: 1001 / 1000}
+
+
+def makemkv_seconds(fps: float, cells: Iterable[float]) -> int:
+    """A DVD title's length as MakeMKV reports it, and so as TheDiscDB
+    lists it: each of its cells' whole seconds of the IFO's clock, summed
+    (E33). `cells` are their lengths in playback seconds. On *The Princess
+    Bride*'s image it gives TheDiscDB's lengths exactly, the feature 23 s
+    short of what plays."""
+    scale = IFO_SECOND[fps]
+    return sum(math.floor(seconds / scale + 1e-9) for seconds in cells)
+
+
+class DvdCell(Model):
+    """One cell of a DVD title: a run of sectors of its title set, played
+    for its seconds."""
+
+    vts: int = Field(description="The title set whose sectors it counts in.")
+    start: int = Field(description="Its first sector.")
+    end: int = Field(description="The sector after its last.")
+    seconds: float = Field(description="Seconds of playback, scaled as lengths.")
+
+
+class DvdTitle(Model):
+    """A DVD title, as lsdvd reads it from the image's IFOs
+    (`analysis.dvd`): what pairs a transcode with it, names it from
+    TheDiscDB, and tells its stills."""
+
+    disc_title: int = Field(description="The DVD's own title number.")
+    fps: float = Field(
+        description="29.97 or 25, as the IFO flags it: what its cells' seconds "
+        "are counted in, as MakeMKV and TheDiscDB count them."
+    )
+    duration: float = Field(description="Seconds of playback.")
+    chapters: list[float] = Field(description="Each chapter's start, in seconds.")
+    cells: list[DvdCell] = Field(description="What it plays, cell by cell.")
+
+    def makemkv_seconds(self, cells: Sequence[DvdCell]) -> int:
+        """The length of `cells` of this title as MakeMKV, and so TheDiscDB,
+        counts it (`makemkv_seconds`): given the cells MakeMKV kept."""
+        return makemkv_seconds(self.fps, (cell.seconds for cell in cells))
+
+
 class DvdDisc(Model):
     """A DVD, as a `VIDEO_TS` folder or an image, its structure read."""
 
     kind: Literal["dvd"] = "dvd"
     content_hash: ContentHash
+    titles: list[DvdTitle] | None = Field(
+        default=None,
+        description="Its titles, in number order. Null: not read, "
+        "`titles_unread` saying why, or measured before they were read.",
+    )
+    titles_unread: str | None = Field(
+        default=None,
+        exclude_if=lambda why: why is None,
+        description="Why lsdvd couldn't read its titles.",
+    )
 
 
 class UnreadDisc(Model):

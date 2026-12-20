@@ -1,0 +1,27 @@
+arm 139-179772201342: review
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0067023, by lookup
+  ok   tmdb                tt0067023 is TMDB 839
+  ok   tmdb record         'Duel', 1971, 74 min
+  FAIL runtime             0 of title_1.mkv 89.3 min (+20.7%), title_2.mkv 35.7 min (-51.7%), title_3.mkv 9.5 min (-87.2%), title_4.mkv 9.4 min (-87.3%), title_6.mkv 1.0 min (-98.6%) within 3% of TMDB's 74 min
+  ok   disc identity       TheDiscDB content hash 570E3D02336A4EED1808648783E50496, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 570E3D02336A4EED1808648783E50496
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342
+    ok   completed folder  5 videos
+  import/automatic-ripping-machine/raw/Duel_179772201342
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        Duel_179772201342.iso, titles: 9 titles
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv
+    ok   pairing           disc title 1, through A1_t00.mkv: lengths 0.002 s apart, 20 chapters within 0.136 s; the image holds it, as cells 1 to 21 of its 22
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv
+    ok   pairing           disc title 2, through B1_t01.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv
+    ok   pairing           disc title 3, through B2_t02.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv
+    ok   pairing           disc title 4, through B3_t03.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+  import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv
+    ok   pairing           disc title 5, through C1_t04.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+  import/automatic-ripping-machine/raw/Duel_179772201342/titles
+    ok   pairing           6 MKVs, each held by the image; disc title 6's MKV, 0.70 s for 22 cells, shows stills

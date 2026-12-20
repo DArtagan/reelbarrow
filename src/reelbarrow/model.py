@@ -100,13 +100,34 @@ class Role(StrEnum):
 class DvdTitle:
     # The DVD's own title number, the one ARM's record calls `disc_title`.
     number: int
-    # Its length as MakeMKV, and so TheDiscDB, counts it: each cell's whole
-    # seconds of the IFO's clock. None: not measured.
+    # Its length as MakeMKV, and so TheDiscDB, counts it, over the cells
+    # MakeMKV kept (`analyse.makemkv_seconds`). None: not measured.
     seconds: float | None = None
+    # What its transcode plays: each cell's title set, and its first sector
+    # and the one after its last. Empty: not known.
+    plays: tuple[tuple[int, int, int], ...] = ()
 
     @property
     def name(self) -> str:
         return f"disc_title_{self.number}"
+
+    def shares_with(self, other: "DvdTitle") -> bool:
+        """Whether the two play any of the same sectors of a title set."""
+        return self.sectors_shared(other) > 0
+
+    @property
+    def sectors(self) -> int:
+        """The sectors it plays."""
+        return sum(end - start for _, start, end in self.plays)
+
+    def sectors_shared(self, other: "DvdTitle") -> int:
+        """How many sectors of a title set both play."""
+        return sum(
+            max(0, min(end, their_end) - max(start, their_start))
+            for vts, start, end in self.plays
+            for theirs, their_start, their_end in other.plays
+            if vts == theirs
+        )
 
 
 @dataclass(frozen=True)

@@ -171,7 +171,50 @@ def test_a_raw_images_disc_is_identified_by_its_content_hash(share, fixtures):
     )
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
-    assert raw.disc == DvdDisc(content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D")
+    assert isinstance(raw.disc, DvdDisc)
+    assert raw.disc.content_hash == "5D5FFEDB6C9BD3BFFA71032EA077FE0D"
+
+
+def test_a_raw_images_titles_are_read_with_their_cells(share, fixtures):
+    # tests/fixtures/dvd/make.sh authors three titles: 20 s in four cells,
+    # 45 s in five, and 8 s in one of a second title set.
+    folder = f"{ARM}/raw/Imaged"
+    (share / folder).mkdir(parents=True)
+    (share / folder / "Imaged.iso").write_bytes(
+        (fixtures / "dvd/synthetic.iso").read_bytes()
+    )
+    document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
+    (raw,) = document.raw
+    assert isinstance(raw.disc, DvdDisc)
+    titles = raw.disc.titles
+    assert titles is not None
+    assert [t.disc_title for t in titles] == [1, 2, 3]
+    assert [len(t.cells) for t in titles] == [4, 5, 1]
+    assert [t.cells[0].vts for t in titles] == [1, 1, 2]
+    assert titles[0].duration == pytest.approx(20.02, abs=0.01)
+    assert titles[0].chapters[0] == 0
+    # The second title's cells follow the first's in their title set.
+    assert titles[1].cells[0].start == titles[0].cells[-1].end
+
+
+def test_a_raw_image_lsdvd_cant_read_keeps_its_identity(share, fixtures, monkeypatch):
+    from reelbarrow.analysis import dvd
+    from reelbarrow.analysis.tools import AnalysisError
+
+    def refuse(path):
+        raise AnalysisError("lsdvd exited 1")
+
+    monkeypatch.setattr(dvd, "structure", refuse)
+    folder = f"{ARM}/raw/Imaged"
+    (share / folder).mkdir(parents=True)
+    (share / folder / "Imaged.iso").write_bytes(
+        (fixtures / "dvd/synthetic.iso").read_bytes()
+    )
+    document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
+    (raw,) = document.raw
+    assert raw.disc == DvdDisc(
+        content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D", titles_unread="lsdvd exited 1"
+    )
 
 
 def test_a_disc_that_cant_be_identified_says_why(share):

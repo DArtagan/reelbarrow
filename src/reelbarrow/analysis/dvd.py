@@ -14,16 +14,13 @@ MKVs ripped from it. Corrected, ffprobe's durations for those MKVs agree within
 """
 
 import ast
-import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from reelbarrow.analyse import IFO_SECOND, makemkv_seconds
 from reelbarrow.analysis.segments import Segment
 from reelbarrow.analysis.tools import AnalysisError, run
-
-# The IFO's frame rates, each with what its seconds are worth in playback.
-SCALE = {25.0: 1.0, 29.97: 1001 / 1000}
 
 # lsdvd's -Oy output, a Python literal in both the devenv's 0.17 and the image's
 # 0.20, which differ only in quoting and commas. It is the only output with each
@@ -59,13 +56,10 @@ class Title:
         return tuple(starts)
 
     @property
-    def thediscdb_seconds(self) -> int:
-        """Its length as MakeMKV, and so TheDiscDB, gives it: each cell's
-        whole seconds of the IFO's clock, summed (E33). On The Princess
-        Bride's image it gives TheDiscDB's lengths exactly, the feature's 23 s
-        short of what plays."""
-        scale = SCALE[self.fps]
-        return sum(math.floor(cell.seconds / scale + 1e-9) for cell in self.cells)
+    def makemkv_seconds(self) -> int:
+        """Its length as MakeMKV reports it, every cell kept
+        (`analyse.makemkv_seconds`)."""
+        return makemkv_seconds(self.fps, (cell.seconds for cell in self.cells))
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,9 +99,9 @@ def parse_lsdvd(output: str) -> Structure:
 
 def _title(track: dict) -> Title:
     fps = float(track["fps"])
-    if fps not in SCALE:
+    if fps not in IFO_SECOND:
         raise AnalysisError(f"title {track['ix']} has frame rate {fps}")
-    scale = SCALE[fps]
+    scale = IFO_SECOND[fps]
     vts = int(track["vts"])
     chapters = tuple(c["length"] * scale for c in track.get("chapter", ()))
     cells = tuple(

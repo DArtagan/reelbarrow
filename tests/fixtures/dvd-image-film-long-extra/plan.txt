@@ -1,0 +1,58 @@
+arm 120-179710138949: review
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0097351, by lookup
+  ok   tmdb                tt0097351 is TMDB 2323
+  ok   tmdb record         'Field of Dreams', 1989, 105 min
+  ok   runtime             1 of title_1.mkv 105.6 min (+0.6%), title_2.mkv 2.5 min (-97.7%), title_3.mkv 88.8 min (-15.4%) within 3% of TMDB's 105 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   disc identity       TheDiscDB content hash 8A2FD2460DB399E7265E01AE9D1A8E87, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 8A2FD2460DB399E7265E01AE9D1A8E87
+  ok   name                'Field of Dreams (1989)', from TMDB's 'Field of Dreams'
+  ok   library             Field of Dreams (1989) isn't in the library
+  import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949
+    ok   completed folder  3 videos
+  import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         2 subtitle tracks, none forced
+    ok   pairing           disc title 1, through A1_t00.mkv: lengths 0.018 s apart, 34 chapters within 0.139 s; the image holds it, as cells 1 to 47 of its 48
+    ok   name              Field of Dreams (1989).mkv
+  import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        Field-of-Dreams_179710138949.iso, titles: 15 titles
+  import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv
+    ok   extra             2.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           disc title 15, through B5_t02.mkv: lengths 0.035 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+  import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv
+    FAIL extra             88.8 min: as long as a film, so perhaps another cut or another work
+    ok   pairing           disc title 2, through C1_t01.mkv: lengths 0.044 s apart, 30 chapters within 0.100 s; the image holds it, as cells 1 to 40 of its 47
+  import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949/titles
+    ok   pairing           3 MKVs, each held by the image
+  edit         import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv
+               the feature's identity, inside the file
+               segment title  Field of Dreams
+               50 MOVIE
+                 TITLE          Field of Dreams
+                 DATE_RELEASED  1989-04-21
+                 IMDB           tt0097351
+                 TMDB           movie/2323
+  make folder  movies/Field of Dreams (1989) {tmdb-2323}
+               Field of Dreams's folder, TMDB 2323
+  rename       import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv
+           to  movies/Field of Dreams (1989) {tmdb-2323}/Field of Dreams (1989).mkv
+               the feature: 105.6 min against TMDB's 105 min
+  write        movies/Field of Dreams (1989) {tmdb-2323}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Field of Dreams (1989) {tmdb-2323}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Field of Dreams (1989) {tmdb-2323}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Field of Dreams (1989) {tmdb-2323}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Field of Dreams (1989) {tmdb-2323}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Field of Dreams (1989) {tmdb-2323}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Field of Dreams (1989) {tmdb-2323}/disc.png
+               artwork, where TMDB or fanart.tv has it

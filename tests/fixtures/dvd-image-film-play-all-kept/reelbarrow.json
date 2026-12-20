@@ -1,0 +1,3302 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "131-179758083919",
+  "version": "0.11.0+g6c24280",
+  "planned": "2026-12-20T16:18:19.653520Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "131-179758083919",
+    "state": "succeeded",
+    "start_time": "2026-12-18T08:00:39.211430Z",
+    "finish_time": "2026-12-18T09:58:14.795945Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "WILLY_WONKA",
+      "crc64": "e1e88b2fd5996601",
+      "thediscdb_content_hash": "6EC1E585D0DBCD7998858F20324BA81C"
+    },
+    "identity": {
+      "title": {
+        "value": "Willy-Wonka-and-the-Chocolate-Factory",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1971",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0067992",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/Willy-Wonka-and-the-Chocolate-Factory.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 5,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 6,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 7,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 8,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 9,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 10,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 11,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "131-179758083919",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)",
+      "mtime": "2026-12-18T09:58:12.832496Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras",
+          "mtime": "2026-12-18T09:58:13.156496Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+          "mtime": "2026-12-18T09:24:03.377380Z",
+          "size": 1632103376
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+          "mtime": "2026-12-18T09:43:17.836752Z",
+          "size": 384283780
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+          "mtime": "2026-12-18T09:45:09.036745Z",
+          "size": 37647206
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+          "mtime": "2026-12-18T09:47:54.832658Z",
+          "size": 94417369
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+          "mtime": "2026-12-18T09:53:03.372754Z",
+          "size": 143193814
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+          "mtime": "2026-12-18T09:54:39.916686Z",
+          "size": 35009950
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+          "mtime": "2026-12-18T09:56:51.724652Z",
+          "size": 64796361
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+          "mtime": "2026-12-18T09:58:12.682165Z",
+          "size": 43585084
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
+        "mtime": "2026-12-18T08:22:46.699136Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles",
+            "mtime": "2026-12-18T08:25:02.694174Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/Willy-Wonka-and-the-Chocolate-Factory.iso",
+            "mtime": "2026-12-18T08:22:47.340350Z",
+            "size": 8255811584
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv",
+            "mtime": "2026-12-18T08:24:37.932421Z",
+            "size": 4982227520
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv",
+            "mtime": "2026-12-18T08:24:50.540699Z",
+            "size": 1282833564
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv",
+            "mtime": "2026-12-18T08:24:52.940429Z",
+            "size": 132969904
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv",
+            "mtime": "2026-12-18T08:24:55.724368Z",
+            "size": 172802472
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv",
+            "mtime": "2026-12-18T08:25:00.300806Z",
+            "size": 358323942
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv",
+            "mtime": "2026-12-18T08:25:01.996458Z",
+            "size": 123102387
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv",
+            "mtime": "2026-12-18T08:25:03.692436Z",
+            "size": 153342916
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv",
+            "mtime": "2026-12-18T08:25:04.940731Z",
+            "size": 81885836
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "6EC1E585D0DBCD7998858F20324BA81C",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
+        "contents": "4b613d83878c34fb14952fc6c5c4061e5579ce34064e11a38389e5510de8012a",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "6EC1E585D0DBCD7998858F20324BA81C",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 5985.646667,
+              "chapters": [
+                0.0,
+                144.144,
+                324.324,
+                610.242633,
+                694.160467,
+                792.758967,
+                869.3685,
+                942.908967,
+                1070.403334,
+                1177.142967,
+                1247.713467,
+                1351.684334,
+                1509.676168,
+                1568.234668,
+                1809.442635,
+                2004.137135,
+                2112.912802,
+                2202.836636,
+                2308.107802,
+                2528.161636,
+                2633.767136,
+                2854.520669,
+                3108.574469,
+                3377.342969,
+                3496.295803,
+                3664.964303,
+                3796.595803,
+                3951.61767,
+                4084.55047,
+                4230.363137,
+                4484.14967,
+                4526.324803,
+                4750.21547,
+                4988.486503,
+                5059.357303,
+                5177.508336,
+                5433.263836,
+                5498.295803,
+                5743.073336,
+                5825.455636
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 819696,
+                  "end": 882434,
+                  "seconds": 144.144
+                },
+                {
+                  "vts": 1,
+                  "start": 882434,
+                  "end": 970697,
+                  "seconds": 180.18
+                },
+                {
+                  "vts": 1,
+                  "start": 970697,
+                  "end": 1086494,
+                  "seconds": 285.918633
+                },
+                {
+                  "vts": 1,
+                  "start": 1086494,
+                  "end": 1119236,
+                  "seconds": 83.917834
+                },
+                {
+                  "vts": 1,
+                  "start": 1119236,
+                  "end": 1159171,
+                  "seconds": 98.5985
+                },
+                {
+                  "vts": 1,
+                  "start": 1159171,
+                  "end": 1188683,
+                  "seconds": 76.609533
+                },
+                {
+                  "vts": 1,
+                  "start": 1188683,
+                  "end": 1217264,
+                  "seconds": 73.540467
+                },
+                {
+                  "vts": 1,
+                  "start": 1217264,
+                  "end": 1271648,
+                  "seconds": 127.494367
+                },
+                {
+                  "vts": 1,
+                  "start": 1271648,
+                  "end": 1313983,
+                  "seconds": 106.739633
+                },
+                {
+                  "vts": 1,
+                  "start": 1313983,
+                  "end": 1346858,
+                  "seconds": 70.5705
+                },
+                {
+                  "vts": 1,
+                  "start": 1346858,
+                  "end": 1386931,
+                  "seconds": 103.970867
+                },
+                {
+                  "vts": 1,
+                  "start": 1386931,
+                  "end": 1447908,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 1,
+                  "start": 1447908,
+                  "end": 1470477,
+                  "seconds": 58.5585
+                },
+                {
+                  "vts": 1,
+                  "start": 1470477,
+                  "end": 1482393,
+                  "seconds": 30.697667
+                },
+                {
+                  "vts": 1,
+                  "start": 1482393,
+                  "end": 1564298,
+                  "seconds": 210.5103
+                },
+                {
+                  "vts": 1,
+                  "start": 1564298,
+                  "end": 1641081,
+                  "seconds": 194.6945
+                },
+                {
+                  "vts": 1,
+                  "start": 1641081,
+                  "end": 1686325,
+                  "seconds": 108.775667
+                },
+                {
+                  "vts": 1,
+                  "start": 1686325,
+                  "end": 1720948,
+                  "seconds": 89.923834
+                },
+                {
+                  "vts": 1,
+                  "start": 1720948,
+                  "end": 1761961,
+                  "seconds": 105.271166
+                },
+                {
+                  "vts": 1,
+                  "start": 1761961,
+                  "end": 1847032,
+                  "seconds": 220.053834
+                },
+                {
+                  "vts": 1,
+                  "start": 1847032,
+                  "end": 1891160,
+                  "seconds": 105.6055
+                },
+                {
+                  "vts": 1,
+                  "start": 1891160,
+                  "end": 1986296,
+                  "seconds": 220.753533
+                },
+                {
+                  "vts": 1,
+                  "start": 1986296,
+                  "end": 2088204,
+                  "seconds": 254.0538
+                },
+                {
+                  "vts": 1,
+                  "start": 2088204,
+                  "end": 2206437,
+                  "seconds": 268.7685
+                },
+                {
+                  "vts": 1,
+                  "start": 2206437,
+                  "end": 2256430,
+                  "seconds": 118.952834
+                },
+                {
+                  "vts": 1,
+                  "start": 2256430,
+                  "end": 2326333,
+                  "seconds": 168.6685
+                },
+                {
+                  "vts": 1,
+                  "start": 2326333,
+                  "end": 2383208,
+                  "seconds": 131.6315
+                },
+                {
+                  "vts": 1,
+                  "start": 2383208,
+                  "end": 2445411,
+                  "seconds": 155.021867
+                },
+                {
+                  "vts": 1,
+                  "start": 2445411,
+                  "end": 2500851,
+                  "seconds": 132.9328
+                },
+                {
+                  "vts": 1,
+                  "start": 2500851,
+                  "end": 2560293,
+                  "seconds": 145.812667
+                },
+                {
+                  "vts": 1,
+                  "start": 2560293,
+                  "end": 2661972,
+                  "seconds": 253.786533
+                },
+                {
+                  "vts": 1,
+                  "start": 2661972,
+                  "end": 2678725,
+                  "seconds": 42.175133
+                },
+                {
+                  "vts": 1,
+                  "start": 2678725,
+                  "end": 2790431,
+                  "seconds": 223.890667
+                },
+                {
+                  "vts": 1,
+                  "start": 2790431,
+                  "end": 2893966,
+                  "seconds": 238.271033
+                },
+                {
+                  "vts": 1,
+                  "start": 2893966,
+                  "end": 2901218,
+                  "seconds": 18.485467
+                },
+                {
+                  "vts": 1,
+                  "start": 2901218,
+                  "end": 2922161,
+                  "seconds": 52.385333
+                },
+                {
+                  "vts": 1,
+                  "start": 2922161,
+                  "end": 2922507,
+                  "seconds": 0.867867
+                },
+                {
+                  "vts": 1,
+                  "start": 2922507,
+                  "end": 2975699,
+                  "seconds": 117.283166
+                },
+                {
+                  "vts": 1,
+                  "start": 2975699,
+                  "end": 3080454,
+                  "seconds": 255.7555
+                },
+                {
+                  "vts": 1,
+                  "start": 3080454,
+                  "end": 3106347,
+                  "seconds": 65.031967
+                },
+                {
+                  "vts": 1,
+                  "start": 3106347,
+                  "end": 3201970,
+                  "seconds": 244.777533
+                },
+                {
+                  "vts": 1,
+                  "start": 3201970,
+                  "end": 3234549,
+                  "seconds": 82.3823
+                },
+                {
+                  "vts": 1,
+                  "start": 3234549,
+                  "end": 3300384,
+                  "seconds": 160.193033
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 17.017,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 802201,
+                  "end": 806755,
+                  "seconds": 17.017
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 29.996967,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 791944,
+                  "end": 802201,
+                  "seconds": 29.996967
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 32.065033,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 806755,
+                  "end": 819696,
+                  "seconds": 32.065033
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 1827.358533,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 639572,
+                  "seconds": 1827.358533
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 188.254066,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 639572,
+                  "end": 705911,
+                  "seconds": 188.254066
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 243.6434,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 705911,
+                  "end": 791944,
+                  "seconds": 243.6434
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 561.694133,
+              "chapters": [
+                0.0,
+                173.706533,
+                390.055666,
+                508.473966
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3300384,
+                  "end": 3361671,
+                  "seconds": 173.706533
+                },
+                {
+                  "vts": 1,
+                  "start": 3361671,
+                  "end": 3438017,
+                  "seconds": 216.349133
+                },
+                {
+                  "vts": 1,
+                  "start": 3438017,
+                  "end": 3478764,
+                  "seconds": 108.441333
+                },
+                {
+                  "vts": 1,
+                  "start": 3478764,
+                  "end": 3478907,
+                  "seconds": 9.976967
+                },
+                {
+                  "vts": 1,
+                  "start": 3478907,
+                  "end": 3496667,
+                  "seconds": 52.385333
+                },
+                {
+                  "vts": 1,
+                  "start": 3496667,
+                  "end": 3496954,
+                  "seconds": 0.867867
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 173.706533,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3300384,
+                  "end": 3361671,
+                  "seconds": 173.706533
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 216.349133,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3361671,
+                  "end": 3438017,
+                  "seconds": 216.349133
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 118.384266,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3438017,
+                  "end": 3478764,
+                  "seconds": 108.441333
+                },
+                {
+                  "vts": 1,
+                  "start": 3478764,
+                  "end": 3478907,
+                  "seconds": 9.976967
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 53.2532,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3478907,
+                  "end": 3496667,
+                  "seconds": 52.385333
+                },
+                {
+                  "vts": 1,
+                  "start": 3496667,
+                  "end": 3496954,
+                  "seconds": 0.867867
+                }
+              ]
+            },
+            {
+              "disc_title": 13,
+              "fps": 29.97,
+              "duration": 9.009,
+              "chapters": [
+                0.0,
+                0.5005,
+                1.001,
+                1.5015,
+                2.002,
+                2.5025,
+                3.003,
+                3.5035,
+                4.004,
+                4.5045,
+                5.005,
+                5.5055,
+                6.006,
+                6.5065,
+                7.007,
+                7.5075,
+                8.008,
+                8.5085
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 52,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 52,
+                  "end": 104,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 104,
+                  "end": 156,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 156,
+                  "end": 208,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 208,
+                  "end": 260,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 260,
+                  "end": 312,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 312,
+                  "end": 364,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 364,
+                  "end": 416,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 416,
+                  "end": 468,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 468,
+                  "end": 520,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 520,
+                  "end": 572,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 572,
+                  "end": 624,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 624,
+                  "end": 676,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 676,
+                  "end": 728,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 728,
+                  "end": 780,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 780,
+                  "end": 832,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 832,
+                  "end": 884,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 2,
+                  "start": 884,
+                  "end": 936,
+                  "seconds": 0.5005
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0067992",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 252
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "Willy Wonka & the Chocolate Factory (1971)",
+        "tmdb_id": 252,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_10.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_11.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_5.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_6.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_7.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_8.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_9.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Willy Wonka & the Chocolate Factory (1971).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/Willy-Wonka-and-the-Chocolate-Factory.iso",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "size": 1632103376,
+        "mtime": "2026-12-18T09:24:03.377380Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1545
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 2228
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 1556
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 1556
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false,
+              "events": 1283
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "size": 384283780,
+        "mtime": "2026-12-18T09:43:17.836752Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "size": 37647206,
+        "mtime": "2026-12-18T09:45:09.036745Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "size": 94417369,
+        "mtime": "2026-12-18T09:47:54.832658Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "size": 143193814,
+        "mtime": "2026-12-18T09:53:03.372754Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "size": 35009950,
+        "mtime": "2026-12-18T09:54:39.916686Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "size": 64796361,
+        "mtime": "2026-12-18T09:56:51.724652Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "size": 43585084,
+        "mtime": "2026-12-18T09:58:12.682165Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 252,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 252,
+        "title": "Willy Wonka & the Chocolate Factory",
+        "release_date": "1971-06-29",
+        "runtime": 100,
+        "imdb_id": "tt0067992",
+        "original_title": "Willy Wonka & the Chocolate Factory",
+        "overview": "When eccentric candy man Willy Wonka promises a lifetime supply of sweets and a tour of his chocolate factory to five lucky kids, penniless Charlie Bucket seeks the golden ticket that will make him a winner.",
+        "tagline": "It's scrumdidilyumptious!",
+        "genres": [
+          {
+            "name": "Family"
+          },
+          {
+            "name": "Fantasy"
+          },
+          {
+            "name": "Comedy"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Wolper Pictures"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "size": 1632103376,
+        "mtime": "2026-12-18T09:24:03.377380Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "533d8386ebe5243fc1aaa81eaf264a5b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "size": 384283780,
+        "mtime": "2026-12-18T09:43:17.836752Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "121e6d3e904751043be948c6c3a49975"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "size": 37647206,
+        "mtime": "2026-12-18T09:45:09.036745Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5244c7bb30ade410374990a563e91be8"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "size": 94417369,
+        "mtime": "2026-12-18T09:47:54.832658Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "762714254fb37d220878d58115c18578"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "size": 143193814,
+        "mtime": "2026-12-18T09:53:03.372754Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "660eec24d7dd5395e42cc424661b7e9b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "size": 35009950,
+        "mtime": "2026-12-18T09:54:39.916686Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "dedd99bfb33b01e4bb249cd66d82013d"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "size": 64796361,
+        "mtime": "2026-12-18T09:56:51.724652Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "bf668eb63deabb385f0295f21de09a22"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "size": 43585084,
+        "mtime": "2026-12-18T09:58:12.682165Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "0482a4f8d81e7bab0dca68b0704da217"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv",
+        "size": 4982227520,
+        "mtime": "2026-12-18T08:24:37.932421Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5985.646,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.083417,
+            144.144,
+            324.324,
+            610.242967,
+            694.160133,
+            792.758633,
+            869.3685,
+            942.858583,
+            1070.402667,
+            1177.142633,
+            1247.713133,
+            1351.683667,
+            1509.674833,
+            1568.233333,
+            1809.440967,
+            2004.135467,
+            2112.9108,
+            2202.833967,
+            2308.1058,
+            2528.158967,
+            2633.764467,
+            2854.518333,
+            3108.572133,
+            3377.340633,
+            3496.2928,
+            3664.9613,
+            3796.5928,
+            3951.614333,
+            4084.547133,
+            4230.359467,
+            4484.146333,
+            4526.3218,
+            4750.212133,
+            4988.4835,
+            5059.3543,
+            5177.505667,
+            5433.261167,
+            5498.24275,
+            5743.070667,
+            5825.452967
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv",
+        "size": 1282833564,
+        "mtime": "2026-12-18T08:24:50.540699Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1827.358,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv",
+        "size": 132969904,
+        "mtime": "2026-12-18T08:24:52.940429Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 188.254,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv",
+        "size": 172802472,
+        "mtime": "2026-12-18T08:24:55.724368Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 243.643,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv",
+        "size": 358323942,
+        "mtime": "2026-12-18T08:25:00.300806Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 498.481,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.083417,
+            173.790283,
+            390.13975
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv",
+        "size": 123102387,
+        "mtime": "2026-12-18T08:25:01.996458Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 173.706,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv",
+        "size": 153342916,
+        "mtime": "2026-12-18T08:25:03.692436Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 216.349,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv",
+        "size": 81885836,
+        "mtime": "2026-12-18T08:25:04.940731Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.424,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "size": 1632103376,
+        "mtime": "2026-12-18T09:24:03.377380Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5985.654,
+          "video_duration": 5985.638,
+          "chapters": [
+            0.209,
+            144.144,
+            324.324,
+            610.235,
+            694.277,
+            792.75,
+            869.369,
+            942.859,
+            1070.403,
+            1177.134,
+            1247.83,
+            1351.684,
+            1509.675,
+            1568.358,
+            1809.433,
+            2004.252,
+            2112.902,
+            2202.826,
+            2308.097,
+            2528.151,
+            2633.881,
+            2854.643,
+            3108.689,
+            3377.332,
+            3496.284,
+            3665.078,
+            3796.584,
+            3951.739,
+            4084.664,
+            4230.476,
+            4484.271,
+            4526.313,
+            4750.329,
+            4988.484,
+            5059.471,
+            5177.506,
+            5433.386,
+            5498.243,
+            5743.071,
+            5825.445
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "size": 384283780,
+        "mtime": "2026-12-18T09:43:17.836752Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1827.372,
+          "video_duration": 1827.372,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "size": 37647206,
+        "mtime": "2026-12-18T09:45:09.036745Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 188.266,
+          "video_duration": 188.266,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "size": 94417369,
+        "mtime": "2026-12-18T09:47:54.832658Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 243.652,
+          "video_duration": 243.652,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "size": 143193814,
+        "mtime": "2026-12-18T09:53:03.372754Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 498.49,
+          "video_duration": 498.49,
+          "chapters": [
+            0.209,
+            173.933,
+            390.159
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "size": 35009950,
+        "mtime": "2026-12-18T09:54:39.916686Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 173.719,
+          "video_duration": 173.719,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "size": 64796361,
+        "mtime": "2026-12-18T09:56:51.724652Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 216.357,
+          "video_duration": 216.357,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "size": 43585084,
+        "mtime": "2026-12-18T09:58:12.682165Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.436,
+          "video_duration": 108.436,
+          "chapters": []
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "131-179758083919",
+    "gate": "review",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)",
+        "passed": true,
+        "detail": "8 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0067992, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0067992 is TMDB 252"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'Willy Wonka & the Chocolate Factory', 1971, 100 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_1.mkv 99.8 min (-0.2%), title_2.mkv 30.5 min (-69.5%), title_3.mkv 3.1 min (-96.9%), title_4.mkv 4.1 min (-95.9%), title_5.mkv 8.3 min (-91.7%), title_6.mkv 2.9 min (-97.1%), title_7.mkv 3.6 min (-96.4%), title_8.mkv 1.8 min (-98.2%) within 3% of TMDB's 100 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": false,
+        "detail": "the transcodes of a whole and its parts: disc title 8 plays 100% of 9; disc title 8 plays 100% of 10; disc title 8 plays 100% of 11"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "30.5 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "3.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "4.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "8.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "2.9 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "3.6 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "passed": true,
+        "detail": "5 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 6EC1E585D0DBCD7998858F20324BA81C, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 6EC1E585D0DBCD7998858F20324BA81C"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
+        "passed": true,
+        "detail": "Willy-Wonka-and-the-Chocolate-Factory.iso, titles: 13 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 1, through WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv: lengths 0.008 s apart, 40 chapters within 0.126 s; the image holds it, as its 43 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 5, through WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv: lengths 0.014 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 6, through WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv: lengths 0.012 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 7, through WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "disc title 8, through WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv: lengths 0.009 s apart, 3 chapters within 0.143 s; the image holds it, as cells 1 to 3 of its 6"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 9, through WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv: lengths 0.013 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "disc title 10, through WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "passed": true,
+        "detail": "disc title 11, through WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv: lengths 0.012 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles",
+        "passed": true,
+        "detail": "8 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'Willy Wonka & the Chocolate Factory (1971)', from TMDB's 'Willy Wonka & the Chocolate Factory'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "passed": true,
+        "detail": "Willy Wonka & the Chocolate Factory (1971).mkv"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "Willy Wonka & the Chocolate Factory (1971) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "Willy Wonka & the Chocolate Factory",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "Willy Wonka & the Chocolate Factory",
+              "DATE_RELEASED": "1971-06-29",
+              "IMDB": "tt0067992",
+              "TMDB": "movie/252"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}",
+        "reason": "Willy Wonka & the Chocolate Factory's folder, TMDB 252"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "target": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Willy Wonka & the Chocolate Factory (1971).mkv",
+        "reason": "the feature: 99.8 min against TMDB's 100 min"
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 252,
+          "imdb_id": "tt0067992"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 252,
+          "kind": "disc"
+        }
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/252/credits": {
+        "cast": [
+          {
+            "name": "Peter Ostrum",
+            "character": "Charlie",
+            "order": 0
+          },
+          {
+            "name": "Gene Wilder",
+            "character": "Willy Wonka",
+            "order": 1
+          },
+          {
+            "name": "Jack Albertson",
+            "character": "Grandpa Joe",
+            "order": 2
+          },
+          {
+            "name": "Diana Sowle",
+            "character": "Mrs. Bucket",
+            "order": 3
+          },
+          {
+            "name": "Julie Dawn Cole",
+            "character": "Veruca Salt",
+            "order": 4
+          },
+          {
+            "name": "Roy Kinnear",
+            "character": "Mr. Salt",
+            "order": 5
+          },
+          {
+            "name": "Denise Nickerson",
+            "character": "Violet Beauregarde",
+            "order": 6
+          },
+          {
+            "name": "Leonard Stone",
+            "character": "Mr. Beauregarde",
+            "order": 7
+          },
+          {
+            "name": "Paris Themmen",
+            "character": "Mike Teevee",
+            "order": 8
+          },
+          {
+            "name": "Nora Denney",
+            "character": "Mrs. Teevee",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "Roald Dahl",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Mel Stuart",
+            "job": "Director"
+          },
+          {
+            "name": "Leslie Bricusse",
+            "job": "Writer"
+          },
+          {
+            "name": "Anthony Newley",
+            "job": "Writer"
+          }
+        ]
+      },
+      "movie/252/images": {
+        "posters": [
+          {
+            "file_path": "/vmpsZkrs4Uvkp9r1atL8B3frA63.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.566,
+            "vote_count": 30
+          },
+          {
+            "file_path": "/xBcfztSiG2dDrtHB4GalRmpKYjJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.44,
+            "vote_count": 25
+          },
+          {
+            "file_path": "/xL2GISX0MODJfpHrMdLdZF6xWgW.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.44,
+            "vote_count": 25
+          },
+          {
+            "file_path": "/4yDIYI90akVOsaqk4ct2jlvjpYz.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.818,
+            "vote_count": 11
+          },
+          {
+            "file_path": "/yjIiqw33MWQuxY1D5zTMXMeB5w1.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.572,
+            "vote_count": 14
+          },
+          {
+            "file_path": "/sCYZzkBDsiREbm7DZVdPiwfYruQ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.3,
+            "vote_count": 10
+          },
+          {
+            "file_path": "/pPQyzY6q1uMfHZDeO0igy63DFbZ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.154,
+            "vote_count": 14
+          },
+          {
+            "file_path": "/vzTmO4iKZjKPLHFXu9fIUKgFBCj.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.954,
+            "vote_count": 11
+          },
+          {
+            "file_path": "/avEUV2YWABEVqvpSjif0NKmTykS.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.892,
+            "vote_count": 14
+          },
+          {
+            "file_path": "/bc21YjsSYWUiZFBOWG58v46l9Zj.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/k45UxGo8DQZzFbOlNUTYuIW3RNd.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/dOZ9LN7LRMG5zQFlacCUo7U6Ql2.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/fTLRKVK9xPROlGwxdX9fv0ohZY8.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/9wN9r2ghKM5wmvX3LA9iSi5HAVY.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/g2tVtONNYUoL4Mm2L3mNH0BnWw.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/w5b6Qvo1YKBJv1ZM3ZVGrVbW6Nw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/hiOPyJYQ89hYNI3P0NQa2LpFk2F.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/bA8JGIkxnwPecUqwQExgZrPkNnB.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/k30dYaIg3AogzIhX2wS8I5pon2J.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/4lIODvKPpJFbHzoDPzqmMULH1lM.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/yCC60yLFXNZ9y9IJ2JfMBwrGN0j.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/h8ioW6Bv13w3Yv0pPrrGnTPWI0d.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/ravyAo3bUHnFfRmYyiC8RLEeT7E.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/gJOjwmnp6QeUhxvCXUXY512mqAg.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/1pYX66P0a6Fx9xwgaihupcnOaS4.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/oQCWlkjfasAYemR2kwXL2vSK4fd.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.714,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/hRJ3z5WEfOniBn6b2YGvfjeGF4w.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.714,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/4k8Vk9J60U01837LTLQ8QRLilBt.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.714,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/vppaXbp3MM3m81KK8m6QFfYwRyV.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.562,
+            "vote_count": 8
+          },
+          {
+            "file_path": "/mcDKZvokZlO8c4cYdHrqdAKEb1r.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.444,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/kzfkoBfKtLPIDEPXRJadqMEwcJm.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.31,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/xB5sO4eXm2aUIaEPUxGOP99Uswb.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.066,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/2kagBqbCjdU2O3hH8xib08SBh5A.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/r4sHvL9U54WQ8oYj7G5p8nuNNGk.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/g7E7WVB9U2zAJRrxe7ZP9l9T4eb.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/uoe3BV0vXdAwUUh1tT7Hu7O6u2e.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/6E7j3vhw5uaNBSU0cGQt917eYnG.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/t4xLDO9F14UVrioqHSnUwwNOYev.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8olKZYJEbDw4WVNoyIm8dZEr9o.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/rY5zCL5zgWI3chKW2XZUrTHRhJx.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kMDGZ70LBEK2w6kRgufVQdC7nMJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/uV4LQTK9JP6zE88eeM99t5ws7sS.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/crQfPBRcliic5tfWQWL2A0jOcFX.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/tVxddJLDZ2d2mGrbwgbN4Q5hsir.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/eYTukTO9cvXYy14AbwPEk5RWUZu.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/5OdYJDXyEk0fOAMvzMSwK02aq0w.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4NzncPn3aiY9PWY95b8AmeJ6wVT.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/dbEa59QXgNNVSBJzaukIhIiZ4zq.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/25RJIVIu0MqBiMqBbMUN5ZxHu3u.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wu4YofnCdp1IWWdrImk00dc7yDy.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/88KtUxRhwDxOb8DmpwBseGLUykK.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/emfz65fu29Z4GRWdw9vFrP0xVuy.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/qOx2YfEQ22JG2GlBIZ8cpg62qGm.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ygixlsUH4jkcEAThQqPCiQitJ1e.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lo9i5FjHzrPj6nUKx8LGKxjiQhp.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8sKFz0RxurfKKnntBJlMSMOKzOB.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7dvRsz6FS5R3fV6FTJraxTiQC9m.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/ko7hMSCtXoJFfpYAIbrowwgH0eq.jpg",
+            "iso_639_1": null,
+            "vote_average": 7.19,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/aAL7kV0l3yZtbCFs7J8m4gXldqR.jpg",
+            "iso_639_1": null,
+            "vote_average": 6.722,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/idfNNlVwjVkBQrM2eWpLZiDOTIc.jpg",
+            "iso_639_1": null,
+            "vote_average": 5.844,
+            "vote_count": 16
+          },
+          {
+            "file_path": "/iiusvOLB4ytkZ6FSFMlGHvt33uW.jpg",
+            "iso_639_1": null,
+            "vote_average": 4.656,
+            "vote_count": 16
+          },
+          {
+            "file_path": "/jv4BITzsEJT8TmXwiMVt35TphlG.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/zgbUuydnGG57hvfQ0uNYVvD8pV1.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/pvVBdTPjjOydsuBAi2f8NgXcAuw.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/ze264BWKSkRXmOiep2fDwvggRFc.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/mtzyAKNgnShjAnP3L4tqETyYB0E.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/4LsV3U4Mha3GjpsTNx7tqW1xny2.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.214,
+            "vote_count": 14
+          },
+          {
+            "file_path": "/qCkbEdrmThVfvCgjAkvkue7BrGM.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.214,
+            "vote_count": 14
+          },
+          {
+            "file_path": "/3sTjAagABWM68nitUlrNNjI5gYW.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/weJHges1mo35jkac7CykVV2xIIs.jpg",
+            "iso_639_1": null,
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/gGpr7eTX52EemriT53tNptjXzSN.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/qm88JmGbATOZvBlAhYEuoRYAzRU.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/fAxyK762kuAQaC51vQcdeoHLKOf.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/zXZ5S0WZi6yQi6CXOzU3EBb7bs7.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.714,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/7ACuRG24JosBD2jI8vN93TeUlmr.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.444,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/f16HBql6xGMuJNQv1KiMvdhOgn1.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/d3VxJUUWdvaF0KGCl1Gu9AfUipX.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/rV8nJ1K214CHdGGaH2KgoWnma4e.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/bAlftmUph6Z3gAut4vhdORiBZF0.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/j1Sa5L9iVyGLss8392G6i3S0x62.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/nwzJZJCyU02hiqLUn8yai0XkufW.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/t6sh1MTpz5ZOZ1tauKaY3ddx2Zn.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/v2f9EZUgXK9obVCTPWqFnnjOOv3.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/t3mH234Pq5abytYB3Q0Zzxr7Flu.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/axpW1yHzQaVObaTE9jG9DN1ogEC.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/81Tvmmvxe5NtLU6d1MRQKZxn39b.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/k7DAeldVxybvDTLHS8MlzrU84We.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/7OZOtPqalQQfRT9LPGFrsKyxC0H.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/6p569ruRaX7YgSOj98vbJMU5x3T.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/nm2i4jNTPseMoUrLRvjw0wmL7Cv.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/8ibW5DQmSTP1OhfSAywNjzOJJF1.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/s7YnaPDI8lUkyM7uGZfgI3AOfHU.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/i11DAnguan3lcw7o6E0tGPok9NK.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/iYaC07X0YugGWrx3sZRSpcXobBh.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/al344FyQuJh66PmCquoQ5lKgMwe.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/lgtUAoIqN6b1cmTzJEZq8tfA1tr.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/2v2Ni2yZ2I6Y6panEgVRs8Zq7Z.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/zllUB8UgPIvkmY5hAMZUKPkHXOB.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/vxnyNzCQR9zCQrgIJI7XrO0TxcN.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/y0MfHMhBLSSwNEgJGhWplrnB8BP.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1EXR25Ml9O7XvDSzQSjsptM1Mt4.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/34BeVytfyrQDLPBjkzZzPmkBeBt.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/vEeUpVDMZONDlDu7qpv2mPoGR0x.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jTOhGS9lt5NDGnrRWBYhjh7HSee.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/akhiDhn1Gtc5O3lgo67znjULI6A.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/y3xaq2KryrfTPubmgLFavjMsvQx.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9tqn4ejdDVdDNGFUNDxXO4BShOF.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/zG6RnCHZXIbZGwBKGkNTTmbh1l9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/rG4Uzg5gXyFlmIeMyT5lr9Xjwih.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2ZoQAcpCGeKKYYbxXOkr7FIPFe7.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fBwnEmxWXf6YL2DMAESblWoNpwR.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/Ad0MF53NpSBmElEsLYpTXkcjjcm.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ecKKbvTrnmqs1O8Pis2TWO5Wzzr.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kr4peDY6LrlDOz5Z4VwVUZIZRZP.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ficJ7iZQYSxS612j3yhmaEc7Pqk.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/uPjtfOzDMY4IumIXwQUpNBd8t7f.png",
+            "iso_639_1": "en",
+            "vote_average": 8.034,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/zNv8lT0tUheE4hIQVypDp0zdiBh.png",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/1na6znoXXU30yr32ZjnhhbjVaCe.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/7Hza51tVHlCt0YWWMF13rSXeCY8.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/3OHO9tgkpGEyPEpJXc6kVCjV63j.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4tkDbXUU3oToW2DiCTInwjvCnk8.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ewTxfg99a0da0ZyoMTnnirmuP7.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/tAhhyVU0wWJAJXCH4xxoA4MQubE.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/pUtu6JuAER7GgtyX3bE91ZtRbdZ.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/8VjW5naBL0HGY40Zff9kbeTP5vF.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/Aa1FcPNIjScMfP7dhlqhsSkoDfA.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mxuBXSTjCLJElWKpZlW2ktLu9UM.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/eROmGntqgVTX4wY5EWXJblQEsHo.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/252": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-571cbd207fab8.jpg",
+            "lang": "00",
+            "likes": "11"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-571cbe84a947f.jpg",
+            "lang": "en",
+            "likes": "11"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-522d3ee8a1569.jpg",
+            "lang": "en",
+            "likes": "10"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5595b142289e1.jpg",
+            "lang": "00",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cf3d9ff40977.jpg",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5c729cb9c4d97.jpg",
+            "lang": "00",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-571cab9cc3918.jpg",
+            "lang": "de",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5c729cd7d8b85.jpg",
+            "lang": "00",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e454c3de650b.jpg",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e8c68a119684.jpg",
+            "lang": "00",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-60d21f43ba9ef.jpg",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-61ba43842a3bd.jpg",
+            "lang": "pt",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cf3da37cfea9.jpg",
+            "lang": "es",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cf3da5568549.jpg",
+            "lang": "ru",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-60e4b406c5dc5.jpg",
+            "lang": "pt",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-6a2b9dad3df49.jpg",
+            "lang": "en",
+            "likes": "1"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5276e7f659a16.jpg",
+            "lang": "",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cd75aca509b4.jpg",
+            "lang": "",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-575817b3cdb15.jpg",
+            "lang": "",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cd7c4a6e1921.jpg",
+            "lang": "",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-575817b3ce867.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-64a32b211d7df.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-575817b3ce2c4.jpg",
+            "lang": "",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e47519b75900.jpg",
+            "lang": "",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e98057226ae5.jpg",
+            "lang": "",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-60db62dea352b.jpg",
+            "lang": "",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5ca3fbebd7bd1.jpg",
+            "lang": "",
+            "likes": "3"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-571cb89f10f3a.png",
+            "lang": "en",
+            "likes": "16"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-537c793f46361.png",
+            "lang": "en",
+            "likes": "14"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-505a687cdcded.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-598598c81a012.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5af3bdc10e0db.png",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-65f5be92435c4.png",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5deec7341f4e0.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-6057d0cff0164.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-65f0bad4e303f.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-65f5cd73dc0af.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cefcaf3dab9e.png",
+            "lang": "fr",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5cefcaf4075d3.png",
+            "lang": "fr",
+            "likes": "4"
+          }
+        ],
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-53510427bc347.png",
+            "lang": "en",
+            "likes": "12"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e528abda41d1.png",
+            "lang": "fr",
+            "likes": "3"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-571cc0e87aa3b.jpg",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5fe3e933506ec.jpg",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5dfab5ec63229.jpg",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5e7cdbf4ee1e7.jpg",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-62d86614bd868.jpg",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-662530bd62a2c.jpg",
+            "lang": "fr",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-662530bf6653d.jpg",
+            "lang": "fr",
+            "likes": "3"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-51fcb13c0fa81.png",
+            "lang": "en",
+            "likes": "13"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-56e8e3bdc725c.png",
+            "lang": "en",
+            "likes": "12"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-56e8e375f1bd1.png",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5d63a60a1965b.png",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-6042a40d507f9.png",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-60f54a6fbb056.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-662814f4508d5.png",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-5d63a5f84fb97.png",
+            "lang": "fr",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/willy-wonka--the-chocolate-factory-60e4ee983bed6.png",
+            "lang": "pt",
+            "likes": "3"
+          }
+        ]
+      }
+    }
+  }
+}

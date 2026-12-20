@@ -20,7 +20,7 @@ from reelbarrow.disc_record import (
     FiledTitle,
     Film,
 )
-from reelbarrow.manifest import Disc, Manifest, RawForm
+from reelbarrow.manifest import Disc, Manifest, RawForm, TitleReason
 from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
@@ -36,7 +36,14 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import Answers, LibraryFolders, LibraryPath
 from reelbarrow.stages import Checks, minutes
-from reelbarrow.stages.join import STAMP, DiscIdentity, Joined, Leftovers, RawCopy
+from reelbarrow.stages.join import (
+    EXTRACTED,
+    STAMP,
+    DiscIdentity,
+    Joined,
+    Leftovers,
+    RawCopy,
+)
 from reelbarrow.stages.name import Placed, Placement
 from reelbarrow.tmdb import Movie
 
@@ -247,6 +254,8 @@ def _operations(
         ]
         if raw.form is RawForm.BLURAY_BACKUP:
             moves, titles, filed_raw, stamps = _backup(job, raw, disc, placements)
+        elif raw.form is RawForm.DVD_IMAGE:
+            moves, titles, filed_raw, stamps = _image(job, raw, disc, placements)
         else:
             moves, titles, filed_raw, stamps = _mkvs(disc, placements)
         renames += moves
@@ -371,6 +380,80 @@ def _backup(
         job.raw.model_dump(mode="json", exclude_unset=True, exclude={"folder", "image"})
     )
     return moves, titles, filed_raw, stamps
+
+
+def _image(
+    job: Manifest, raw: RawCopy, disc: str, placements: list[Placement]
+) -> tuple[list[Operation], list[FiledTitle], FiledRaw, list[Operation]]:
+    """A DVD image filed whole (*Target layout*): the image moves into the
+    disc's folder. `titles/`, the MKVs MakeMKV extracted from it, is a
+    leftover, since the image holds each of them (join's pairing says so of
+    every one), and so is a stamp, which `disc.json` supersedes. The titles
+    are the manifest's, each known by its `disc_title`, which opens it in
+    the image, with no `extracted`, as `titles/` is gone."""
+    assert job.raw is not None
+    assert job.raw.image is not None
+    assert job.titles is not None
+    image = job.raw.image.path
+    name = PurePosixPath(image).name
+    moves: list[Operation] = [
+        Rename(source=image, target=f"{disc}/{name}", reason="the disc's image")
+    ]
+    extracted = f"{raw.folder.path}/{EXTRACTED}"
+    leftovers: list[Operation] = [
+        DeleteFile(
+            path=f.path,
+            reason="a title MakeMKV extracted from the image, which holds it",
+        )
+        for f in raw.files
+        if f.path.startswith(f"{extracted}/")
+    ]
+    leftovers += [
+        DeleteFolder(
+            path=path,
+            reason="the titles MakeMKV extracted, emptied"
+            if path == extracted
+            else "inside the titles MakeMKV extracted, emptied",
+        )
+        for path in _deepest_first_under(raw.folder, extracted)
+    ]
+    leftovers += [
+        DeleteFile(
+            path=path,
+            reason="the raw copy's record from before the manifest held it, "
+            "which disc.json supersedes",
+        )
+        for path in raw.top
+        if PurePosixPath(path).name == STAMP
+    ]
+    filed = {p.copy.transcode.path: f"../../{p.path}" for p in placements}
+    titles = []
+    for title in job.titles:
+        recorded = title.model_dump(
+            mode="json", exclude_unset=True, exclude={"extracted"}
+        )
+        if title.transcode is not None:
+            recorded["transcode"] = {"path": filed[title.transcode.path]}
+        elif "transcode" not in title.model_fields_set:
+            # A title of stills, its absence unrecorded: pairing found it
+            # one, and nothing else leaves a recorded title without either.
+            recorded |= {"transcode": None, "reason": TitleReason.STILLS.value}
+        titles.append(FiledTitle.model_validate(recorded))
+    filed_raw = FiledRaw.model_validate(
+        job.raw.model_dump(mode="json", exclude_unset=True, exclude={"folder"})
+        | {"image": {"path": name}}
+    )
+    return moves, titles, filed_raw, leftovers
+
+
+def _deepest_first_under(folder: Folder, top: str) -> list[str]:
+    """`top`, a folder inside `folder`, and the folders under it, deepest
+    first; none where `folder` holds no `top`."""
+    if top not in {f.path for f in folder.folders}:
+        return []
+    under = [f.path for f in folder.folders if f.path.startswith(f"{top}/")]
+    under.sort(key=lambda p: p.count("/"), reverse=True)
+    return [*under, top]
 
 
 def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:

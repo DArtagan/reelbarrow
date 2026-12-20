@@ -1254,7 +1254,8 @@
       "enum": [
         "played_by_kept_titles",
         "not_extracted",
-        "short_and_unlabelled"
+        "short_and_unlabelled",
+        "stills"
       ],
       "title": "TitleReason",
       "type": "string"
@@ -2028,6 +2029,39 @@
       "title": "DiscGiven",
       "type": "object"
     },
+    "DvdCell": {
+      "description": "One cell of a DVD title: a run of sectors of its title set, played\nfor its seconds.",
+      "properties": {
+        "vts": {
+          "description": "The title set whose sectors it counts in.",
+          "title": "Vts",
+          "type": "integer"
+        },
+        "start": {
+          "description": "Its first sector.",
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "description": "The sector after its last.",
+          "title": "End",
+          "type": "integer"
+        },
+        "seconds": {
+          "description": "Seconds of playback, scaled as lengths.",
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "vts",
+        "start",
+        "end",
+        "seconds"
+      ],
+      "title": "DvdCell",
+      "type": "object"
+    },
     "DvdDisc": {
       "description": "A DVD, as a `VIDEO_TS` folder or an image, its structure read.",
       "properties": {
@@ -2042,12 +2076,86 @@
           "pattern": "^[0-9A-F]{32}$",
           "title": "Content Hash",
           "type": "string"
+        },
+        "titles": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/DvdTitle"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Its titles, in number order. Null: not read, `titles_unread` saying why, or measured before they were read.",
+          "title": "Titles"
+        },
+        "titles_unread": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why lsdvd couldn't read its titles.",
+          "title": "Titles Unread"
         }
       },
       "required": [
         "content_hash"
       ],
       "title": "DvdDisc",
+      "type": "object"
+    },
+    "DvdTitle": {
+      "description": "A DVD title, as lsdvd reads it from the image's IFOs\n(`analysis.dvd`): what pairs a transcode with it, names it from\nTheDiscDB, and tells its stills.",
+      "properties": {
+        "disc_title": {
+          "description": "The DVD's own title number.",
+          "title": "Disc Title",
+          "type": "integer"
+        },
+        "fps": {
+          "description": "29.97 or 25, as the IFO flags it: what its cells' seconds are counted in, as MakeMKV and TheDiscDB count them.",
+          "title": "Fps",
+          "type": "number"
+        },
+        "duration": {
+          "description": "Seconds of playback.",
+          "title": "Duration",
+          "type": "number"
+        },
+        "chapters": {
+          "description": "Each chapter's start, in seconds.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Chapters",
+          "type": "array"
+        },
+        "cells": {
+          "description": "What it plays, cell by cell.",
+          "items": {
+            "$ref": "#/$defs/DvdCell"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "disc_title",
+        "fps",
+        "duration",
+        "chapters",
+        "cells"
+      ],
+      "title": "DvdTitle",
       "type": "object"
     },
     "PlayItem": {

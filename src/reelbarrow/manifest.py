@@ -84,6 +84,10 @@ class TitleReason(StrEnum):
     # Short, on a disc TheDiscDB knows, and labelled by it as nothing to keep
     # (unlabelled, or `Other`: its menus and logos). Nothing plays it.
     SHORT_AND_UNLABELLED = "short_and_unlabelled"
+    # A DVD title that shows still pictures, a frame for each of its cells,
+    # held for as long as the disc says (a gallery, a text card): its MKV is
+    # a fraction of a second, and there is no video to transcode.
+    STILLS = "stills"
 
 
 class Model(BaseModel):
