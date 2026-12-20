@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.12.0](https://github.com/DArtagan/reelbarrow/compare/v0.11.0...v0.12.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **case:** measurements are needs, answered from the unit's earlier cases where its file is unchanged, so a run straight after another reads no media (case schema 3; schema 2 cases are still read, and keep their names)
+
+### Features
+
+* **case:** measurements are needs, answered from the unit's earlier cases where its file is unchanged, so a run straight after another reads no media (case schema 3; schema 2 cases are still read, and keep their names) ([f12fa8c](https://github.com/DArtagan/reelbarrow/commit/f12fa8c903be9576ced2735cd414572c30120aa1))
+* **case:** the case's schema types every answer, in the form its need reads ([f12fa8c](https://github.com/DArtagan/reelbarrow/commit/f12fa8c903be9576ced2735cd414572c30120aa1))
+* **cli:** plan and file say what each plan measured and why, and the run's total; a run that read nothing says nothing of measuring ([f12fa8c](https://github.com/DArtagan/reelbarrow/commit/f12fa8c903be9576ced2735cd414572c30120aa1))
+* **executor:** the check before filing measures again every measurement taken from an earlier case, and stops as basis_changed where one differs ([f12fa8c](https://github.com/DArtagan/reelbarrow/commit/f12fa8c903be9576ced2735cd414572c30120aa1))
+* plan a DVD ripped to an image, and file it as the image and disc.json ([#75](https://github.com/DArtagan/reelbarrow/issues/75)) ([d82f0b2](https://github.com/DArtagan/reelbarrow/commit/d82f0b23548d8e35320750d33ce1b0785748de0a))
+
+
+### Bug Fixes
+
+* **plan:** a later job's files in a filed unit's folder leave it filed ([#71](https://github.com/DArtagan/reelbarrow/issues/71)) ([3b0dfc1](https://github.com/DArtagan/reelbarrow/commit/3b0dfc14b8d84bc88fcdcd14dc01cd4ee82afb37))
+
+
+### Documentation
+
+* **agents:** a merged pull request's worktree and branch are removed, its captures saved first ([#74](https://github.com/DArtagan/reelbarrow/issues/74)) ([e1d7704](https://github.com/DArtagan/reelbarrow/commit/e1d7704ee7134655ba070759204dbe4a0b1d74a7))
+* **design:** when a measurement is reused, and the two pod runs that measured the time it saves ([f12fa8c](https://github.com/DArtagan/reelbarrow/commit/f12fa8c903be9576ced2735cd414572c30120aa1))
+* **todos:** retire going-live spec ([#70](https://github.com/DArtagan/reelbarrow/issues/70)) ([8e95910](https://github.com/DArtagan/reelbarrow/commit/8e95910e5302d2bfc6e1fa8063e216f77a7dd794))
+
 ## [0.11.0](https://github.com/DArtagan/reelbarrow/compare/v0.10.1...v0.11.0) (2026-12-16)
 
 
