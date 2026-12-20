@@ -84,6 +84,15 @@ worktree made with `wt switch --create <slug>`, and lands on `main` through a
 pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 `git worktree add` skips that and shares git hooks with every other checkout.
 
+Once the pull request is merged, its worktree and branch are removed with
+`wt remove <slug>`. That deletes the local branch too, since a squash leaves
+the branch's tree the same as `main`'s; GitHub deletes the remote one on merge,
+and `git fetch --prune` drops its tracking ref. First check the worktree's own
+`captures/`: anything there but the `design` link goes with the worktree, so
+what is still needed moves to the main checkout's `captures/<topic>/`. A branch
+`wt` calls unmerged is deleted with `-D` only after its pull request is
+confirmed merged.
+
 When a spec is done, whatever it leaves permanently true goes into `docs/`. The
 spec is deleted in the same pull request, and a line is added to
 [`docs/project_log.md`](docs/project_log.md). A retired slug is never reused.
