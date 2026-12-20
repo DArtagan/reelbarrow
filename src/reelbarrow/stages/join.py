@@ -701,8 +701,8 @@ class _Held:
     held: bool
     detail: str
     cells: tuple[DvdCell, ...] = ()
-    # The length TheDiscDB counts for it: the kept cells', whole seconds of
-    # the IFO's clock each. None: not held.
+    # Its length as MakeMKV reports it, and TheDiscDB lists it
+    # (`analyse.makemkv_seconds`). None: not held.
     seconds: int | None = None
     # A title of still pictures, held whole by the image.
     stills: bool = False
@@ -897,7 +897,7 @@ def _holds(
         True,
         f"the image holds it, as {where}",
         cells=tuple(cells[first:last]),
-        seconds=on_image.thediscdb_seconds(kept),
+        seconds=on_image.makemkv_seconds(kept),
     )
 
 

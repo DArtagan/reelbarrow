@@ -530,8 +530,11 @@ def test_mkvs_written_into_two_folders_while_the_job_ran_are_reviewed(case):
 
 
 def test_a_recorded_image_whose_folder_holds_mkvs_alone_is_reviewed(case):
-    # The recorded image isn't in the folder, its disc no DVD's, and the
-    # MKVs at its top are no image's raw copy.
+    # Two rules, as before: `raw copy` judges the copy as recorded, whole by
+    # its checks, which this one is; `raw folder` judges what the folder
+    # holds, here MKVs and no image. A recorded image refused outright, as
+    # this test once held, failed `raw copy`; one planned fails the rule
+    # that finds what's wrong.
     raw = {
         "form": "dvd-image",
         "folder": {"path": RAW},

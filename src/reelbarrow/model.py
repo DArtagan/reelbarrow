@@ -100,9 +100,8 @@ class Role(StrEnum):
 class DvdTitle:
     # The DVD's own title number, the one ARM's record calls `disc_title`.
     number: int
-    # Its length as MakeMKV, and so TheDiscDB, counts it: each cell's whole
-    # seconds of the IFO's clock, over the cells MakeMKV kept. None: not
-    # measured.
+    # Its length as MakeMKV, and so TheDiscDB, counts it, over the cells
+    # MakeMKV kept (`analyse.makemkv_seconds`). None: not measured.
     seconds: float | None = None
     # What its transcode plays: each cell's title set, and its first sector
     # and the one after its last. Empty: not known.
