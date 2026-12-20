@@ -158,7 +158,7 @@ class CaseFolderAnswers:
                     found = (
                         []
                         if self.folder is None
-                        else self.folder.unit(need.unit).carried_out
+                        else self.folder.unit_folder(need.unit).carried_out
                     )
                     answers.append(need.answered(_filings(found)))
                 case _:
@@ -256,7 +256,9 @@ class EarlierCases:
 
     def _read(self) -> tuple[dict[Need, Answer], set[tuple[str, str]]]:
         if self._held is None or self._paths is None:
-            cases = [] if self.folder is None else self.folder.unit(self.unit).cases
+            cases = (
+                [] if self.folder is None else self.folder.unit_folder(self.unit).cases
+            )
             held: dict[Need, Answer] = {}
             paths: set[tuple[str, str]] = set()
             for case in sorted(cases, key=lambda case: case.planned, reverse=True):

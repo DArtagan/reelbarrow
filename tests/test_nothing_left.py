@@ -267,7 +267,7 @@ def test_a_path_the_share_wont_tell_of_is_never_nothing_left():
 
 def test_a_case_folder_file_not_named_for_its_contents_stops_the_plan(folder):
     filed = carried_out(cases.load(FILM))
-    unit = folder.unit(filed.unit).path
+    unit = folder.unit_folder(filed.unit).path
     unit.mkdir(parents=True)
     (unit / "reelbarrow-aaaaaaaaaaaa.json").write_bytes(filed.to_bytes())
     with pytest.raises(Unreadable, match="holds the case"):

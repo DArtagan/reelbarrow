@@ -51,20 +51,20 @@ class Unreadable(ServiceError):
 
 @dataclass(frozen=True)
 class CaseFolder:
-    """The case folder: `REELBARROW_CASE_DIR`, a folder for each unit.
-    Where it is unset there is none, and the callers hold `None`: a unit
-    then has no cases kept, no filing on record, and no earlier
-    measurement."""
+    """The case folder: `REELBARROW_CASE_DIR`, wherein each unit gets its
+    own folder. Where it is unset there is none, and the callers hold
+    `None`: a unit then has no cases kept, no filing on record, and no
+    earlier measurement."""
 
     root: Path
 
-    def unit(self, unit: Unit) -> "UnitFolder":
+    def unit_folder(self, unit: Unit) -> "UnitFolder":
         """`unit`'s folder in it, whether or not it is there yet."""
         return UnitFolder(self.root / unit.name, unit)
 
     def path(self, case: Case) -> Path:
         """Where it keeps `case`."""
-        return self.unit(case.unit).path / case_name(case.hash)
+        return self.unit_folder(case.unit).path / case_name(case.hash)
 
     def keep(self, case: Case) -> bool:
         """Write a case into the case folder: a plan just made, or, with

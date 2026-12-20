@@ -205,7 +205,7 @@ def test_a_unit_is_its_source_and_id_and_names_its_folder():
 
 def test_a_units_folder_holds_its_cases_and_those_carried_out(root, folder):
     given = planned(root)
-    unit = folder.unit(given.unit)
+    unit = folder.unit_folder(given.unit)
     assert unit == UnitFolder(folder.root / f"arm-{given.id}", given.unit)
     # Not there yet: it holds nothing.
     assert (unit.cases, unit.carried_out) == ([], [])
