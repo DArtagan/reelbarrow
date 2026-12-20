@@ -101,12 +101,24 @@ class DvdTitle:
     # The DVD's own title number, the one ARM's record calls `disc_title`.
     number: int
     # Its length as MakeMKV, and so TheDiscDB, counts it: each cell's whole
-    # seconds of the IFO's clock. None: not measured.
+    # seconds of the IFO's clock, over the cells MakeMKV kept. None: not
+    # measured.
     seconds: float | None = None
+    # What its transcode plays: each cell's title set, and its first sector
+    # and the one after its last. Empty: not known.
+    plays: tuple[tuple[int, int, int], ...] = ()
 
     @property
     def name(self) -> str:
         return f"disc_title_{self.number}"
+
+    def shares_with(self, other: "DvdTitle") -> bool:
+        """Whether the two play any of the same sectors of a title set."""
+        return any(
+            vts == theirs and max(start, their_start) < min(end, their_end)
+            for vts, start, end in self.plays
+            for theirs, their_start, their_end in other.plays
+        )
 
 
 @dataclass(frozen=True)

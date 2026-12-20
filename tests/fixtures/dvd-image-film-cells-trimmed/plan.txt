@@ -1,0 +1,299 @@
+arm 127-179748310432: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt2872518, by lookup
+  ok   tmdb                tt2872518 is TMDB 345938
+  ok   tmdb record         'The Shack', 2017, 132 min
+  ok   runtime             1 of title_12.mkv 132.3 min (+0.3%), title_1.mkv 1.7 min (-98.7%), title_10.mkv 18.1 min (-86.3%), title_11.mkv 1.3 min (-99.0%), title_2.mkv 1.8 min (-98.6%), title_3.mkv 1.7 min (-98.7%), title_4.mkv 2.6 min (-98.1%), title_5.mkv 1.8 min (-98.6%), title_6.mkv 10.1 min (-92.4%), title_7.mkv 9.0 min (-93.2%), title_8.mkv 6.2 min (-95.3%), title_9.mkv 13.1 min (-90.1%) within 3% of TMDB's 132 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   disc identity       TheDiscDB content hash F3B272B747E61FB88B5EB022A7A906AC, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know F3B272B747E61FB88B5EB022A7A906AC
+  ok   name                'The Shack (2017)', from TMDB's 'The Shack'
+  ok   library             The Shack (2017) isn't in the library
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432
+    ok   completed folder  12 videos
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         2 subtitle tracks, none forced
+    ok   pairing           disc title 1, through E1_t00.mkv: lengths 0.000 s apart, 16 chapters within 0.125 s; the image holds it, as cells 2 to 18 of its 19
+    ok   name              The Shack (2017).mkv
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv
+    ok   extra             1.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 15, through A1_t06.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_15.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv
+    ok   extra             18.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 21, through D1_t11.mkv: lengths 0.015 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_21.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv
+    ok   extra             1.3 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 11, through D2_t05.mkv: lengths 0.017 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_11.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv
+    ok   extra             1.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 17, through A1_t07.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_17.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv
+    ok   extra             1.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 18, through A1_t08.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_18.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv
+    ok   extra             2.6 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 19, through A1_t09.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_19.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv
+    ok   extra             1.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 20, through A1_t10.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_20.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv
+    ok   extra             10.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 7, through C3_t01.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_7.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv
+    ok   extra             9.0 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 8, through C4_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_8.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv
+    ok   extra             6.2 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 9, through C5_t03.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_9.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv
+    ok   extra             13.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 10, through C6_t04.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/_THE_SHACK__disc_title_10.mkv, by its disc title's number
+  import/automatic-ripping-machine/raw/The-Shack_179748310432
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        The-Shack_179748310432.iso, titles: 30 titles
+  import/automatic-ripping-machine/raw/The-Shack_179748310432/titles
+    ok   pairing           12 MKVs, each held by the image
+  movies/The Shack (2017) {tmdb-345938}/raw
+    ok   ignore markers    .ignore written before anything moves in
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv
+               the feature's identity, inside the file
+               segment title  The Shack
+               50 MOVIE
+                 TITLE          The Shack
+                 DATE_RELEASED  2017-03-02
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_15
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_15
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_21
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_21
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_11
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_11
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_17
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_17
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_18
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_18
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_19
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_19
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_20
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_20
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_7
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_7
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_8
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_8
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_9
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_9
+  edit         import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv
+               the extra's identity, inside the file
+               segment title  _THE_SHACK__disc_title_10
+               70 COLLECTION
+                 TITLE          The Shack
+                 IMDB           tt2872518
+                 TMDB           movie/345938
+               50 MOVIE
+                 TITLE          _THE_SHACK__disc_title_10
+  make folder  movies/The Shack (2017) {tmdb-345938}
+               The Shack's folder, TMDB 345938
+  make folder  movies/The Shack (2017) {tmdb-345938}/Other
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/The Shack (2017) {tmdb-345938}/raw
+               raw copies, one folder for each disc
+  write        movies/The Shack (2017) {tmdb-345938}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/The Shack (2017) {tmdb-345938}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}
+               disc _THE_SHACK_, TheDiscDB content hash F3B272B747E61FB88B5EB022A7A906AC, as ripped and from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv
+               the feature: 132.3 min against TMDB's 132 min
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_15.mkv
+               an extra, 1.7 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv
+               an extra, 18.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_11.mkv
+               an extra, 1.3 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_17.mkv
+               an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_18.mkv
+               an extra, 1.7 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_19.mkv
+               an extra, 2.6 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_20.mkv
+               an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv
+               an extra, 10.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv
+               an extra, 9.0 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_9.mkv
+               an extra, 6.2 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv
+           to  movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv
+               an extra, 13.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/raw/The-Shack_179748310432/The-Shack_179748310432.iso
+           to  movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso
+               the disc's image
+  write        movies/The Shack (2017) {tmdb-345938}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/The Shack (2017) {tmdb-345938}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t06.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t07.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t08.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t09.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t10.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C3_t01.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C4_t02.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C5_t03.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C6_t04.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D1_t11.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D2_t05.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/E1_t00.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432/titles
+               the titles MakeMKV extracted, emptied
+  delete       import/automatic-ripping-machine/raw/The-Shack_179748310432
+               the job's raw folder, emptied

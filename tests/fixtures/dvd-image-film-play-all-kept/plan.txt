@@ -1,0 +1,219 @@
+arm 131-179758083919: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0067992, by lookup
+  ok   tmdb                tt0067992 is TMDB 252
+  ok   tmdb record         'Willy Wonka & the Chocolate Factory', 1971, 100 min
+  ok   runtime             1 of title_1.mkv 99.8 min (-0.2%), title_2.mkv 30.5 min (-69.5%), title_3.mkv 3.1 min (-96.9%), title_4.mkv 4.1 min (-95.9%), title_5.mkv 8.3 min (-91.7%), title_6.mkv 2.9 min (-97.1%), title_7.mkv 3.6 min (-96.4%), title_8.mkv 1.8 min (-98.2%) within 3% of TMDB's 100 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   disc identity       TheDiscDB content hash 6EC1E585D0DBCD7998858F20324BA81C, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 6EC1E585D0DBCD7998858F20324BA81C
+  ok   name                'Willy Wonka & the Chocolate Factory (1971)', from TMDB's 'Willy Wonka & the Chocolate Factory'
+  ok   library             Willy Wonka & the Chocolate Factory (1971) isn't in the library
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)
+    ok   completed folder  8 videos
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           disc title 1, through WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv: lengths 0.008 s apart, 40 chapters within 0.126 s; the image holds it, as its 43 cells
+    ok   name              Willy Wonka & the Chocolate Factory (1971).mkv
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv
+    ok   extra             30.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 5, through WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv: lengths 0.014 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/WILLY_WONKA_disc_title_5.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv
+    ok   extra             3.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 6, through WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv: lengths 0.012 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/WILLY_WONKA_disc_title_6.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv
+    ok   extra             4.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 7, through WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/WILLY_WONKA_disc_title_7.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv
+    ok   extra             8.3 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 8, through WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv: lengths 0.009 s apart, 3 chapters within 0.143 s; the image holds it, as cells 1 to 3 of its 6
+    ok   name              Other/WILLY_WONKA_disc_title_8.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv
+    ok   extra             2.9 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 9, through WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv: lengths 0.013 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/WILLY_WONKA_disc_title_9.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv
+    ok   extra             3.6 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 10, through WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/WILLY_WONKA_disc_title_10.mkv, by its disc title's number
+  import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv
+    ok   extra             1.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 11, through WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv: lengths 0.012 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+    ok   name              Other/WILLY_WONKA_disc_title_11.mkv, by its disc title's number
+  import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        Willy-Wonka-and-the-Chocolate-Factory.iso, titles: 13 titles
+  import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles
+    ok   pairing           8 MKVs, each held by the image
+  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw
+    ok   ignore markers    .ignore written before anything moves in
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv
+               the feature's identity, inside the file
+               segment title  Willy Wonka & the Chocolate Factory
+               50 MOVIE
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 DATE_RELEASED  1971-06-29
+                 IMDB           tt0067992
+                 TMDB           movie/252
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_5
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_5
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_6
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_6
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_7
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_7
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_8
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_8
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_9
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_9
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_10
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_10
+  edit         import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv
+               the extra's identity, inside the file
+               segment title  WILLY_WONKA_disc_title_11
+               70 COLLECTION
+                 TITLE          Willy Wonka & the Chocolate Factory
+                 IMDB           tt0067992
+                 TMDB           movie/252
+               50 MOVIE
+                 TITLE          WILLY_WONKA_disc_title_11
+  make folder  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}
+               Willy Wonka & the Chocolate Factory's folder, TMDB 252
+  make folder  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw
+               raw copies, one folder for each disc
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}
+               disc WILLY_WONKA, TheDiscDB content hash 6EC1E585D0DBCD7998858F20324BA81C, as ripped and from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Willy Wonka & the Chocolate Factory (1971).mkv
+               the feature: 99.8 min against TMDB's 100 min
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_5.mkv
+               an extra, 30.5 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_6.mkv
+               an extra, 3.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_7.mkv
+               an extra, 4.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_8.mkv
+               an extra, 8.3 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_9.mkv
+               an extra, 2.9 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_10.mkv
+               an extra, 3.6 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_11.mkv
+               an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/Willy-Wonka-and-the-Chocolate-Factory.iso
+           to  movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/Willy-Wonka-and-the-Chocolate-Factory.iso
+               the disc's image
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-B2_t00.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C3_t01.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C4_t02.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-C6_t03.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D1_t04.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D2_t05.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D3_t06.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles/WILLY WONKA AND THE CHOCOLATE FACTORY-D4_t07.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory/titles
+               the titles MakeMKV extracted, emptied
+  delete       import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory
+               the job's raw folder, emptied

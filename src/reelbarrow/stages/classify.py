@@ -14,8 +14,8 @@ What an extra must not be, and what rules each out here:
 - **A whole or a part.** The manifest's titles were compared, so ARM skipped
   one side of each (*The raw copy's record*). Or there are fewer than three
   copies, since a whole is of two parts or more. Or every copy is paired
-  with a Blu-ray playlist and no two play any of the same clip, so none can
-  be a whole and another its part (Will, 2026-12-11: *"keep it simple with
+  with a Blu-ray playlist, or a DVD image's title, and no two play any of
+  the same clip or cell, so none can be a whole and another its part (Will, 2026-12-11: *"keep it simple with
   the overlap plan for now"*). Where two do, which to keep is a decision
   left to hard-movie-cases, and the plan goes to review.
 - **Another cut, or another work.** The copy is shorter than a feature
@@ -28,7 +28,7 @@ What a copy filed becomes, its edit included, is name's.
 
 from dataclasses import dataclass
 
-from reelbarrow.model import BlurayPlaylist, Role, Rule, Step
+from reelbarrow.model import BlurayPlaylist, DvdTitle, Role, Rule, Step
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import Copy
 from reelbarrow.tmdb import Movie
@@ -99,11 +99,11 @@ def _wholes_and_parts(copies: list[Copy], titles_compared: bool) -> tuple[bool, 
     if titles_compared:
         return True, "the manifest's titles were compared for wholes and parts"
     apart = _apart(copies)
-    if apart is True:
-        return True, f"{count}, no two of which play the same clip"
+    if isinstance(apart, tuple):
+        return True, f"{count}, no two of which play the same {apart[1]}"
     return False, (
         f"{count}, and the manifest's titles weren't compared"
-        + (f", and {apart} play the same clips" if isinstance(apart, str) else "")
+        + (f", and {apart}" if isinstance(apart, str) else "")
     )
 
 
@@ -142,17 +142,29 @@ def _extra(copy: Copy, copies: list[Copy]) -> Step[bool]:
     return Step(passed, check.checks)
 
 
-def _apart(copies: list[Copy]) -> bool | str | None:
-    """Whether the copies' disc titles share nothing on the disc: True where
-    every one is a Blu-ray playlist whose play items are known and no two
-    play any of the same clip; the first two that do, named, where they do;
-    None where what each plays isn't known, as an MKV's isn't."""
+def _apart(copies: list[Copy]) -> tuple[bool, str] | str | None:
+    """Whether the copies' disc titles share nothing on the disc, where
+    every one is a Blu-ray playlist, or every one a DVD image's title, and
+    what each plays is known: True and what they don't share (a clip, a
+    cell) where no two play any of the same; the first two that do, named,
+    where they do. None where what each plays isn't known, as an MKV's
+    isn't."""
     titles = [c.title for c in copies]
     playlists = [t for t in titles if isinstance(t, BlurayPlaylist) and t.plays]
-    if len(playlists) != len(titles):
-        return None
-    for i, one in enumerate(playlists):
-        for other in playlists[i + 1 :]:
-            if one.shares_with(other):
-                return f"{one.filename} and {other.filename}"
-    return True
+    if len(playlists) == len(titles):
+        for i, one in enumerate(playlists):
+            for other in playlists[i + 1 :]:
+                if one.shares_with(other):
+                    return f"{one.filename} and {other.filename} play the same clips"
+        return True, "clip"
+    dvd = [t for t in titles if isinstance(t, DvdTitle) and t.plays]
+    if len(dvd) == len(titles):
+        for i, one in enumerate(dvd):
+            for other in dvd[i + 1 :]:
+                if one.shares_with(other):
+                    return (
+                        f"disc titles {one.number} and {other.number} play the "
+                        "same cells"
+                    )
+        return True, "cell"
+    return None

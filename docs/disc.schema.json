@@ -311,7 +311,8 @@
       "enum": [
         "played_by_kept_titles",
         "not_extracted",
-        "short_and_unlabelled"
+        "short_and_unlabelled",
+        "stills"
       ],
       "title": "TitleReason",
       "type": "string"

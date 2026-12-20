@@ -8,9 +8,11 @@ TheDiscDB's reply for it. No later stage goes back to the manifest or the
 analysis for what is here.
 
 A transcode is raw title X by the raw's form (*Confidence*): a DVD's MKV
-that equals it in length and chapters, one to one; a Blu-ray playlist the
-manifest's `titles` pair it with, whose transcode HandBrake predicts at its
-length.
+that equals it in length and chapters, one to one; a DVD image's title the
+manifest's `titles` pair it with, through its MKV, which equals the
+transcode and is one unbroken run of the title's cells; a Blu-ray playlist
+the manifest's `titles` pair it with, whose transcode HandBrake predicts at
+its length.
 
 A failed job that left no file is joined apart (`nothing_to_file`): there is
 no copy to make of it, and the folders it names are leftovers. A job with
@@ -26,6 +28,7 @@ from typing import assert_never
 from reelbarrow import thediscdb
 from reelbarrow.analyse import (
     BlurayDisc,
+    DvdCell,
     DvdDisc,
     File,
     Folder,
@@ -36,8 +39,17 @@ from reelbarrow.analyse import (
     UnreadDisc,
     Video,
 )
+from reelbarrow.analyse import DvdTitle as ImageTitle
 from reelbarrow.intake import FoundBy
-from reelbarrow.manifest import CheckState, Disc, Manifest, RawForm, State, Title
+from reelbarrow.manifest import (
+    CheckState,
+    Disc,
+    Manifest,
+    RawForm,
+    State,
+    Title,
+    TitleReason,
+)
 from reelbarrow.model import (
     BlurayPlaylist,
     Check,
@@ -80,6 +92,21 @@ LABEL_LENGTH_TOLERANCE = 1
 # `disc.json` supersedes it.
 BACKUP_FOLDERS = frozenset({"BDMV", "CERTIFICATE", "MAKEMKV"})
 STAMP = "arm-job.json"
+# The folder of a DVD image's raw copy that holds the MKVs MakeMKV extracted
+# from the image, which HandBrake transcoded (*What a raw folder holds*).
+EXTRACTED = "titles"
+# A cell this small holds no frame: MakeMKV counts it among a title's kept
+# cells, and its MKV has nothing of it, so the title's TheDiscDB length
+# counts it. The Shack's (job 127) are 7 and 17 sectors, and with them the
+# length gives MakeMKV's own on 74 of the 79 titles whose log is kept
+# (2026-12-20). The smallest cell an MKV holds on the share's images is 73.
+FRAMELESS_SECTORS = 20
+# A DVD title of still pictures: its MKV holds a frame for each of its cells
+# and no more, where a title of video runs for its cells' seconds. Of the
+# share's 159 extracted MKVs two are, at 0.0004 and 0.03 s a cell; the next
+# is 30 s a cell (2026-12-20). A frame is a 25th of a second at the longest,
+# PAL's.
+STILL_FRAME = 1 / 25
 
 
 @dataclass(frozen=True)
@@ -304,6 +331,8 @@ def _raw(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
     if job.raw is not None:
         if job.raw.form is RawForm.BLURAY_BACKUP:
             return _backup(job, analysis)
+        if job.raw.form is RawForm.DVD_IMAGE:
+            return _image(job, analysis)
         check(
             Rule.RAW_COPY,
             False,
@@ -357,13 +386,9 @@ def _backup(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
     titles is pairing's to say."""
     assert job.raw is not None
     check = Checks()
-    found = [f for f in analysis.raw if f.found is FoundBy.RECORDED]
-    if not found:
-        # Its folder isn't on the share, which `recorded paths` says.
-        path = job.raw.folder.path
-        check(Rule.RAW_COPY, False, f"{path} isn't on the share", path=path)
+    folder = check.take(_recorded_folder(job, analysis))
+    if folder is None:
         return Step(None, check.checks)
-    (folder,) = found
     sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
     lost = (
         ", the hash check's result not kept"
@@ -404,6 +429,79 @@ def _backup(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
     return Step(raw, check.checks)
 
 
+def _recorded_folder(
+    job: Manifest, analysis: Measured
+) -> Step[MeasuredRawFolder | None]:
+    """The raw folder the manifest records, as the analysis found it."""
+    assert job.raw is not None
+    check = Checks()
+    found = [f for f in analysis.raw if f.found is FoundBy.RECORDED]
+    if not found:
+        # Its folder isn't on the share, which `recorded paths` says.
+        path = job.raw.folder.path
+        check(Rule.RAW_COPY, False, f"{path} isn't on the share", path=path)
+        return Step(None, check.checks)
+    (folder,) = found
+    return Step(folder, check.checks)
+
+
+def _image(job: Manifest, analysis: Measured) -> Step[RawCopy | None]:
+    """A DVD image the manifest records: whole by both its checks, the image
+    and its `titles/` at its top and nothing else but a stamp, and its
+    titles read. The copy is whole only where both checks passed: an image
+    is checked as it is ripped, so neither is left `not_run` by a record
+    written afterwards, as a Blu-ray's `hashes` can be."""
+    assert job.raw is not None
+    check = Checks()
+    folder = check.take(_recorded_folder(job, analysis))
+    if folder is None:
+        return Step(None, check.checks)
+    sizes, hashes = job.raw.check.sizes, job.raw.check.hashes
+    if not check(
+        Rule.RAW_COPY,
+        sizes is CheckState.PASSED and hashes is CheckState.PASSED,
+        f"a DVD image, recorded: sizes {sizes}, hashes {hashes}",
+        path=folder.path,
+    ):
+        return Step(None, check.checks)
+    raw = RawCopy(folder, RawForm.DVD_IMAGE)
+    image = job.raw.image.path if job.raw.image is not None else None
+    names = [PurePosixPath(p).name for p in raw.top]
+    folders = {PurePosixPath(f.path).name for f in folder.folders} & set(names)
+    unknown = [
+        PurePosixPath(p).name
+        for p in raw.top
+        if p != image
+        and not (PurePosixPath(p).name == EXTRACTED and EXTRACTED in folders)
+        and not (PurePosixPath(p).name == STAMP and STAMP not in folders)
+    ]
+    disc = folder.disc
+    titles = disc.titles if isinstance(disc, DvdDisc) else None
+    why = (
+        (f"; besides them {', '.join(unknown)}" if unknown else "")
+        + ("" if image in raw.top else "; the recorded image isn't at its top")
+        + (
+            ""
+            if titles is not None
+            else f"; titles not read: {disc.titles_unread}"
+            if isinstance(disc, DvdDisc) and disc.titles_unread
+            else f"; not read: {disc.error}"
+            if isinstance(disc, UnreadDisc)
+            else "; its titles not read"
+        )
+    )
+    if not check(
+        Rule.RAW_FOLDER,
+        image in raw.top and not unknown and titles is not None,
+        f"{', '.join(names)}"
+        + (f": {len(titles)} titles" if titles is not None else "")
+        + why,
+        path=folder.path,
+    ):
+        return Step(None, check.checks)
+    return Step(raw, check.checks)
+
+
 def _pair(
     job: Manifest, raw: RawCopy | None, copies: list[Copy]
 ) -> Step[tuple[list[Copy], bool]]:
@@ -413,6 +511,8 @@ def _pair(
         return Step((copies, False))
     if raw.form is RawForm.BLURAY_BACKUP:
         return _pair_playlists(job, raw, copies)
+    if raw.form is RawForm.DVD_IMAGE:
+        return _pair_image(job, raw, copies)
     return _pair_mkvs(raw, copies)
 
 
@@ -591,6 +691,260 @@ def _pair_playlists(
         paired_all = False
         check(Rule.PAIRING, False, "a recorded transcode, and no copy", path=path)
     return Step((out, paired_all), check.checks)
+
+
+@dataclass(frozen=True)
+class _Held:
+    """What the image holds of one extracted MKV: whether it holds it, the
+    sentence saying so, and the cells it was extracted from."""
+
+    held: bool
+    detail: str
+    cells: tuple[DvdCell, ...] = ()
+    # The length TheDiscDB counts for it: the kept cells', whole seconds of
+    # the IFO's clock each. None: not held.
+    seconds: int | None = None
+    # A title of still pictures, held whole by the image.
+    stills: bool = False
+
+
+def _pair_image(
+    job: Manifest, raw: RawCopy, copies: list[Copy]
+) -> Step[tuple[list[Copy], bool]]:
+    """Each transcode with the disc title the manifest's titles give it,
+    through that title's MKV in `titles/`: the transcode equals the MKV, as
+    any DVD's MKV and its transcode (`pairing`), and the MKV is one unbroken
+    run of the image title's cells. MakeMKV trims a title's ends (the cells
+    a copy protection pads it with, and on a play-all whatever follows them)
+    and the MKV holds what is left, so the run is found, not assumed to be
+    every cell. Every MKV in `titles/` must be one the image holds, or a
+    title of stills, since `titles/` is deleted once the image is filed."""
+    check = Checks()
+    if job.titles is None:
+        check(
+            Rule.PAIRING,
+            False,
+            "the manifest records no titles, so no transcode can be paired",
+        )
+        return Step((copies, False), check.checks)
+    disc = raw.folder.disc
+    assert isinstance(disc, DvdDisc)
+    assert disc.titles is not None
+    on_image = {title.disc_title: title for title in disc.titles}
+    files = {f.path: f for f in raw.files}
+    held: dict[str, _Held] = {}
+    for title in job.titles:
+        if title.extracted is not None and title.disc_title is not None:
+            held[title.extracted.path] = _holds(
+                title, files.get(title.extracted.path), on_image.get(title.disc_title)
+            )
+
+    paired_all = True
+    unrecorded = [
+        str(t.key)
+        for t in job.titles
+        if "transcode" not in t.model_fields_set
+        and not (t.extracted is not None and held[t.extracted.path].stills)
+    ]
+    if unrecorded:
+        paired_all = False
+        check(
+            Rule.PAIRING,
+            False,
+            f"no transcode recorded, nor why not, for {', '.join(unrecorded)}",
+        )
+    by_transcode: dict[str, list[Title]] = {}
+    for title in job.titles:
+        if title.transcode is not None:
+            by_transcode.setdefault(title.transcode.path, []).append(title)
+    out: list[Copy] = []
+    for copy in copies:
+        titles = by_transcode.pop(copy.transcode.path, [])
+        if len(titles) != 1 or titles[0].extracted is None:
+            paired_all = False
+            check(
+                Rule.PAIRING,
+                False,
+                f"the transcode of {len(titles)} of the manifest's titles"
+                if len(titles) > 1
+                else "its title's MKV isn't recorded"
+                if titles
+                else "no title's transcode in the manifest",
+                path=copy.transcode.path,
+            )
+            out.append(copy)
+            continue
+        (title,) = titles
+        assert title.extracted is not None
+        assert title.disc_title is not None
+        mkv = files.get(title.extracted.path)
+        found = held[title.extracted.path]
+        if mkv is None or not isinstance(mkv.video, Video):
+            paired_all = False
+            check(
+                Rule.PAIRING,
+                False,
+                f"disc title {title.disc_title}: {found.detail}",
+                path=copy.transcode.path,
+            )
+            out.append(copy)
+            continue
+        equal, detail = pairing(mkv.video, copy.video)
+        paired = equal and found.held and not found.stills
+        paired_all = paired_all and paired
+        check(
+            Rule.PAIRING,
+            paired,
+            f"disc title {title.disc_title}, through {mkv.name}: {detail}; "
+            + found.detail,
+            path=copy.transcode.path,
+        )
+        out.append(
+            replace(
+                copy,
+                source=mkv,
+                title=DvdTitle(
+                    number=title.disc_title,
+                    seconds=found.seconds,
+                    plays=tuple((c.vts, c.start, c.end) for c in found.cells),
+                ),
+            )
+            if paired
+            else copy
+        )
+    for path in by_transcode:
+        paired_all = False
+        check(Rule.PAIRING, False, "a recorded transcode, and no copy", path=path)
+
+    # Every file in titles/, each an MKV the image holds, as it is deleted.
+    extracted = f"{raw.folder.path}/{EXTRACTED}"
+    inside = [f for f in raw.files if f.path.startswith(f"{extracted}/")]
+    if inside:
+        faults = [
+            f"{f.name}: " + (held[f.path].detail if f.path in held else "no title's")
+            for f in inside
+            if f.path not in held or not held[f.path].held
+        ]
+        stills = [
+            f"disc title {t.disc_title}'s {held[t.extracted.path].detail}"
+            for t in job.titles
+            if t.extracted is not None
+            and t.extracted.path in held
+            and held[t.extracted.path].stills
+        ]
+        paired_all = paired_all and not faults
+        check(
+            Rule.PAIRING,
+            not faults,
+            "; ".join(faults)
+            if faults
+            else f"{len(inside)} MKVs, each held by the image"
+            + (f"; {'; '.join(stills)}" if stills else ""),
+            path=extracted,
+        )
+    return Step((out, paired_all), check.checks)
+
+
+def _holds(
+    title: Title, mkv: MeasuredFile | None, on_image: ImageTitle | None
+) -> _Held:
+    """Whether the image holds a title's MKV: as one unbroken run of the
+    image title's cells, equal to it in length and in every chapter's
+    start; or, where the manifest records no transcode or says so, as a
+    title of stills, a frame of the MKV for each cell."""
+    if mkv is None:
+        return _Held(False, "its MKV isn't in the raw folder")
+    if not isinstance(mkv.video, Video):
+        why = mkv.video.error if mkv.video is not None else "not a video"
+        return _Held(False, f"its MKV, {mkv.name}, not measured: {why}")
+    if on_image is None:
+        return _Held(False, f"the image has no disc title {title.disc_title}")
+    video, cells = mkv.video, on_image.cells
+    no_transcode = "transcode" not in title.model_fields_set or (
+        title.reason is TitleReason.STILLS
+    )
+    if no_transcode and cells and video.duration <= len(cells) * STILL_FRAME:
+        return _Held(
+            True,
+            f"MKV, {video.duration:.2f} s for {len(cells)} cells, shows stills",
+            stills=True,
+        )
+    if title.reason is TitleReason.STILLS:
+        return _Held(
+            False,
+            f"recorded as stills, and its MKV runs {video.duration:.2f} s for "
+            f"{len(cells)} cells",
+        )
+    runs = _runs(on_image, video)
+    if len(runs) != 1:
+        return _Held(
+            False,
+            f"{video.duration:.3f} s and {len(chapter_starts(video))} chapters, "
+            + (
+                f"which {len(runs)} runs of disc title {title.disc_title}'s cells fit"
+                if runs
+                else f"no run of disc title {title.disc_title}'s {len(cells)} cells"
+            ),
+        )
+    ((first, last),) = runs
+    kept = _with_frameless(cells, first, last)
+    where = (
+        f"its {len(cells)} cells"
+        if (first, last) == (0, len(cells))
+        else f"cells {first + 1} to {last} of its {len(cells)}"
+    )
+    return _Held(
+        True,
+        f"the image holds it, as {where}",
+        cells=tuple(cells[first:last]),
+        seconds=on_image.thediscdb_seconds(kept),
+    )
+
+
+def _runs(on_image: ImageTitle, video: Video) -> list[tuple[int, int]]:
+    """Each unbroken run of the title's cells, by its first and the one
+    after its last, that plays as long as `video` within the pairing's
+    tolerance and has its chapters at the same starts: the title's
+    chapters that fall within the run, from its start, with one at 0."""
+    cells = on_image.cells
+    bounds = [0.0]
+    for cell in cells:
+        bounds.append(bounds[-1] + cell.seconds)
+    theirs = chapter_starts(video)
+    found = []
+    for first in range(len(cells)):
+        for last in range(first + 1, len(cells) + 1):
+            start, end = bounds[first], bounds[last]
+            if abs(end - start - video.duration) > PAIRING_TOLERANCE:
+                continue
+            # A chapter at a cell's start, to within the rounding of lengths.
+            ours = [
+                s - start for s in on_image.chapters if start - 0.01 <= s < end - 0.01
+            ]
+            if not ours or ours[0] > 0.01:
+                ours = [0.0, *ours]
+            if len(ours) == len(theirs) and all(
+                abs(a - b) <= PAIRING_TOLERANCE
+                for a, b in zip(ours, theirs, strict=True)
+            ):
+                found.append((first, last))
+    return found
+
+
+def _with_frameless(
+    cells: Sequence[DvdCell], first: int, last: int
+) -> Sequence[DvdCell]:
+    """A run of cells, and the frameless cells either side of it, which
+    MakeMKV counts as kept though its MKV holds nothing of them."""
+    while first > 0 and _frameless(cells[first - 1]):
+        first -= 1
+    while last < len(cells) and _frameless(cells[last]):
+        last += 1
+    return cells[first:last]
+
+
+def _frameless(cell: DvdCell) -> bool:
+    return cell.end - cell.start <= FRAMELESS_SECTORS
 
 
 def _thediscdb(content_hash: str, reply: Reply) -> Step[list[ReleaseRecord]]:

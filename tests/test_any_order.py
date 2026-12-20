@@ -41,6 +41,8 @@ FILED = {
     "bluray-film-extras-labelled",
     "bluray-film-backup-recorded-afterwards",
     "dvd-failed-rip-empty",
+    "dvd-image-film-cells-trimmed",
+    "dvd-image-film-play-all-kept",
 }
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
@@ -193,6 +195,8 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "Monte Carlo or Bust! (1969) {tmdb-38792}",
         "The Great Race (1965) {tmdb-11575}",
         "The Polar Express (2004) {tmdb-5255}",
+        "The Shack (2017) {tmdb-345938}",
+        "Willy Wonka & the Chocolate Factory (1971) {tmdb-252}",
     ]
     # What stays in import/ is the review cases' folders alone.
     leftovers = sorted(
@@ -202,7 +206,13 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         and path.count("/") == (4 if "/completed/" in path else 3)
     )
     assert leftovers == [
+        "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342",
         "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879",
+        "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949",
+        "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992",
         "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)",
+        "import/automatic-ripping-machine/raw/Duel_179772201342",
         "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
+        "import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949",
+        "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
     ]

@@ -1,0 +1,27 @@
+arm 76-179261218992: review
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  FAIL kind                ARM says series
+  ok   disc identity       TheDiscDB content hash 5AB3841B18A20A8E07063117A4304DF3, from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 5AB3841B18A20A8E07063117A4304DF3
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992
+    ok   completed folder  7 videos
+  import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        Pinky-and-the-Brain_179261218992.iso, arm-job.json, titles: 13 titles
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv
+    ok   pairing           disc title 1, through PINKY AND THE BRAIN VOL 3 DISC 2-B1_t00.mkv: lengths 0.000 s apart, 30 chapters within 0.101 s; the image holds it, as its 30 cells
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv
+    ok   pairing           disc title 4, through PINKY AND THE BRAIN VOL 3 DISC 2-C1_t01.mkv: lengths 0.077 s apart, 5 chapters within 0.100 s, and the source's last, 0.45 s from its end, which HandBrake drops; the image holds it, as its 6 cells
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv
+    ok   pairing           disc title 5, through PINKY AND THE BRAIN VOL 3 DISC 2-C2_t02.mkv: lengths 0.024 s apart, 5 chapters within 0.100 s; the image holds it, as cells 1 to 5 of its 6
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv
+    ok   pairing           disc title 6, through PINKY AND THE BRAIN VOL 3 DISC 2-C4_t03.mkv: lengths 0.081 s apart, 5 chapters within 0.100 s, and the source's last, 0.44 s from its end, which HandBrake drops; the image holds it, as its 6 cells
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv
+    ok   pairing           disc title 7, through PINKY AND THE BRAIN VOL 3 DISC 2-D1_t04.mkv: lengths 0.081 s apart, 5 chapters within 0.100 s, and the source's last, 0.44 s from its end, which HandBrake drops; the image holds it, as its 6 cells
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv
+    ok   pairing           disc title 8, through PINKY AND THE BRAIN VOL 3 DISC 2-D3_t05.mkv: lengths 0.005 s apart, 5 chapters within 0.101 s, and the source's last, 0.49 s from its end, which HandBrake drops; the image holds it, as its 6 cells
+  import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv
+    ok   pairing           disc title 9, through PINKY AND THE BRAIN VOL 3 DISC 2-D4_t06.mkv: lengths 0.000 s apart, 5 chapters within 0.101 s; the image holds it, as its 5 cells
+  import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles
+    ok   pairing           7 MKVs, each held by the image

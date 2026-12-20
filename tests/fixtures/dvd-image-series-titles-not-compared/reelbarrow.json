@@ -1,0 +1,1609 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "76-179261218992",
+  "version": "0.11.0+g6c24280",
+  "planned": "2026-12-20T16:21:27.958160Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "76-179261218992",
+    "state": "succeeded",
+    "start_time": "2026-10-21T19:49:49.973701Z",
+    "finish_time": "2026-10-21T23:34:50.249456Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "PINKY_AND_THE_BRAIN_D2",
+      "crc64": "7969bce42a920b30"
+    },
+    "identity": {
+      "title": {
+        "value": "Pinky-and-the-Brain",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1995–1998",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0112123",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "series",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/Pinky-and-the-Brain_179261218992.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": []
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-B1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C1_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 5,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C2_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 6,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C4_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 7,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D1_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 8,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D3_t05.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 9,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D4_t06.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "76-179261218992",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992",
+      "mtime": "2026-10-21T23:34:48.558982Z",
+      "folders": [],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+          "mtime": "2026-10-21T21:54:30.707448Z",
+          "size": 1278226870
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+          "mtime": "2026-10-21T22:10:53.815578Z",
+          "size": 194119649
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+          "mtime": "2026-10-21T22:27:55.763788Z",
+          "size": 229561026
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+          "mtime": "2026-10-21T22:43:32.726972Z",
+          "size": 200135883
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+          "mtime": "2026-10-21T23:01:25.811154Z",
+          "size": 226321824
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+          "mtime": "2026-10-21T23:18:15.255381Z",
+          "size": 213057117
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+          "mtime": "2026-10-21T23:34:48.558800Z",
+          "size": 215594751
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
+        "mtime": "2026-10-28T23:23:15.917763Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles",
+            "mtime": "2026-10-21T20:11:40.421002Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/Pinky-and-the-Brain_179261218992.iso",
+            "mtime": "2026-10-21T20:10:13.971996Z",
+            "size": 6202710016
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/arm-job.json",
+            "mtime": "2026-10-28T23:23:15.917676Z",
+            "size": 1123
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-B1_t00.mkv",
+            "mtime": "2026-10-21T20:11:08.056018Z",
+            "size": 5882134873
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C1_t01.mkv",
+            "mtime": "2026-10-21T20:11:16.500670Z",
+            "size": 996370850
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C2_t02.mkv",
+            "mtime": "2026-10-21T20:11:23.604022Z",
+            "size": 980533149
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C4_t03.mkv",
+            "mtime": "2026-10-21T20:11:29.268055Z",
+            "size": 968180802
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D1_t04.mkv",
+            "mtime": "2026-10-21T20:11:36.088033Z",
+            "size": 980228865
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D3_t05.mkv",
+            "mtime": "2026-10-21T20:11:41.139986Z",
+            "size": 984181111
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D4_t06.mkv",
+            "mtime": "2026-10-21T20:11:50.132048Z",
+            "size": 973221876
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "5AB3841B18A20A8E07063117A4304DF3",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
+        "contents": "8bdf0f8d121a2d452bcd4492ac7940f95b4de182f47307a952b3eafe49d6e69b",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "5AB3841B18A20A8E07063117A4304DF3",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 7671.7641,
+              "chapters": [
+                0.0,
+                66.499433,
+                521.253733,
+                948.6477,
+                1267.900634,
+                1299.299001,
+                1366.032668,
+                1964.930968,
+                2291.090802,
+                2547.246702,
+                2578.177602,
+                2645.078436,
+                3069.835769,
+                3442.207769,
+                3809.975169,
+                3840.940103,
+                3907.639736,
+                4357.789436,
+                4765.496736,
+                5088.018936,
+                5119.216102,
+                5186.183002,
+                5574.904335,
+                6085.947868,
+                6371.499134,
+                6402.497101,
+                6469.330868,
+                6889.850968,
+                7283.243968,
+                7640.734101
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 8483,
+                  "end": 36723,
+                  "seconds": 66.499433
+                },
+                {
+                  "vts": 1,
+                  "start": 36723,
+                  "end": 205855,
+                  "seconds": 454.7543
+                },
+                {
+                  "vts": 1,
+                  "start": 205855,
+                  "end": 372847,
+                  "seconds": 427.393967
+                },
+                {
+                  "vts": 1,
+                  "start": 372847,
+                  "end": 493085,
+                  "seconds": 319.252934
+                },
+                {
+                  "vts": 1,
+                  "start": 493085,
+                  "end": 504210,
+                  "seconds": 31.398367
+                },
+                {
+                  "vts": 1,
+                  "start": 504210,
+                  "end": 531472,
+                  "seconds": 66.733667
+                },
+                {
+                  "vts": 1,
+                  "start": 531472,
+                  "end": 775801,
+                  "seconds": 598.8983
+                },
+                {
+                  "vts": 1,
+                  "start": 775801,
+                  "end": 891126,
+                  "seconds": 326.159834
+                },
+                {
+                  "vts": 1,
+                  "start": 891126,
+                  "end": 981441,
+                  "seconds": 256.1559
+                },
+                {
+                  "vts": 1,
+                  "start": 981441,
+                  "end": 992103,
+                  "seconds": 30.9309
+                },
+                {
+                  "vts": 1,
+                  "start": 992103,
+                  "end": 1020616,
+                  "seconds": 66.900834
+                },
+                {
+                  "vts": 1,
+                  "start": 1020616,
+                  "end": 1177329,
+                  "seconds": 424.757333
+                },
+                {
+                  "vts": 1,
+                  "start": 1177329,
+                  "end": 1322855,
+                  "seconds": 372.372
+                },
+                {
+                  "vts": 1,
+                  "start": 1322855,
+                  "end": 1462864,
+                  "seconds": 367.7674
+                },
+                {
+                  "vts": 1,
+                  "start": 1462864,
+                  "end": 1473762,
+                  "seconds": 30.964934
+                },
+                {
+                  "vts": 1,
+                  "start": 1473762,
+                  "end": 1501214,
+                  "seconds": 66.699633
+                },
+                {
+                  "vts": 1,
+                  "start": 1501214,
+                  "end": 1666459,
+                  "seconds": 450.1497
+                },
+                {
+                  "vts": 1,
+                  "start": 1666459,
+                  "end": 1823298,
+                  "seconds": 407.7073
+                },
+                {
+                  "vts": 1,
+                  "start": 1823298,
+                  "end": 1950500,
+                  "seconds": 322.5222
+                },
+                {
+                  "vts": 1,
+                  "start": 1950500,
+                  "end": 1961432,
+                  "seconds": 31.197166
+                },
+                {
+                  "vts": 1,
+                  "start": 1961432,
+                  "end": 1989752,
+                  "seconds": 66.9669
+                },
+                {
+                  "vts": 1,
+                  "start": 1989752,
+                  "end": 2143775,
+                  "seconds": 388.721333
+                },
+                {
+                  "vts": 1,
+                  "start": 2143775,
+                  "end": 2329893,
+                  "seconds": 511.043533
+                },
+                {
+                  "vts": 1,
+                  "start": 2329893,
+                  "end": 2440263,
+                  "seconds": 285.551266
+                },
+                {
+                  "vts": 1,
+                  "start": 2440263,
+                  "end": 2451058,
+                  "seconds": 30.997967
+                },
+                {
+                  "vts": 1,
+                  "start": 2451058,
+                  "end": 2478568,
+                  "seconds": 66.833767
+                },
+                {
+                  "vts": 1,
+                  "start": 2478568,
+                  "end": 2634687,
+                  "seconds": 420.5201
+                },
+                {
+                  "vts": 1,
+                  "start": 2634687,
+                  "end": 2775406,
+                  "seconds": 393.393
+                },
+                {
+                  "vts": 1,
+                  "start": 2775406,
+                  "end": 2924437,
+                  "seconds": 357.490133
+                },
+                {
+                  "vts": 1,
+                  "start": 2924437,
+                  "end": 2935309,
+                  "seconds": 31.031
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 12.012,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 4550,
+                  "end": 8483,
+                  "seconds": 12.012
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 12.012,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 4550,
+                  "seconds": 12.012
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 1299.7985,
+              "chapters": [
+                0.0,
+                66.499433,
+                521.253733,
+                948.6477,
+                1267.900634,
+                1299.299001
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 8483,
+                  "end": 36723,
+                  "seconds": 66.499433
+                },
+                {
+                  "vts": 1,
+                  "start": 36723,
+                  "end": 205855,
+                  "seconds": 454.7543
+                },
+                {
+                  "vts": 1,
+                  "start": 205855,
+                  "end": 372847,
+                  "seconds": 427.393967
+                },
+                {
+                  "vts": 1,
+                  "start": 372847,
+                  "end": 493085,
+                  "seconds": 319.252934
+                },
+                {
+                  "vts": 1,
+                  "start": 493085,
+                  "end": 504210,
+                  "seconds": 31.398367
+                },
+                {
+                  "vts": 1,
+                  "start": 2935309,
+                  "end": 2935382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 1279.3781,
+              "chapters": [
+                0.0,
+                66.733667,
+                665.631967,
+                991.791801,
+                1247.947701,
+                1278.878601
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 504210,
+                  "end": 531472,
+                  "seconds": 66.733667
+                },
+                {
+                  "vts": 1,
+                  "start": 531472,
+                  "end": 775801,
+                  "seconds": 598.8983
+                },
+                {
+                  "vts": 1,
+                  "start": 775801,
+                  "end": 891126,
+                  "seconds": 326.159834
+                },
+                {
+                  "vts": 1,
+                  "start": 891126,
+                  "end": 981441,
+                  "seconds": 256.1559
+                },
+                {
+                  "vts": 1,
+                  "start": 981441,
+                  "end": 992103,
+                  "seconds": 30.9309
+                },
+                {
+                  "vts": 1,
+                  "start": 2935309,
+                  "end": 2935382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 1263.262,
+              "chapters": [
+                0.0,
+                66.900834,
+                491.658167,
+                864.030167,
+                1231.797567,
+                1262.762501
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 992103,
+                  "end": 1020616,
+                  "seconds": 66.900834
+                },
+                {
+                  "vts": 1,
+                  "start": 1020616,
+                  "end": 1177329,
+                  "seconds": 424.757333
+                },
+                {
+                  "vts": 1,
+                  "start": 1177329,
+                  "end": 1322855,
+                  "seconds": 372.372
+                },
+                {
+                  "vts": 1,
+                  "start": 1322855,
+                  "end": 1462864,
+                  "seconds": 367.7674
+                },
+                {
+                  "vts": 1,
+                  "start": 1462864,
+                  "end": 1473762,
+                  "seconds": 30.964934
+                },
+                {
+                  "vts": 1,
+                  "start": 2935309,
+                  "end": 2935382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 1278.7775,
+              "chapters": [
+                0.0,
+                66.699633,
+                516.849333,
+                924.556633,
+                1247.078833,
+                1278.275999
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 1473762,
+                  "end": 1501214,
+                  "seconds": 66.699633
+                },
+                {
+                  "vts": 1,
+                  "start": 1501214,
+                  "end": 1666459,
+                  "seconds": 450.1497
+                },
+                {
+                  "vts": 1,
+                  "start": 1666459,
+                  "end": 1823298,
+                  "seconds": 407.7073
+                },
+                {
+                  "vts": 1,
+                  "start": 1823298,
+                  "end": 1950500,
+                  "seconds": 322.5222
+                },
+                {
+                  "vts": 1,
+                  "start": 1950500,
+                  "end": 1961432,
+                  "seconds": 31.197166
+                },
+                {
+                  "vts": 1,
+                  "start": 2935309,
+                  "end": 2935382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 1283.7825,
+              "chapters": [
+                0.0,
+                66.9669,
+                455.688233,
+                966.731766,
+                1252.283032,
+                1283.280999
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 1961432,
+                  "end": 1989752,
+                  "seconds": 66.9669
+                },
+                {
+                  "vts": 1,
+                  "start": 1989752,
+                  "end": 2143775,
+                  "seconds": 388.721333
+                },
+                {
+                  "vts": 1,
+                  "start": 2143775,
+                  "end": 2329893,
+                  "seconds": 511.043533
+                },
+                {
+                  "vts": 1,
+                  "start": 2329893,
+                  "end": 2440263,
+                  "seconds": 285.551266
+                },
+                {
+                  "vts": 1,
+                  "start": 2440263,
+                  "end": 2451058,
+                  "seconds": 30.997967
+                },
+                {
+                  "vts": 1,
+                  "start": 2935309,
+                  "end": 2935382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 1269.268,
+              "chapters": [
+                0.0,
+                66.833767,
+                487.353867,
+                880.746867,
+                1238.237
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 2451058,
+                  "end": 2478568,
+                  "seconds": 66.833767
+                },
+                {
+                  "vts": 1,
+                  "start": 2478568,
+                  "end": 2634687,
+                  "seconds": 420.5201
+                },
+                {
+                  "vts": 1,
+                  "start": 2634687,
+                  "end": 2775406,
+                  "seconds": 393.393
+                },
+                {
+                  "vts": 1,
+                  "start": 2775406,
+                  "end": 2924437,
+                  "seconds": 357.490133
+                },
+                {
+                  "vts": 1,
+                  "start": 2924437,
+                  "end": 2935309,
+                  "seconds": 31.031
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 21.688667,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 2935382,
+                  "end": 2943622,
+                  "seconds": 21.688667
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 78.011934,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 2943622,
+                  "end": 2971591,
+                  "seconds": 78.011934
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 29.996967,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 2971591,
+                  "end": 2982423,
+                  "seconds": 29.996967
+                }
+              ]
+            },
+            {
+              "disc_title": 13,
+              "fps": 29.97,
+              "duration": 16.016,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 5593,
+                  "seconds": 16.016
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+        "size": 1278226870,
+        "mtime": "2026-10-21T21:54:30.707448Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 3174
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+        "size": 194119649,
+        "mtime": "2026-10-21T22:10:53.815578Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 550
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+        "size": 229561026,
+        "mtime": "2026-10-21T22:27:55.763788Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 531
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+        "size": 200135883,
+        "mtime": "2026-10-21T22:43:32.726972Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 499
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+        "size": 226321824,
+        "mtime": "2026-10-21T23:01:25.811154Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 547
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+        "size": 213057117,
+        "mtime": "2026-10-21T23:18:15.255381Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 527
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+        "size": 215594751,
+        "mtime": "2026-10-21T23:34:48.558800Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true,
+              "events": 520
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+        "size": 1278226870,
+        "mtime": "2026-10-21T21:54:30.707448Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8cac9a4e4aa1e6a03747318b44c762d4"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+        "size": 194119649,
+        "mtime": "2026-10-21T22:10:53.815578Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "30bd3822a4b6745f50b6cf71261392bb"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+        "size": 229561026,
+        "mtime": "2026-10-21T22:27:55.763788Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5e225d8bbe4c92ffc95d2fb46f4be3d7"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+        "size": 200135883,
+        "mtime": "2026-10-21T22:43:32.726972Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b99522d32635f50daaefb8eb83dfae91"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+        "size": 226321824,
+        "mtime": "2026-10-21T23:01:25.811154Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5ba5500eff178e771b657748ce81dd7c"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+        "size": 213057117,
+        "mtime": "2026-10-21T23:18:15.255381Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "2707ce43962f0b8543d46dcb5148f3d3"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+        "size": 215594751,
+        "mtime": "2026-10-21T23:34:48.558800Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "dc668ce8f8e3a60cd598735140096581"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-B1_t00.mkv",
+        "size": 5882134873,
+        "mtime": "2026-10-21T20:11:08.056018Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7671.764,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.499767,
+            521.254067,
+            948.614333,
+            1267.899967,
+            1299.364733,
+            1366.031333,
+            1964.929633,
+            2291.0888,
+            2547.2447,
+            2578.242333,
+            2645.075767,
+            3069.833433,
+            3442.205433,
+            3809.972833,
+            3841.003833,
+            3907.637067,
+            4357.786767,
+            4765.494067,
+            5088.016267,
+            5119.280833,
+            5186.181,
+            5574.902667,
+            6085.946533,
+            6371.498467,
+            6402.562833,
+            6469.329533,
+            6889.849633,
+            7283.242633,
+            7640.7331
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C1_t01.mkv",
+        "size": 996370850,
+        "mtime": "2026-10-21T20:11:16.500670Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1299.744,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.499767,
+            521.254067,
+            948.614333,
+            1267.899967,
+            1299.298
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C2_t02.mkv",
+        "size": 980533149,
+        "mtime": "2026-10-21T20:11:23.604022Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1278.877,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.733333,
+            665.631633,
+            991.7908,
+            1247.9467
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-C4_t03.mkv",
+        "size": 968180802,
+        "mtime": "2026-10-21T20:11:29.268055Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1263.2,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.900167,
+            491.657833,
+            864.029833,
+            1231.797233,
+            1262.7615
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D1_t04.mkv",
+        "size": 980228865,
+        "mtime": "2026-10-21T20:11:36.088033Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1278.72,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.699967,
+            516.849667,
+            924.556967,
+            1247.079167,
+            1278.277
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D3_t05.mkv",
+        "size": 984181111,
+        "mtime": "2026-10-21T20:11:41.139986Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1283.776,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.9669,
+            455.688567,
+            966.732433,
+            1252.284367,
+            1283.282
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles/PINKY AND THE BRAIN VOL 3 DISC 2-D4_t06.mkv",
+        "size": 973221876,
+        "mtime": "2026-10-21T20:11:50.132048Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1269.268,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.066733,
+            66.833433,
+            487.353533,
+            880.746533,
+            1238.237
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+        "size": 1278226870,
+        "mtime": "2026-10-21T21:54:30.707448Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7671.764,
+          "video_duration": 7671.764,
+          "chapters": [
+            0.167,
+            66.5,
+            521.354,
+            948.648,
+            1267.9,
+            1299.365,
+            1366.131,
+            1964.93,
+            2291.089,
+            2547.245,
+            2578.342,
+            2645.076,
+            3069.934,
+            3442.306,
+            3809.973,
+            3841.004,
+            3907.737,
+            4357.787,
+            4765.594,
+            5088.116,
+            5119.281,
+            5186.181,
+            5574.903,
+            6085.947,
+            6371.599,
+            6402.563,
+            6469.33,
+            6889.85,
+            7283.243,
+            7640.833
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+        "size": 194119649,
+        "mtime": "2026-10-21T22:10:53.815578Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1299.821,
+          "video_duration": 1299.331,
+          "chapters": [
+            0.167,
+            66.5,
+            521.354,
+            948.648,
+            1267.9
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+        "size": 229561026,
+        "mtime": "2026-10-21T22:27:55.763788Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1278.901,
+          "video_duration": 1278.877,
+          "chapters": [
+            0.167,
+            66.833,
+            665.632,
+            991.791,
+            1247.947
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+        "size": 200135883,
+        "mtime": "2026-10-21T22:43:32.726972Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1263.281,
+          "video_duration": 1262.795,
+          "chapters": [
+            0.167,
+            67.0,
+            491.658,
+            864.03,
+            1231.897
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+        "size": 226321824,
+        "mtime": "2026-10-21T23:01:25.811154Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1278.801,
+          "video_duration": 1278.31,
+          "chapters": [
+            0.167,
+            66.7,
+            516.85,
+            924.557,
+            1247.179
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+        "size": 213057117,
+        "mtime": "2026-10-21T23:18:15.255381Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1283.781,
+          "video_duration": 1283.315,
+          "chapters": [
+            0.167,
+            66.967,
+            455.689,
+            966.833,
+            1252.384
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+        "size": 215594751,
+        "mtime": "2026-10-21T23:34:48.558800Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1269.268,
+          "video_duration": 1269.268,
+          "chapters": [
+            0.167,
+            66.934,
+            487.354,
+            880.747,
+            1238.237
+          ]
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "76-179261218992",
+    "gate": "review",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992",
+        "passed": true,
+        "detail": "7 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": false,
+        "detail": "ARM says series"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 5AB3841B18A20A8E07063117A4304DF3, from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 5AB3841B18A20A8E07063117A4304DF3"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
+        "passed": true,
+        "detail": "Pinky-and-the-Brain_179261218992.iso, arm-job.json, titles: 13 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 1, through PINKY AND THE BRAIN VOL 3 DISC 2-B1_t00.mkv: lengths 0.000 s apart, 30 chapters within 0.101 s; the image holds it, as its 30 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 4, through PINKY AND THE BRAIN VOL 3 DISC 2-C1_t01.mkv: lengths 0.077 s apart, 5 chapters within 0.100 s, and the source's last, 0.45 s from its end, which HandBrake drops; the image holds it, as its 6 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 5, through PINKY AND THE BRAIN VOL 3 DISC 2-C2_t02.mkv: lengths 0.024 s apart, 5 chapters within 0.100 s; the image holds it, as cells 1 to 5 of its 6"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 6, through PINKY AND THE BRAIN VOL 3 DISC 2-C4_t03.mkv: lengths 0.081 s apart, 5 chapters within 0.100 s, and the source's last, 0.44 s from its end, which HandBrake drops; the image holds it, as its 6 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+        "passed": true,
+        "detail": "disc title 7, through PINKY AND THE BRAIN VOL 3 DISC 2-D1_t04.mkv: lengths 0.081 s apart, 5 chapters within 0.100 s, and the source's last, 0.44 s from its end, which HandBrake drops; the image holds it, as its 6 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 8, through PINKY AND THE BRAIN VOL 3 DISC 2-D3_t05.mkv: lengths 0.005 s apart, 5 chapters within 0.101 s, and the source's last, 0.49 s from its end, which HandBrake drops; the image holds it, as its 6 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+        "passed": true,
+        "detail": "disc title 9, through PINKY AND THE BRAIN VOL 3 DISC 2-D4_t06.mkv: lengths 0.000 s apart, 5 chapters within 0.101 s; the image holds it, as its 5 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992/titles",
+        "passed": true,
+        "detail": "7 MKVs, each held by the image"
+      }
+    ],
+    "operations": []
+  }
+}

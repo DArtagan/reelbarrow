@@ -1,0 +1,1303 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "139-179772201342",
+  "version": "0.11.0+g6c24280",
+  "planned": "2026-12-20T16:20:06.504228Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "139-179772201342",
+    "state": "succeeded",
+    "start_time": "2026-12-19T23:13:33.438697Z",
+    "finish_time": "2026-12-20T01:03:17.502166Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "DUEL",
+      "crc64": "59cb67b0fb278567",
+      "thediscdb_content_hash": "570E3D02336A4EED1808648783E50496"
+    },
+    "identity": {
+      "title": {
+        "value": "Duel",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1971",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0067023",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/Duel_179772201342.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/A1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 2,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B1_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 3,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B2_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B3_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 5,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/C1_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 6,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B4_t05.mkv"
+        }
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "139-179772201342",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342",
+      "mtime": "2026-12-20T01:03:15.826760Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras",
+          "mtime": "2026-12-20T01:03:15.734760Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+          "mtime": "2026-12-20T00:26:13.194539Z",
+          "size": 1079457023
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+          "mtime": "2026-12-20T00:49:53.161504Z",
+          "size": 428898971
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+          "mtime": "2026-12-20T00:55:57.293404Z",
+          "size": 93955402
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+          "mtime": "2026-12-20T01:02:29.385629Z",
+          "size": 118385681
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+          "mtime": "2026-12-20T01:03:15.734700Z",
+          "size": 19056992
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342",
+        "mtime": "2026-12-19T23:35:38.665858Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles",
+            "mtime": "2026-12-19T23:37:54.860947Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/Duel_179772201342.iso",
+            "mtime": "2026-12-19T23:35:39.308116Z",
+            "size": 8477460480
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/A1_t00.mkv",
+            "mtime": "2026-12-19T23:37:19.279652Z",
+            "size": 5839992861
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B1_t01.mkv",
+            "mtime": "2026-12-19T23:37:43.242524Z",
+            "size": 1436182413
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B2_t02.mkv",
+            "mtime": "2026-12-19T23:37:49.994502Z",
+            "size": 380050711
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B3_t03.mkv",
+            "mtime": "2026-12-19T23:37:54.448844Z",
+            "size": 377856126
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B4_t05.mkv",
+            "mtime": "2026-12-19T23:37:54.960854Z",
+            "size": 1981185
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/C1_t04.mkv",
+            "mtime": "2026-12-19T23:37:55.626531Z",
+            "size": 39220319
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "570E3D02336A4EED1808648783E50496",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342",
+        "contents": "9c6bae13ae1f71a214bd40968abab94f093457064dda56ea032ef37bcae7dfcf",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "570E3D02336A4EED1808648783E50496",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 5359.320967,
+              "chapters": [
+                0.0,
+                281.281,
+                543.776233,
+                899.131233,
+                1133.365233,
+                1510.576067,
+                1747.813067,
+                1986.051067,
+                2352.250901,
+                2499.397901,
+                2622.287668,
+                3050.615568,
+                3336.166834,
+                3586.817234,
+                3792.924135,
+                4146.277135,
+                4589.086502,
+                4839.236402,
+                5052.383336,
+                5177.408236,
+                5358.32297
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 148598,
+                  "seconds": 281.281
+                },
+                {
+                  "vts": 1,
+                  "start": 148598,
+                  "end": 293778,
+                  "seconds": 262.495233
+                },
+                {
+                  "vts": 1,
+                  "start": 293778,
+                  "end": 492391,
+                  "seconds": 355.355
+                },
+                {
+                  "vts": 1,
+                  "start": 492391,
+                  "end": 628042,
+                  "seconds": 234.234
+                },
+                {
+                  "vts": 1,
+                  "start": 628042,
+                  "end": 843206,
+                  "seconds": 377.210834
+                },
+                {
+                  "vts": 1,
+                  "start": 843206,
+                  "end": 963088,
+                  "seconds": 237.237
+                },
+                {
+                  "vts": 1,
+                  "start": 963088,
+                  "end": 1083298,
+                  "seconds": 238.238
+                },
+                {
+                  "vts": 1,
+                  "start": 1083298,
+                  "end": 1262627,
+                  "seconds": 366.199834
+                },
+                {
+                  "vts": 1,
+                  "start": 1262627,
+                  "end": 1337452,
+                  "seconds": 147.147
+                },
+                {
+                  "vts": 1,
+                  "start": 1337452,
+                  "end": 1403942,
+                  "seconds": 122.889767
+                },
+                {
+                  "vts": 1,
+                  "start": 1403942,
+                  "end": 1647749,
+                  "seconds": 428.3279
+                },
+                {
+                  "vts": 1,
+                  "start": 1647749,
+                  "end": 1812182,
+                  "seconds": 285.551266
+                },
+                {
+                  "vts": 1,
+                  "start": 1812182,
+                  "end": 1954804,
+                  "seconds": 250.6504
+                },
+                {
+                  "vts": 1,
+                  "start": 1954804,
+                  "end": 1972528,
+                  "seconds": 30.997967
+                },
+                {
+                  "vts": 1,
+                  "start": 1972528,
+                  "end": 2068057,
+                  "seconds": 175.108934
+                },
+                {
+                  "vts": 1,
+                  "start": 2068057,
+                  "end": 2257685,
+                  "seconds": 353.353
+                },
+                {
+                  "vts": 1,
+                  "start": 2257685,
+                  "end": 2510413,
+                  "seconds": 442.809367
+                },
+                {
+                  "vts": 1,
+                  "start": 2510413,
+                  "end": 2646754,
+                  "seconds": 250.1499
+                },
+                {
+                  "vts": 1,
+                  "start": 2646754,
+                  "end": 2755862,
+                  "seconds": 213.146934
+                },
+                {
+                  "vts": 1,
+                  "start": 2755862,
+                  "end": 2817580,
+                  "seconds": 125.0249
+                },
+                {
+                  "vts": 1,
+                  "start": 2817580,
+                  "end": 2901148,
+                  "seconds": 180.914734
+                },
+                {
+                  "vts": 1,
+                  "start": 2901148,
+                  "end": 2901153,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 2144.3422,
+              "chapters": [
+                0.0,
+                2143.3412
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 714986,
+                  "seconds": 2143.3412
+                },
+                {
+                  "vts": 2,
+                  "start": 1111861,
+                  "end": 1111866,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 569.402834,
+              "chapters": [
+                0.0,
+                568.401834
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 714986,
+                  "end": 904206,
+                  "seconds": 568.401834
+                },
+                {
+                  "vts": 2,
+                  "start": 1111861,
+                  "end": 1111866,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 565.431867,
+              "chapters": [
+                0.0,
+                564.430867
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 904206,
+                  "end": 1092327,
+                  "seconds": 564.430867
+                },
+                {
+                  "vts": 2,
+                  "start": 1111861,
+                  "end": 1111866,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 61.061,
+              "chapters": [
+                0.0,
+                60.06
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 1092327,
+                  "end": 1111861,
+                  "seconds": 60.06
+                },
+                {
+                  "vts": 2,
+                  "start": 1111861,
+                  "end": 1111866,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 211.211,
+              "chapters": [
+                0.0,
+                10.01,
+                20.02,
+                30.03,
+                40.04,
+                50.05,
+                60.06,
+                70.07,
+                80.08,
+                90.09,
+                100.1,
+                110.11,
+                120.12,
+                130.13,
+                140.14,
+                150.15,
+                160.16,
+                170.17,
+                180.18,
+                190.19,
+                200.2,
+                210.21
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 0,
+                  "end": 58,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 58,
+                  "end": 120,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 120,
+                  "end": 200,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 200,
+                  "end": 277,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 277,
+                  "end": 357,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 357,
+                  "end": 432,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 432,
+                  "end": 510,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 510,
+                  "end": 585,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 585,
+                  "end": 663,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 663,
+                  "end": 728,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 728,
+                  "end": 795,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 795,
+                  "end": 869,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 869,
+                  "end": 943,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 943,
+                  "end": 1017,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1017,
+                  "end": 1076,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1076,
+                  "end": 1135,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1135,
+                  "end": 1195,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1195,
+                  "end": 1247,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1247,
+                  "end": 1304,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1304,
+                  "end": 1370,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1370,
+                  "end": 1417,
+                  "seconds": 10.01
+                },
+                {
+                  "vts": 3,
+                  "start": 1417,
+                  "end": 1422,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 19.6196,
+              "chapters": [
+                0.0,
+                18.6186
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 6163,
+                  "seconds": 18.6186
+                },
+                {
+                  "vts": 4,
+                  "start": 6163,
+                  "end": 6168,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 25.025,
+              "chapters": [
+                0.0,
+                24.024
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 0,
+                  "end": 8387,
+                  "seconds": 24.024
+                },
+                {
+                  "vts": 5,
+                  "start": 8387,
+                  "end": 8392,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 14.014,
+              "chapters": [
+                0.0,
+                13.013
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 0,
+                  "end": 6643,
+                  "seconds": 13.013
+                },
+                {
+                  "vts": 6,
+                  "start": 6643,
+                  "end": 6648,
+                  "seconds": 1.001
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0067023",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 839
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+        "size": 1079457023,
+        "mtime": "2026-12-20T00:26:13.194539Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 577
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 454
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 449
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+        "size": 428898971,
+        "mtime": "2026-12-20T00:49:53.161504Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+        "size": 93955402,
+        "mtime": "2026-12-20T00:55:57.293404Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+        "size": 118385681,
+        "mtime": "2026-12-20T01:02:29.385629Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+        "size": 19056992,
+        "mtime": "2026-12-20T01:03:15.734700Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 839,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 839,
+        "title": "Duel",
+        "release_date": "1971-12-25",
+        "runtime": 74,
+        "imdb_id": "tt0067023",
+        "original_title": "Duel",
+        "overview": "Traveling businessman David Mann angers the driver of a rusty tanker while crossing the California desert. A simple trip turns deadly, as Mann struggles to stay on the road while the tanker plays cat and mouse with his life.",
+        "tagline": "The most bizarre murder weapon ever used!",
+        "genres": [
+          {
+            "name": "Action"
+          },
+          {
+            "name": "Thriller"
+          },
+          {
+            "name": "TV Movie"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Universal Television"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+        "size": 1079457023,
+        "mtime": "2026-12-20T00:26:13.194539Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b6015eceab94266730c7db79b5aa0b29"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+        "size": 428898971,
+        "mtime": "2026-12-20T00:49:53.161504Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "961e798339910a467b47b7a7c722acd7"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+        "size": 93955402,
+        "mtime": "2026-12-20T00:55:57.293404Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "540a9d669f9d8a9de47e14fb58c84560"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+        "size": 118385681,
+        "mtime": "2026-12-20T01:02:29.385629Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "2c88919f48637607a67568e744b8372e"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+        "size": 19056992,
+        "mtime": "2026-12-20T01:03:15.734700Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5e8cd2f6ba1004e11843585389902479"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/A1_t00.mkv",
+        "size": 5839992861,
+        "mtime": "2026-12-19T23:37:19.279652Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5358.319,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            281.364417,
+            543.876667,
+            899.231667,
+            1133.465667,
+            1510.675833,
+            1747.912833,
+            1986.150833,
+            2352.35,
+            2499.497,
+            2622.286333,
+            3050.714333,
+            3336.249583,
+            3586.916667,
+            3792.9892,
+            4146.3422,
+            4589.167917,
+            4839.3345,
+            5052.464083,
+            5177.505667
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B1_t01.mkv",
+        "size": 1436182413,
+        "mtime": "2026-12-19T23:37:43.242524Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 2143.341,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B2_t02.mkv",
+        "size": 380050711,
+        "mtime": "2026-12-19T23:37:49.994502Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 568.401,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B3_t03.mkv",
+        "size": 377856126,
+        "mtime": "2026-12-19T23:37:54.448844Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 564.43,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/B4_t05.mkv",
+        "size": 1981185,
+        "mtime": "2026-12-19T23:37:54.960854Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 0.7,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            0.033367,
+            0.066733,
+            0.1001,
+            0.133467,
+            0.166833,
+            0.2002,
+            0.233567,
+            0.266933,
+            0.3003,
+            0.333667,
+            0.367033,
+            0.4004,
+            0.433767,
+            0.467133,
+            0.5005,
+            0.533867,
+            0.567233,
+            0.6006,
+            0.633967,
+            0.667333
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles/C1_t04.mkv",
+        "size": 39220319,
+        "mtime": "2026-12-19T23:37:55.626531Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 60.06,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+        "size": 1079457023,
+        "mtime": "2026-12-20T00:26:13.194539Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5358.321,
+          "video_duration": 5358.314,
+          "chapters": [
+            0.0,
+            281.48,
+            543.873,
+            899.232,
+            1133.467,
+            1510.674,
+            1747.914,
+            1986.155,
+            2352.346,
+            2499.49,
+            2622.35,
+            3050.83,
+            3336.24,
+            3586.914,
+            3793.125,
+            4146.465,
+            4589.167,
+            4839.325,
+            5052.579,
+            5177.507
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+        "size": 428898971,
+        "mtime": "2026-12-20T00:49:53.161504Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 2143.341,
+          "video_duration": 2143.341,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+        "size": 93955402,
+        "mtime": "2026-12-20T00:55:57.293404Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 568.401,
+          "video_duration": 568.401,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+        "size": 118385681,
+        "mtime": "2026-12-20T01:02:29.385629Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 564.43,
+          "video_duration": 564.43,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+        "size": 19056992,
+        "mtime": "2026-12-20T01:03:15.734700Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 60.069,
+          "video_duration": 60.069,
+          "chapters": []
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "139-179772201342",
+    "gate": "review",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342",
+        "passed": true,
+        "detail": "5 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0067023, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0067023 is TMDB 839"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'Duel', 1971, 74 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": false,
+        "detail": "0 of title_1.mkv 89.3 min (+20.7%), title_2.mkv 35.7 min (-51.7%), title_3.mkv 9.5 min (-87.2%), title_4.mkv 9.4 min (-87.3%), title_6.mkv 1.0 min (-98.6%) within 3% of TMDB's 74 min"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 570E3D02336A4EED1808648783E50496, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 570E3D02336A4EED1808648783E50496"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342",
+        "passed": true,
+        "detail": "Duel_179772201342.iso, titles: 9 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 1, through A1_t00.mkv: lengths 0.002 s apart, 20 chapters within 0.136 s; the image holds it, as cells 1 to 21 of its 22"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 2, through B1_t01.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 3, through B2_t02.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 4, through B3_t03.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 5, through C1_t04.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/Duel_179772201342/titles",
+        "passed": true,
+        "detail": "6 MKVs, each held by the image; disc title 6's MKV, 0.70 s for 22 cells, shows stills"
+      }
+    ],
+    "operations": []
+  }
+}

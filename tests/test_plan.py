@@ -529,7 +529,9 @@ def test_mkvs_written_into_two_folders_while_the_job_ran_are_reviewed(case):
     assert failed(planned(case, analysis=analysis)) == ["raw copy"]
 
 
-def test_a_recorded_raw_copy_is_not_planned_yet(case):
+def test_a_recorded_image_whose_folder_holds_mkvs_alone_is_reviewed(case):
+    # The recorded image isn't in the folder, its disc no DVD's, and the
+    # MKVs at its top are no image's raw copy.
     raw = {
         "form": "dvd-image",
         "folder": {"path": RAW},
@@ -541,7 +543,7 @@ def test_a_recorded_raw_copy_is_not_planned_yet(case):
     measured = case.measured
     found = measured.raw[0].model_copy(update={"found": FoundBy.RECORDED})
     analysis = measured.model_copy(update={"raw": [found]})
-    assert failed(planned(case, manifest=manifest, analysis=analysis)) == ["raw copy"]
+    assert failed(planned(case, manifest=manifest, analysis=analysis)) == ["raw folder"]
 
 
 def test_a_dvd_without_its_crc64_is_reviewed_and_its_raw_copy_left(case):

@@ -1,0 +1,4430 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "127-179748310432",
+  "version": "0.11.0+g6c24280",
+  "planned": "2026-12-20T16:17:24.043993Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "127-179748310432",
+    "state": "succeeded",
+    "start_time": "2026-12-17T04:51:44.526555Z",
+    "finish_time": "2026-12-17T06:33:03.641147Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "_THE_SHACK_",
+      "crc64": "0d78cf8a3efbe30f",
+      "thediscdb_content_hash": "F3B272B747E61FB88B5EB022A7A906AC"
+    },
+    "identity": {
+      "title": {
+        "value": "The-Shack",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "2017",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt2872518",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/The-Shack_179748310432.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/E1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 7,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C3_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 8,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C4_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 9,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C5_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 10,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C6_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 11,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D2_t05.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 15,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t06.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 17,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t07.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 18,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t08.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 19,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t09.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 20,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t10.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 21,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D1_t11.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "127-179748310432",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432",
+      "mtime": "2026-12-17T06:33:01.725255Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras",
+          "mtime": "2026-12-17T06:33:02.005255Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+          "mtime": "2026-12-17T06:33:01.725835Z",
+          "size": 1432883678
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+          "mtime": "2026-12-17T05:17:22.349894Z",
+          "size": 12890474
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+          "mtime": "2026-12-17T05:42:37.225609Z",
+          "size": 93024919
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+          "mtime": "2026-12-17T05:43:03.177610Z",
+          "size": 4069398
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+          "mtime": "2026-12-17T05:18:03.145819Z",
+          "size": 13209066
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+          "mtime": "2026-12-17T05:18:45.417891Z",
+          "size": 13859735
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+          "mtime": "2026-12-17T05:19:44.105853Z",
+          "size": 13811916
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+          "mtime": "2026-12-17T05:20:32.141845Z",
+          "size": 12282849
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+          "mtime": "2026-12-17T05:24:58.505847Z",
+          "size": 72952316
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+          "mtime": "2026-12-17T05:28:04.425857Z",
+          "size": 53590102
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+          "mtime": "2026-12-17T05:30:35.721801Z",
+          "size": 37844304
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+          "mtime": "2026-12-17T05:35:46.121717Z",
+          "size": 96516585
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432",
+        "mtime": "2026-12-17T05:14:30.133355Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles",
+            "mtime": "2026-12-17T05:16:29.733378Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/The-Shack_179748310432.iso",
+            "mtime": "2026-12-17T05:14:30.857958Z",
+            "size": 8539996160
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t06.mkv",
+            "mtime": "2026-12-17T05:16:25.577967Z",
+            "size": 51891546
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t07.mkv",
+            "mtime": "2026-12-17T05:16:26.697954Z",
+            "size": 55911589
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t08.mkv",
+            "mtime": "2026-12-17T05:16:27.949910Z",
+            "size": 54365858
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t09.mkv",
+            "mtime": "2026-12-17T05:16:29.321928Z",
+            "size": 78836071
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t10.mkv",
+            "mtime": "2026-12-17T05:16:30.441937Z",
+            "size": 56519432
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C3_t01.mkv",
+            "mtime": "2026-12-17T05:16:09.161874Z",
+            "size": 294710048
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C4_t02.mkv",
+            "mtime": "2026-12-17T05:16:14.122451Z",
+            "size": 262866147
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C5_t03.mkv",
+            "mtime": "2026-12-17T05:16:17.386705Z",
+            "size": 180015434
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C6_t04.mkv",
+            "mtime": "2026-12-17T05:16:23.569314Z",
+            "size": 381994550
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D1_t11.mkv",
+            "mtime": "2026-12-17T05:16:37.738470Z",
+            "size": 563159430
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D2_t05.mkv",
+            "mtime": "2026-12-17T05:16:24.521921Z",
+            "size": 40601893
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/E1_t00.mkv",
+            "mtime": "2026-12-17T05:16:03.818330Z",
+            "size": 5383565890
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "F3B272B747E61FB88B5EB022A7A906AC",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432",
+        "contents": "59e100d85b2c0155cb2e622df0427ff4ff4a6a27c66d52a2dc90bef1780fcc92",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "F3B272B747E61FB88B5EB022A7A906AC",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 7941.466533,
+              "chapters": [
+                0.0,
+                442.9425,
+                999.831833,
+                1396.728333,
+                1777.4757,
+                2288.7865,
+                2860.858,
+                3338.868533,
+                3765.594833,
+                4279.9757,
+                4724.887167,
+                5587.916334,
+                6050.212168,
+                6494.155668,
+                6913.241335,
+                7390.718335,
+                7940.467535
+              ],
+              "cells": [
+                {
+                  "vts": 16,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 16,
+                  "start": 9299,
+                  "end": 168498,
+                  "seconds": 442.442
+                },
+                {
+                  "vts": 16,
+                  "start": 168498,
+                  "end": 373654,
+                  "seconds": 556.889333
+                },
+                {
+                  "vts": 16,
+                  "start": 373654,
+                  "end": 526142,
+                  "seconds": 396.8965
+                },
+                {
+                  "vts": 16,
+                  "start": 526142,
+                  "end": 651944,
+                  "seconds": 380.747367
+                },
+                {
+                  "vts": 16,
+                  "start": 651944,
+                  "end": 821366,
+                  "seconds": 511.3108
+                },
+                {
+                  "vts": 16,
+                  "start": 821366,
+                  "end": 1041934,
+                  "seconds": 572.0715
+                },
+                {
+                  "vts": 16,
+                  "start": 1041934,
+                  "end": 1199700,
+                  "seconds": 478.010533
+                },
+                {
+                  "vts": 16,
+                  "start": 1199700,
+                  "end": 1332853,
+                  "seconds": 426.7263
+                },
+                {
+                  "vts": 16,
+                  "start": 1332853,
+                  "end": 1530015,
+                  "seconds": 514.380867
+                },
+                {
+                  "vts": 16,
+                  "start": 1530015,
+                  "end": 1722760,
+                  "seconds": 444.911467
+                },
+                {
+                  "vts": 16,
+                  "start": 1722760,
+                  "end": 1902973,
+                  "seconds": 705.037333
+                },
+                {
+                  "vts": 16,
+                  "start": 1902973,
+                  "end": 1958772,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 16,
+                  "start": 1958772,
+                  "end": 2112613,
+                  "seconds": 462.295834
+                },
+                {
+                  "vts": 16,
+                  "start": 2112613,
+                  "end": 2258957,
+                  "seconds": 443.9435
+                },
+                {
+                  "vts": 16,
+                  "start": 2258957,
+                  "end": 2405534,
+                  "seconds": 419.085667
+                },
+                {
+                  "vts": 16,
+                  "start": 2405534,
+                  "end": 2556045,
+                  "seconds": 477.477
+                },
+                {
+                  "vts": 16,
+                  "start": 2556045,
+                  "end": 2752862,
+                  "seconds": 549.7492
+                },
+                {
+                  "vts": 16,
+                  "start": 2752862,
+                  "end": 2752879,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 1.001,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 20,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 14.014,
+              "chapters": [
+                0.0,
+                7.007
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 0,
+                  "end": 842,
+                  "seconds": 7.007
+                },
+                {
+                  "vts": 3,
+                  "start": 842,
+                  "end": 1470,
+                  "seconds": 7.007
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 22.689667,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 1249,
+                  "end": 9983,
+                  "seconds": 22.689667
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 7.340333,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 1249,
+                  "seconds": 7.340333
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 9.843834,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 0,
+                  "end": 788,
+                  "seconds": 9.843834
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 606.2056,
+              "chapters": [
+                0.0,
+                605.2046
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 0,
+                  "end": 147009,
+                  "seconds": 605.2046
+                },
+                {
+                  "vts": 6,
+                  "start": 558448,
+                  "end": 558465,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 540.773233,
+              "chapters": [
+                0.0,
+                539.772233
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 147009,
+                  "end": 278123,
+                  "seconds": 539.772233
+                },
+                {
+                  "vts": 6,
+                  "start": 558448,
+                  "end": 558465,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 370.8705,
+              "chapters": [
+                0.0,
+                369.8695
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 278123,
+                  "end": 367911,
+                  "seconds": 369.8695
+                },
+                {
+                  "vts": 6,
+                  "start": 558448,
+                  "end": 558465,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 784.9842,
+              "chapters": [
+                0.0,
+                783.9832
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 367911,
+                  "end": 558448,
+                  "seconds": 783.9832
+                },
+                {
+                  "vts": 6,
+                  "start": 558448,
+                  "end": 558465,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 79.245166,
+              "chapters": [
+                0.0,
+                78.244166
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 558465,
+                  "end": 578703,
+                  "seconds": 78.244166
+                },
+                {
+                  "vts": 6,
+                  "start": 558448,
+                  "end": 558465,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 1.001,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 7,
+                  "start": 0,
+                  "end": 17,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 13,
+              "fps": 29.97,
+              "duration": 1.001,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 7,
+                  "start": 0,
+                  "end": 17,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 14,
+              "fps": 29.97,
+              "duration": 1.001,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 7,
+                  "start": 0,
+                  "end": 17,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 15,
+              "fps": 29.97,
+              "duration": 100.967867,
+              "chapters": [
+                0.0,
+                99.966867
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 0,
+                  "end": 25900,
+                  "seconds": 99.966867
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 16,
+              "fps": 29.97,
+              "duration": 100.967867,
+              "chapters": [
+                0.0,
+                99.966867
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 0,
+                  "end": 25900,
+                  "seconds": 99.966867
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 17,
+              "fps": 29.97,
+              "duration": 108.6085,
+              "chapters": [
+                0.0,
+                107.6075
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 120595,
+                  "end": 148483,
+                  "seconds": 107.6075
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 18,
+              "fps": 29.97,
+              "duration": 105.7056,
+              "chapters": [
+                0.0,
+                104.7046
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 25900,
+                  "end": 53039,
+                  "seconds": 104.7046
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 19,
+              "fps": 29.97,
+              "duration": 155.3552,
+              "chapters": [
+                0.0,
+                154.3542
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 53039,
+                  "end": 92373,
+                  "seconds": 154.3542
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 20,
+              "fps": 29.97,
+              "duration": 110.0099,
+              "chapters": [
+                0.0,
+                109.0089
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 92373,
+                  "end": 120578,
+                  "seconds": 109.0089
+                },
+                {
+                  "vts": 8,
+                  "start": 120578,
+                  "end": 120595,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 21,
+              "fps": 29.97,
+              "duration": 1088.6876,
+              "chapters": [
+                0.0,
+                1087.6866
+              ],
+              "cells": [
+                {
+                  "vts": 9,
+                  "start": 0,
+                  "end": 280799,
+                  "seconds": 1087.6866
+                },
+                {
+                  "vts": 9,
+                  "start": 280799,
+                  "end": 280816,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 22,
+              "fps": 29.97,
+              "duration": 5.005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 10,
+                  "start": 0,
+                  "end": 70,
+                  "seconds": 5.005
+                }
+              ]
+            },
+            {
+              "disc_title": 23,
+              "fps": 29.97,
+              "duration": 5.005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 11,
+                  "start": 0,
+                  "end": 70,
+                  "seconds": 5.005
+                }
+              ]
+            },
+            {
+              "disc_title": 24,
+              "fps": 29.97,
+              "duration": 5.005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 12,
+                  "start": 0,
+                  "end": 70,
+                  "seconds": 5.005
+                }
+              ]
+            },
+            {
+              "disc_title": 25,
+              "fps": 29.97,
+              "duration": 5.005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 13,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 13,
+                  "start": 7,
+                  "end": 70,
+                  "seconds": 4.5045
+                }
+              ]
+            },
+            {
+              "disc_title": 26,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 14,
+                  "start": 63,
+                  "end": 70,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 27,
+              "fps": 29.97,
+              "duration": 8540.765233,
+              "chapters": [
+                0.0,
+                489.6892,
+                1046.578533,
+                1443.475033,
+                1824.2224,
+                2335.5332,
+                2907.6047,
+                3385.615233,
+                3812.341533,
+                4326.7224,
+                4771.633867,
+                5634.663034,
+                6096.958868,
+                6540.902368,
+                6959.988035,
+                7437.465035,
+                7987.214235
+              ],
+              "cells": [
+                {
+                  "vts": 15,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 15,
+                  "start": 7,
+                  "end": 14,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 15,
+                  "start": 14,
+                  "end": 21,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 15,
+                  "start": 21,
+                  "end": 70,
+                  "seconds": 3.5035
+                },
+                {
+                  "vts": 15,
+                  "start": 70,
+                  "end": 9292,
+                  "seconds": 41.7417
+                },
+                {
+                  "vts": 15,
+                  "start": 9292,
+                  "end": 9299,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 15,
+                  "start": 9299,
+                  "end": 168498,
+                  "seconds": 442.442
+                },
+                {
+                  "vts": 15,
+                  "start": 168498,
+                  "end": 373654,
+                  "seconds": 556.889333
+                },
+                {
+                  "vts": 15,
+                  "start": 373654,
+                  "end": 526142,
+                  "seconds": 396.8965
+                },
+                {
+                  "vts": 15,
+                  "start": 526142,
+                  "end": 651944,
+                  "seconds": 380.747367
+                },
+                {
+                  "vts": 15,
+                  "start": 651944,
+                  "end": 821366,
+                  "seconds": 511.3108
+                },
+                {
+                  "vts": 15,
+                  "start": 821366,
+                  "end": 1041934,
+                  "seconds": 572.0715
+                },
+                {
+                  "vts": 15,
+                  "start": 1041934,
+                  "end": 1199700,
+                  "seconds": 478.010533
+                },
+                {
+                  "vts": 15,
+                  "start": 1199700,
+                  "end": 1332853,
+                  "seconds": 426.7263
+                },
+                {
+                  "vts": 15,
+                  "start": 1332853,
+                  "end": 1530015,
+                  "seconds": 514.380867
+                },
+                {
+                  "vts": 15,
+                  "start": 1530015,
+                  "end": 1722760,
+                  "seconds": 444.911467
+                },
+                {
+                  "vts": 15,
+                  "start": 1722760,
+                  "end": 1902973,
+                  "seconds": 705.037333
+                },
+                {
+                  "vts": 15,
+                  "start": 1902973,
+                  "end": 1958772,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 15,
+                  "start": 1958772,
+                  "end": 2112613,
+                  "seconds": 462.295834
+                },
+                {
+                  "vts": 15,
+                  "start": 2112613,
+                  "end": 2258957,
+                  "seconds": 443.9435
+                },
+                {
+                  "vts": 15,
+                  "start": 2258957,
+                  "end": 2405534,
+                  "seconds": 419.085667
+                },
+                {
+                  "vts": 15,
+                  "start": 2405534,
+                  "end": 2556045,
+                  "seconds": 477.477
+                },
+                {
+                  "vts": 15,
+                  "start": 2556045,
+                  "end": 2752862,
+                  "seconds": 549.7492
+                },
+                {
+                  "vts": 15,
+                  "start": 2752862,
+                  "end": 2752879,
+                  "seconds": 1.001
+                },
+                {
+                  "vts": 15,
+                  "start": 2752879,
+                  "end": 2762233,
+                  "seconds": 552.552
+                }
+              ]
+            },
+            {
+              "disc_title": 28,
+              "fps": 29.97,
+              "duration": 7991.516533,
+              "chapters": [
+                0.0,
+                1996.161167,
+                2037.902867,
+                2480.344867,
+                2925.256334,
+                2925.756834,
+                3344.842501,
+                3502.834335,
+                3980.311335,
+                4424.254835,
+                4850.981135,
+                6034.029001,
+                6590.918334,
+                7053.214168,
+                7433.961535,
+                7437.465035,
+                7437.965535
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 1,
+                  "start": 7,
+                  "end": 14,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 1,
+                  "start": 1332853,
+                  "end": 1530015,
+                  "seconds": 514.380867
+                },
+                {
+                  "vts": 1,
+                  "start": 373654,
+                  "end": 526142,
+                  "seconds": 396.8965
+                },
+                {
+                  "vts": 1,
+                  "start": 651944,
+                  "end": 821366,
+                  "seconds": 511.3108
+                },
+                {
+                  "vts": 1,
+                  "start": 821366,
+                  "end": 1041934,
+                  "seconds": 572.0715
+                },
+                {
+                  "vts": 1,
+                  "start": 7,
+                  "end": 14,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 1,
+                  "start": 70,
+                  "end": 9292,
+                  "seconds": 41.7417
+                },
+                {
+                  "vts": 1,
+                  "start": 9299,
+                  "end": 168498,
+                  "seconds": 442.442
+                },
+                {
+                  "vts": 1,
+                  "start": 1530015,
+                  "end": 1722760,
+                  "seconds": 444.911467
+                },
+                {
+                  "vts": 1,
+                  "start": 9292,
+                  "end": 9299,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 1,
+                  "start": 2258957,
+                  "end": 2405534,
+                  "seconds": 419.085667
+                },
+                {
+                  "vts": 1,
+                  "start": 1902973,
+                  "end": 1958772,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 1,
+                  "start": 2405534,
+                  "end": 2556045,
+                  "seconds": 477.477
+                },
+                {
+                  "vts": 1,
+                  "start": 2112613,
+                  "end": 2258957,
+                  "seconds": 443.9435
+                },
+                {
+                  "vts": 1,
+                  "start": 1199700,
+                  "end": 1332853,
+                  "seconds": 426.7263
+                },
+                {
+                  "vts": 1,
+                  "start": 1041934,
+                  "end": 1199700,
+                  "seconds": 478.010533
+                },
+                {
+                  "vts": 1,
+                  "start": 1722760,
+                  "end": 1902973,
+                  "seconds": 705.037333
+                },
+                {
+                  "vts": 1,
+                  "start": 168498,
+                  "end": 373654,
+                  "seconds": 556.889333
+                },
+                {
+                  "vts": 1,
+                  "start": 1958772,
+                  "end": 2112613,
+                  "seconds": 462.295834
+                },
+                {
+                  "vts": 1,
+                  "start": 526142,
+                  "end": 651944,
+                  "seconds": 380.747367
+                },
+                {
+                  "vts": 1,
+                  "start": 21,
+                  "end": 70,
+                  "seconds": 3.5035
+                },
+                {
+                  "vts": 1,
+                  "start": 14,
+                  "end": 21,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 1,
+                  "start": 2752862,
+                  "end": 2752879,
+                  "seconds": 1.001
+                },
+                {
+                  "vts": 1,
+                  "start": 2752879,
+                  "end": 2762233,
+                  "seconds": 552.552
+                }
+              ]
+            },
+            {
+              "disc_title": 29,
+              "fps": 29.97,
+              "duration": 7941.466533,
+              "chapters": [
+                0.0,
+                442.9425,
+                999.831833,
+                1396.728333,
+                1777.4757,
+                2288.7865,
+                2860.858,
+                3338.868533,
+                3765.594833,
+                4279.9757,
+                4724.887167,
+                5587.916334,
+                6050.212168,
+                6494.155668,
+                6913.241335,
+                7390.718335,
+                7940.467535
+              ],
+              "cells": [
+                {
+                  "vts": 17,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 17,
+                  "start": 9299,
+                  "end": 168498,
+                  "seconds": 442.442
+                },
+                {
+                  "vts": 17,
+                  "start": 168498,
+                  "end": 373654,
+                  "seconds": 556.889333
+                },
+                {
+                  "vts": 17,
+                  "start": 373654,
+                  "end": 526142,
+                  "seconds": 396.8965
+                },
+                {
+                  "vts": 17,
+                  "start": 526142,
+                  "end": 651944,
+                  "seconds": 380.747367
+                },
+                {
+                  "vts": 17,
+                  "start": 651944,
+                  "end": 821366,
+                  "seconds": 511.3108
+                },
+                {
+                  "vts": 17,
+                  "start": 821366,
+                  "end": 1041934,
+                  "seconds": 572.0715
+                },
+                {
+                  "vts": 17,
+                  "start": 1041934,
+                  "end": 1199700,
+                  "seconds": 478.010533
+                },
+                {
+                  "vts": 17,
+                  "start": 1199700,
+                  "end": 1332853,
+                  "seconds": 426.7263
+                },
+                {
+                  "vts": 17,
+                  "start": 1332853,
+                  "end": 1530015,
+                  "seconds": 514.380867
+                },
+                {
+                  "vts": 17,
+                  "start": 1530015,
+                  "end": 1722760,
+                  "seconds": 444.911467
+                },
+                {
+                  "vts": 17,
+                  "start": 1722760,
+                  "end": 1902973,
+                  "seconds": 705.037333
+                },
+                {
+                  "vts": 17,
+                  "start": 1902973,
+                  "end": 1958772,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 17,
+                  "start": 1958772,
+                  "end": 2112613,
+                  "seconds": 462.295834
+                },
+                {
+                  "vts": 17,
+                  "start": 2112613,
+                  "end": 2258957,
+                  "seconds": 443.9435
+                },
+                {
+                  "vts": 17,
+                  "start": 2258957,
+                  "end": 2405534,
+                  "seconds": 419.085667
+                },
+                {
+                  "vts": 17,
+                  "start": 2405534,
+                  "end": 2556045,
+                  "seconds": 477.477
+                },
+                {
+                  "vts": 17,
+                  "start": 2556045,
+                  "end": 2752862,
+                  "seconds": 549.7492
+                },
+                {
+                  "vts": 17,
+                  "start": 2752862,
+                  "end": 2752879,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 30,
+              "fps": 29.97,
+              "duration": 8540.765233,
+              "chapters": [
+                0.0,
+                489.6892,
+                1046.578533,
+                1443.475033,
+                1824.2224,
+                2335.5332,
+                2907.6047,
+                3385.615233,
+                3812.341533,
+                4326.7224,
+                4771.633867,
+                6029.2232,
+                6491.519034,
+                6935.462534,
+                7354.548201,
+                7832.025201,
+                8381.774401
+              ],
+              "cells": [
+                {
+                  "vts": 16,
+                  "start": 0,
+                  "end": 7,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 16,
+                  "start": 7,
+                  "end": 14,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 16,
+                  "start": 14,
+                  "end": 21,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 16,
+                  "start": 21,
+                  "end": 70,
+                  "seconds": 3.5035
+                },
+                {
+                  "vts": 16,
+                  "start": 70,
+                  "end": 9292,
+                  "seconds": 41.7417
+                },
+                {
+                  "vts": 16,
+                  "start": 9292,
+                  "end": 9299,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 16,
+                  "start": 9299,
+                  "end": 168498,
+                  "seconds": 442.442
+                },
+                {
+                  "vts": 16,
+                  "start": 168498,
+                  "end": 373654,
+                  "seconds": 556.889333
+                },
+                {
+                  "vts": 16,
+                  "start": 373654,
+                  "end": 526142,
+                  "seconds": 396.8965
+                },
+                {
+                  "vts": 16,
+                  "start": 526142,
+                  "end": 651944,
+                  "seconds": 380.747367
+                },
+                {
+                  "vts": 16,
+                  "start": 651944,
+                  "end": 821366,
+                  "seconds": 511.3108
+                },
+                {
+                  "vts": 16,
+                  "start": 821366,
+                  "end": 1041934,
+                  "seconds": 572.0715
+                },
+                {
+                  "vts": 16,
+                  "start": 1041934,
+                  "end": 1199700,
+                  "seconds": 478.010533
+                },
+                {
+                  "vts": 16,
+                  "start": 1199700,
+                  "end": 1332853,
+                  "seconds": 426.7263
+                },
+                {
+                  "vts": 16,
+                  "start": 1332853,
+                  "end": 1530015,
+                  "seconds": 514.380867
+                },
+                {
+                  "vts": 16,
+                  "start": 1530015,
+                  "end": 1722760,
+                  "seconds": 444.911467
+                },
+                {
+                  "vts": 16,
+                  "start": 1722760,
+                  "end": 1902973,
+                  "seconds": 705.037333
+                },
+                {
+                  "vts": 16,
+                  "start": 2752879,
+                  "end": 2762233,
+                  "seconds": 552.552
+                },
+                {
+                  "vts": 16,
+                  "start": 1958772,
+                  "end": 2112613,
+                  "seconds": 462.295834
+                },
+                {
+                  "vts": 16,
+                  "start": 2112613,
+                  "end": 2258957,
+                  "seconds": 443.9435
+                },
+                {
+                  "vts": 16,
+                  "start": 2258957,
+                  "end": 2405534,
+                  "seconds": 419.085667
+                },
+                {
+                  "vts": 16,
+                  "start": 2405534,
+                  "end": 2556045,
+                  "seconds": 477.477
+                },
+                {
+                  "vts": 16,
+                  "start": 2556045,
+                  "end": 2752862,
+                  "seconds": 549.7492
+                },
+                {
+                  "vts": 16,
+                  "start": 2752862,
+                  "end": 2752879,
+                  "seconds": 1.001
+                },
+                {
+                  "vts": 16,
+                  "start": 1902973,
+                  "end": 1958772,
+                  "seconds": 157.991834
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt2872518",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 345938
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "The Shack (2017)",
+        "tmdb_id": 345938,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_11.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_15.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_17.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_18.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_19.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_20.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_9.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "size": 12890474,
+        "mtime": "2026-12-17T05:17:22.349894Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "size": 13209066,
+        "mtime": "2026-12-17T05:18:03.145819Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "size": 13859735,
+        "mtime": "2026-12-17T05:18:45.417891Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "size": 13811916,
+        "mtime": "2026-12-17T05:19:44.105853Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "size": 12282849,
+        "mtime": "2026-12-17T05:20:32.141845Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "size": 72952316,
+        "mtime": "2026-12-17T05:24:58.505847Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "size": 53590102,
+        "mtime": "2026-12-17T05:28:04.425857Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "size": 37844304,
+        "mtime": "2026-12-17T05:30:35.721801Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "size": 96516585,
+        "mtime": "2026-12-17T05:35:46.121717Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "size": 93024919,
+        "mtime": "2026-12-17T05:42:37.225609Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "size": 4069398,
+        "mtime": "2026-12-17T05:43:03.177610Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "size": 1432883678,
+        "mtime": "2026-12-17T06:33:01.725835Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1489
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 1265
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 345938,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 345938,
+        "title": "The Shack",
+        "release_date": "2017-03-02",
+        "runtime": 132,
+        "imdb_id": "tt2872518",
+        "original_title": "The Shack",
+        "overview": "A grieving man receives a mysterious, personal invitation to meet with God at a place called 'The Shack'.",
+        "tagline": "You're never as alone as you think.",
+        "genres": [
+          {
+            "name": "Drama"
+          },
+          {
+            "name": "Family"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Summit Entertainment"
+          },
+          {
+            "name": "Netter Productions"
+          },
+          {
+            "name": "TIK Films"
+          },
+          {
+            "name": "Lionsgate"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "Canada"
+          },
+          {
+            "name": "Hong Kong SAR China"
+          },
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "size": 12890474,
+        "mtime": "2026-12-17T05:17:22.349894Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b6c4dd851cea9488af1010f66d63c38f"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "size": 13209066,
+        "mtime": "2026-12-17T05:18:03.145819Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "9f4ce87e3d0216aff772715f4a75c445"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "size": 13859735,
+        "mtime": "2026-12-17T05:18:45.417891Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "c232a028071f51b90ad6801973686f1c"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "size": 13811916,
+        "mtime": "2026-12-17T05:19:44.105853Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "d2adba964c2f15346fab161985d217c2"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "size": 12282849,
+        "mtime": "2026-12-17T05:20:32.141845Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "acff1b88f5bf718c10117182c83fdc1d"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "size": 72952316,
+        "mtime": "2026-12-17T05:24:58.505847Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "a7b9df56726324d5dbd12153adcdd920"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "size": 53590102,
+        "mtime": "2026-12-17T05:28:04.425857Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8bc841cf6a28928485d59fdfbdeff113"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "size": 37844304,
+        "mtime": "2026-12-17T05:30:35.721801Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b86d63c9830e1824955c9f9500472bbb"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "size": 96516585,
+        "mtime": "2026-12-17T05:35:46.121717Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8c5c1d20d686e3433a047284806cc592"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "size": 93024919,
+        "mtime": "2026-12-17T05:42:37.225609Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "e0a6b48dd08a1dd300563caec211467a"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "size": 4069398,
+        "mtime": "2026-12-17T05:43:03.177610Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "fcaa683c25cbd74c97fe32bfe4aace9b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "size": 1432883678,
+        "mtime": "2026-12-17T06:33:01.725835Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "478859f737a94cdb2e02769132858cc5"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/E1_t00.mkv",
+        "size": 5383565890,
+        "mtime": "2026-12-17T05:16:03.818330Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7939.965,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            442.442,
+            999.331667,
+            1396.228167,
+            1776.9752,
+            2288.286,
+            2860.3575,
+            3338.368367,
+            3765.094667,
+            4279.4752,
+            4724.386333,
+            5587.415167,
+            6049.710333,
+            6493.653833,
+            6912.739167,
+            7390.216167
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C3_t01.mkv",
+        "size": 294710048,
+        "mtime": "2026-12-17T05:16:09.161874Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 605.204,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C4_t02.mkv",
+        "size": 262866147,
+        "mtime": "2026-12-17T05:16:14.122451Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 539.772,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C5_t03.mkv",
+        "size": 180015434,
+        "mtime": "2026-12-17T05:16:17.386705Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 369.869,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C6_t04.mkv",
+        "size": 381994550,
+        "mtime": "2026-12-17T05:16:23.569314Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 783.983,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D2_t05.mkv",
+        "size": 40601893,
+        "mtime": "2026-12-17T05:16:24.521921Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 78.244,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t06.mkv",
+        "size": 51891546,
+        "mtime": "2026-12-17T05:16:25.577967Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 99.966,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t07.mkv",
+        "size": 55911589,
+        "mtime": "2026-12-17T05:16:26.697954Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 107.607,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t08.mkv",
+        "size": 54365858,
+        "mtime": "2026-12-17T05:16:27.949910Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 104.704,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t09.mkv",
+        "size": 78836071,
+        "mtime": "2026-12-17T05:16:29.321928Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 154.354,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t10.mkv",
+        "size": 56519432,
+        "mtime": "2026-12-17T05:16:30.441937Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 109.008,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D1_t11.mkv",
+        "size": 563159430,
+        "mtime": "2026-12-17T05:16:37.738470Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1087.686,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "size": 12890474,
+        "mtime": "2026-12-17T05:17:22.349894Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 99.966,
+          "video_duration": 99.96600000000001,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "size": 13209066,
+        "mtime": "2026-12-17T05:18:03.145819Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 107.616,
+          "video_duration": 107.616,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "size": 13859735,
+        "mtime": "2026-12-17T05:18:45.417891Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 104.712,
+          "video_duration": 104.712,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "size": 13811916,
+        "mtime": "2026-12-17T05:19:44.105853Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 154.354,
+          "video_duration": 154.35399999999998,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "size": 12282849,
+        "mtime": "2026-12-17T05:20:32.141845Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 109.017,
+          "video_duration": 109.017,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "size": 72952316,
+        "mtime": "2026-12-17T05:24:58.505847Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 605.212,
+          "video_duration": 605.212,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "size": 53590102,
+        "mtime": "2026-12-17T05:28:04.425857Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 539.781,
+          "video_duration": 539.781,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "size": 37844304,
+        "mtime": "2026-12-17T05:30:35.721801Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 369.878,
+          "video_duration": 369.878,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "size": 96516585,
+        "mtime": "2026-12-17T05:35:46.121717Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 783.983,
+          "video_duration": 783.983,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "size": 93024919,
+        "mtime": "2026-12-17T05:42:37.225609Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1087.701,
+          "video_duration": 1087.694,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "size": 4069398,
+        "mtime": "2026-12-17T05:43:03.177610Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 78.261,
+          "video_duration": 78.253,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "size": 1432883678,
+        "mtime": "2026-12-17T06:33:01.725835Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7939.965,
+          "video_duration": 7939.965,
+          "chapters": [
+            0.0,
+            442.442,
+            999.332,
+            1396.27,
+            1777.067,
+            2288.286,
+            2860.358,
+            3338.46,
+            3765.095,
+            4279.567,
+            4724.511,
+            5587.499,
+            6049.752,
+            6493.654,
+            6912.823,
+            7390.3
+          ]
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "127-179748310432",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432",
+        "passed": true,
+        "detail": "12 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt2872518, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt2872518 is TMDB 345938"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'The Shack', 2017, 132 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_12.mkv 132.3 min (+0.3%), title_1.mkv 1.7 min (-98.7%), title_10.mkv 18.1 min (-86.3%), title_11.mkv 1.3 min (-99.0%), title_2.mkv 1.8 min (-98.6%), title_3.mkv 1.7 min (-98.7%), title_4.mkv 2.6 min (-98.1%), title_5.mkv 1.8 min (-98.6%), title_6.mkv 10.1 min (-92.4%), title_7.mkv 9.0 min (-93.2%), title_8.mkv 6.2 min (-95.3%), title_9.mkv 13.1 min (-90.1%) within 3% of TMDB's 132 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "the manifest's titles were compared for wholes and parts"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "passed": true,
+        "detail": "1.7 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "passed": true,
+        "detail": "18.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "passed": true,
+        "detail": "1.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "passed": true,
+        "detail": "1.7 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "passed": true,
+        "detail": "2.6 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "passed": true,
+        "detail": "10.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "passed": true,
+        "detail": "9.0 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "passed": true,
+        "detail": "6.2 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "passed": true,
+        "detail": "13.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "passed": true,
+        "detail": "2 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash F3B272B747E61FB88B5EB022A7A906AC, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know F3B272B747E61FB88B5EB022A7A906AC"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432",
+        "passed": true,
+        "detail": "The-Shack_179748310432.iso, titles: 30 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "passed": true,
+        "detail": "disc title 1, through E1_t00.mkv: lengths 0.000 s apart, 16 chapters within 0.125 s; the image holds it, as cells 2 to 18 of its 19"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 15, through A1_t06.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "passed": true,
+        "detail": "disc title 21, through D1_t11.mkv: lengths 0.015 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "passed": true,
+        "detail": "disc title 11, through D2_t05.mkv: lengths 0.017 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 17, through A1_t07.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 18, through A1_t08.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 19, through A1_t09.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "passed": true,
+        "detail": "disc title 20, through A1_t10.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 7, through C3_t01.mkv: lengths 0.008 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "passed": true,
+        "detail": "disc title 8, through C4_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "passed": true,
+        "detail": "disc title 9, through C5_t03.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "passed": true,
+        "detail": "disc title 10, through C6_t04.mkv: lengths 0.000 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles",
+        "passed": true,
+        "detail": "12 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'The Shack (2017)', from TMDB's 'The Shack'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "passed": true,
+        "detail": "The Shack (2017).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_15.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_21.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_11.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_17.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_18.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_19.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_20.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_7.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_8.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_9.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "passed": true,
+        "detail": "Other/_THE_SHACK__disc_title_10.mkv, by its disc title's number"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw",
+        "passed": true,
+        "detail": ".ignore written before anything moves in"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "The Shack (2017) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "The Shack",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "The Shack",
+              "DATE_RELEASED": "2017-03-02",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_15",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_15"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_21",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_21"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_11",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_11"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_17",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_17"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_18",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_18"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_19",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_19"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_20",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_20"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_7",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_7"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_8",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_8"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_9",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_9"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "_THE_SHACK__disc_title_10",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Shack",
+              "IMDB": "tt2872518",
+              "TMDB": "movie/345938"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "_THE_SHACK__disc_title_10"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Shack (2017) {tmdb-345938}",
+        "reason": "The Shack's folder, TMDB 345938"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Shack (2017) {tmdb-345938}/Other",
+        "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw",
+        "reason": "raw copies, one folder for each disc"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.ignore",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.nomedia",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}",
+        "reason": "disc _THE_SHACK_, TheDiscDB content hash F3B272B747E61FB88B5EB022A7A906AC, as ripped and from the raw copy"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv",
+        "reason": "the feature: 132.3 min against TMDB's 132 min"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_15.mkv",
+        "reason": "an extra, 1.7 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv",
+        "reason": "an extra, 18.1 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_11.mkv",
+        "reason": "an extra, 1.3 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_17.mkv",
+        "reason": "an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_18.mkv",
+        "reason": "an extra, 1.7 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_19.mkv",
+        "reason": "an extra, 2.6 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_20.mkv",
+        "reason": "an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv",
+        "reason": "an extra, 10.1 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv",
+        "reason": "an extra, 9.0 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_9.mkv",
+        "reason": "an extra, 6.2 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "target": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv",
+        "reason": "an extra, 13.1 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Shack_179748310432/The-Shack_179748310432.iso",
+        "target": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso",
+        "reason": "the disc's image"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 345938,
+          "imdb_id": "tt2872518"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 345938,
+          "kind": "disc"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "127-179748310432",
+            "manifest_sha256": "b626b5ca8052ea7cb5e407e3480cb6260217f6bb3dbcdf939d2f304358bb66f4"
+          },
+          "films": [
+            {
+              "tmdb_id": 345938,
+              "imdb_id": "tt2872518"
+            }
+          ],
+          "disc": {
+            "type": "dvd",
+            "label": "_THE_SHACK_",
+            "crc64": "0d78cf8a3efbe30f",
+            "thediscdb_content_hash": "F3B272B747E61FB88B5EB022A7A906AC"
+          },
+          "raw": {
+            "form": "dvd-image",
+            "image": {
+              "path": "The-Shack_179748310432.iso"
+            },
+            "check": {
+              "sizes": "passed",
+              "hashes": "passed"
+            },
+            "problems": [],
+            "titles_compared": true
+          },
+          "titles": [
+            {
+              "disc_title": 1,
+              "transcode": {
+                "path": "../../The Shack (2017).mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 7,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_7.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 8,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_8.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 9,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_9.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 10,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_10.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 11,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_11.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 15,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_15.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 17,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_17.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 18,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_18.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 19,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_19.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 20,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_20.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 21,
+              "transcode": {
+                "path": "../../Other/_THE_SHACK__disc_title_21.mkv"
+              },
+              "reason": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t06.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t07.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t08.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t09.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/A1_t10.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C3_t01.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C4_t02.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C5_t03.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/C6_t04.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D1_t11.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/D2_t05.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles/E1_t00.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432/titles",
+        "reason": "the titles MakeMKV extracted, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Shack_179748310432",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/345938/credits": {
+        "cast": [
+          {
+            "name": "Sam Worthington",
+            "character": "Mack Phillips",
+            "order": 0
+          },
+          {
+            "name": "Octavia Spencer",
+            "character": "Papa / Elouisa",
+            "order": 1
+          },
+          {
+            "name": "Tim McGraw",
+            "character": "Willie",
+            "order": 2
+          },
+          {
+            "name": "Aviv Alush",
+            "character": "Jesus",
+            "order": 3
+          },
+          {
+            "name": "Sumire",
+            "character": "Sarayu",
+            "order": 4
+          },
+          {
+            "name": "Radha Mitchell",
+            "character": "Nan Phillips",
+            "order": 5
+          },
+          {
+            "name": "Graham Greene",
+            "character": "Male Papa",
+            "order": 6
+          },
+          {
+            "name": "Gage Munroe",
+            "character": "Josh Phillips",
+            "order": 7
+          },
+          {
+            "name": "Megan Charpentier",
+            "character": "Kate Phillips",
+            "order": 8
+          },
+          {
+            "name": "Lane Edwards",
+            "character": "Officer Dalton",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "William Paul Young",
+            "job": "Novel"
+          },
+          {
+            "name": "John Fusco",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Stuart Hazeldine",
+            "job": "Director"
+          },
+          {
+            "name": "Andrew Lanham",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Wayne Jacobsen",
+            "job": "Novel"
+          },
+          {
+            "name": "Destin Daniel Cretton",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Brad Cummings",
+            "job": "Novel"
+          }
+        ]
+      },
+      "movie/345938/images": {
+        "posters": [
+          {
+            "file_path": "/doAzav9kfdtsoSdw1MDFvjKq3J4.jpg",
+            "iso_639_1": "en",
+            "vote_average": 8.362,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/zCoZgU3FfHdCuUHvqaD74SrQON7.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/qApPXDN20WF2HtaDIdxJBnwg6zM.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/8LVXCVEK0PRP341KZe3okXDDjPw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/uJZT46xOHQF0ggEAXBCtrhKtA0h.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wbBaQIJ3DESL8mSJHtLvi8cg9xf.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6MY9TXjSEwu698GNuMKvnUhJLic.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/AeOEWR5XiNMASHBCRd7qv15xtuB.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/raKgRDwy6ru8hk8P02lMuBb5Xal.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/hlukELhpJC0ma9KK8hkOEbrSi8J.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/bAup7FGUlmNVOuhZFlLgmDPo0Eg.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/yYgmRnrLCFCglyEvuXYJp5APwo9.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/un7pVnJC2el8YxdIOg6YrSmBTlO.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/zHfmIQDe1oVFSW2p1ZAnq7j7Fuy.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/e1yh5uM2neSehjjedFhaUjj7waQ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/yum211HuasjazYsTabZPTNSHc1a.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/5tvvVtMmJWxIHtxVegUJthAv7tM.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fCKuoKDbnzCgUTVJM79JANWCaUl.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/rsracW2rmHPbDtqtUYEBYewLYUq.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4d0wsFcErVhInvvEfi6pt5b3m1U.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/l3P4vwf5uTdSRsSokUpfvSIymNE.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9VxY3FvljX1oGxpm0Z9KyF1F4SJ.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1oHGl1DQKLOLv9Mlieslo5AVyfs.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/tU7E0lggi8zZZ9IjIiwEE1PGgFU.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/stzpuYVM1CBuKoR0LTUTN97t5mR.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/WjYACD46IURymOIsb8bgzC9fa6.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/dmL7cTEWjaLonc1yBsAdf3h9H0U.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/3c63UnBq770zw29sJJ8pc7XQS5y.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ysobKB5hktHZJjf0J5LGy7ZjMPL.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/oJI9dP5zmGoJcvDIZ7j7xaO5mTE.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fBsluH8TfzmRK2ZCs4pdNm7GzmJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1tTgmTh24ok6xRs0vcRoWahqjhP.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/bOK8JQ9z7DdIHikvskVepF2tqyw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/zVJoNmdYXKMUyObd7myQa7wOIQ4.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7AXt2UlH7i2NpB85Jx5KCoJIFf5.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/r9j2ry13ydWFmys1WSUV7TjvScE.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/d2DuRum4srmIMnhZZwfoVUbKgop.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7J98iUlZ32kUcCevg6PWbABMhpx.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9TVoRb4BR3n8j9DtAJrHITRXIy0.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1UViYddb0ko5vdBZr5kDEAfdpQg.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/sK714VUrlprrI3eWFxwHS4qlBCu.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/pKfhsNNikf7BriVUOJtqrP2PSzx.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/apMIRCOpRbAOZyCIbNqqa4XzzcL.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/zg1co2kjDqz1UkIMzaBxolWtc5z.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/AlnPtplRAvKMmEAfGXZLGdp7vRA.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/345938": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5922de7825ed4.jpg",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58b0584fb254a.jpg",
+            "lang": "00",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c6cd325aa3d.jpg",
+            "lang": "es",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c6cd1e636d7.jpg",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c631fd17d82.jpg",
+            "lang": "pt",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-59ce6d016faef.jpg",
+            "lang": "de",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-633771cc568fe.jpg",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58b0586c0ab1c.jpg",
+            "lang": "",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c633203b984.jpg",
+            "lang": "",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5d0248c69f9a2.jpg",
+            "lang": "",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5d0248c6bfd83.jpg",
+            "lang": "",
+            "likes": "2"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58627cc73e1ff.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c6ca337b904.png",
+            "lang": "es",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-59ce6b9217247.png",
+            "lang": "de",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-63376f61da879.png",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-58c8217a8bb38.png",
+            "lang": "en",
+            "likes": "7"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-59240b103063e.jpg",
+            "lang": "en",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-6506ff5e88c2d.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-59ce6e1155b83.jpg",
+            "lang": "de",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-633771e46ab31.jpg",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5948f59631bfa.png",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5922dea4b2f5f.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5a7b051b986ac.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5a7b05344f234.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5a7b04ebce472.png",
+            "lang": "pt",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-shack-5a7b05094e4ab.png",
+            "lang": "pt",
+            "likes": "2"
+          }
+        ]
+      }
+    }
+  }
+}

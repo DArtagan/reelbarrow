@@ -25,7 +25,9 @@ from reelbarrow.analyse import (
     SCHEMA,
     Analysis,
     BlurayDisc,
+    DvdCell,
     DvdDisc,
+    DvdTitle,
     Entry,
     File,
     Folder,
@@ -41,7 +43,7 @@ from reelbarrow.analyse import (
     Unmeasured,
     UnreadDisc,
 )
-from reelbarrow.analysis import bluray, content_hash, video
+from reelbarrow.analysis import bluray, content_hash, dvd, video
 from reelbarrow.analysis.probe import Probe, probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
@@ -190,15 +192,46 @@ def disc(video_root: Path, measured: Folder) -> RawDisc | None:
         if (root / "BDMV").is_dir():
             return _bluray(root)
         if (root / "VIDEO_TS").is_dir():
-            return DvdDisc(content_hash=content_hash.video_ts(root))
+            return _dvd(content_hash.video_ts(root), root)
         if len(images) == 1:
             image = ShareRef(path=images[0].path).resolve(video_root)
-            return DvdDisc(content_hash=content_hash.image(image))
+            return _dvd(content_hash.image(image), image)
     except (AnalysisError, OSError) as error:
         return UnreadDisc(error=str(error))
     if len(images) > 1:
         return UnreadDisc(error=f"{len(images)} images in one folder")
     return None
+
+
+def _dvd(hashed: str, path: Path) -> DvdDisc:
+    """A DVD's content hash, and its titles where lsdvd reads them. A disc
+    whose titles it can't read keeps its hash, which is its identity, and
+    says why: pairing reads the titles, and fails without them."""
+    try:
+        titles = dvd.structure(path).titles
+    except AnalysisError as error:
+        return DvdDisc(content_hash=hashed, titles_unread=str(error))
+    return DvdDisc(
+        content_hash=hashed,
+        titles=[
+            DvdTitle(
+                disc_title=title.disc_title,
+                fps=title.fps,
+                duration=round(title.duration, 6),
+                chapters=[round(start, 6) for start in title.chapter_starts],
+                cells=[
+                    DvdCell(
+                        vts=int(cell.source),
+                        start=cell.start,
+                        end=cell.end,
+                        seconds=round(cell.seconds, 6),
+                    )
+                    for cell in title.cells
+                ],
+            )
+            for title in titles
+        ],
+    )
 
 
 def _bluray(root: Path) -> BlurayDisc:
