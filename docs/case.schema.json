@@ -896,69 +896,39 @@
       "type": "string"
     },
     "Recorded": {
-      "additionalProperties": false,
       "description": "One need the planner was given, and the answer as its source gave\nit: TMDB's or TheDiscDB's reply trimmed, what the library said beside\nthe path or film the need names, or the unit's filings, as the case\nfolder holds them.",
-      "properties": {
-        "need": {
-          "discriminator": {
-            "mapping": {
-              "carried_out": "#/$defs/CarriedOut",
-              "disc_labels": "#/$defs/DiscLabels",
-              "disc_structure": "#/$defs/DiscStructure",
-              "library_folders": "#/$defs/LibraryFolders",
-              "library_path": "#/$defs/LibraryPath",
-              "subtitle_tracks": "#/$defs/SubtitleTracks",
-              "tmdb_find": "#/$defs/TmdbFind",
-              "tmdb_movie": "#/$defs/TmdbMovie",
-              "video_md5": "#/$defs/VideoMd5",
-              "video_probe": "#/$defs/VideoProbe"
-            },
-            "propertyName": "kind"
-          },
-          "oneOf": [
-            {
-              "$ref": "#/$defs/TmdbFind"
-            },
-            {
-              "$ref": "#/$defs/TmdbMovie"
-            },
-            {
-              "$ref": "#/$defs/DiscLabels"
-            },
-            {
-              "$ref": "#/$defs/LibraryPath"
-            },
-            {
-              "$ref": "#/$defs/LibraryFolders"
-            },
-            {
-              "$ref": "#/$defs/CarriedOut"
-            },
-            {
-              "$ref": "#/$defs/VideoProbe"
-            },
-            {
-              "$ref": "#/$defs/VideoMd5"
-            },
-            {
-              "$ref": "#/$defs/SubtitleTracks"
-            },
-            {
-              "$ref": "#/$defs/DiscStructure"
-            }
-          ],
-          "title": "Need"
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TmdbFindAnswer"
         },
-        "given": {
-          "$ref": "#/$defs/JsonValue"
+        {
+          "$ref": "#/$defs/TmdbMovieAnswer"
+        },
+        {
+          "$ref": "#/$defs/DiscLabelsAnswer"
+        },
+        {
+          "$ref": "#/$defs/LibraryPathAnswer"
+        },
+        {
+          "$ref": "#/$defs/LibraryFoldersAnswer"
+        },
+        {
+          "$ref": "#/$defs/CarriedOutAnswer"
+        },
+        {
+          "$ref": "#/$defs/VideoProbeAnswer"
+        },
+        {
+          "$ref": "#/$defs/VideoMd5Answer"
+        },
+        {
+          "$ref": "#/$defs/SubtitleTracksAnswer"
+        },
+        {
+          "$ref": "#/$defs/DiscStructureAnswer"
         }
-      },
-      "required": [
-        "need",
-        "given"
-      ],
-      "title": "Recorded",
-      "type": "object"
+      ]
     },
     "Rename": {
       "additionalProperties": false,
@@ -1488,6 +1458,702 @@
         "detail"
       ],
       "title": "Check",
+      "type": "object"
+    },
+    "TmdbFindAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/TmdbFind"
+        },
+        "given": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "TmdbFindAnswer",
+      "type": "object"
+    },
+    "TmdbMovieAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/TmdbMovie"
+        },
+        "given": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "TmdbMovieAnswer",
+      "type": "object"
+    },
+    "DiscLabelsAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/DiscLabels"
+        },
+        "given": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "DiscLabelsAnswer",
+      "type": "object"
+    },
+    "PathGiven": {
+      "additionalProperties": false,
+      "description": "What a library path's answer holds beside its need's path: whether\nit is there, and if so its size (a file's) and time.",
+      "properties": {
+        "present": {
+          "title": "Present",
+          "type": "boolean"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "mtime": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mtime"
+        }
+      },
+      "required": [
+        "present"
+      ],
+      "title": "PathGiven",
+      "type": "object"
+    },
+    "LibraryPathAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/LibraryPath"
+        },
+        "given": {
+          "$ref": "#/$defs/PathGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "LibraryPathAnswer",
+      "type": "object"
+    },
+    "FoldersGiven": {
+      "additionalProperties": false,
+      "description": "What the library's folders for a film hold beside its need's film.",
+      "properties": {
+        "folders": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Folders",
+          "type": "array"
+        }
+      },
+      "required": [
+        "folders"
+      ],
+      "title": "FoldersGiven",
+      "type": "object"
+    },
+    "LibraryFoldersAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/LibraryFolders"
+        },
+        "given": {
+          "$ref": "#/$defs/FoldersGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "LibraryFoldersAnswer",
+      "type": "object"
+    },
+    "Filing": {
+      "additionalProperties": false,
+      "description": "One case of the unit's whose plan was carried out, as `CarriedOut`\nanswers it: the facts deciding nothing left.",
+      "properties": {
+        "hash": {
+          "description": "Its case's, which names its file.",
+          "title": "Hash",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "filed",
+            "incomplete"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "finished": {
+          "format": "date-time",
+          "title": "Finished",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "description": "Of the manifest it was planned from: today's differing says the manifest has changed since.",
+          "title": "Manifest Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "result",
+        "finished",
+        "manifest_sha256"
+      ],
+      "title": "Filing",
+      "type": "object"
+    },
+    "CarriedOutAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/CarriedOut"
+        },
+        "given": {
+          "items": {
+            "$ref": "#/$defs/Filing"
+          },
+          "title": "Given",
+          "type": "array"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "CarriedOutAnswer",
+      "type": "object"
+    },
+    "ProbeGiven": {
+      "additionalProperties": false,
+      "description": "A video's probe, or why it couldn't be read.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Probed"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "ProbeGiven",
+      "type": "object"
+    },
+    "Probed": {
+      "additionalProperties": false,
+      "description": "A video's lengths and chapters, as ffprobe reads its container.",
+      "properties": {
+        "duration": {
+          "description": "Seconds, the container's.",
+          "title": "Duration",
+          "type": "number"
+        },
+        "video_duration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Seconds, the video stream's own, which the container's is longer than where audio runs past it. A Blu-ray transcode is paired by it, as HandBrake's predicted length is where its video stops. Null: not read, `video_unread` saying why, or measured before it was taken of every video.",
+          "title": "Video Duration"
+        },
+        "video_unread": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the video stream's length couldn't be read: not one video stream, or one with no length.",
+          "title": "Video Unread"
+        },
+        "chapters": {
+          "description": "Each chapter's start, in seconds. Empty: none listed.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Chapters",
+          "type": "array"
+        }
+      },
+      "required": [
+        "duration",
+        "video_duration",
+        "chapters"
+      ],
+      "title": "Probed",
+      "type": "object"
+    },
+    "Unmeasured": {
+      "additionalProperties": false,
+      "description": "A video that couldn't be measured, and why.",
+      "properties": {
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "Unmeasured",
+      "type": "object"
+    },
+    "VideoProbeAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/VideoProbe"
+        },
+        "given": {
+          "$ref": "#/$defs/ProbeGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "VideoProbeAnswer",
+      "type": "object"
+    },
+    "Md5": {
+      "additionalProperties": false,
+      "properties": {
+        "md5": {
+          "description": "MD5 of the video stream's packets, undecoded: equal in two files, the same video.",
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Md5",
+          "type": "string"
+        }
+      },
+      "required": [
+        "md5"
+      ],
+      "title": "Md5",
+      "type": "object"
+    },
+    "Md5Given": {
+      "additionalProperties": false,
+      "description": "A transcode's video MD5, or why it couldn't be taken. Null: not\ntaken, which only a case upgraded from schema 2 records, of a file the\nreelbarrow that planned it didn't measure so.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Md5"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "Md5Given",
+      "type": "object"
+    },
+    "VideoMd5Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/VideoMd5"
+        },
+        "given": {
+          "$ref": "#/$defs/Md5Given"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "VideoMd5Answer",
+      "type": "object"
+    },
+    "Subtitle": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Codec"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "default": {
+          "type": "boolean",
+          "title": "Default"
+        },
+        "forced": {
+          "title": "Forced",
+          "type": "boolean"
+        },
+        "events": {
+          "description": "Lines of text or pictures put on screen.",
+          "title": "Events",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "codec",
+        "language",
+        "default",
+        "forced",
+        "events"
+      ],
+      "title": "Subtitle",
+      "type": "object"
+    },
+    "Tracks": {
+      "additionalProperties": false,
+      "properties": {
+        "subtitles": {
+          "description": "Each subtitle track, in the file's order: its codec, language, flags, and events.",
+          "items": {
+            "$ref": "#/$defs/Subtitle"
+          },
+          "title": "Subtitles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "subtitles"
+      ],
+      "title": "Tracks",
+      "type": "object"
+    },
+    "TracksGiven": {
+      "additionalProperties": false,
+      "description": "A transcode's subtitle tracks, or why they couldn't be counted.\nNull: not taken, as for `Md5Given`.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tracks"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "TracksGiven",
+      "type": "object"
+    },
+    "SubtitleTracksAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/SubtitleTracks"
+        },
+        "given": {
+          "$ref": "#/$defs/TracksGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "SubtitleTracksAnswer",
+      "type": "object"
+    },
+    "BlurayDisc": {
+      "description": "A Blu-ray backup, its structure read.",
+      "properties": {
+        "kind": {
+          "const": "bluray",
+          "default": "bluray",
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_hash": {
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "playlists": {
+          "description": "Its playlists, in name order.",
+          "items": {
+            "$ref": "#/$defs/Playlist"
+          },
+          "title": "Playlists",
+          "type": "array"
+        }
+      },
+      "required": [
+        "content_hash",
+        "playlists"
+      ],
+      "title": "BlurayDisc",
+      "type": "object"
+    },
+    "DiscGiven": {
+      "additionalProperties": false,
+      "description": "A raw folder's disc, read or why not. Null: the folder holds no\ndisc structure, as a DVD ripped to MKVs alone doesn't.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "bluray": "#/$defs/BlurayDisc",
+                  "dvd": "#/$defs/DvdDisc",
+                  "unread": "#/$defs/UnreadDisc"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/BlurayDisc"
+                },
+                {
+                  "$ref": "#/$defs/DvdDisc"
+                },
+                {
+                  "$ref": "#/$defs/UnreadDisc"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "DiscGiven",
+      "type": "object"
+    },
+    "DvdDisc": {
+      "description": "A DVD, as a `VIDEO_TS` folder or an image, its structure read.",
+      "properties": {
+        "kind": {
+          "const": "dvd",
+          "default": "dvd",
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_hash": {
+          "description": "TheDiscDB's content hash, 32 uppercase hex digits.",
+          "pattern": "^[0-9A-F]{32}$",
+          "title": "Content Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content_hash"
+      ],
+      "title": "DvdDisc",
+      "type": "object"
+    },
+    "PlayItem": {
+      "description": "One stretch of a clip a Blu-ray playlist plays.",
+      "properties": {
+        "clip": {
+          "description": "The clip's number, which names its `.m2ts`.",
+          "title": "Clip",
+          "type": "string"
+        },
+        "start": {
+          "description": "Its in time, in the clip's 45 kHz ticks.",
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "description": "Its out time, in the clip's 45 kHz ticks.",
+          "title": "End",
+          "type": "integer"
+        },
+        "whole": {
+          "description": "It plays the clip from its first frame to its last, as its `.clpi` times them: a clip TheDiscDB labels is that extra only where it is played whole.",
+          "title": "Whole",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clip",
+        "start",
+        "end",
+        "whole"
+      ],
+      "title": "PlayItem",
+      "type": "object"
+    },
+    "Playlist": {
+      "description": "A Blu-ray backup's playlist, a disc title: what it plays, and how\nlong its transcode comes out.",
+      "properties": {
+        "name": {
+          "description": "Its file name in `BDMV/PLAYLIST/`.",
+          "title": "Name",
+          "type": "string"
+        },
+        "duration": {
+          "description": "Seconds, its play items' summed.",
+          "title": "Duration",
+          "type": "number"
+        },
+        "handbrake_duration": {
+          "description": "Seconds HandBrake's transcode of it comes out at (`analysis.bluray.Backup.handbrake_duration`).",
+          "title": "Handbrake Duration",
+          "type": "number"
+        },
+        "items": {
+          "description": "Its play items, in play order.",
+          "items": {
+            "$ref": "#/$defs/PlayItem"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "duration",
+        "handbrake_duration",
+        "items"
+      ],
+      "title": "Playlist",
+      "type": "object"
+    },
+    "UnreadDisc": {
+      "description": "A disc's structure that couldn't be read, and why.",
+      "properties": {
+        "kind": {
+          "const": "unread",
+          "default": "unread",
+          "title": "Kind",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "UnreadDisc",
+      "type": "object"
+    },
+    "DiscStructureAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/DiscStructure"
+        },
+        "given": {
+          "$ref": "#/$defs/DiscGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "DiscStructureAnswer",
       "type": "object"
     }
   },

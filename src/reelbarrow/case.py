@@ -40,6 +40,7 @@ from pydantic import (
     PrivateAttr,
     RootModel,
     ValidationInfo,
+    create_model,
     field_serializer,
     model_validator,
 )
@@ -48,7 +49,14 @@ from reelbarrow import provenance
 from reelbarrow.analyse import Analysis, Measured
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, NothingLeft, Plan
-from reelbarrow.needs import Answers, AnyNeed, CarriedOut, Evidence, ServiceReply
+from reelbarrow.needs import (
+    KINDS,
+    Answers,
+    AnyNeed,
+    CarriedOut,
+    Evidence,
+    ServiceReply,
+)
 from reelbarrow.stages.measure import measure, split
 
 
@@ -415,10 +423,44 @@ def case_name(hash: str) -> str:
 CASE_SCHEMA_FILE = Path(__file__).parents[2] / "docs" / "case.schema.json"
 
 
+def _answers_schema() -> dict:
+    """`Recorded` in the schema, each kind of need with the form its
+    answer takes (`given_form`), one variant each, picked by the need's
+    `kind`. Pydantic types `Recorded.given` as any JSON, since a case reads
+    it through its need; this documents what that reading takes."""
+    defs: dict = {}
+    names = []
+    for kind in KINDS:
+        name = f"{kind.__name__}Answer"
+        # One kind of need and its answer's form, for the schema alone: a
+        # case reads answers as `Recorded`, each by its need (`Need.read`).
+        variant = create_model(
+            name,
+            __config__=ConfigDict(extra="forbid"),
+            need=(kind, ...),
+            given=(kind.given_form, ...),
+        )
+        document = variant.model_json_schema(
+            mode="validation", ref_template="#/$defs/{model}"
+        )
+        defs |= document.pop("$defs", {})
+        defs[name] = {**document, "title": name}
+        names.append(name)
+    # Each variant's `need` fixes its `kind`, so exactly one matches: JSON
+    # Schema's `discriminator` can't reach the `kind` inside `need`.
+    defs["Recorded"] = {
+        "description": Recorded.__doc__,
+        "oneOf": [{"$ref": f"#/$defs/{name}"} for name in names],
+    }
+    return defs
+
+
 def case_schema() -> dict:
     """The case's JSON Schema, as `docs/case.schema.json` holds it: what a
-    writer may produce, strictly. `python -m reelbarrow.case` writes it."""
+    writer may produce, strictly, each answer in the form its need reads.
+    `python -m reelbarrow.case` writes it."""
     document = Case.model_json_schema(by_alias=True, mode="validation")
+    document["$defs"] |= _answers_schema()
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://github.com/DArtagan/reelbarrow/blob/main/docs/case.schema.json",

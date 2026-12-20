@@ -63,6 +63,17 @@ The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
 `python -m reelbarrow.disc_record`, and `python -m reelbarrow.case`
 write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
 
+A case reads each answer through its need, so pydantic alone would type an
+answer's `given` as any JSON. Each kind of need declares the form its
+answer takes (`Need.given_form`): the reader reads through it, and
+`case.case_schema` types each kind's `given` from it, so the schema
+documents every answer and can't differ from what is read. The
+measurements' and the library's and case folder's forms are their own
+types, strict, so a value the schema refuses the reader refuses too. A
+service's reply, TMDB's or TheDiscDB's, is its own JSON, trimmed, and
+typed as JSON. `test_case_schema.py` validates every fixture against the
+schema, and every corpus in `captures/` where a checkout has one.
+
 ## The planner, as built
 
 `plan.plan(evidence, movies)` plans one manifest from its evidence alone,

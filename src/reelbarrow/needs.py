@@ -34,12 +34,18 @@ listing.
 
 The `kind` names are the case file's, apart from the classes' names, so
 renaming a class changes no file.
+
+Each kind of need declares the form its answer takes as a case records it
+(`given_form`): a type the answer is read through, and from which the
+case's schema documents it (`case.case_schema`), so the two can't differ.
+A service's reply is its own JSON, trimmed, and documented as no more.
 """
 
 import dataclasses
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import field, replace
+from functools import cache
 from types import MappingProxyType
 from typing import Annotated, Any, ClassVar, Final, Literal
 
@@ -48,6 +54,10 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    JsonValue,
+    StrictBool,
+    StrictInt,
+    StrictStr,
     TypeAdapter,
     field_validator,
 )
@@ -60,6 +70,7 @@ from reelbarrow.analyse import (
     File,
     Md5,
     Probed,
+    RawDisc,
     Read,
     Tracks,
     Unmeasured,
@@ -88,6 +99,9 @@ class ServiceReply[T](Need[T], ABC):
     """A need met by an outside service's reply: the trimmed reply its
     client gives for one request (`recorded_as`). Its service is named
     once, for the kind (`service`), and never on an instance."""
+
+    # The service's own JSON, trimmed by its client: documented as JSON.
+    given_form: ClassVar[Any] = JsonValue
 
     @property
     @abstractmethod
@@ -163,6 +177,10 @@ class DiscLabels(ServiceReply[thediscdb.Reply]):
 
 
 class _Given(BaseModel):
+    """An answer's form as a case records it. Its scalars are strict, so
+    the reader refuses what the case's schema refuses: `"yes"` is no
+    `present`, nor `"1"` a size."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
@@ -170,8 +188,8 @@ class PathGiven(_Given):
     """What a library path's answer holds beside its need's path: whether
     it is there, and if so its size (a file's) and time."""
 
-    present: bool
-    size: int | None = Field(default=None, exclude_if=lambda size: size is None)
+    present: StrictBool
+    size: StrictInt | None = Field(default=None, exclude_if=lambda size: size is None)
     mtime: AwareDatetime | None = Field(
         default=None, exclude_if=lambda mtime: mtime is None
     )
@@ -180,7 +198,7 @@ class PathGiven(_Given):
 class FoldersGiven(_Given):
     """What the library's folders for a film hold beside its need's film."""
 
-    folders: list[str]
+    folders: list[StrictStr]
 
 
 @dataclass(frozen=True)
@@ -188,6 +206,7 @@ class LibraryPath(Need[PathState]):
     """A library path's state: its size and time, or its absence. Given as
     `PathGiven`, or the library's `PathState` of this path."""
 
+    given_form: ClassVar[Any] = PathGiven
     path: str
     kind: Literal["library_path"] = _tag("library_path")
 
@@ -214,6 +233,7 @@ class LibraryFolders(Need[FilmFolders]):
     TMDB id (*The library, as a question*, in the design). Given as
     `FoldersGiven`, or the library's `FilmFolders` for this film."""
 
+    given_form: ClassVar[Any] = FoldersGiven
     name: str
     tmdb_id: int
     kind: Literal["library_folders"] = _tag("library_folders")
@@ -239,10 +259,10 @@ class Filing(_Given):
     """One case of the unit's whose plan was carried out, as `CarriedOut`
     answers it: the facts deciding nothing left."""
 
-    hash: str = Field(description="Its case's, which names its file.")
+    hash: StrictStr = Field(description="Its case's, which names its file.")
     result: Literal["filed", "incomplete"]
     finished: AwareDatetime
-    manifest_sha256: str = Field(
+    manifest_sha256: StrictStr = Field(
         description="Of the manifest it was planned from: today's differing "
         "says the manifest has changed since."
     )
@@ -258,6 +278,7 @@ class CarriedOut(Need[list[Filing]]):
     or no case folder is set. Asked only of a manifest with nothing left on
     the share (*Nothing left*, in the design)."""
 
+    given_form: ClassVar[Any] = list[Filing]
     source: str
     id: str
     kind: Literal["carried_out"] = _tag("carried_out")
@@ -274,12 +295,52 @@ class CarriedOut(Need[list[Filing]]):
         return Answer(self, _Filings.dump_python(self.read(given), mode="json"))
 
 
+class MeasuredGiven[T](_Given):
+    """What a measurement's answer holds, as a case records it: the
+    measurement, and the version of the measuring that made it."""
+
+    measure_version: StrictInt = Field(
+        description="The `analyse.MEASURE_VERSION` that made it: one of "
+        "another version is never reused, and 0 is a case upgraded from "
+        "schema 2."
+    )
+    measured: T
+
+
+# Each measurement's answer, named as the case's schema names it.
+
+
+class ProbeGiven(MeasuredGiven[Probed | Unmeasured]):
+    """A video's probe, or why it couldn't be read."""
+
+
+class Md5Given(MeasuredGiven[Md5 | Unmeasured | None]):
+    """A transcode's video MD5, or why it couldn't be taken. Null: not
+    taken, which only a case upgraded from schema 2 records, of a file the
+    reelbarrow that planned it didn't measure so."""
+
+
+class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
+    """A transcode's subtitle tracks, or why they couldn't be counted.
+    Null: not taken, as for `Md5Given`."""
+
+
+class DiscGiven(MeasuredGiven[RawDisc | None]):
+    """A raw folder's disc, read or why not. Null: the folder holds no
+    disc structure, as a DVD ripped to MKVs alone doesn't."""
+
+
+@cache
+def _adapter(form: Any) -> TypeAdapter:
+    return TypeAdapter(form)
+
+
 class Measurement[T](Need[T], ABC):
     """A measurement of one file or folder on the share, keyed by what the
     listing found there, so an answer to it holds while that is unchanged.
 
-    Its answer, as a case records it, is `{"measure_version": n,
-    "measured": ...}`: the measurement, and the version of the measuring
+    Its answer, as a case records it, is `MeasuredGiven`: `{"measure_version":
+    n, "measured": ...}`, the measurement and the version of the measuring
     that made it (`analyse.MEASURE_VERSION`). The version is the answer's,
     not the need's: the need is what is asked, and the version how it was
     answered. An earlier case's answer of another version is never reused,
@@ -287,6 +348,9 @@ class Measurement[T](Need[T], ABC):
 
     # What a person counts it as: a video, or a disc.
     counted_as: ClassVar[Literal["video", "disc"]]
+    # Its answer's form, `MeasuredGiven` of what it measures: each kind
+    # sets it.
+    given_form: ClassVar[Any]
 
     @property
     @abstractmethod
@@ -304,9 +368,10 @@ class Measurement[T](Need[T], ABC):
     def asked_of(cls, analysis: Analysis) -> "Iterable[Measurement]":
         """This kind's needs of a listing: every entry it measures."""
 
-    @abstractmethod
-    def measured(self, given: object) -> T:
-        """The measurement in `given`'s `measured`, in its form."""
+    def measured(self, value: Any) -> T:
+        """The measurement as a stage reads it, from `value`, its answer's
+        `measured` read in its form."""
+        return value
 
     @abstractmethod
     def failed(self, value: T) -> bool:
@@ -314,13 +379,17 @@ class Measurement[T](Need[T], ABC):
         earlier case, so the next run measures again."""
 
     def read(self, given: object) -> T:
-        _version(self, given)
-        assert isinstance(given, Mapping)
-        return self.measured(given["measured"])
+        return self.measured(self._given(given).measured)
 
     def version(self, given: object) -> int:
         """The `measure_version` its answer was made at."""
-        return _version(self, given)
+        return self._given(given).measure_version
+
+    def _given(self, given: object) -> MeasuredGiven:
+        try:
+            return _adapter(self.given_form).validate_python(given)
+        except ValueError as error:
+            raise WrongAnswer(self, given) from error
 
     def made(
         self, value: BaseModel | None, version: int = MEASURE_VERSION
@@ -329,31 +398,6 @@ class Measurement[T](Need[T], ABC):
         `version`: by default this code's."""
         measured = None if value is None else value.model_dump(mode="json")
         return self.answered({"measure_version": version, "measured": measured})
-
-
-def _version(need: Need, given: object) -> int:
-    if (
-        not isinstance(given, Mapping)
-        or set(given) != {"measure_version", "measured"}
-        or not isinstance(given["measure_version"], int)
-    ):
-        raise WrongAnswer(need, given)
-    return given["measure_version"]
-
-
-def _form[T](need: Need, adapter: TypeAdapter[T], given: object) -> T:
-    try:
-        return adapter.validate_python(given)
-    except ValueError as error:
-        raise WrongAnswer(need, given) from error
-
-
-_PROBED = TypeAdapter(Probed | Unmeasured)
-# None: not taken, which only a case upgraded from schema 2 records, of a
-# file the reelbarrow that planned it didn't measure so (`case`).
-_MD5 = TypeAdapter(Md5 | Unmeasured | None)
-_TRACKS = TypeAdapter(Tracks | Unmeasured | None)
-_READ = TypeAdapter(Read)
 
 
 def _videos(analysis: Analysis, *, transcodes: bool) -> list[File]:
@@ -371,6 +415,7 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
     transcode's and a raw MKV's, since pairing reads both."""
 
     counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = ProbeGiven
     path: str
     size: int
     mtime: AwareDatetime
@@ -386,9 +431,6 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
             cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=False)
         ]
 
-    def measured(self, given: object) -> Probed | Unmeasured:
-        return _form(self, _PROBED, given)
-
     def failed(self, value: Probed | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
 
@@ -399,6 +441,7 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
     the whole file. None: not taken, as an upgraded case can record."""
 
     counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = Md5Given
     path: str
     size: int
     mtime: AwareDatetime
@@ -414,9 +457,6 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
             cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
         ]
 
-    def measured(self, given: object) -> Md5 | Unmeasured | None:
-        return _form(self, _MD5, given)
-
     def failed(self, value: Md5 | Unmeasured | None) -> bool:
         return not isinstance(value, Md5)
 
@@ -429,6 +469,7 @@ class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
     record."""
 
     counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = TracksGiven
     path: str
     size: int
     mtime: AwareDatetime
@@ -444,9 +485,6 @@ class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
             cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
         ]
 
-    def measured(self, given: object) -> Tracks | Unmeasured | None:
-        return _form(self, _TRACKS, given)
-
     def failed(self, value: Tracks | Unmeasured | None) -> bool:
         return not isinstance(value, Tracks)
 
@@ -459,6 +497,7 @@ class DiscStructure(Measurement[Read]):
     file is read again."""
 
     counted_as: ClassVar[Literal["video", "disc"]] = "disc"
+    given_form: ClassVar[Any] = DiscGiven
     path: str
     contents: str
     kind: Literal["disc_structure"] = _tag("disc_structure")
@@ -471,8 +510,8 @@ class DiscStructure(Measurement[Read]):
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
         return [cls(folder.path, folder.contents) for folder in analysis.raw]
 
-    def measured(self, given: object) -> Read:
-        return _form(self, _READ, {"disc": given})
+    def measured(self, value: Any) -> Read:
+        return Read(disc=value)
 
     def failed(self, value: Read) -> bool:
         return isinstance(value.disc, UnreadDisc)
@@ -515,6 +554,19 @@ AnyNeed = Annotated[
     | DiscStructure,
     Field(discriminator="kind"),
 ]
+
+# The same kinds, in the same order, for what reads each one's
+# `given_form`: the case's schema (`case.case_schema`).
+# `tests/test_measurements.py` holds the two alike.
+KINDS: tuple[type[Need], ...] = (
+    TmdbFind,
+    TmdbMovie,
+    DiscLabels,
+    LibraryPath,
+    LibraryFolders,
+    CarriedOut,
+    *MEASUREMENTS,
+)
 
 
 class Answers:

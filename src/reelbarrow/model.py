@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, ClassVar, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -162,6 +162,10 @@ class Need[T](ABC):
     same fields, so a set of needs is a fact the gatherer can compare from
     one pass to the next. The kinds of need are `reelbarrow.needs`', each
     tagged by its `kind`, as a case records it."""
+
+    # The form of its answer as a case records it, a type: what `read`
+    # takes, and what the case's schema documents. Each kind sets it.
+    given_form: ClassVar[Any]
 
     @abstractmethod
     def read(self, given: object) -> T:

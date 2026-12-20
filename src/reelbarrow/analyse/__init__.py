@@ -45,7 +45,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 1
-MEASURING_SHA256 = "de62e3a5cafd5ed5653f5de62ad08ba89b6bdd79ba8d2fbd637f9f9a0469ef6d"
+MEASURING_SHA256 = "9336bd9113478961a549d7c888583ff953ab8c4bfa8a3557154b659592b92a19"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -57,9 +57,11 @@ class Model(BaseModel):
 
 class Strict(BaseModel):
     """A measurement as an answer gives it: exact, so the forms of one
-    need's answer can't be mistaken for each other."""
+    need's answer can't be mistaken for each other, and strict, so the
+    reader refuses what the case's schema refuses (`"1"` is no count).
+    None holds a datetime, which strictness would refuse as JSON gives it."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
 # --- The measurements, as answers give them ----------------------------------
