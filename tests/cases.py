@@ -47,7 +47,7 @@ from reelbarrow import answerers, fanart
 from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
-from reelbarrow.case_dir import CaseFolder
+from reelbarrow.case_folder import CaseFolder
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
 from reelbarrow.library import ShareLibrary, film_folders

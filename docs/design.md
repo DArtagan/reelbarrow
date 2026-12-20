@@ -1523,7 +1523,7 @@ The pipeline, per ARM job (and later per backlog folder):
    **The case is written** into the film's folder,
    `reelbarrow-<hash>.json`, once the operations have finished or
    stopped (Will, 2026-12-13). That is the one library folder the plan's
-   operations write into (`executor.case_folder`), so every filing into the
+   operations write into (`executor.film_folder`), so every filing into the
    library keeps one, with or without a disc, and a fold that later
    replaces a disc's folder keeps each earlier filing's case. The plan
    doesn't name the place, since its operations say it; a plan writing into
@@ -1602,12 +1602,12 @@ The pipeline, per ARM job (and later per backlog folder):
 
    **The case folder.** `REELBARROW_CASE_DIR`, unset by default, keeps a
    case for every plan made, by `plan` or `file`, in dry run too, as
-   `<dir>/<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow
+   `<folder>/<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow
    replay` plans again. Unset, reelbarrow stays a command with no data
-   directory, and the one case kept is the one filed into the library
+   folder, and the one case kept is the one filed into the library
    (Will, 2026-12-11). It is written wherever it is set, the video root
    included (Will, 2026-12-14), so dry run means no change to the
-   library, not none to the share; `reelbarrow.case_dir` is the one module
+   library, not none to the share; `reelbarrow.case_folder` is the one module
    that writes there, which the write guard holds. In the cluster it is
    `/data/cases`.
 

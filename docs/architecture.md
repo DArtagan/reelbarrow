@@ -18,7 +18,7 @@ cli (the gatherer)
       measure → join → identify → classify → corroborate → name → lay out → gate
     answerers    the measurements, TMDB, TheDiscDB, the library, and the case folder
   case           the plan and its evidence recorded  ─► the case
-  case_dir       the case kept, where REELBARROW_CASE_DIR is set
+  case_folder    the case kept, where REELBARROW_CASE_DIR is set
   executor       an automatic plan carried out, by `file` alone
     sidecars, Writer, plex
 ```
@@ -54,7 +54,7 @@ CronJob.
 | `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
 | `disc_record` | `disc.json`'s models; generates `disc.schema.json` |
-| `case_dir` | the case folder, written in dry run too: `CaseFolder`, `REELBARROW_CASE_DIR` itself, which keeps a case; and `UnitFolder`, one unit's folder in it, whose `cases` and `carried_out` are read afresh each time. A unit is `model.Unit`, its `source` and `id`, which a manifest and a case each give (`.unit`) |
+| `case_folder` | the case folder, written in dry run too: `CaseFolder`, `REELBARROW_CASE_DIR` itself, which keeps a case; and `UnitFolder`, one unit's folder in it, whose `cases` and `carried_out` are read afresh each time. A unit is `model.Unit`, its `source` and `id`, which a manifest and a case each give (`.unit`) |
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
 | `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |
@@ -190,7 +190,7 @@ Where the code still falls short of the design's target:
 
 ## Tests that hold the architecture
 
-- `test_write_guard.py`: only `executor`, `exporter`, and `case_dir` write,
+- `test_write_guard.py`: only `executor`, `exporter`, and `case_folder` write,
   each where it is allowed, and only `analysis/tools.py` and the executor
   start a process. A test that builds a share takes the `guarded` fixture.
 - `test_planner_imports.py`: the planner and its stages import only

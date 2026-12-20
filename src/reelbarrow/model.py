@@ -348,7 +348,7 @@ class Plan(Model):
     operations. What it was decided from is its case's (`reelbarrow.case`):
     the evidence, every answer once. Where its case is kept follows from its
     operations, the one film folder they write into
-    (`executor.case_folder`), so the plan doesn't name it."""
+    (`executor.film_folder`), so the plan doesn't name it."""
 
     schema_: Literal[2] = Field(alias="schema", default=SCHEMA)
     source: str

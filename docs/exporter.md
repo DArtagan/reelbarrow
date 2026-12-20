@@ -17,7 +17,7 @@ reelbarrow arm-export-manifests --db /root/db/arm.db --out /manifests \
 | `--db` | required | ARM's `arm.db` |
 | `--arm-path` | required | `ARM=SHARE`: a folder, as ARM's container mounts it and as its path on the share; once for each folder ARM's jobs recorded paths in |
 | `--arm-timezone` | `Etc/UTC` | the IANA zone ARM's container runs in, whose local time ARM stores |
-| `--out` | `REELBARROW_MANIFEST_DIR` | the manifest directory, `import/automatic-ripping-machine/manifests/` on the share |
+| `--out` | `REELBARROW_MANIFEST_DIR` | the manifest folder, `import/automatic-ripping-machine/manifests/` on the share |
 | `--interval` | 30 | seconds from the start of one pass to the start of the next |
 | `--timeout` | 5 | seconds a pass waits on ARM's write lock before giving up until the next |
 | `--once` | | one pass; exits 1 if it couldn't read the database or write the manifests |
@@ -74,7 +74,7 @@ unless its `TZ` is set. A deployment that sets ARM's `TZ` passes the same here.
    and an unchanged job's file keeps its modification time.
 3. Writes `exporter.json` last, the same way.
 
-It never creates the manifest directory or the database: a missing mount fails
+It never creates the manifest folder or the database: a missing mount fails
 loudly rather than filling the container's own filesystem. It never deletes a
 manifest. When a job's row disappears, deleted from ARM's UI, its manifest stays
 and the exporter logs it once. A recreated database starts its job ids again
@@ -151,12 +151,12 @@ The exporter needs two mounts:
 
 - **ARM's database directory**, not just the file: SQLite looks beside the
   database for a journal.
-- **The manifest directory** of the share, and nothing else of it. The exporter
+- **The manifest folder** of the share, and nothing else of it. The exporter
   never mounts the library, which is why it is the one writer the executor's
   rule allows outside the executor, and only inside `--out`.
 
 The process must be able to read `arm.db` and to create, write and rename files
-in the manifest directory, which must exist before the first pass. Manifests are
+in the manifest folder, which must exist before the first pass. Manifests are
 created mode 0666 less the umask, so a service running as another user can read
 them on a filesystem that keeps modes. A CIFS mount doesn't: the client checks
 every access against the owner and modes in its mount options, so the exporter
@@ -165,7 +165,7 @@ must run as the mount's `uid`, or the mount must name the exporter's.
 In the deployment this was built for, ARM runs as root and its database is
 `0:0`, mode 0644, in a directory open to all, so any uid can read it. The share
 is mounted `uid=0,gid=0,file_mode=0755,dir_mode=0755` in ARM's pod, so a
-sidecar on that volume writes the manifest directory only as uid 0.
+sidecar on that volume writes the manifest folder only as uid 0.
 
 ### Journal mode
 

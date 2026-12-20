@@ -13,7 +13,7 @@ import pytest
 
 from reelbarrow import replay
 from reelbarrow.case import Case, Result, SidecarReplies
-from reelbarrow.case_dir import CaseFolder, Unreadable
+from reelbarrow.case_folder import CaseFolder, Unreadable
 from reelbarrow.manifest import State
 from reelbarrow.model import Gate, Rule
 from reelbarrow.needs import CarriedOut

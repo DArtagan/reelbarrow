@@ -27,7 +27,7 @@ Carrying out a plan is step 7 of *The service*, in the design:
    done and what wasn't, so a person can resolve it.
 4. The case (`Case`), what the plan was made from with the same account,
    is written into the film's folder as `reelbarrow-<hash>.json`
-   (`case_folder`), whether the filing finished or stopped, once that
+   (`film_folder`), whether the filing finished or stopped, once that
    folder has been made. It is the library's own history of the
    filing, kept with the film and in the share's snapshots. A filing that
    stops before the folder is made has put nothing in the library, and its
@@ -36,7 +36,7 @@ Carrying out a plan is step 7 of *The service*, in the design:
    deletes empty folders and does nothing else, a failed job's, has nothing
    in the library to keep a case with. The report carries the case either
    way (`Report.case`), so the case folder keeps it where one is set
-   (`reelbarrow.case_dir`).
+   (`reelbarrow.case_folder`).
 5. Plex scans each film folder touched, since its own change detection can't
    be relied on over CIFS.
 """
@@ -484,9 +484,9 @@ def touched_folders(plan: Plan, libraries: Sequence[str]) -> list[str]:
     return list(folders)
 
 
-def case_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
-    """Where a plan's case is kept: the one film folder its operations write
-    into, so every filing into the library keeps one, with or without a
+def film_folder(plan: Plan, libraries: Sequence[str]) -> str | None:
+    """Where a plan's case is kept in the library: the one film folder its
+    operations write into, so every filing into the library keeps one, with or without a
     disc, and a fold that replaces a disc's folder keeps the case of the
     filing before it. None: the plan writes into no library folder, as a
     failed job's deletions don't. A plan that writes into two is refused
@@ -539,7 +539,7 @@ class Executor:
             raise ValueError(f"{plan.source} {plan.id} was carried out already")
         if plan.gate is not Gate.AUTOMATIC:
             raise ValueError(f"{plan.source} {plan.id} is for {plan.gate}")
-        folder = case_folder(plan, self.libraries)
+        folder = film_folder(plan, self.libraries)
         if folder is None and not all(
             isinstance(op, DeleteFolder) for op in plan.operations
         ):

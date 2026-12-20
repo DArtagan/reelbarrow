@@ -39,7 +39,7 @@ WRITERS = {
     # The case folder: reelbarrow's own account of each plan, written in dry
     # run too, wherever REELBARROW_CASE_DIR is set (Will, 2026-12-14), and
     # never the library.
-    "case_dir.py": "REELBARROW_CASE_DIR",
+    "case_folder.py": "REELBARROW_CASE_DIR",
     # `reelbarrow replay --export`: one case as a fixture, in a folder it
     # refuses inside the video root (`test_replay.py` holds that).
     "replay.py": "--export's folder, outside the video root",
@@ -48,7 +48,7 @@ WRITERS = {
     "atomic.py": "its caller's folder",
 }
 # Who may use atomic.py's writes.
-ATOMIC_CALLERS = frozenset({"exporter.py", "case_dir.py"})
+ATOMIC_CALLERS = frozenset({"exporter.py", "case_folder.py"})
 # Single calls elsewhere, each landing outside the video root.
 EXCEPTIONS = {
     # The schema files in docs/, by a developer's `python -m`.
@@ -511,16 +511,16 @@ def test_the_executor_writes_under_the_root(tmp_path, guarded):
 def test_the_case_folder_is_written_wherever_it_is_set_and_nowhere_else(tmp_path):
     """Under the video root too; a case aimed outside it, by a name that
     leaves the folder, is caught."""
-    from reelbarrow import case_dir
+    from reelbarrow import case_folder
 
     root = tmp_path / "video"
     cases = root / "cases"
     cases.mkdir(parents=True)
     made = share_guard.guard(root)
-    made.allow("case_dir.py", cases)
+    made.allow("case_folder.py", cases)
     try:
-        case_dir._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
-        case_dir._write(root / "movies" / "reelbarrow-a.json", b"{}")
+        case_folder._write(cases / "arm-1" / "reelbarrow-a.json", b"{}")
+        case_folder._write(root / "movies" / "reelbarrow-a.json", b"{}")
     finally:
         violations = share_guard.release(made)
     assert (cases / "arm-1" / "reelbarrow-a.json").read_bytes() == b"{}"

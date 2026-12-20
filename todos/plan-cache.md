@@ -124,7 +124,7 @@ fingerprints: a fingerprint is one more kind, built there.
 
 **A measurement's key is its file's path, size, and modification time.**
 The cache answerer looks the need up among the case folder's earlier
-cases of the same unit, `<case dir>/<source>-<id>/`, and answers from the
+cases of the same unit, `<case folder>/<source>-<id>/`, and answers from the
 newest that holds it. A file is reused only from a case of the same
 manifest, never from another manifest's case of the same path, so a
 cached measurement can't leave its job. A need no case holds goes to the

@@ -18,6 +18,19 @@ def test_a_variable_compose_passes_on_empty_is_unset(monkeypatch, name):
     assert not getattr(Settings(), name.lower())
 
 
+def test_the_folders_are_set_by_their_dir_variables(monkeypatch, tmp_path):
+    """A setting says folder; its environment variable keeps `_DIR`, which
+    the deployment sets. Renamed, the case folder would quietly be unset:
+    no case kept, and every filed unit planned gone."""
+    monkeypatch.setenv("REELBARROW_CASE_DIR", str(tmp_path / "cases"))
+    monkeypatch.setenv("REELBARROW_MANIFEST_DIR", str(tmp_path / "manifests"))
+    settings = Settings()
+    assert settings.case_folder == tmp_path / "cases"
+    assert settings.manifest_folder == tmp_path / "manifests"
+    monkeypatch.setenv("REELBARROW_CASE_DIR", "")
+    assert Settings().case_folder is None
+
+
 def test_plex_paths_are_json(monkeypatch):
     monkeypatch.setenv("REELBARROW_PLEX_PATHS", '{"movies": "/data/movies"}')
     assert Settings().plex_paths == {"movies": "/data/movies"}

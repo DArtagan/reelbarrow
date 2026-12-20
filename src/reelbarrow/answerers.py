@@ -27,7 +27,7 @@ from typing import Protocol
 
 from reelbarrow.analyse import MEASURE_VERSION, measure
 from reelbarrow.case import Case
-from reelbarrow.case_dir import CaseFolder
+from reelbarrow.case_folder import CaseFolder
 from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
 from reelbarrow.model import Answer, Need, PathState, ServiceError, Unit

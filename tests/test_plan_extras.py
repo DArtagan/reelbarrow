@@ -40,7 +40,7 @@ from reelbarrow.analyse import (
 )
 from reelbarrow.case import Case, Result, case_name
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import Executor, Writer, case_folder
+from reelbarrow.executor import Executor, Writer, film_folder
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
@@ -888,7 +888,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     # Nothing of the job's is left in import/.
     assert not [p for p in after if p.startswith("import/")]
     assert len(edited) == len(case.analysis.completed.files)
-    film = case_folder(made, ["movies"])
+    film = film_folder(made, ["movies"])
     assert film is not None
     (disc,) = [
         Path(op.path).parent
@@ -975,7 +975,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
         answerer=cases.checked(case, root),
         clock=lambda: NOW,
     ).carry_out(given, cases.sidecars(case, Images()))
-    film = case_folder(made, ["movies"])
+    film = film_folder(made, ["movies"])
     assert film is not None
     (written,) = (root / film).glob("reelbarrow-*.json")
     assert replay.replan(Case.read(written.read_bytes())) == made

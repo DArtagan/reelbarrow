@@ -729,7 +729,7 @@
     },
     "Plan": {
       "additionalProperties": false,
-      "description": "What a plan decided: its gate, the checks that set it, and the\noperations. What it was decided from is its case's (`reelbarrow.case`):\nthe evidence, every answer once. Where its case is kept follows from its\noperations, the one film folder they write into\n(`executor.case_folder`), so the plan doesn't name it.",
+      "description": "What a plan decided: its gate, the checks that set it, and the\noperations. What it was decided from is its case's (`reelbarrow.case`):\nthe evidence, every answer once. Where its case is kept follows from its\noperations, the one film folder they write into\n(`executor.film_folder`), so the plan doesn't name it.",
       "properties": {
         "schema": {
           "const": 2,

@@ -584,7 +584,7 @@ def test_the_case_folder_may_be_under_the_video_root(
     module alone: the library isn't."""
     cases = share / "reelbarrow-cases"
     for made in guarded.guards:
-        made.allow("case_dir.py", cases)
+        made.allow("case_folder.py", cases)
     monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
     code, _, _ = run(monkeypatch, capsys, "file")
     assert code == 0

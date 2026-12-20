@@ -4,7 +4,7 @@ the design).
 
 It is the record every part reads or writes: the command line makes it
 once a plan is made (`Case.made`), the case folder keeps it
-(`reelbarrow.case_dir`), the executor carries its plan out and writes it
+(`reelbarrow.case_folder`), the executor carries its plan out and writes it
 into the film's folder (`reelbarrow.executor`), and replay plans it again
 (`reelbarrow.replay`). So it lives apart from all of them, and holds no
 behaviour but its own: its name, its hash, and reading and writing itself.

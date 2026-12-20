@@ -1,4 +1,4 @@
-"""The case folder, `REELBARROW_CASE_DIR` (`reelbarrow.case_dir`): a case for
+"""The case folder, `REELBARROW_CASE_DIR` (`reelbarrow.case_folder`): a case for
 every plan made, rewritten once when carried out, and a shared name never
 silent."""
 
@@ -11,7 +11,7 @@ import pytest
 
 from reelbarrow.atomic import TEMP_PREFIX
 from reelbarrow.case import Case, Outcome, Result, case_name
-from reelbarrow.case_dir import CaseFolder, SharedName, UnitFolder
+from reelbarrow.case_folder import CaseFolder, SharedName, UnitFolder
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.library import ShareLibrary
 from reelbarrow.model import Gate, Unit

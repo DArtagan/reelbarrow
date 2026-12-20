@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
     from reelbarrow.answerers import Measurer, Measuring
     from reelbarrow.case import Case
-    from reelbarrow.case_dir import CaseFolder
+    from reelbarrow.case_folder import CaseFolder
     from reelbarrow.config import Settings
     from reelbarrow.executor import Report
     from reelbarrow.interfaces import TheDiscDb, Tmdb
@@ -48,7 +48,7 @@ def main() -> None:
     export.add_argument(
         "--out",
         type=Path,
-        help="the manifest directory (default: REELBARROW_MANIFEST_DIR)",
+        help="the manifest folder (default: REELBARROW_MANIFEST_DIR)",
     )
     export.add_argument(
         "--interval", type=float, default=30.0, help="seconds between passes"
@@ -150,7 +150,7 @@ def main() -> None:
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
         )
-        out = args.out or settings.manifest_dir
+        out = args.out or settings.manifest_folder
         exporter = Exporter(
             db=args.db, out=out, root=root, zone=zone, timeout=args.timeout
         )
@@ -186,9 +186,9 @@ def _replay(args: argparse.Namespace) -> int:
     settings = Settings()
     paths = args.path
     if not paths:
-        if settings.case_dir is None:
+        if settings.case_folder is None:
             return _missing("REELBARROW_CASE_DIR")
-        paths = [settings.case_dir]
+        paths = [settings.case_folder]
     files = replay.case_files(paths)
     if args.export is not None:
         if len(files) != 1:
@@ -248,14 +248,15 @@ def _analyse(path: Path) -> int:
     return 0
 
 
-def _cases_kept(settings: "Settings") -> "CaseFolder | None":
+def _case_folder(settings: "Settings") -> "CaseFolder | None":
     """The case folder `REELBARROW_CASE_DIR` names; None where it is
     unset, which keeps no case but the one a filing writes into the
-    library. Named apart from `executor.case_folder`, the film's folder a
-    filed case goes into."""
-    from reelbarrow.case_dir import CaseFolder
+    library (`executor.film_folder`)."""
+    from reelbarrow.case_folder import CaseFolder
 
-    return None if settings.case_dir is None else CaseFolder(settings.case_dir)
+    if settings.case_folder is None:
+        return None
+    return CaseFolder(settings.case_folder)
 
 
 def _missing(*names: str) -> int:
@@ -334,8 +335,8 @@ def _planned(
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
-    folder = _cases_kept(settings)
-    for manifest_path in intake.manifest_paths(path or settings.manifest_dir):
+    folder = _case_folder(settings)
+    for manifest_path in intake.manifest_paths(path or settings.manifest_folder):
         try:
             job = intake.read(manifest_path)
         except (OSError, ValidationError) as error:
@@ -378,9 +379,9 @@ def _kept(
     the plan is printed or carried out. A file of other evidence at its
     case's name leaves the unit unplanned, naming both, so no case is lost
     unseen and none is carried out unkept."""
-    from reelbarrow.case_dir import SharedName
+    from reelbarrow.case_folder import SharedName
 
-    folder = _cases_kept(settings)
+    folder = _case_folder(settings)
     if folder is None or not isinstance(planned, Planned):
         return planned
     try:
@@ -503,7 +504,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             Client(token),
             TheDiscDbClient(),
             ShareLibrary(settings.video_root, settings.movies),
-            _cases_kept(settings),
+            _case_folder(settings),
             checking,
         ),
         measurer=checking,
@@ -680,9 +681,9 @@ def _carried_out(
     """Rewrite the case folder's file with what carrying the plan out did,
     where it changed the share and a case folder is set: its path, or why it
     couldn't be kept."""
-    from reelbarrow.case_dir import SharedName
+    from reelbarrow.case_folder import SharedName
 
-    folder = _cases_kept(settings)
+    folder = _case_folder(settings)
     if folder is None or report.case is None:
         return None, None
     try:
@@ -697,10 +698,10 @@ def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str |
     case folder is set: setting one is the one way to keep a deletion's
     case."""
     from reelbarrow.case import Outcome, Result
-    from reelbarrow.executor import case_folder
+    from reelbarrow.executor import film_folder
     from reelbarrow.model import DeleteFolder
 
-    if settings.case_dir is not None or case_folder(made, [settings.movies]):
+    if settings.case_folder is not None or film_folder(made, [settings.movies]):
         return None
     if report.result in (Result.BASIS_CHANGED, Result.NOT_CHECKED, Result.NOT_RENDERED):
         return None
