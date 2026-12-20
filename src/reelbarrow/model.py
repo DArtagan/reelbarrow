@@ -114,10 +114,20 @@ class DvdTitle:
 
     def shares_with(self, other: "DvdTitle") -> bool:
         """Whether the two play any of the same sectors of a title set."""
-        return any(
-            vts == theirs and max(start, their_start) < min(end, their_end)
+        return self.sectors_shared(other) > 0
+
+    @property
+    def sectors(self) -> int:
+        """The sectors it plays."""
+        return sum(end - start for _, start, end in self.plays)
+
+    def sectors_shared(self, other: "DvdTitle") -> int:
+        """How many sectors of a title set both play."""
+        return sum(
+            max(0, min(end, their_end) - max(start, their_start))
             for vts, start, end in self.plays
             for theirs, their_start, their_end in other.plays
+            if vts == theirs
         )
 
 

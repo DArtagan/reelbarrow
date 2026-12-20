@@ -183,7 +183,7 @@ Where the code still falls short of the design's target:
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning; fingerprints aren't measured yet. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
-| classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell; no title beside the feature is 40 minutes or longer |
+| classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell; no title beside the feature is 40 minutes or longer |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
 | a check's copies and evidence | a check is its rule, its path, whether it passed, and its sentence |

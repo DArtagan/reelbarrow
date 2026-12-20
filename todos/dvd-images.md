@@ -44,10 +44,11 @@ Built, its first pull request open: everything below but the acceptance
 case. None of the 17 images ripped since the spec (jobs 126–142) is a disc
 TheDiscDB knows, nor are the twelve before; *The Princess Bride*'s hash
 answers, so the client works. The spec stays open for that case alone,
-which lands as its own pull request. Three images ripped since plan
-automatic (*The Shack*, *Willy Wonka*, *True Crime*), and Will chose to file
-them through a release and an ad hoc run of the CronJob (*"we'll do a
-release"*).
+which lands as its own pull request. Two images ripped since plan
+automatic (*The Shack*, *True Crime*), and Will chose to file them
+through a release and an ad hoc run of the CronJob (*"we'll do a
+release"*). A third, *Willy Wonka*, planned automatic until the review
+rule below.
 
 What changed from *What to build*, each decided with Will:
 
@@ -86,8 +87,19 @@ What changed from *What to build*, each decided with Will:
   suggestions"*).
 
 Found and handed on: *Willy Wonka*'s disc title 8, a play-all ARM kept
-beside its parts, files as an extra (Will: *"Yep, sounds like Willy Wonka
-needs to be added to the hard-movie-cases."*); it is a row there.
+beside its parts (Will: *"Yep, sounds like Willy Wonka needs to be added
+to the hard-movie-cases."*); it is a row there. Its transcode turned out
+to be its parts again and nothing more, which an earlier answer here had
+wrong, so classify now sends to review an image whose paired titles' cells
+one holds 95% or more of another's (Will: *"I concur that the
+wholes-and-parts needs a review rule, and the data we found filed - for
+proper building in the hard-movies"*). The data is in hard-movie-cases,
+*Kept titles holding one another*.
+
+A DVD's gallery of stills reaches neither Plex nor Jellyfin, and the docs
+of both repositories say so (Will: *"We should probably add a note to
+reelbarrow/the deployment repo that stills galleries are skipped."*). Its
+rendering as an extra is in the design's *Future work*.
 
 ## What exists
 

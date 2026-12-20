@@ -4,9 +4,10 @@ Each fixture is one job's case, planned against an empty library:
 
 - `dvd-image-film-cells-trimmed`: *The Shack* (job 127), automatic. MakeMKV
   left a frameless cell out of each title's MKV, and of the feature's two.
-- `dvd-image-film-play-all-kept`: *Willy Wonka* (job 131), automatic. Its
-  disc title 8 is a play-all MakeMKV cut at a junk cell, which files as an
-  extra beside its parts (a hard movie case).
+- `dvd-image-film-play-all-kept`: *Willy Wonka* (job 131), review on
+  wholes and parts. Its disc title 8 is a play-all MakeMKV cut at a junk
+  cell to the three titles kept beside it (a hard movie case). Without it,
+  as `without_play_all` gives the case, it files itself.
 - `dvd-image-stills`: *Duel* (job 139), review on its runtime alone. Its disc
   title 6 is a gallery of 22 stills, 0.7 s of MKV, with no transcode and no
   reason recorded.
@@ -67,10 +68,61 @@ def manifest_with(case: Case, **raw) -> Manifest:
     return Manifest.model_validate(document)
 
 
-@pytest.mark.parametrize("name", [SHACK, WONKA])
-def test_an_image_whose_every_title_is_held_files_itself(name):
-    plan = cases.plan(cases.load(name))
-    assert plan.gate is Gate.AUTOMATIC
+def without_play_all(case: Case) -> Case:
+    """Willy Wonka's case as if ARM hadn't kept disc title 8, the play-all
+    whose transcode is its titles 9, 10, and 11 again: what it would be
+    once one side of the whole is decided. Its transcode and MKV are gone
+    from the listing, and the title is recorded as played by them."""
+    document = case.manifest.to_json()
+    (play_all,) = [t for t in document["titles"] if t["disc_title"] == 8]
+    gone = {play_all["transcode"]["path"], play_all["extracted"]["path"]}
+    play_all |= {
+        "transcode": None,
+        "reason": "played_by_kept_titles",
+        "played_by": {"disc_title": 9},
+    }
+    del play_all["extracted"]
+    measured = case.measured
+
+    def kept(folder):
+        return folder.model_copy(
+            update={"files": [f for f in folder.files if f.path not in gone]}
+        )
+
+    analysis = measured.model_copy(
+        update={
+            "completed": kept(measured.completed),
+            "raw": [kept(folder) for folder in measured.raw],
+        }
+    )
+    return cases.with_(
+        case, manifest=Manifest.model_validate(document), analysis=analysis
+    )
+
+
+def wonka() -> Case:
+    return without_play_all(cases.load(WONKA))
+
+
+def test_an_image_whose_every_title_is_held_files_itself():
+    assert cases.plan(cases.load(SHACK)).gate is Gate.AUTOMATIC
+    assert cases.plan(wonka()).gate is Gate.AUTOMATIC
+
+
+def test_a_whole_kept_beside_its_parts_is_reviewed():
+    # ARM compared the titles, and kept title 8 since 9-11 play 90% of it on
+    # the disc; MakeMKV then cut it to those three.
+    plan = cases.plan(cases.load(WONKA))
+    assert failed(plan) == ["wholes and parts"]
+    assert check(plan, Rule.WHOLES_AND_PARTS).detail == (
+        "the transcodes of a whole and its parts: disc title 8 plays 100% of 9; "
+        "disc title 8 plays 100% of 10; disc title 8 plays 100% of 11"
+    )
+    # Its extras unclassified, nothing of theirs is planned: the feature
+    # alone moves, and the raw copy stays where it is.
+    moved = [op.target for op in plan.operations if isinstance(op, Rename)]
+    folder = "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}"
+    assert moved == [f"{folder}/Willy Wonka & the Chocolate Factory (1971).mkv"]
 
 
 @pytest.mark.parametrize(
@@ -86,7 +138,7 @@ def test_an_image_job_is_reviewed_on_its_own_check_alone(name, rules):
 
 
 def test_the_image_files_whole_and_its_extracted_titles_are_leftovers():
-    case = cases.load(WONKA)
+    case = wonka()
     plan = cases.plan(case)
     raw = case.manifest.raw
     assert raw is not None
@@ -104,19 +156,21 @@ def test_the_image_files_whole_and_its_extracted_titles_are_leftovers():
         op.path for op in plan.operations if isinstance(op, DeleteFile | DeleteFolder)
     ]
     extracted = [t.extracted.path for t in case.manifest.titles or [] if t.extracted]
-    assert len(extracted) == 8
+    assert len(extracted) == 7
     # Each MKV, then titles/, then the emptied raw folder, last of all.
-    assert deleted[-10:] == [*extracted, titles, raw.folder.path]
+    assert deleted[-9:] == [*extracted, titles, raw.folder.path]
 
 
 def test_disc_json_records_each_file_against_its_disc_title_and_no_mkv():
-    record = disc_json(cases.plan(cases.load(WONKA)))
+    record = disc_json(cases.plan(wonka()))
     assert record.raw.image is not None
     assert record.raw.image.path == "Willy-Wonka-and-the-Chocolate-Factory.iso"
     assert record.raw.check is not None
     assert record.raw.check.hashes is CheckState.PASSED
     assert [t.disc_title for t in record.titles] == [1, 5, 6, 7, 8, 9, 10, 11]
     assert all(t.extracted is None for t in record.titles)
+    (play_all,) = [t for t in record.titles if t.disc_title == 8]
+    assert play_all.transcode is None
     assert record.titles[0].transcode is not None
     assert record.titles[0].transcode.path == (
         "../../Willy Wonka & the Chocolate Factory (1971).mkv"
@@ -280,7 +334,7 @@ def test_an_extra_is_named_by_thediscdb_by_its_disc_title_and_kept_cells():
     # kept one of its two cells, 108.441 s: 108, where its whole title would
     # count 117.
     case = labelled(
-        cases.load(WONKA),
+        wonka(),
         [
             entry(5, "0:30:25", "Pure Imagination", "Featurette"),
             entry(11, "0:01:48", "Original Theatrical Trailer", "Trailer"),
@@ -298,7 +352,7 @@ def test_a_label_for_the_whole_title_misses_where_cells_were_trimmed():
     # The label's length counts title 11's trimmed cell, which its MKV and
     # transcode don't hold: it isn't the extra's, which keeps its fallback.
     case = labelled(
-        cases.load(WONKA),
+        wonka(),
         [entry(11, "0:01:57", "Original Theatrical Trailer", "Trailer")],
     )
     folder = "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}"

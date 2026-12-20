@@ -38,7 +38,7 @@ backups, Field of Dreams' two raws) use what it builds.
 | Field of Dreams, jobs 30–31 | review: no successful job vouches for the file; keep one of two identical raws | library-reconciliation's equal raw copies; then a rule for a failed job whose file is the same as a successful job's (job 60's) |
 | Around the World in 80 Days, jobs 39 and 123 (disc 1), 48 (disc 2) | one film split across two discs (situation 4): disc 1's feature 112.7 min, disc 2's 69.1, together 181.8 against TMDB's 182 (E62). Both discs are ripped; a film whose later disc isn't is a **hold**, which needs and the hold bring | the discs as one unit, related by the film; *A film split across discs*, in *Target layout*, unverified until here |
 | Spider-Man: Into the Spider-Verse, job 113 | the feature is a whole and its parts: ARM kept the body (`00001.mpls`, 105.4 min) and its two end-credits variants, and recorded the whole (`00249.mpls`, 116.8 min, TheDiscDB's `MainMovie`) as played by them. Its runtime check, against the parts, fails at −9.9% | the runtime check taken from the whole the manifest records, where TheDiscDB labels it `MainMovie`, or another rule for a feature split into parts; and which parts file |
-| Willy Wonka & the Chocolate Factory, job 131 (a DVD image) | disc title 8 (9.4 min) is a play-all of disc titles 9–12, and ARM transcoded it beside 9–11, its manifest's titles compared. Title 12 (53 s) is under `MINLENGTH` and wasn't extracted, so the kept titles play 90% of title 8, under the deployment's 99%, and title 8 isn't recorded as played by them. MakeMKV then trimmed title 8 at its junk cell 4, so its MKV and transcode lack title 12's 53 s as well (2026-12-20, `captures/dvd-images/`). Since dvd-images, classify files title 8 as an extra beside its own parts (Will, 2026-12-20: *"Yep, sounds like Willy Wonka needs to be added to the hard-movie-cases."*) | a whole whose parts ARM kept only some of: whether a kept title the kept others play most of is a whole (*Confidence*, which of a whole and its parts is kept), and so a leftover, measured by cells (`analysis.segments`) where the manifest says the titles were compared but didn't record it; or the deployment's comparison counting a part MakeMKV didn't extract |
+| Willy Wonka & the Chocolate Factory, job 131 (a DVD image) | disc title 8 (9.4 min) is a play-all of disc titles 9–12, and ARM transcoded it beside 9–11, its manifest's titles compared. Title 12 (53 s) is under `MINLENGTH` and wasn't extracted, so the kept titles play 90% of title 8, under the deployment's 99%, and title 8 isn't recorded as played by them. MakeMKV then trimmed title 8 at its junk cell 4, so its MKV and transcode lack title 12's 53 s as well (2026-12-20, `captures/dvd-images/`). So title 8's transcode, 8:18.5 of the disc's 9:21.7, is titles 9 (2:53.7), 10 (3:36.3), and 11 (1:48.4) again, and nothing more. dvd-images first planned it automatic, title 8 an extra beside its own parts (Will, 2026-12-20: *"Yep, sounds like Willy Wonka needs to be added to the hard-movie-cases."*); then, on finding the transcode holds nothing of its own, a review rule: classify sends to review any image whose paired titles' cells one holds 95% or more of another's, whatever the manifest says (Will: *"I concur that the wholes-and-parts needs a review rule, and the data we found filed - for proper building in the hard-movies"*). It reviews on `wholes and parts` alone; its fixture is `dvd-image-film-play-all-kept` | which of a whole and its parts to keep where ARM compared the titles and MakeMKV's trim undid it (*Confidence*, which of a whole and its parts is kept: a movie disc keeps the whole where its parts follow one another with a chapter at each join, which title 8's do, so 9–11 would be leftovers). See *Kept titles holding one another*, below |
 | Downton Abbey: A New Era, job 78 | its disclaimer card, `00010.mpls` (one clip of one card played as about forty stretches, 330.3 s), came out of HandBrake 5.5 s long, so it isn't paired, and the plan goes to review (E61). Its film and the rest pair | a transcode much shorter than its playlist predicts: a rule for what HandBrake makes of a playlist repeating one stretch, or ARM not keeping such a title |
 
 ## Fingerprints in place of classify's two stand-ins
@@ -63,6 +63,32 @@ the deployment's disc-ripping evidence reads as another cut. *The Shack*
 extras, probably rightly. So replace each rule with its fingerprint check
 when this spec builds it, and hold jobs 35 and 60 as its regression cases:
 both must come out as an edition or for review, never as an extra.
+
+## Kept titles holding one another
+
+The data behind the review rule dvd-images added, for building the
+decision it defers. On the share's 28 DVD images (2026-12-20, from the
+branch's cases in `captures/corpus-dvd-images-2026-12-20`), of every pair
+of paired transcodes sharing sectors of one title set, the larger holds
+all or 97.8% of the smaller, or under 0.1% (episodes meeting at a cell's
+edge). Those holding one another:
+
+| job | compared | held |
+|---|---|---|
+| 131 Willy Wonka | yes | 8 holds 9, 10, 11 (the play-all MakeMKV trimmed: above) |
+| 105 Shrek the Third | yes | 28 holds 25 (563 s) |
+| 123 Around the World, disc 1 | yes | 10 holds 11, which holds 12–14, 16, 17, 19–21; 7 holds 8 (711 s) |
+| 124 Around the World, disc 2 | yes | 8 holds 9 (3,033 s); 12 holds 6 (2,808 s); 10 holds 11 |
+| 87 Robin Hood, bonus disc | yes | 5 holds 9, 11–13, 15; 17 holds 18, 19 |
+| 88 Robin Hood | yes | 1 holds 97.8% of 2: the two cuts, which fingerprints and editions decide |
+| 76, 77 Pinky and the Brain D2 | no | 1, the play-all, holds 4–9 |
+
+Every one but 131 is review on another check too (the library, runtime,
+or kind), so the rule changed no other gate. Why ARM kept both sides where
+it compared the titles isn't established for any but 131: its comparison
+reads the image's whole titles, and a pair of nested titles each kept may
+be a whole whose other parts were too short to extract, as 131's was, or
+nested menus' targets. Measure each by its record before deciding them.
 
 ## Wholes and parts the manifest doesn't record
 

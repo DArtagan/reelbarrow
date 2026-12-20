@@ -11,8 +11,13 @@ What an extra must not be, and what rules each out here:
 - **A duplicate.** Every copy's video MD5 is measured, and no two are equal.
   Two equal are one title twice, which choose decides between once it is
   built (*Confidence*, a file is a duplicate). Until then they go to review.
-- **A whole or a part.** The manifest's titles were compared, so ARM skipped
-  one side of each (*The raw copy's record*). Or there are fewer than three
+- **A whole or a part.** No copy paired with a DVD image's title plays
+  nearly all of another's cells: one that does is a whole kept beside its
+  part, whatever the manifest says, and goes to review. ARM compares an
+  image's titles as the disc plays them, and MakeMKV may then trim one to
+  just the parts kept beside it, as Willy Wonka's (job 131) play-all was
+  (a hard movie case). Then the manifest's titles were compared, so ARM
+  skipped one side of each (*The raw copy's record*). Or there are fewer than three
   copies, since a whole is of two parts or more. Or every copy is paired
   with a Blu-ray playlist, or a DVD image's title, and no two play any of
   the same clip or cell, so none can be a whole and another its part (Will, 2026-12-11: *"keep it simple with
@@ -41,6 +46,11 @@ RUNTIME_TOLERANCE = 0.03
 # cut of it (case 5) or another film (case 6), which only fingerprints tell
 # from an extra; one shorter is neither.
 FEATURE_LENGTH = 40 * 60
+# One paired title holding this share of another's cells plays it, so the
+# two are a whole and its part. On the share's DVD images every kept title
+# that shares any sectors with another holds 97.8% or all of it, or under
+# 0.1%: episodes that meet at a cell's edge (2026-12-20).
+HELD = 0.95
 
 
 @dataclass(frozen=True)
@@ -94,6 +104,12 @@ def _wholes_and_parts(copies: list[Copy], titles_compared: bool) -> tuple[bool, 
     the manifest's titles were compared, nor where there are too few, nor
     where no two play any of the same clip."""
     count = f"{len(copies)} title{'' if len(copies) == 1 else 's'}"
+    held = _held(copies)
+    if held:
+        return False, "the transcodes of a whole and its parts: " + "; ".join(
+            f"disc title {whole.number} plays {share:.0%} of {part.number}"
+            for whole, part, share in held
+        )
     if len(copies) < 3:
         return True, f"{count}, too few for a whole and its parts"
     if titles_compared:
@@ -105,6 +121,25 @@ def _wholes_and_parts(copies: list[Copy], titles_compared: bool) -> tuple[bool, 
         f"{count}, and the manifest's titles weren't compared"
         + (f", and {apart}" if isinstance(apart, str) else "")
     )
+
+
+def _held(copies: list[Copy]) -> list[tuple[DvdTitle, DvdTitle, float]]:
+    """Each pair of copies' DVD titles where one plays `HELD` or more of the
+    other's sectors: the whole, the part, and the share."""
+    titles = [
+        c.title for c in copies if isinstance(c.title, DvdTitle) and c.title.plays
+    ]
+    found = []
+    for i, one in enumerate(titles):
+        for other in titles[i + 1 :]:
+            shared = one.sectors_shared(other)
+            if not shared:
+                continue
+            whole, part = (one, other) if one.sectors >= other.sectors else (other, one)
+            share = shared / part.sectors
+            if share >= HELD:
+                found.append((whole, part, share))
+    return found
 
 
 def _extra(copy: Copy, copies: list[Copy]) -> Step[bool]:
