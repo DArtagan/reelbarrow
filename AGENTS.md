@@ -84,15 +84,20 @@ worktree made with `wt switch --create <slug>`, and lands on `main` through a
 pull request. [`.config/wt.toml`](.config/wt.toml) sets the worktree up; a plain
 `git worktree add` skips that and shares git hooks with every other checkout.
 
-Once the pull request is merged, the main checkout pulls `main`
-(`git pull --ff-only`), so it has the merge, and the pull request's worktree
-and branch are removed with `wt remove <slug>`. That deletes the local branch too, since a squash leaves
-the branch's tree the same as `main`'s; GitHub deletes the remote one on merge,
-and `git fetch --prune` drops its tracking ref. First check the worktree's own
-`captures/`: anything there but the `design` link goes with the worktree, so
-what is still needed moves to the main checkout's `captures/<topic>/`. A branch
-`wt` calls unmerged is deleted with `-D` only after its pull request is
-confirmed merged.
+Once the pull request is merged, the agent cleans up after it:
+
+1. **It saves the worktree's captures.** Everything in the worktree's own
+   `captures/` goes with the worktree, except the `design` link. So the agent
+   moves whatever is still needed to the main checkout's `captures/<topic>/`.
+2. **It pulls `main` in the main checkout** with `git pull --ff-only`, so the
+   main checkout has the merge. Nothing is committed to `main` there, so a pull
+   that can't fast-forward is something to look into, not to merge.
+3. **It removes the worktree and its branch** with `wt remove <slug>`. `wt`
+   deletes the local branch because a squash leaves the branch's tree the same
+   as `main`'s. GitHub deletes the remote branch on merge, and
+   `git fetch --prune` drops its tracking ref. Where `wt` calls a branch
+   unmerged, the agent deletes it with `-D` only after confirming that its pull
+   request was merged.
 
 When a spec is done, whatever it leaves permanently true goes into `docs/`. The
 spec is deleted in the same pull request, and a line is added to
