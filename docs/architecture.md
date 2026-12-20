@@ -12,13 +12,13 @@ exporter ──► manifests/manifest-arm-<id>.json
                  │
 cli (the gatherer)
   intake         where the job's folders are
-  analyse        what they hold, measured            ─► the evidence
+  analyse        what they hold, listed              ─► the evidence
   gather         plan, answer its needs, plan again  ─► the plan, its evidence
     plan         the planner: pure, its evidence alone
-      join → identify → classify → corroborate → name → lay out → gate
-    answerers    TMDB, TheDiscDB, and the library, answering needs
+      measure → join → identify → classify → corroborate → name → lay out → gate
+    answerers    the measurements, TMDB, TheDiscDB, the library, and the case folder
   case           the plan and its evidence recorded  ─► the case
-  case_dir       the case kept, where REELBARROW_CASE_DIR is set
+  case_folder    the case kept, where REELBARROW_CASE_DIR is set
   executor       an automatic plan carried out, by `file` alone
     sidecars, Writer, plex
 ```
@@ -32,15 +32,15 @@ CronJob.
 | module | what it is |
 |---|---|
 | `cli` | the commands; for `plan` and `file`, the gatherer: it runs intake and analysis, plans through `gather`, records each plan as its case (`Case.made`), keeps cases, and carries plans out |
-| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen pydantic dataclass for each kind of need, tagged by its `kind` as a case records it (`AnyNeed`). Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, holds what the source gave as a case records it, and reads it into the planner's form |
+| `needs` | the planner's evidence and what it can need: `Evidence`, `Answers`, and one frozen pydantic dataclass for each kind of need, tagged by its `kind` as a case records it (`AnyNeed`). The measurements are needs too (`Measurement`), each kind saying which entries of a listing it is asked of, and `measurements` giving the set. Types alone, which the planner imports. `Need` and `Answer` themselves are in `model`: a need makes its `Answer`, which names the need, holds what the source gave as a case records it, and reads it into the planner's form |
 | `gather` | the loop: `Gatherer.settle` plans, has an answerer meet the needs, and plans again until a plan needs nothing, stopping with `Unsettled` on a repeated pass, a need asked again, or the pass cap. It gives the plan and its evidence, and records nothing |
 | `answerers` | answering needs, each answerer one source behind one shape, `answer(needs)`. Live: a service's replies by request (`ReplyAnswers`), and the share's library (`LibraryAnswers`), routed by `live` for `reelbarrow plan` and for the executor's check before filing. Recorded: a case's own answers (`RecordedAnswers`), a library path it didn't record answered where its answers imply it, routed by `Recording` for replay, going-live's replan of a filed case, and the tests, which plan each fixture's case so with a library of their own. `Answerers` routes each need to the one for its kind |
-| `run_cache` | TMDB's and TheDiscDB's replies kept for the run, a run being one process: on each HTTP client's `get` (`cached_per_run`), never on the library |
+| `run_cache` | what a run asks once and keeps, a run being one process (`cached_per_run`): TMDB's and TheDiscDB's replies, on each HTTP client's `get`, and the measurements, on the measurer. Never the library |
 | `config` | `Settings`, from the environment ([usage.md](usage.md#settings)) |
 | `manifest` | the manifest's models, the contract with any producer; generates `manifest.schema.json` |
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
 | `intake` | where a manifest's unit is on the share: the paths it records, checked, and for a job with no recorded raw copy, the MKVs written into `raw/` while it ran |
-| `analyse` | the analysis document's types, which the planner imports; `analyse.measure` measures the share into it, and only the gatherer runs it |
+| `analyse` | the types of the analysis (`Analysis`), the job's folders listed; its measurements; and the analysis measured, which the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
 | `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
@@ -54,7 +54,7 @@ CronJob.
 | `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
 | `disc_record` | `disc.json`'s models; generates `disc.schema.json` |
-| `case_dir` | the case folder, written in dry run too |
+| `case_folder` | the case folder, written in dry run too: `CaseFolder`, `REELBARROW_CASE_DIR` itself, which keeps a case; and `UnitFolder`, one unit's folder in it, whose `cases` and `carried_out` are read afresh each time. A unit is `model.Unit`, its `source` and `id`, which a manifest and a case each give (`.unit`) |
 | `atomic` | a file replaced whole, for the exporter's and the case folder's writes |
 | `replay` | planning cases again and comparing ([replay.md](replay.md)) |
 | `provenance` | which reelbarrow is running: a release, or a release and the commit after it, which a case, the exporter, and replay record |
@@ -62,6 +62,17 @@ CronJob.
 The schemas in `docs/` are generated: `python -m reelbarrow.manifest`,
 `python -m reelbarrow.disc_record`, and `python -m reelbarrow.case`
 write `manifest.schema.json`, `disc.schema.json`, and `case.schema.json`.
+
+A case reads each answer through its need, so pydantic alone would type an
+answer's `given` as any JSON. Each kind of need declares the form its
+answer takes (`Need.given_form`): the reader reads through it, and
+`case.case_schema` types each kind's `given` from it, so the schema
+documents every answer and can't differ from what is read. The
+measurements' and the library's and case folder's forms are their own
+types, strict, so a value the schema refuses the reader refuses too. A
+service's reply, TMDB's or TheDiscDB's, is its own JSON, trimmed, and
+typed as JSON. `test_case_schema.py` validates every fixture against the
+schema, and every corpus in `captures/` where a checkout has one.
 
 ## The planner, as built
 
@@ -88,7 +99,8 @@ say why:
 The stages, as their signatures stand:
 
 ```python
-join(job, analysis, answers)                -> Step[Joined | None]
+measure(analysis, answers)                  -> Step[Measured | None]
+join(job, measured, answers)                -> Step[Joined | None]
 identify(identity, answers)                 -> Step[Work | None]
 classify(copies, movie, titles_compared)    -> Step[list[Classified]]
 corroborate(classified, movie, records)     -> Step[list[Classified]]
@@ -97,15 +109,32 @@ lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | No
 gate(checks)                                -> Gate
 ```
 
-Before join, `nothing_left(job, analysis, answers)` decides
-whether anything of the job's is on the share. Four stages need answers:
+First, `measure` needs every measurement of the analysis
+(`needs.measurements`), whatever stage reads it, so a case holds them all
+wherever its plan stops, and a rule added later finds them recorded. It
+joins them into the analysis measured (`Measured`), which the later stages
+read: each video with its measurements, each raw folder with its disc.
+`Case.measured` gives a case's, for replay and the tests. A transcode any of whose
+measurements failed is `Unmeasured`, so it is no copy. Each kind of
+measurement says which entries it is asked of, so "every" is mechanical,
+and `test_measurements.py` holds that a stage reads none it doesn't ask:
+
+| need | asked of |
+|---|---|
+| `VideoProbe(path, size, mtime)`: its lengths and chapter starts | every video |
+| `VideoMd5(path, size, mtime)` | the completed folder's videos |
+| `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
+| `DiscStructure(path, contents)`: its content hash and playlists | every raw folder, keyed by the hash of every path under it with its size and time |
+
+Before join, `nothing_left(job, measured, answers)` decides
+whether anything of the job's is on the share. Four stages more need answers:
 nothing left the case folder's, join TheDiscDB's reply for a disc with a
 content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
 the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
 library path it writes and the library's folders for the film, all at once
 (`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
-and planning stops there. A film's plan takes four passes, a failed
-job's leftovers one, since they need nothing, and nothing left two.
+and planning stops there. A film's plan takes five passes, a failed
+job's leftovers two, and nothing left three.
 
 A plan is its decision alone: its gate, checks, and operations. Its case
 holds what it was decided from, each fact once: the manifest, the
@@ -114,8 +143,13 @@ executor checks that this evidence is still today's
 (`executor.differences`): the manifest, every path the analysis found,
 and every recorded need, asked again of the live answerers. TMDB's and
 TheDiscDB's answers are cached for the run (`run_cache`), so asking them
-again doesn't reach them; the library is asked afresh. The evidence
-matching, the plan is the one today's would make.
+again doesn't reach them; the library is asked afresh. A measurement is
+asked of the measurer alone (`answerers.Measurer`), never of earlier
+cases: one this run made is in the run's cache, and one taken from an
+earlier case is measured afresh, in dry run too. Where the listing
+changed, nothing is measured, since a changed file would be measured
+under the key it was listed by. The evidence matching, the plan is the
+one today's would make.
 
 A source's answers are cached only as long as nothing can change them
 unseen:
@@ -125,9 +159,19 @@ unseen:
 | the library | never | the run changes it: a later manifest must see an earlier filing, and the check before filing the share as it is |
 | TMDB, TheDiscDB | the run, one process | nothing reelbarrow does changes them, and two manifests of one film ask once. Never longer: a source corrected between runs is seen by the next |
 | the case folder | never | the run writes it as it files |
+| a measurement, made | the run, one process | keyed by its file's path, size, and time, so a file is read once a run, the check before filing included. The measurer refuses a file whose size or time no longer match its need (`ShareChanged`), so its new content is never kept under the old key |
+| a measurement, from earlier cases | while planning, as long as its file's size and time are unchanged and its `measure_version` is today's | answered from the newest of the unit's own cases holding it (`EarlierCases`), never another unit's. One that failed is made again. The check before filing never takes one from an earlier case |
 
-A kind of need added later takes a row: a measurement, while its file's
-size and time are unchanged ([plan-cache](../todos/plan-cache.md)).
+While planning, `answerers.Measuring` answers each measurement from earlier
+cases, else from the measurer, and keeps what it read and why for the
+run's report: *new*, *changed since its last case*, *measured by older
+code*, or *failed last time*.
+
+A case of schema 2, whose analysis held its measurements, is read through
+its upgrade (`case._from_schema_2`): its analysis's measurements become
+answers at `measure_version` 0, which no run reuses, and it keeps the name
+its file has. So the case folder's filed units, which nothing left reads,
+still load.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
@@ -137,7 +181,7 @@ Where the code still falls short of the design's target:
 
 | the design | as built |
 |---|---|
-| `Measure`, hold | not built: the analysis is measured whole before planning, and no plan is held. A service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
+| `Measure`, hold | the measurements are needs, answered before planning; fingerprints aren't measured yet. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
 | classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip; no title beside the feature is 40 minutes or longer |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup the manifest records. A recorded DVD image plans for review ([dvd-images](../todos/dvd-images.md)) |
@@ -146,7 +190,7 @@ Where the code still falls short of the design's target:
 
 ## Tests that hold the architecture
 
-- `test_write_guard.py`: only `executor`, `exporter`, and `case_dir` write,
+- `test_write_guard.py`: only `executor`, `exporter`, and `case_folder` write,
   each where it is allowed, and only `analysis/tools.py` and the executor
   start a process. A test that builds a share takes the `guarded` fixture.
 - `test_planner_imports.py`: the planner and its stages import only
@@ -154,6 +198,16 @@ Where the code still falls short of the design's target:
   measurement, or the executor.
 - `test_gather.py`: the loop answers until a plan needs nothing, and each
   of its guards stops a planner written to misbehave.
+- `test_measurements.py`: every measurement a stage reads is one the
+  planner asks up front, every fixture holds every measurement of its
+  listing, and a schema-2 case reads through its upgrade and plans as it
+  did. `test_measure_version.py`: any change to the measuring code fails
+  until `MEASURE_VERSION` is raised, or the change is declared not to
+  measure differently by recording its hash alone.
+- `test_plan_cache.py`: `plan` and `file` on a share of real media, run
+  twice, counting every tool started. A run after another reads nothing; a
+  replaced transcode is read alone; a measurement from an earlier case is
+  made afresh before filing, and one made this run isn't.
 - `test_replay.py`: every planner fixture in `tests/fixtures/<situation>/`
   replays `same`, and its `plan.txt` byte for byte.
 - `test_any_order.py`: every fixture's manifest laid out on one synthetic

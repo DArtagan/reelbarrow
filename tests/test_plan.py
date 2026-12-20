@@ -13,7 +13,15 @@ from datetime import UTC, datetime
 import cases
 import pytest
 
-from reelbarrow.analyse import Analysis, DvdDisc, File, Subtitle, UnreadDisc, Video
+from reelbarrow.analyse import (
+    Analysis,
+    DvdDisc,
+    Measured,
+    MeasuredFile,
+    Subtitle,
+    UnreadDisc,
+    Video,
+)
 from reelbarrow.case import Case
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.intake import FoundBy
@@ -29,7 +37,7 @@ from reelbarrow.model import (
     SubtitleFlags,
     Write,
 )
-from reelbarrow.needs import DiscLabels, LibraryFolders, LibraryPath
+from reelbarrow.needs import DiscLabels, Evidence, LibraryFolders, LibraryPath
 from reelbarrow.plan import render
 from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
@@ -61,7 +69,7 @@ def case() -> Case:
 def planned(
     case: Case,
     manifest: Manifest | None = None,
-    analysis: Analysis | None = None,
+    analysis: Analysis | Measured | None = None,
     tmdb: dict | None = None,
     library: cases.Library | None = None,
     thediscdb: Reply | None = None,
@@ -204,15 +212,16 @@ def test_the_rendered_plan_shows_each_tag_and_flag(case):
 # is left as it is.
 
 
-def with_subtitles(case: Case, *tracks: Subtitle | None) -> Analysis:
-    """The analysis with its feature's subtitles as given; None: not
-    counted."""
-    completed = case.analysis.completed
+def with_subtitles(case: Case, *tracks: Subtitle | None) -> Measured:
+    """The case's analysis measured, its feature's subtitles as given;
+    None: not counted."""
+    measured = case.measured
+    completed = measured.completed
     (feature,) = completed.files
     counted = None if tracks == (None,) else list(tracks)
     video = feature.video.model_copy(update={"subtitles": counted})
     feature = feature.model_copy(update={"video": video})
-    return case.analysis.model_copy(
+    return measured.model_copy(
         update={"completed": completed.model_copy(update={"files": [feature]})}
     )
 
@@ -294,12 +303,13 @@ def test_subtitles_not_counted_are_reviewed(case):
 
 
 def test_a_feature_that_isnt_matroska_is_reviewed(case):
-    completed = case.analysis.completed
+    measured = case.measured
+    completed = measured.completed
     (feature,) = completed.files
     mp4 = feature.model_copy(
         update={"path": feature.path.removesuffix(".mkv") + ".mp4"}
     )
-    analysis = case.analysis.model_copy(
+    analysis = measured.model_copy(
         update={"completed": completed.model_copy(update={"files": [mp4]})}
     )
     assert failed(planned(case, analysis=analysis)) == ["matroska"]
@@ -391,7 +401,7 @@ def with_movie(case: Case, **fields) -> dict:
     return {k: v for k, v in replies.items() if k.count("/") == 1}
 
 
-def with_files(analysis: Analysis, where: str, files: list[File]) -> Analysis:
+def with_files(analysis: Measured, where: str, files: list[MeasuredFile]) -> Measured:
     if where == "completed":
         completed = analysis.completed.model_copy(update={"files": files})
         return analysis.model_copy(update={"completed": completed})
@@ -410,13 +420,14 @@ def test_a_feature_beyond_three_percent_of_tmdbs_runtime_is_reviewed(case):
     ("off", "gate"), [(0.0299, Gate.AUTOMATIC), (0.0301, Gate.REVIEW)]
 )
 def test_three_percent_is_the_edge(case, off, gate):
-    feature = case.analysis.completed.files[0]
+    measured = case.measured
+    feature = measured.completed.files[0]
     longer = feature.model_copy(
         update={
             "video": feature.video.model_copy(update={"duration": 122 * 60 * (1 + off)})
         }
     )
-    source = case.analysis.raw[0].files[0]
+    source = measured.raw[0].files[0]
     # Its stub chapter, no longer near the end, goes with the length.
     longer_source = source.model_copy(
         update={
@@ -426,7 +437,7 @@ def test_three_percent_is_the_edge(case, off, gate):
         }
     )
     analysis = with_files(
-        with_files(case.analysis, "completed", [longer]), "raw", [longer_source]
+        with_files(measured, "completed", [longer]), "raw", [longer_source]
     )
     assert planned(case, analysis=analysis).gate is gate
 
@@ -463,7 +474,8 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     it has no disc title and so no name, and the whole plan goes to review:
     one failed check holds every operation, the completed folder's deletion
     too. Each title is given a video MD5, which classify reads."""
-    feature = case.analysis.completed.files[0]
+    measured = case.measured
+    feature = measured.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
         update={"video": feature.video.model_copy(update={"md5": "0" * 32})}
@@ -474,9 +486,7 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
             "video": Video(duration=600.0, chapters=[], subtitles=[], md5="1" * 32),
         }
     )
-    made = planned(
-        case, analysis=with_files(case.analysis, "completed", [feature, extra])
-    )
+    made = planned(case, analysis=with_files(measured, "completed", [feature, extra]))
     # An extra by elimination, but no MKV is its source, so it has no disc
     # title to be named by.
     assert failed(made) == ["pairing", "name"]
@@ -485,13 +495,14 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
 
 
 def test_a_raw_mkv_whose_chapters_differ_is_reviewed(case):
-    source = case.analysis.raw[0].files[0]
+    measured = case.measured
+    source = measured.raw[0].files[0]
     chapters = list(source.video.chapters)
     chapters[5] += 0.3
     moved = source.model_copy(
         update={"video": source.video.model_copy(update={"chapters": chapters})}
     )
-    made = planned(case, analysis=with_files(case.analysis, "raw", [moved]))
+    made = planned(case, analysis=with_files(measured, "raw", [moved]))
     assert failed(made) == ["pairing"]
     assert not any(
         isinstance(op, Rename) and op.source == source.path for op in made.operations
@@ -499,20 +510,22 @@ def test_a_raw_mkv_whose_chapters_differ_is_reviewed(case):
 
 
 def test_a_second_file_in_the_raw_folder_is_reviewed(case):
-    source = case.analysis.raw[0].files[0]
+    measured = case.measured
+    source = measured.raw[0].files[0]
     other = source.model_copy(update={"path": f"{RAW}/C1_t01.mkv"})
-    made = planned(case, analysis=with_files(case.analysis, "raw", [source, other]))
+    made = planned(case, analysis=with_files(measured, "raw", [source, other]))
     assert made.gate is Gate.REVIEW
 
 
 def test_no_raw_copy_found_is_reviewed(case):
-    made = planned(case, analysis=case.analysis.model_copy(update={"raw": []}))
+    made = planned(case, analysis=case.measured.model_copy(update={"raw": []}))
     assert failed(made) == ["raw copy"]
 
 
 def test_mkvs_written_into_two_folders_while_the_job_ran_are_reviewed(case):
-    second = case.analysis.raw[0].model_copy(update={"path": f"{RAW}_2"})
-    analysis = case.analysis.model_copy(update={"raw": [case.analysis.raw[0], second]})
+    measured = case.measured
+    second = measured.raw[0].model_copy(update={"path": f"{RAW}_2"})
+    analysis = measured.model_copy(update={"raw": [measured.raw[0], second]})
     assert failed(planned(case, analysis=analysis)) == ["raw copy"]
 
 
@@ -525,8 +538,9 @@ def test_a_recorded_raw_copy_is_not_planned_yet(case):
         "problems": [],
     }
     manifest = Manifest.model_validate({**case.manifest.to_json(), "raw": raw})
-    found = case.analysis.raw[0].model_copy(update={"found": FoundBy.RECORDED})
-    analysis = case.analysis.model_copy(update={"raw": [found]})
+    measured = case.measured
+    found = measured.raw[0].model_copy(update={"found": FoundBy.RECORDED})
+    analysis = measured.model_copy(update={"raw": [found]})
     assert failed(planned(case, manifest=manifest, analysis=analysis)) == ["raw copy"]
 
 
@@ -562,8 +576,9 @@ def with_hash(case, *, recorded=None, computed=None, error=None):
         if computed is not None
         else None
     )
-    folders = [f.model_copy(update={"disc": raw_disc}) for f in case.analysis.raw]
-    return manifest, case.analysis.model_copy(update={"raw": folders})
+    measured = case.measured
+    folders = [f.model_copy(update={"disc": raw_disc}) for f in measured.raw]
+    return manifest, measured.model_copy(update={"raw": folders})
 
 
 def disc_folder(made: Plan) -> str:
@@ -609,11 +624,14 @@ def test_a_content_hash_needs_theDiscDBs_answer_before_any_plan(case):
     """Not asked is no answer: filing without it could name extras a later
     answer would have bettered. So the planner plans nothing until it is
     answered."""
-    from reelbarrow.needs import DiscLabels, Evidence
+    from reelbarrow.needs import Measurement
     from reelbarrow.plan import Needed, plan
 
     manifest, analysis = with_hash(case, recorded=HASH)
-    assert plan(Evidence(manifest, analysis)) == Needed(frozenset({DiscLabels(HASH)}))
+    varied = cases.with_(case, manifest=manifest, analysis=analysis)
+    measured = [a for a in varied.evidence.answers if isinstance(a.need, Measurement)]
+    evidence = Evidence(varied.manifest, varied.analysis).answered(measured)
+    assert plan(evidence) == Needed(frozenset({DiscLabels(HASH)}))
 
 
 def test_a_disc_with_no_content_hash_asks_theDiscDB_nothing(case):
@@ -647,7 +665,7 @@ def test_a_raw_copy_that_couldnt_be_hashed_says_why_where_nothing_else_names_it(
 
 
 def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
-    analysis = case.analysis.model_copy(
+    analysis = case.measured.model_copy(
         update={"completed": None, "missing": [COMPLETED]}
     )
     made = planned(case, analysis=analysis)
@@ -706,8 +724,6 @@ def test_names_are_folded_for_the_share(case):
 def test_an_analysis_of_another_job_is_refused(case):
     """Evidence holds a manifest's own analysis, so no stage is handed
     another job's."""
-    from reelbarrow.needs import Evidence
-
     other = case.analysis.model_copy(update={"id": "35-178994616115"})
     with pytest.raises(ValueError, match="35-178994616115"):
         Evidence(case.manifest, other)

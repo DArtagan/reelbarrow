@@ -29,7 +29,7 @@ so finishing one renumbers nothing.
 
 | # | spec | what | needs |
 |---|---|---|---|
-| 10 | [plan-cache](plan-cache.md) | Measurements become needs, read only where a stage reads them and answered from earlier cases for unchanged files; afresh before a live filing, and all of them in a capture; the CronJob then runs hourly | — |
+| 10 | [plan-cache](plan-cache.md) | Measurements become needs, every one of a unit's asked before it plans and answered from earlier cases for unchanged files; afresh before filing | — |
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
 | 12 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | dvd-images |
 | 13 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |

@@ -32,14 +32,15 @@ from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
-    File,
+    Measured,
+    MeasuredFile,
     RawDisc,
     Unmeasured,
     UnreadDisc,
 )
 from reelbarrow.case import Case, Result, case_name
 from reelbarrow.disc_record import DiscRecord
-from reelbarrow.executor import Executor, Writer, case_folder
+from reelbarrow.executor import Executor, Writer, film_folder
 from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import CheckState, Manifest
 from reelbarrow.model import (
@@ -94,7 +95,7 @@ def planned(
     case: Case,
     *,
     manifest: Manifest | None = None,
-    analysis: Analysis | None = None,
+    analysis: Analysis | Measured | None = None,
     thediscdb: Reply | None = None,
     library=None,
 ) -> Plan:
@@ -153,7 +154,7 @@ def test_downtons_checks_are_printed_by_path_the_feature_before_its_extras():
 
 def test_every_check_about_one_copy_names_it():
     made = planned(cases.load(DOWNTON))
-    copies = {f.path for f in cases.load(DOWNTON).analysis.completed.files}
+    copies = {f.path for f in cases.load(DOWNTON).measured.completed.files}
     for rule in ("labels", "matroska", "subtitles", "pairing"):
         assert {c.path for c in made.checks if c.rule == rule} >= copies - {None}
     assert {c.path for c in made.checks if c.rule == "extra"} == copies - {
@@ -223,17 +224,18 @@ def test_an_extras_tags_hold_its_film_and_its_fallback_name():
     ]
 
 
-def with_completed(case: Case, *files: File) -> Analysis:
-    completed = case.analysis.completed
+def with_completed(case: Case, *files: MeasuredFile) -> Measured:
+    measured = case.measured
+    completed = measured.completed
     assert completed is not None
-    return case.analysis.model_copy(
+    return measured.model_copy(
         update={"completed": completed.model_copy(update={"files": list(files)})}
     )
 
 
 def test_an_extra_whose_mkv_isnt_its_source_is_reviewed_and_nothing_filed():
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
+    feature, extra = case.measured.completed.files
     longer = extra.model_copy(
         update={"video": extra.video.model_copy(update={"duration": 930.0})}
     )
@@ -262,7 +264,7 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     """Another cut or another work, which only fingerprints tell from an
     extra."""
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
+    feature, extra = case.measured.completed.files
     other = extra.model_copy(
         update={"video": extra.video.model_copy(update={"duration": 45 * 60.0})}
     )
@@ -279,9 +281,9 @@ def test_a_title_as_long_as_a_film_is_reviewed():
     )
 
 
-def transcodes(case: Case) -> dict[str, File]:
+def transcodes(case: Case) -> dict[str, MeasuredFile]:
     """The completed folder's transcodes, by file name."""
-    return {PurePosixPath(f.path).name: f for f in case.analysis.completed.files}
+    return {PurePosixPath(f.path).name: f for f in case.measured.completed.files}
 
 
 def test_two_titles_of_one_video_are_reviewed():
@@ -344,7 +346,7 @@ def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
     """A whole and two parts, transcoded each, would otherwise file as three
     extras; the manifest's titles not compared, nothing says which."""
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
+    feature, extra = case.measured.completed.files
     second = extra.model_copy(
         update={
             "path": f"{RACE_COMPLETED}/extras/title_3.mkv",
@@ -366,7 +368,7 @@ def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
 def test_an_extras_forced_full_track_is_forced_no_longer():
     """ARM's DVD extras forced their full tracks as its features did."""
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
+    feature, extra = case.measured.completed.files
     assert extra.video is not None
     assert extra.video.subtitles is not None
     tracks = list(extra.video.subtitles)
@@ -386,7 +388,7 @@ def test_an_extras_forced_full_track_is_forced_no_longer():
 
 def test_an_extra_that_isnt_matroska_is_reviewed():
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
+    feature, extra = case.measured.completed.files
     mp4 = extra.model_copy(update={"path": extra.path.removesuffix(".mkv") + ".mp4"})
     made = planned(case, analysis=with_completed(case, feature, mp4))
     assert failed(made) == ["matroska"]
@@ -396,8 +398,8 @@ def test_a_video_that_couldnt_be_measured_is_reviewed_and_its_folder_kept():
     """No copy is made of it, so the completed folder isn't emptied by the
     plan: what it holds stays where it is, the folder with it."""
     case = cases.load(GREAT_RACE)
-    feature, extra = case.analysis.completed.files
-    unread = File(
+    feature, extra = case.measured.completed.files
+    unread = MeasuredFile(
         path=extra.path,
         mtime=extra.mtime,
         size=extra.size,
@@ -530,7 +532,7 @@ def test_two_titles_playing_one_clip_are_reviewed():
     """Where two transcoded titles play the same clip, one may be a whole of
     which the other is a part, and which to keep isn't decided here."""
     case = cases.load(POLAR)
-    (raw,) = case.analysis.raw
+    (raw,) = case.measured.raw
     disc = raw.disc
     assert isinstance(disc, BlurayDisc)
     playlists = {p.name: p for p in disc.playlists}
@@ -611,11 +613,10 @@ def test_the_feature_takes_the_label_of_the_playlist_that_plays_the_same():
     assert "for 00612.mpls, which plays as 00800.mpls does" in labels
 
 
-def with_disc(case: Case, disc: RawDisc) -> Analysis:
-    (raw,) = case.analysis.raw
-    return case.analysis.model_copy(
-        update={"raw": [raw.model_copy(update={"disc": disc})]}
-    )
+def with_disc(case: Case, disc: RawDisc) -> Measured:
+    measured = case.measured
+    (raw,) = measured.raw
+    return measured.model_copy(update={"raw": [raw.model_copy(update={"disc": disc})]})
 
 
 def test_a_playlist_playing_part_of_a_labelled_clip_isnt_that_extra():
@@ -623,7 +624,7 @@ def test_a_playlist_playing_part_of_a_labelled_clip_isnt_that_extra():
     `01234.mpls` plays it whole. A playlist playing a stretch of a clip, as
     a menu loop does, plays something else: it takes the fallback name."""
     case = cases.load(DOWNTON)
-    (raw,) = case.analysis.raw
+    (raw,) = case.measured.raw
     assert isinstance(raw.disc, BlurayDisc)
     playlists = [
         p.model_copy(
@@ -783,16 +784,19 @@ def test_a_backup_whose_hash_check_wasnt_kept_files():
 
 def test_a_backup_holding_anything_unknown_is_reviewed():
     case = cases.load(DOWNTON)
-    (raw,) = case.analysis.raw
-    stray = raw.files[0].model_copy(update={"path": f"{ABBEY_RAW}/notes.txt"})
-    analysis = case.analysis.model_copy(
+    measured = case.measured
+    (raw,) = measured.raw
+    stray = raw.files[0].model_copy(
+        update={"path": f"{ABBEY_RAW}/notes.txt", "video": None}
+    )
+    analysis = measured.model_copy(
         update={"raw": [raw.model_copy(update={"files": [*raw.files, stray]})]}
     )
     made = planned(case, analysis=analysis)
     assert failed(made) == ["raw folder", "name"]
 
 
-def with_video(case: Case, name: str, **update) -> Analysis:
+def with_video(case: Case, name: str, **update) -> Measured:
     """The case's analysis, one transcode's measurements changed."""
     files = transcodes(case)
     one = files[name]
@@ -884,7 +888,7 @@ def test_filed_live_the_library_is_the_examples(name, tmp_path, guarded, edited)
     # Nothing of the job's is left in import/.
     assert not [p for p in after if p.startswith("import/")]
     assert len(edited) == len(case.analysis.completed.files)
-    film = case_folder(made, ["movies"])
+    film = film_folder(made, ["movies"])
     assert film is not None
     (disc,) = [
         Path(op.path).parent
@@ -971,7 +975,7 @@ def test_a_case_written_by_filing_plans_again_to_its_plan(
         answerer=cases.checked(case, root),
         clock=lambda: NOW,
     ).carry_out(given, cases.sidecars(case, Images()))
-    film = case_folder(made, ["movies"])
+    film = film_folder(made, ["movies"])
     assert film is not None
     (written,) = (root / film).glob("reelbarrow-*.json")
     assert replay.replan(Case.read(written.read_bytes())) == made

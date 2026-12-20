@@ -1,17 +1,34 @@
-"""`reelbarrow analyse`'s document: the files a manifest's unit of work
-holds, measured.
+"""The files a manifest's job holds, and their measurements.
 
-The document is what the planner reads, from the share or from a fixture
-(*Testing*, layer 1, in the design). So a fixture is the command's output,
-captured where the media is. This module holds the document's types alone,
-which the planner imports. `reelbarrow.analyse.measure` measures the share,
-and only the gatherer runs it.
+Two documents, each holding what a different part reads:
+
+- **The analysis** (`Analysis`): every folder and file the job's folders
+  hold, with each one's size and modification time, found by a walk that
+  reads no media. A case records it, and the executor walks it again
+  before filing.
+- **The measurements** are needs (`reelbarrow.needs`), each keyed by the
+  file it measures, answered by the measurer or from an earlier case of
+  the same manifest where the file is unchanged: a video's probe
+  (`Probed`), its video MD5 (`Md5`), its subtitle tracks (`Tracks`), and
+  a raw folder's disc (`Read`). Each kind of need says which entries of
+  the analysis it is asked of, so every file is measured.
+
+The planner's first stage, measure, joins the two (`Measured`): the form
+every later stage reads, each video with its measurements and each raw
+folder with its disc. `reelbarrow analyse` prints it.
+
+This module holds types alone, which the planner imports.
+`reelbarrow.analyse.measure` lists and measures the share, and only the
+gatherer runs it.
 
 A field is here only because a rule reads it, and its description says what
-for. A new rule that reads more adds a field, and the case that needs it
-captures it.
+for. A new rule that reads more adds a field, and raises `MEASURE_VERSION`
+where it changes what is measured.
 """
 
+import hashlib
+import json
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
@@ -20,7 +37,15 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 from reelbarrow.intake import FoundBy
 
-SCHEMA = 1
+SCHEMA = 2
+# Raised by any change to what `reelbarrow.analyse.measure` records, or how:
+# a field added to a measurement, or a fix to how a length is read. An
+# earlier case's measurement of another version is never reused, and the
+# file is measured afresh. `tests/test_measure_version.py` holds it: any
+# change to the measuring code fails it until this is raised, or the change
+# is declared not to affect measurements by recording its hash below alone.
+MEASURE_VERSION = 1
+MEASURING_SHA256 = "9336bd9113478961a549d7c888583ff953ab8c4bfa8a3557154b659592b92a19"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -30,7 +55,19 @@ class Model(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True)
 
 
-class Subtitle(Model):
+class Strict(BaseModel):
+    """A measurement as an answer gives it: exact, so the forms of one
+    need's answer can't be mistaken for each other, and strict, so the
+    reader refuses what the case's schema refuses (`"1"` is no count).
+    None holds a datetime, which strictness would refuse as JSON gives it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+# --- The measurements, as answers give them ----------------------------------
+
+
+class Subtitle(Strict):
     codec: str | None
     language: str | None
     default: bool
@@ -38,74 +75,49 @@ class Subtitle(Model):
     events: int = Field(description="Lines of text or pictures put on screen.")
 
 
-class Video(Model):
-    duration: float = Field(description="Seconds, the container's.")
-    video_duration: float | None = Field(
-        default=None,
-        description="Seconds, the video stream's own, which the container's "
-        "is longer than where audio runs past it. A Blu-ray transcode is "
-        "paired by it, as HandBrake's predicted length is where its video "
-        "stops. Null: not measured, as a raw copy's isn't.",
-    )
-    chapters: list[float] = Field(
-        description="Each chapter's start, in seconds. Empty: none listed."
-    )
-    subtitles: list[Subtitle] | None = Field(
-        default=None,
-        description="Each subtitle track, in the file's order. Null: not "
-        "counted, as a raw copy's aren't: counting reads the whole file, and "
-        "only a transcode's flags are edited.",
-    )
-    md5: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = Field(
-        default=None,
-        description="MD5 of the video stream's packets, undecoded: equal in two "
-        "files, the same video. Null: not measured, as a raw copy's isn't, "
-        "since only a transcode is classified.",
-    )
-
-
-class Unmeasured(Model):
+class Unmeasured(Strict):
     """A video that couldn't be measured, and why."""
 
     error: str
 
 
-class Entry(Model):
-    path: str = Field(description="From the share's root, as a manifest's.")
-    mtime: AwareDatetime
+class Probed(Strict):
+    """A video's lengths and chapters, as ffprobe reads its container."""
 
-
-class File(Entry):
-    size: int
-    video: Video | Unmeasured | None = Field(
+    duration: float = Field(description="Seconds, the container's.")
+    video_duration: float | None = Field(
+        description="Seconds, the video stream's own, which the container's "
+        "is longer than where audio runs past it. A Blu-ray transcode is "
+        "paired by it, as HandBrake's predicted length is where its video "
+        "stops. Null: not read, `video_unread` saying why, or measured "
+        "before it was taken of every video."
+    )
+    video_unread: str | None = Field(
         default=None,
-        description="A video file's measurements, or why they couldn't be "
-        "taken. Null: not a video.",
+        exclude_if=lambda why: why is None,
+        description="Why the video stream's length couldn't be read: not one "
+        "video stream, or one with no length.",
+    )
+    chapters: list[float] = Field(
+        description="Each chapter's start, in seconds. Empty: none listed."
     )
 
-    @property
-    def name(self) -> str:
-        return PurePosixPath(self.path).name
 
-    @property
-    def is_video(self) -> bool:
-        return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
-
-    @model_validator(mode="after")
-    def _video_or_not(self) -> Self:
-        if self.is_video != (self.video is not None):
-            raise ValueError(
-                f"{self.path}: a video is measured or says why not, and only a video"
-            )
-        return self
+Md5Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
 
 
-class Folder(Entry):
-    """A folder and everything under it, flat: each entry's path says where
-    it is, so a reader wanting every file or every path needn't walk a tree."""
+class Md5(Strict):
+    md5: Md5Digest = Field(
+        description="MD5 of the video stream's packets, undecoded: equal in two "
+        "files, the same video."
+    )
 
-    folders: list[Entry] = Field(description="Every folder under it, at any depth.")
-    files: list[File] = Field(description="Every file under it, at any depth.")
+
+class Tracks(Strict):
+    subtitles: list[Subtitle] = Field(
+        description="Each subtitle track, in the file's order: its codec, "
+        "language, flags, and events."
+    )
 
 
 class PlayItem(Model):
@@ -168,17 +180,67 @@ class UnreadDisc(Model):
 RawDisc = Annotated[BlurayDisc | DvdDisc | UnreadDisc, Field(discriminator="kind")]
 
 
-class RawFolder(Folder):
-    found: FoundBy
+class Read(Strict):
+    """A raw folder's disc, as its structure reads."""
+
     disc: RawDisc | None = Field(
-        default=None,
         description="Null: the folder holds no disc structure, as a DVD "
-        "ripped to MKVs alone doesn't.",
+        "ripped to MKVs alone doesn't."
     )
 
 
+# --- The analysis, which a case records ---------------------------------------
+
+
+class Entry(Model):
+    path: str = Field(description="From the share's root, as a manifest's.")
+    mtime: AwareDatetime
+
+
+class File(Entry):
+    size: int
+
+    @property
+    def name(self) -> str:
+        return PurePosixPath(self.path).name
+
+    @property
+    def is_video(self) -> bool:
+        return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
+
+
+class Folder(Entry):
+    """A folder and everything under it, flat: each entry's path says where
+    it is, so a reader wanting every file or every path needn't walk a tree."""
+
+    folders: list[Entry] = Field(description="Every folder under it, at any depth.")
+    # A Sequence, not a list, so a measured folder can hold measured files
+    # and still be a folder (`MeasuredFolder`): a list's items can't be
+    # narrowed by a subclass.
+    files: Sequence[File] = Field(description="Every file under it, at any depth.")
+
+    @property
+    def contents(self) -> str:
+        """A hash of every path under it, with each file's size and each
+        entry's time: equal, the folder holds what it did. A disc's
+        structure is keyed by it (`needs.DiscStructure`), so a folder whose
+        contents changed is read again."""
+        entries = sorted(
+            [(e.path, None, e.mtime.isoformat()) for e in self.folders]
+            + [(f.path, f.size, f.mtime.isoformat()) for f in self.files]
+        )
+        canonical = json.dumps(entries, separators=(",", ":"), ensure_ascii=False)
+        return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+class RawFolder(Folder):
+    found: FoundBy
+
+
 class Analysis(Model):
-    schema_: Literal[1] = Field(alias="schema")
+    """What the job's folders hold, found without reading media."""
+
+    schema_: Literal[2] = Field(alias="schema")
     source: str
     id: str
     completed: Folder | None = Field(
@@ -188,8 +250,6 @@ class Analysis(Model):
     missing: list[str] = Field(
         description="Paths the manifest records that aren't on the share."
     )
-    # Left out where empty, so an analysis written before the field, and
-    # its case's hash, are as they were.
     unreadable: list[str] = Field(
         default=[],
         exclude_if=lambda paths: not paths,
@@ -217,3 +277,85 @@ class Analysis(Model):
             found |= {entry.path: (None, entry.mtime) for entry in folder.folders}
             found |= {file.path: (file.size, file.mtime) for file in folder.files}
         return found
+
+
+# --- The analysis measured, which the planner's stages read ------------------
+#
+# Held in memory alone, never recorded: each type is its analysis type, a
+# subclass of it, with the measurements joined in, and named for it. So a
+# measured file is a file, and a measured folder a folder, with its
+# `contents` and every other property the analysis's type has.
+
+
+class Video(Model):
+    """A video's measurements, joined: what the stages read of it."""
+
+    duration: float = Field(description="Seconds, the container's.")
+    video_duration: float | None = Field(
+        default=None,
+        description="Seconds, the video stream's own. Null: not read.",
+    )
+    chapters: list[float] = Field(
+        description="Each chapter's start, in seconds. Empty: none listed."
+    )
+    subtitles: list[Subtitle] | None = Field(
+        default=None,
+        description="Each subtitle track, in the file's order. Null: not "
+        "counted, as a raw copy's aren't: counting reads the whole file, and "
+        "only a transcode's flags are edited.",
+    )
+    md5: Md5Digest | None = Field(
+        default=None,
+        description="MD5 of the video stream's packets. Null: not measured, as "
+        "a raw copy's isn't, since only a transcode is classified.",
+    )
+
+
+class MeasuredFile(File):
+    video: Video | Unmeasured | None = Field(
+        default=None,
+        description="A video file's measurements, or why they couldn't be "
+        "taken. Null: not a video.",
+    )
+
+    @model_validator(mode="after")
+    def _video_or_not(self) -> Self:
+        if self.is_video != (self.video is not None):
+            raise ValueError(
+                f"{self.path}: a video is measured or says why not, and only a video"
+            )
+        return self
+
+
+class MeasuredFolder(Folder):
+    """A folder of the analysis, each of its videos measured: the same
+    folder, its files measured files."""
+
+    files: Sequence[MeasuredFile]
+
+
+class MeasuredRawFolder(MeasuredFolder):
+    """A raw folder of the analysis, its files measured and its disc
+    read."""
+
+    found: FoundBy
+    disc: RawDisc | None = Field(
+        default=None,
+        description="Null: the folder holds no disc structure, as a DVD "
+        "ripped to MKVs alone doesn't.",
+    )
+
+
+class Measured(Model):
+    """The analysis with every measurement joined in: what the planner's
+    stages read, and what `reelbarrow analyse` prints."""
+
+    source: str
+    id: str
+    completed: MeasuredFolder | None
+    raw: list[MeasuredRawFolder]
+    missing: list[str]
+    unreadable: list[str] = []
+
+    def to_json(self) -> dict:
+        return self.model_dump(mode="json")

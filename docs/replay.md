@@ -26,10 +26,13 @@ the case's own answers (`answerers.Recording`) in place of the services
 and the share. The tests plan each fixture's case the same way, with a
 library of their own in the case's place:
 
-- **A need the case holds** is answered as it was: TMDB's and
-  TheDiscDB's replies, the library's answers, and the case folder's
-  record of the unit's filings. Every answer is in the case's own file,
-  so a case replays alone, wherever it is copied.
+- **A need the case holds** is answered as it was: every measurement of
+  its files, TMDB's and TheDiscDB's replies, the library's answers, and
+  the case folder's record of the unit's filings. A measurement is read
+  as recorded, whatever its `measure_version`. Every answer is in the
+  case's own file, so a case replays alone, wherever it is copied. Every
+  case holds every measurement of its listing, whatever stage its plan
+  stopped at, so a rule that reads further finds them.
 - **A library path it doesn't hold** is answered where its answers imply
   it: a path under a folder recorded absent is absent, since a file can't
   exist inside a folder that didn't, and a path in a folder for this film,
@@ -190,8 +193,10 @@ captures/
 ```
 
 Both are under `captures/`, which git ignores, since a corpus and a replay
-name the library's every film. A corpus replays only at the case schema
-reelbarrow reads; one written at an older schema is history. A worktree reaches them by path, as
+name the library's every film. A corpus replays at the case schema
+reelbarrow reads, or one it reads through an upgrade: schema 3 reads
+schema 2, keeping each case's name. One written at an older schema still
+is history. A worktree reaches them by path, as
 `../../captures/…` (Will, 2026-12-13: no link into each worktree).
 
 ### Capturing

@@ -1,0 +1,250 @@
+{
+  "schema": 2,
+  "source": "arm",
+  "id": "31-178986306879",
+  "version": "0.10.1+gfee1b67",
+  "planned": "2026-12-16T08:47:21.421643Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "31-178986306879",
+    "state": "failed",
+    "start_time": "2026-09-20T00:11:08.809594Z",
+    "finish_time": "2026-09-20T03:37:51.045119Z",
+    "errors": "Error while running MakeMKV",
+    "disc": {
+      "type": "dvd",
+      "label": "FIELD",
+      "crc64": "478da2dd54fab4f4"
+    },
+    "identity": {
+      "title": {
+        "value": "Field-of-Dreams",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1989",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0097351",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879"
+      }
+    }
+  },
+  "analysis": {
+    "schema": 1,
+    "source": "arm",
+    "id": "31-178986306879",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879",
+      "mtime": "2026-09-20T00:21:15.017421Z",
+      "folders": [],
+      "files": []
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
+        "mtime": "2026-09-20T03:37:50.183289Z",
+        "folders": [],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879/A1_t00.mkv",
+            "mtime": "2026-09-20T01:25:48.439317Z",
+            "size": 4125135211,
+            "video": {
+              "duration": 6336.227,
+              "video_duration": null,
+              "chapters": [
+                0.0,
+                232.0318,
+                536.502633,
+                692.4918,
+                831.463967,
+                926.892633,
+                1041.006633,
+                1299.931967,
+                1502.634467,
+                1629.260967,
+                1751.0493,
+                2028.993633,
+                2137.268467,
+                2372.37,
+                2554.552,
+                2776.5738,
+                3148.211733,
+                3245.4422,
+                3482.345533,
+                3551.080867,
+                3797.660533,
+                3954.817533,
+                4179.3752,
+                4264.9607,
+                4351.880867,
+                4525.7212,
+                4669.8652,
+                4840.902733,
+                4950.6457,
+                5187.248733,
+                5289.9847,
+                5403.765033,
+                5658.8532,
+                5853.380867
+              ],
+              "subtitles": null,
+              "md5": null
+            }
+          }
+        ],
+        "found": "written_during_run",
+        "disc": null
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "imdb_id": "tt0097351",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 2323
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 2323,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 2323,
+        "title": "Field of Dreams",
+        "release_date": "1989-04-21",
+        "runtime": 105,
+        "imdb_id": "tt0097351",
+        "original_title": "Field of Dreams",
+        "overview": "Ray Kinsella is an Iowa farmer who hears a mysterious voice telling him to turn his cornfield into a baseball diamond. He does, but the voice's directions don't stop -- even after the spirits of deceased ballplayers turn up to play.",
+        "tagline": "All his life, Ray Kinsella was searching for his dreams. Then one day, his dreams came looking for him.",
+        "genres": [
+          {
+            "name": "Drama"
+          },
+          {
+            "name": "Fantasy"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Universal Pictures"
+          },
+          {
+            "name": "Gordon Company"
+          },
+          {
+            "name": "Carolco Pictures"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "31-178986306879",
+    "gate": "review",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": false,
+        "detail": "the job failed"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879",
+        "passed": false,
+        "detail": "0 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0097351, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0097351 is TMDB 2323"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'Field of Dreams', 1989, 105 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": false,
+        "detail": "0 of no titles within 3% of TMDB's 105 min"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "a DVD with no content hash, CRC64 478da2dd54fab4f4"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
+        "passed": true,
+        "detail": "written while the job ran"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
+        "passed": true,
+        "detail": "1 MKVs"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879/A1_t00.mkv",
+        "passed": false,
+        "detail": "no transcode of it"
+      }
+    ],
+    "operations": []
+  }
+}

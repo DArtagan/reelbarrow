@@ -9,11 +9,14 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from reelbarrow.answerers import Measurer, Measuring
     from reelbarrow.case import Case
+    from reelbarrow.case_folder import CaseFolder
     from reelbarrow.config import Settings
     from reelbarrow.executor import Report
     from reelbarrow.interfaces import TheDiscDb, Tmdb
     from reelbarrow.model import Plan
+    from reelbarrow.needs import Measurement
 
 
 def main() -> None:
@@ -45,7 +48,7 @@ def main() -> None:
     export.add_argument(
         "--out",
         type=Path,
-        help="the manifest directory (default: REELBARROW_MANIFEST_DIR)",
+        help="the manifest folder (default: REELBARROW_MANIFEST_DIR)",
     )
     export.add_argument(
         "--interval", type=float, default=30.0, help="seconds between passes"
@@ -147,7 +150,7 @@ def main() -> None:
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
         )
-        out = args.out or settings.manifest_dir
+        out = args.out or settings.manifest_folder
         exporter = Exporter(
             db=args.db, out=out, root=root, zone=zone, timeout=args.timeout
         )
@@ -183,9 +186,9 @@ def _replay(args: argparse.Namespace) -> int:
     settings = Settings()
     paths = args.path
     if not paths:
-        if settings.case_dir is None:
+        if settings.case_folder is None:
             return _missing("REELBARROW_CASE_DIR")
-        paths = [settings.case_dir]
+        paths = [settings.case_folder]
     files = replay.case_files(paths)
     if args.export is not None:
         if len(files) != 1:
@@ -225,16 +228,35 @@ def _replay(args: argparse.Namespace) -> int:
 
 
 def _analyse(path: Path) -> int:
+    """Print one manifest's files, listed and every measurement of them made,
+    as the planner's stages read it. Reuses no earlier case."""
     from reelbarrow import intake
-    from reelbarrow.analyse.measure import analyse
+    from reelbarrow.analyse.measure import listing
+    from reelbarrow.answerers import Measurer
     from reelbarrow.config import Settings
+    from reelbarrow.needs import Answers, measurements
+    from reelbarrow.stages.measure import measure
 
     settings = Settings()
     job = intake.read(path)
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
-    document = analyse(job, settings.video_root, index)
-    print(json.dumps(document.to_json(), indent=2, ensure_ascii=False))
+    listed = listing(job, settings.video_root, index)
+    answers = Answers(Measurer(settings.video_root).answer(measurements(listed)))
+    measured = measure(listed, answers).value
+    assert measured is not None
+    print(json.dumps(measured.to_json(), indent=2, ensure_ascii=False))
     return 0
+
+
+def _case_folder(settings: "Settings") -> "CaseFolder | None":
+    """The case folder `REELBARROW_CASE_DIR` names; None where it is
+    unset, which keeps no case but the one a filing writes into the
+    library (`executor.film_folder`)."""
+    from reelbarrow.case_folder import CaseFolder
+
+    if settings.case_folder is None:
+        return None
+    return CaseFolder(settings.case_folder)
 
 
 def _missing(*names: str) -> int:
@@ -245,11 +267,13 @@ def _missing(*names: str) -> int:
 
 @dataclass(frozen=True)
 class Planned:
-    """One manifest planned, as its case, and the TMDB client that recorded
-    its replies. Filing's sidecars ask that client again."""
+    """One manifest planned, as its case, the TMDB client that recorded its
+    replies, and what planning it measured. Filing's sidecars ask that
+    client again."""
 
     case: "Case"
     tmdb: "Tmdb"
+    measuring: "Measuring"
 
     @property
     def plan(self) -> "Plan":
@@ -277,11 +301,14 @@ def _planned(
     tmdb: "Callable[[], Tmdb]",
     thediscdb: "TheDiscDb",
     path: Path | None,
+    measurer: "Measurer",
 ) -> "Iterator[Planned | Unplanned | Running]":
     """Gather and plan each manifest at `path` (by default, every one in the
-    manifest folder). Gathering measures the manifest's files, then plans
-    them, answering what the planner needs from TMDB, TheDiscDB, and the
-    library until it needs nothing (`gather.Gatherer`).
+    manifest folder). Gathering lists the manifest's files, then plans
+    them, answering what the planner needs from TMDB, TheDiscDB, the
+    library, and the measurements until it needs nothing
+    (`gather.Gatherer`). A measurement is answered from the manifest's earlier
+    cases where its file is unchanged, and by `measurer` otherwise.
 
     A job still running is left until it ends. A manifest that can't be read
     is left unplanned, as are one whose files the share refuses to measure,
@@ -297,7 +324,8 @@ def _planned(
     from pydantic import ValidationError
 
     from reelbarrow import answerers, intake
-    from reelbarrow.analyse.measure import analyse
+    from reelbarrow.analyse.measure import listing
+    from reelbarrow.answerers import EarlierCases, Measuring
     from reelbarrow.case import Case
     from reelbarrow.gather import Gatherer, Unsettled
     from reelbarrow.library import ShareLibrary
@@ -307,34 +335,41 @@ def _planned(
 
     index = intake.RawIndex(settings.video_root, settings.arm_raw)
     library = ShareLibrary(settings.video_root, settings.movies)
-    for manifest_path in intake.manifest_paths(path or settings.manifest_dir):
+    folder = _case_folder(settings)
+    for manifest_path in intake.manifest_paths(path or settings.manifest_folder):
         try:
             job = intake.read(manifest_path)
         except (OSError, ValidationError) as error:
             yield Unplanned(manifest_path.name, f"unreadable: {error}")
             continue
         if job.state is State.RUNNING:
-            yield Running(f"{job.source} {job.id}")
+            yield Running(str(job.unit))
             continue
         unit_tmdb = tmdb()
         try:
-            analysis = analyse(job, settings.video_root, index)
+            analysis = listing(job, settings.video_root, index)
         except OSError as error:
-            yield Unplanned(f"{job.source} {job.id}", f"unmeasured: {error}")
+            yield Unplanned(str(job.unit), f"unmeasured: {error}")
             continue
+        measuring = Measuring(EarlierCases(folder, job.unit), measurer)
         gatherer = Gatherer(
-            answerers.live(unit_tmdb, thediscdb, library, settings.case_dir),
+            answerers.live(unit_tmdb, thediscdb, library, folder, measuring),
             settings.movies,
         )
         try:
             made, evidence = gatherer.settle(Evidence(job, analysis))
+        except OSError as error:
+            yield Unplanned(str(job.unit), f"unmeasured: {error}")
+            continue
         except ServiceError as error:
-            yield Unplanned(f"{job.source} {job.id}", str(error))
+            yield Unplanned(str(job.unit), str(error))
             continue
         except Unsettled as error:
-            yield Unplanned(f"{job.source} {job.id}", f"the planner: {error}")
+            yield Unplanned(str(job.unit), f"the planner: {error}")
             continue
-        yield Planned(Case.made(made, evidence, datetime.now(UTC)), unit_tmdb)
+        yield Planned(
+            Case.made(made, evidence, datetime.now(UTC)), unit_tmdb, measuring
+        )
 
 
 def _kept(
@@ -344,14 +379,15 @@ def _kept(
     the plan is printed or carried out. A file of other evidence at its
     case's name leaves the unit unplanned, naming both, so no case is lost
     unseen and none is carried out unkept."""
-    from reelbarrow import case_dir
+    from reelbarrow.case_folder import SharedName
 
-    if settings.case_dir is None or not isinstance(planned, Planned):
+    folder = _case_folder(settings)
+    if folder is None or not isinstance(planned, Planned):
         return planned
     try:
-        case_dir.keep(settings.case_dir, planned.case)
-    except case_dir.SharedName as error:
-        return Unplanned(f"{planned.case.source} {planned.case.id}", str(error))
+        folder.keep(planned.case)
+    except SharedName as error:
+        return Unplanned(str(planned.case.unit), str(error))
     return planned
 
 
@@ -367,6 +403,7 @@ def _not_planned(outcome: Unplanned | Running, as_json: bool) -> bool:
 
 def _plan(path: Path | None, as_json: bool) -> int:
     from reelbarrow import plan
+    from reelbarrow.answerers import Measurer
     from reelbarrow.config import Settings
     from reelbarrow.thediscdb.client import Client as TheDiscDbClient
     from reelbarrow.tmdb.client import Client
@@ -378,23 +415,39 @@ def _plan(path: Path | None, as_json: bool) -> int:
     failed = False
     plans = []
     left = NothingLeftTally()
-    for made in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+    measured = MeasuredTally()
+    measurer = Measurer(settings.video_root)
+    for made in _planned(
+        settings, lambda: Client(token), TheDiscDbClient(), path, measurer
+    ):
         outcome = _kept(settings, made)
         if not isinstance(outcome, Planned):
             failed = _not_planned(outcome, as_json) or failed
-        elif as_json:
-            plans.append(outcome.plan.to_json())
+            continue
+        line = measured.counted(outcome.measuring)
+        if as_json:
+            plans.append(
+                {**outcome.plan.to_json(), "measured": _measured(outcome.measuring)}
+            )
         elif not left.counted(outcome.case):
-            print(plan.render(outcome.plan) + "\n")
+            text = plan.render(outcome.plan)
+            print(text + (f"\n  {line}" if line else "") + "\n")
+        elif line:
+            print(f"{outcome.plan.source} {outcome.plan.id}: nothing left")
+            print(f"  {line}\n")
     if as_json:
         print(json.dumps(plans, indent=2, ensure_ascii=False))
-    elif line := left.line():
-        print(line)
+    else:
+        if nothing := left.line():
+            print(nothing)
+        if total := measured.total(measurer.read):
+            print(total)
     return 1 if failed else 0
 
 
 def _file(path: Path | None, as_json: bool) -> int:
     from reelbarrow import answerers, executor, fanart, plan, sidecars
+    from reelbarrow.answerers import Measurer
     from reelbarrow.config import Settings
     from reelbarrow.library import ShareLibrary
     from reelbarrow.model import Gate
@@ -438,7 +491,11 @@ def _file(path: Path | None, as_json: bool) -> int:
         )
     # Every need a plan recorded, asked again before it is filed, of the
     # sources it was planned with. TMDB's and TheDiscDB's answers are
-    # cached for the run (`cached_per_run`), so only the library is.
+    # cached for the run (`cached_per_run`), and so are the measurements
+    # this run made, so the library is asked again, and each measurement
+    # answered from an earlier case is made afresh, in dry run too.
+    measurer = Measurer(settings.video_root)
+    checking = Measurer(settings.video_root)
     carrying_out = executor.Executor(
         writer=executor.Writer(settings.video_root, dry_run=settings.dry_run),
         libraries=[settings.movies],
@@ -447,8 +504,10 @@ def _file(path: Path | None, as_json: bool) -> int:
             Client(token),
             TheDiscDbClient(),
             ShareLibrary(settings.video_root, settings.movies),
-            settings.case_dir,
+            _case_folder(settings),
+            checking,
         ),
+        measurer=checking,
     )
     if not as_json:
         print(
@@ -459,7 +518,10 @@ def _file(path: Path | None, as_json: bool) -> int:
     failed = False
     documents = []
     left = NothingLeftTally()
-    for planned in _planned(settings, lambda: Client(token), TheDiscDbClient(), path):
+    measured = MeasuredTally()
+    for planned in _planned(
+        settings, lambda: Client(token), TheDiscDbClient(), path, measurer
+    ):
         outcome = _kept(settings, planned)
         if not isinstance(outcome, Planned):
             failed = _not_planned(outcome, as_json) or failed
@@ -467,13 +529,23 @@ def _file(path: Path | None, as_json: bool) -> int:
         made = outcome.plan
         report = None
         kept = None
+        line = measured.counted(outcome.measuring)
+        before = len(checking.read)
         # Nothing left has nothing to do: counted, and never carried out.
         if made.nothing_left:
             left.counted(outcome.case)
             if as_json:
                 documents.append(
-                    {"plan": made.to_json(), "report": None, "case_kept": None}
+                    {
+                        "plan": made.to_json(),
+                        "report": None,
+                        "case_kept": None,
+                        "measured": _measured(outcome.measuring),
+                        "measured_again": [],
+                    }
                 )
+            elif line:
+                print(f"{made.source} {made.id}: nothing left\n  {line}\n")
             continue
         if made.gate is Gate.AUTOMATIC:
             sources = sidecars.Sources(
@@ -485,25 +557,34 @@ def _file(path: Path | None, as_json: bool) -> int:
             if error is not None:
                 print(f"{made.source} {made.id}: {error}", file=sys.stderr)
                 failed = True
+        again = sorted({need.at for need in checking.read[before:]})
         if as_json:
             documents.append(
                 {
                     "plan": made.to_json(),
                     "report": report.to_json() if report is not None else None,
                     "case_kept": kept,
+                    "measured": _measured(outcome.measuring),
+                    "measured_again": again,
                 }
             )
         elif report is None:
             print(plan.render(made))
+            if line:
+                print(f"  {line}")
             print(f"  left for {made.gate}\n")
         else:
             text = executor.render_report(report)
-            line = _no_case_kept(settings, made, report)
-            print(text + (f"\n  {line}" if line else "") + "\n")
+            last = _no_case_kept(settings, made, report)
+            lines = [text, *(f"  {extra}" for extra in (line, last) if extra)]
+            print("\n".join(lines) + "\n")
     if as_json:
         print(json.dumps(documents, indent=2, ensure_ascii=False))
-    elif line := left.line():
-        print(line)
+    else:
+        if nothing := left.line():
+            print(nothing)
+        if total := measured.total(measurer.read, checking.read):
+            print(total)
     return 1 if failed else 0
 
 
@@ -534,20 +615,81 @@ class NothingLeftTally:
         return f"Nothing left: {', '.join(parts)}." if parts else None
 
 
+def _measured(measuring: "Measuring") -> dict[str, str]:
+    """Each path planning measured, and why no earlier case answered it,
+    as `--json` gives them."""
+    return {path: why.name.lower() for path, why in sorted(measuring.measured.items())}
+
+
+class MeasuredTally:
+    """What the run measured: a line under each plan that read the share,
+    and the run's total at the end. A run that reads nothing prints
+    neither: most runs, which find nothing new, stay as short as their
+    plans."""
+
+    def __init__(self) -> None:
+        self._asked: dict[str, str] = {}
+
+    def counted(self, measuring: "Measuring") -> str | None:
+        """Count one manifest's measuring; its line, `measured 3 of 7 videos:
+        2 new, 1 changed since its last case`, or None where it measured
+        nothing."""
+        self._asked |= measuring.asked
+        if not measuring.measured:
+            return None
+        parts = []
+        for kind in ("video", "disc"):
+            asked = [p for p, k in measuring.asked.items() if k == kind]
+            read = [p for p in measuring.measured if measuring.asked[p] == kind]
+            if read:
+                parts.append(f"{len(read)} of {_count(len(asked), kind)}")
+        whys: dict[str, int] = {}
+        for why in measuring.measured.values():
+            whys[why.value] = whys.get(why.value, 0) + 1
+        reasons = ", ".join(f"{n} {why}" for why, n in whys.items())
+        return f"measured  {' and '.join(parts)}: {reasons}"
+
+    def total(
+        self, read: "list[Measurement]", again: "list[Measurement] | None" = None
+    ) -> str | None:
+        """The run's last line: `Measured 3 of 412 videos and 0 of 57
+        discs, and 4 again before filing; the rest from earlier cases.`
+        None where the run read nothing of the share."""
+        if not read and not again:
+            return None
+        counts = []
+        reused = False
+        for kind in ("video", "disc"):
+            asked = sum(1 for k in self._asked.values() if k == kind)
+            made = len({n.at for n in read if n.counted_as == kind})
+            reused = reused or made < asked
+            counts.append(f"{made} of {_count(asked, kind)}")
+        checked = {n.at for n in again or []}
+        line = f"Measured {' and '.join(counts)}"
+        if checked:
+            line += f", and {len(checked)} again before filing"
+        return line + ("; the rest from earlier cases." if reused else ".")
+
+
+def _count(n: int, kind: str) -> str:
+    return f"{n} {kind}{'' if n == 1 else 's'}"
+
+
 def _carried_out(
     settings: "Settings", report: "Report"
 ) -> tuple[str | None, str | None]:
     """Rewrite the case folder's file with what carrying the plan out did,
     where it changed the share and a case folder is set: its path, or why it
     couldn't be kept."""
-    from reelbarrow import case_dir
+    from reelbarrow.case_folder import SharedName
 
-    if settings.case_dir is None or report.case is None:
+    folder = _case_folder(settings)
+    if folder is None or report.case is None:
         return None, None
     try:
-        case_dir.keep(settings.case_dir, report.case)
-        return str(case_dir.path(settings.case_dir, report.case)), None
-    except (case_dir.SharedName, OSError) as error:
+        folder.keep(report.case)
+        return str(folder.path(report.case)), None
+    except (SharedName, OSError) as error:
         return None, f"its case isn't kept: {error}"
 
 
@@ -556,10 +698,10 @@ def _no_case_kept(settings: "Settings", made: "Plan", report: "Report") -> str |
     case folder is set: setting one is the one way to keep a deletion's
     case."""
     from reelbarrow.case import Outcome, Result
-    from reelbarrow.executor import case_folder
+    from reelbarrow.executor import film_folder
     from reelbarrow.model import DeleteFolder
 
-    if settings.case_dir is not None or case_folder(made, [settings.movies]):
+    if settings.case_folder is not None or film_folder(made, [settings.movies]):
         return None
     if report.result in (Result.BASIS_CHANGED, Result.NOT_CHECKED, Result.NOT_RENDERED):
         return None

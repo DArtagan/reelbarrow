@@ -2,7 +2,7 @@
 
 `reelbarrow arm-export-manifests` runs beside ARM. On an interval it reads
 ARM's SQLite database read-only and writes a manifest for every job into the
-manifest directory. The service scans that directory. *The manifest* in the design says
+manifest folder. The service scans that folder. *The manifest* in the design says
 why it polls rather than hooks a notification: ARM sets a job's final status
 after its last notification, so only a reader that comes back later sees it.
 
@@ -350,7 +350,7 @@ class Exporter:
         if not self.out.is_dir():
             # Not created here: a missing mount would otherwise be filled
             # inside the container, and the service would see nothing.
-            log.error("manifest directory %s does not exist", self.out)
+            log.error("manifest folder %s does not exist", self.out)
             return False
         try:
             con = connect(self.db, self.timeout)

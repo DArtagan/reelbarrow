@@ -25,14 +25,27 @@ the path or the film.
 Every answer is recorded inline, so a case is its own witness to what the
 planner saw, and replays from its own file alone.
 
+The measurements are needs too (`Measurement`), each keyed by the file or
+folder it measures as the listing found it, so an earlier case's answer
+holds for as long as the file is unchanged. Each kind says which entries of
+a listing it is asked of (`asked_of`), and the planner asks every one of
+them (`measurements`), so every case holds every measurement of its
+listing.
+
 The `kind` names are the case file's, apart from the classes' names, so
 renaming a class changes no file.
+
+Each kind of need declares the form its answer takes as a case records it
+(`given_form`): a type the answer is read through, and from which the
+case's schema documents it (`case.case_schema`), so the two can't differ.
+A service's reply is its own JSON, trimmed, and documented as no more.
 """
 
 import dataclasses
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import field, replace
+from functools import cache
 from types import MappingProxyType
 from typing import Annotated, Any, ClassVar, Final, Literal
 
@@ -41,15 +54,30 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    JsonValue,
+    StrictBool,
+    StrictInt,
+    StrictStr,
     TypeAdapter,
     field_validator,
 )
 from pydantic.dataclasses import dataclass
 
 from reelbarrow import thediscdb
-from reelbarrow.analyse import Analysis
+from reelbarrow.analyse import (
+    MEASURE_VERSION,
+    Analysis,
+    File,
+    Md5,
+    Probed,
+    RawDisc,
+    Read,
+    Tracks,
+    Unmeasured,
+    UnreadDisc,
+)
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, FilmFolders, Need, PathState
+from reelbarrow.model import Answer, FilmFolders, Need, PathState, Unit
 from reelbarrow.tmdb import Movie, find_request, movie_ids, movie_request
 
 
@@ -71,6 +99,9 @@ class ServiceReply[T](Need[T], ABC):
     """A need met by an outside service's reply: the trimmed reply its
     client gives for one request (`recorded_as`). Its service is named
     once, for the kind (`service`), and never on an instance."""
+
+    # The service's own JSON, trimmed by its client: documented as JSON.
+    given_form: ClassVar[Any] = JsonValue
 
     @property
     @abstractmethod
@@ -146,6 +177,10 @@ class DiscLabels(ServiceReply[thediscdb.Reply]):
 
 
 class _Given(BaseModel):
+    """An answer's form as a case records it. Its scalars are strict, so
+    the reader refuses what the case's schema refuses: `"yes"` is no
+    `present`, nor `"1"` a size."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
@@ -153,8 +188,8 @@ class PathGiven(_Given):
     """What a library path's answer holds beside its need's path: whether
     it is there, and if so its size (a file's) and time."""
 
-    present: bool
-    size: int | None = Field(default=None, exclude_if=lambda size: size is None)
+    present: StrictBool
+    size: StrictInt | None = Field(default=None, exclude_if=lambda size: size is None)
     mtime: AwareDatetime | None = Field(
         default=None, exclude_if=lambda mtime: mtime is None
     )
@@ -163,7 +198,7 @@ class PathGiven(_Given):
 class FoldersGiven(_Given):
     """What the library's folders for a film hold beside its need's film."""
 
-    folders: list[str]
+    folders: list[StrictStr]
 
 
 @dataclass(frozen=True)
@@ -171,6 +206,7 @@ class LibraryPath(Need[PathState]):
     """A library path's state: its size and time, or its absence. Given as
     `PathGiven`, or the library's `PathState` of this path."""
 
+    given_form: ClassVar[Any] = PathGiven
     path: str
     kind: Literal["library_path"] = _tag("library_path")
 
@@ -197,6 +233,7 @@ class LibraryFolders(Need[FilmFolders]):
     TMDB id (*The library, as a question*, in the design). Given as
     `FoldersGiven`, or the library's `FilmFolders` for this film."""
 
+    given_form: ClassVar[Any] = FoldersGiven
     name: str
     tmdb_id: int
     kind: Literal["library_folders"] = _tag("library_folders")
@@ -222,10 +259,10 @@ class Filing(_Given):
     """One case of the unit's whose plan was carried out, as `CarriedOut`
     answers it: the facts deciding nothing left."""
 
-    hash: str = Field(description="Its case's, which names its file.")
+    hash: StrictStr = Field(description="Its case's, which names its file.")
     result: Literal["filed", "incomplete"]
     finished: AwareDatetime
-    manifest_sha256: str = Field(
+    manifest_sha256: StrictStr = Field(
         description="Of the manifest it was planned from: today's differing "
         "says the manifest has changed since."
     )
@@ -241,9 +278,19 @@ class CarriedOut(Need[list[Filing]]):
     or no case folder is set. Asked only of a manifest with nothing left on
     the share (*Nothing left*, in the design)."""
 
+    given_form: ClassVar[Any] = list[Filing]
+    # The unit's, as fields of their own: what a case records.
     source: str
     id: str
     kind: Literal["carried_out"] = _tag("carried_out")
+
+    @classmethod
+    def of(cls, unit: Unit) -> "CarriedOut":
+        return cls(unit.source, unit.id)
+
+    @property
+    def unit(self) -> Unit:
+        return Unit(self.source, self.id)
 
     def read(self, given: object) -> list[Filing]:
         try:
@@ -257,11 +304,278 @@ class CarriedOut(Need[list[Filing]]):
         return Answer(self, _Filings.dump_python(self.read(given), mode="json"))
 
 
+class MeasuredGiven[T](_Given):
+    """What a measurement's answer holds, as a case records it: the
+    measurement, and the version of the measuring that made it."""
+
+    measure_version: StrictInt = Field(
+        description="The `analyse.MEASURE_VERSION` that made it: one of "
+        "another version is never reused, and 0 is a case upgraded from "
+        "schema 2."
+    )
+    measured: T
+
+
+# Each measurement's answer, named as the case's schema names it.
+
+
+class ProbeGiven(MeasuredGiven[Probed | Unmeasured]):
+    """A video's probe, or why it couldn't be read."""
+
+
+class Md5Given(MeasuredGiven[Md5 | Unmeasured | None]):
+    """A transcode's video MD5, or why it couldn't be taken. Null: not
+    taken, which only a case upgraded from schema 2 records, of a file the
+    reelbarrow that planned it didn't measure so."""
+
+
+class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
+    """A transcode's subtitle tracks, or why they couldn't be counted.
+    Null: not taken, as for `Md5Given`."""
+
+
+class DiscGiven(MeasuredGiven[RawDisc | None]):
+    """A raw folder's disc, read or why not. Null: the folder holds no
+    disc structure, as a DVD ripped to MKVs alone doesn't."""
+
+
+@cache
+def _adapter(form: Any) -> TypeAdapter:
+    return TypeAdapter(form)
+
+
+class Measurement[T](Need[T], ABC):
+    """A measurement of one file or folder on the share, keyed by what the
+    listing found there, so an answer to it holds while that is unchanged.
+
+    Its answer, as a case records it, is `MeasuredGiven`: `{"measure_version":
+    n, "measured": ...}`, the measurement and the version of the measuring
+    that made it (`analyse.MEASURE_VERSION`). The version is the answer's,
+    not the need's: the need is what is asked, and the version how it was
+    answered. An earlier case's answer of another version is never reused,
+    and replay reads it as recorded."""
+
+    # What a person counts it as: a video, or a disc.
+    counted_as: ClassVar[Literal["video", "disc"]]
+    # Its answer's form, `MeasuredGiven` of what it measures: each kind
+    # sets it.
+    given_form: ClassVar[Any]
+
+    @property
+    @abstractmethod
+    def at(self) -> str:
+        """The share path it measures."""
+
+    @property
+    @abstractmethod
+    def kind(self) -> str:
+        """Its kind, as a case records it: each sets it as its tagged
+        field."""
+
+    @classmethod
+    @abstractmethod
+    def asked_of(cls, analysis: Analysis) -> "Iterable[Measurement]":
+        """This kind's needs of a listing: every entry it measures."""
+
+    def measured(self, value: Any) -> T:
+        """The measurement as a stage reads it, from `value`, its answer's
+        `measured` read in its form."""
+        return value
+
+    @abstractmethod
+    def failed(self, value: T) -> bool:
+        """Whether the measurement couldn't be made: never reused from an
+        earlier case, so the next run measures again."""
+
+    def read(self, given: object) -> T:
+        return self.measured(self._given(given).measured)
+
+    def version(self, given: object) -> int:
+        """The `measure_version` its answer was made at."""
+        return self._given(given).measure_version
+
+    def _given(self, given: object) -> MeasuredGiven:
+        try:
+            return _adapter(self.given_form).validate_python(given)
+        except ValueError as error:
+            raise WrongAnswer(self, given) from error
+
+    def made(
+        self, value: BaseModel | None, version: int = MEASURE_VERSION
+    ) -> Answer[T]:
+        """Its answer, from a measurement made by the measuring of
+        `version`: by default this code's."""
+        measured = None if value is None else value.model_dump(mode="json")
+        return self.answered({"measure_version": version, "measured": measured})
+
+
+def _videos(analysis: Analysis, *, transcodes: bool) -> list[File]:
+    """The listing's videos: the completed folder's alone, its transcodes,
+    or every folder's."""
+    folders = [analysis.completed] if analysis.completed else []
+    if not transcodes:
+        folders += analysis.raw
+    return [file for folder in folders for file in folder.files if file.is_video]
+
+
+@dataclass(frozen=True)
+class VideoProbe(Measurement[Probed | Unmeasured]):
+    """A video's lengths and chapters, by ffprobe: asked of every video, a
+    transcode's and a raw MKV's, since pairing reads both."""
+
+    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = ProbeGiven
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["video_probe"] = _tag("video_probe")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @classmethod
+    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
+        return [
+            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=False)
+        ]
+
+    def failed(self, value: Probed | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+@dataclass(frozen=True)
+class VideoMd5(Measurement[Md5 | Unmeasured | None]):
+    """A transcode's video MD5, which classify reads for duplicates. Reads
+    the whole file. None: not taken, as an upgraded case can record."""
+
+    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = Md5Given
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["video_md5"] = _tag("video_md5")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @classmethod
+    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
+        return [
+            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
+        ]
+
+    def failed(self, value: Md5 | Unmeasured | None) -> bool:
+        return not isinstance(value, Md5)
+
+
+@dataclass(frozen=True)
+class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
+    """A transcode's subtitle tracks, each with its codec, language, flags,
+    and events, which name reads to judge the forced flag. Counting the
+    events reads the whole file. None: not taken, as an upgraded case can
+    record."""
+
+    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    given_form: ClassVar[Any] = TracksGiven
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["subtitle_tracks"] = _tag("subtitle_tracks")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @classmethod
+    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
+        return [
+            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
+        ]
+
+    def failed(self, value: Tracks | Unmeasured | None) -> bool:
+        return not isinstance(value, Tracks)
+
+
+@dataclass(frozen=True)
+class DiscStructure(Measurement[Read]):
+    """A raw folder's disc: its content hash, and a Blu-ray's playlists.
+    Keyed by the folder's contents (`Folder.contents`), every path
+    under it with its size and time, so a folder that gained or changed a
+    file is read again."""
+
+    counted_as: ClassVar[Literal["video", "disc"]] = "disc"
+    given_form: ClassVar[Any] = DiscGiven
+    path: str
+    contents: str
+    kind: Literal["disc_structure"] = _tag("disc_structure")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @classmethod
+    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
+        return [cls(folder.path, folder.contents) for folder in analysis.raw]
+
+    def measured(self, value: Any) -> Read:
+        return Read(disc=value)
+
+    def failed(self, value: Read) -> bool:
+        return isinstance(value.disc, UnreadDisc)
+
+    def made(
+        self, value: BaseModel | None, version: int = MEASURE_VERSION
+    ) -> Answer[Read]:
+        assert isinstance(value, Read)
+        return super().made(value.disc, version)
+
+
+# Every kind of measurement, each asked of the entries it says
+# (`asked_of`). A kind added to `AnyNeed` and not here fails
+# `tests/test_measurements.py`.
+MEASUREMENTS: tuple[type[Measurement], ...] = (
+    VideoProbe,
+    VideoMd5,
+    SubtitleTracks,
+    DiscStructure,
+)
+
+
+def measurements(analysis: Analysis) -> frozenset[Measurement]:
+    """Every measurement of a listing: what the planner asks before it
+    plans, so a case holds them all whichever stage its plan stops at."""
+    return frozenset(need for kind in MEASUREMENTS for need in kind.asked_of(analysis))
+
+
 # Every kind of need, as a case records it: tagged by `kind`.
 AnyNeed = Annotated[
-    TmdbFind | TmdbMovie | DiscLabels | LibraryPath | LibraryFolders | CarriedOut,
+    TmdbFind
+    | TmdbMovie
+    | DiscLabels
+    | LibraryPath
+    | LibraryFolders
+    | CarriedOut
+    | VideoProbe
+    | VideoMd5
+    | SubtitleTracks
+    | DiscStructure,
     Field(discriminator="kind"),
 ]
+
+# The same kinds, in the same order, for what reads each one's
+# `given_form`: the case's schema (`case.case_schema`).
+# `tests/test_measurements.py` holds the two alike.
+KINDS: tuple[type[Need], ...] = (
+    TmdbFind,
+    TmdbMovie,
+    DiscLabels,
+    LibraryPath,
+    LibraryFolders,
+    CarriedOut,
+    *MEASUREMENTS,
+)
 
 
 class Answers:

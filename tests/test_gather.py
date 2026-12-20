@@ -21,6 +21,7 @@ from reelbarrow.needs import (
     LibraryPath,
     TmdbFind,
     TmdbMovie,
+    measurements,
 )
 from reelbarrow.plan import Needed
 
@@ -50,8 +51,9 @@ class Counting:
 
 
 def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
-    """The real planner on a film: TMDB's films, then its record, then the
-    library, each pass asking what the last left open."""
+    """The real planner on a film: every measurement of its listing, then
+    TMDB's films, then its record, then the library, each pass asking what
+    the last left open."""
     recorded = Recording(case).answerer()
 
     @dataclass
@@ -65,12 +67,13 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     answerer = Watched()
     made, settled = Gatherer(answerer).settle(evidence)
     assert made == case.plan
-    first, second, third = answerer.asked
+    measured, first, second, third = answerer.asked
+    assert measured == measurements(case.analysis)
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})
     assert all(isinstance(need, LibraryPath | LibraryFolders) for need in third)
     # Every answer is kept with the plan, and they are the case's own.
-    assert {a.need for a in settled.answers} == first | second | third
+    assert {a.need for a in settled.answers} == measured | first | second | third
     assert settled.answers == case.evidence.answers
 
 

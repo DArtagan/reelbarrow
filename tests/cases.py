@@ -44,17 +44,25 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from reelbarrow import answerers, fanart
-from reelbarrow.analyse import Analysis, Entry
+from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
+from reelbarrow.case_folder import CaseFolder
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
 from reelbarrow.library import ShareLibrary, film_folders
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, FilmFolders, Need, PathState, Plan
-from reelbarrow.needs import Evidence, ServiceReply, TmdbFind, TmdbMovie
+from reelbarrow.needs import (
+    Evidence,
+    Measurement,
+    ServiceReply,
+    TmdbFind,
+    TmdbMovie,
+)
 from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.sidecars import ImageFetcher, Sources
+from reelbarrow.stages.measure import split
 from reelbarrow.tmdb.client import Recorded as RecordedTmdb
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -98,7 +106,9 @@ class Library:
 
 
 def _settle(
-    case: Case, library: LibraryInterface | None, case_folder: Path | None = None
+    case: Case,
+    library: LibraryInterface | None,
+    case_folder: CaseFolder | None = None,
 ) -> tuple[Plan, Evidence]:
     """`case` planned afresh as `reelbarrow plan` plans one: from its
     manifest and analysis alone, every need asked again, of its recording
@@ -127,7 +137,7 @@ def settled(case: Case, library: LibraryInterface | None = None) -> Evidence:
 def made(
     case: Case,
     library: LibraryInterface | None = None,
-    case_folder: Path | None = None,
+    case_folder: CaseFolder | None = None,
 ) -> Case:
     """`case` planned afresh, as the case `reelbarrow plan` would record:
     what the executor carries out, planned at `PLANNED`."""
@@ -138,14 +148,22 @@ def with_(
     case: Case,
     *,
     manifest: Manifest | None = None,
-    analysis: Analysis | None = None,
+    analysis: Analysis | Measured | None = None,
     answers: Iterable[Answer] = (),
     without: Iterable[Need] = (),
 ) -> Case:
     """`case` with another input in place of its own, as it would arrive:
     the manifest, the analysis, `answers` in place of the case's to their
-    needs, and the needs in `without` answered no more."""
+    needs, and the needs in `without` answered no more.
+
+    `analysis` given measured, as `Case.measured` gives it, is its
+    analysis, and its measurements in place of every one the case
+    recorded, made by this code's measuring."""
     given = {answer.need: answer for answer in case.evidence.answers}
+    if isinstance(analysis, Measured):
+        analysis, made = split(analysis, MEASURE_VERSION)
+        given = {n: a for n, a in given.items() if not isinstance(n, Measurement)}
+        given |= {answer.need: answer for answer in made}
     for need in without:
         given.pop(need, None)
     given |= {answer.need: answer for answer in answers}
@@ -195,10 +213,17 @@ def tmdb(case: Case) -> RecordedTmdb:
 
 def checked(case: Case, root: Path) -> Answerers:
     """What the executor asks again before filing `case`'s plan, as the
-    command line gives it: the services as the case recorded them, the
-    library as the share under `root` stands."""
+    command line gives it: the services and the measurements as the case
+    recorded them, since a test's share holds no media to measure, and
+    the library as the share under `root` stands."""
     services = RecordedReplies(case)
-    return answerers.live(services, services, ShareLibrary(root, "movies"), None)
+    return answerers.live(
+        services,
+        services,
+        ShareLibrary(root, "movies"),
+        None,
+        Recording(case).answers,
+    )
 
 
 class RecordedReplies:

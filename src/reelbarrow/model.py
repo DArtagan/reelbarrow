@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, ClassVar, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -162,6 +162,10 @@ class Need[T](ABC):
     same fields, so a set of needs is a fact the gatherer can compare from
     one pass to the next. The kinds of need are `reelbarrow.needs`', each
     tagged by its `kind`, as a case records it."""
+
+    # The form of its answer as a case records it, a type: what `read`
+    # takes, and what the case's schema documents. Each kind sets it.
+    given_form: ClassVar[Any]
 
     @abstractmethod
     def read(self, given: object) -> T:
@@ -344,7 +348,7 @@ class Plan(Model):
     operations. What it was decided from is its case's (`reelbarrow.case`):
     the evidence, every answer once. Where its case is kept follows from its
     operations, the one film folder they write into
-    (`executor.case_folder`), so the plan doesn't name it."""
+    (`executor.film_folder`), so the plan doesn't name it."""
 
     schema_: Literal[2] = Field(alias="schema", default=SCHEMA)
     source: str
@@ -367,6 +371,26 @@ class Plan(Model):
         return any(
             check.rule is Rule.NOTHING_LEFT and check.passed for check in self.checks
         )
+
+
+@dataclass(frozen=True)
+class Unit:
+    """One unit of work, planned as one (*Words, one meaning each*, in the
+    design): today, one manifest, by its `source` and `id`. The exporter
+    rewrites a manifest in place, so every version of it is the same unit,
+    and a filing is of the unit, not of one version of its manifest."""
+
+    source: str
+    id: str
+
+    @property
+    def name(self) -> str:
+        """`<source>-<id>`: its folder's name in the case folder."""
+        return f"{self.source}-{self.id}"
+
+    def __str__(self) -> str:
+        """As a person reads it: `arm 34-178993082181`."""
+        return f"{self.source} {self.id}"
 
 
 class NothingLeft(StrEnum):

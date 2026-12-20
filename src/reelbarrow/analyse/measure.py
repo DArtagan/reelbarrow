@@ -1,59 +1,70 @@
-"""Measuring a manifest's unit of work on the share, into `reelbarrow
-analyse`'s document.
+"""Listing and measuring a manifest's job's files on the share.
 
 The gatherer's: it runs the analysis tools, so the planner never imports it
-(`tests/test_planner_imports.py`). Functions, each given what it reads and
-returning a document's value, as the planner's stages are. A measurement
-that fails is recorded in the document as why, rather than raised, so one
-unreadable file or disc sends its unit to review and the rest are measured.
-It writes nothing.
+(`tests/test_planner_imports.py`). Two halves:
+
+- **`listing`** walks the job's folders, reading no media, into the
+  analysis a case records: every folder and file, its size and time.
+- **`measure`** makes one measurement need's measurement: a video's probe,
+  its MD5, its subtitle counts, or a raw folder's disc. A measurement that
+  fails is its answer, saying why, rather than raised, so one unreadable
+  file or disc sends its unit to review and the rest are measured.
+
+It writes nothing. A change to what any of it records, or how, raises
+`analyse.MEASURE_VERSION` (`tests/test_measure_version.py`).
 """
 
 import os
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
+from pydantic import BaseModel
+
 from reelbarrow import intake
 from reelbarrow.analyse import (
     SCHEMA,
-    VIDEO_SUFFIXES,
     Analysis,
     BlurayDisc,
     DvdDisc,
     Entry,
     File,
     Folder,
+    Md5,
     PlayItem,
     Playlist,
+    Probed,
     RawDisc,
     RawFolder,
+    Read,
     Subtitle,
+    Tracks,
     Unmeasured,
     UnreadDisc,
-    Video,
 )
 from reelbarrow.analysis import bluray, content_hash, video
 from reelbarrow.analysis.probe import Probe, probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
+from reelbarrow.needs import (
+    DiscStructure,
+    Measurement,
+    SubtitleTracks,
+    VideoMd5,
+    VideoProbe,
+)
 
 
-def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
+def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
+    """The job's analysis: its folders, walked, and nothing read."""
     location = intake.locate(job, video_root, raw_index)
     completed = None
     if location.completed is not None:
-        completed = folder(video_root, location.completed, transcodes=True)
-    raw = []
-    for found in location.raw:
-        measured = folder(video_root, found.path)
-        raw.append(
-            RawFolder(
-                **dict(measured),
-                found=found.found,
-                disc=disc(video_root, measured),
-            )
-        )
+        completed = folder(video_root, location.completed)
+    raw = [
+        RawFolder(**dict(folder(video_root, found.path)), found=found.found)
+        for found in location.raw
+    ]
     return Analysis(
         schema=SCHEMA,
         source=job.source,
@@ -65,11 +76,8 @@ def analyse(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
     )
 
 
-def folder(video_root: Path, path: str, *, transcodes: bool = False) -> Folder:
-    """A folder and everything under it. With `transcodes`, a completed
-    folder's, each video's subtitle tracks are counted and its video's MD5
-    taken too: its copies are the ones classified and edited, and both read
-    the whole file."""
+def folder(video_root: Path, path: str) -> Folder:
+    """A folder and everything under it, as the walk finds it."""
     resolved = ShareRef(path=path).resolve(video_root)
     folders: list[Entry] = []
     files: list[File] = []
@@ -77,7 +85,9 @@ def folder(video_root: Path, path: str, *, transcodes: bool = False) -> Folder:
         if is_folder:
             folders.append(Entry(path=share, mtime=_time(stat.st_mtime)))
         else:
-            files.append(file(video_root, share, stat, transcodes=transcodes))
+            files.append(
+                File(path=share, mtime=_time(stat.st_mtime), size=stat.st_size)
+            )
     return Folder(
         path=path,
         mtime=_time(resolved.stat().st_mtime),
@@ -86,33 +96,57 @@ def folder(video_root: Path, path: str, *, transcodes: bool = False) -> Folder:
     )
 
 
-def file(
-    video_root: Path, path: str, stat: os.stat_result, *, transcodes: bool
-) -> File:
-    measured: Video | Unmeasured | None = None
-    if PurePosixPath(path).suffix.lower() in VIDEO_SUFFIXES:
-        try:
-            measured = _video(ShareRef(path=path).resolve(video_root), transcodes)
-        except (AnalysisError, ValueError) as error:
-            measured = Unmeasured(error=str(error))
-    return File(
-        path=path, mtime=_time(stat.st_mtime), size=stat.st_size, video=measured
-    )
+def measure(video_root: Path, need: Measurement) -> BaseModel:
+    """`need`'s measurement, made now: what its answer holds
+    (`Measurement.made`). A measurement that fails is an `Unmeasured`, or
+    an `UnreadDisc`, saying why."""
+    target = ShareRef(path=need.at).resolve(video_root)
+    match need:
+        case VideoProbe():
+            return _failed_as_unmeasured(lambda: _probed(target))
+        case VideoMd5():
+            return _failed_as_unmeasured(lambda: Md5(md5=video.md5(target)))
+        case SubtitleTracks():
+            return _failed_as_unmeasured(lambda: _tracks(target))
+        case DiscStructure():
+            return Read(disc=disc(video_root, folder(video_root, need.path)))
+    raise TypeError(f"no measurement of {need!r}")
 
 
-def _video(path: Path, transcode: bool) -> Video:
+def _failed_as_unmeasured(measuring) -> BaseModel:
+    try:
+        return measuring()
+    except (AnalysisError, ValueError) as error:
+        return Unmeasured(error=str(error))
+
+
+def _probed(path: Path) -> Probed:
     measured = probe(path)
     if measured.duration is None:
         raise AnalysisError("ffprobe gives no duration")
-    subtitles = None
-    if transcode:
-        tracks = measured.of_type("subtitle")
-        events = subtitle_events(path)
-        if len(events) != len(tracks):
-            raise AnalysisError(
-                f"{len(tracks)} subtitle tracks, but events counted for {len(events)}"
-            )
-        subtitles = [
+    try:
+        video_duration, unread = _video_duration(measured), None
+    except AnalysisError as error:
+        video_duration, unread = None, str(error)
+    return Probed(
+        duration=measured.duration,
+        video_duration=video_duration,
+        video_unread=unread,
+        chapters=[chapter.start for chapter in measured.chapters],
+    )
+
+
+def _tracks(path: Path) -> Tracks:
+    """Each subtitle track's codec, language, flags, and events. Reads the
+    whole file."""
+    tracks = probe(path).of_type("subtitle")
+    events = subtitle_events(path)
+    if len(events) != len(tracks):
+        raise AnalysisError(
+            f"{len(tracks)} subtitle tracks, but events counted for {len(events)}"
+        )
+    return Tracks(
+        subtitles=[
             Subtitle(
                 codec=track.codec_name,
                 language=track.language,
@@ -122,12 +156,6 @@ def _video(path: Path, transcode: bool) -> Video:
             )
             for track, count in zip(tracks, events, strict=True)
         ]
-    return Video(
-        duration=measured.duration,
-        video_duration=_video_duration(measured) if transcode else None,
-        chapters=[chapter.start for chapter in measured.chapters],
-        subtitles=subtitles,
-        md5=video.md5(path) if transcode else None,
     )
 
 
@@ -199,6 +227,32 @@ def _bluray(root: Path) -> BlurayDisc:
             for playlist in backup.playlists
         ],
     )
+
+
+def unchanged(video_root: Path, need: Measurement) -> str | None:
+    """Why what `need` measures is no longer what it names, or None where
+    it still is: a file's size and time as the need was keyed by, a
+    folder's contents as its listing hashed them. The measurer asks it
+    first, so a file's new content is never measured under its old key."""
+    match need:
+        case VideoProbe() | VideoMd5() | SubtitleTracks():
+            try:
+                found = os.stat(
+                    ShareRef(path=need.path).resolve(video_root),
+                    follow_symlinks=False,
+                )
+            except FileNotFoundError:
+                return f"{need.path} went"
+            if (found.st_size, _time(found.st_mtime)) != (need.size, need.mtime):
+                return f"{need.path} changed"
+            return None
+        case DiscStructure():
+            if not ShareRef(path=need.path).resolve(video_root).is_dir():
+                return f"{need.path} went"
+            if folder(video_root, need.path).contents != need.contents:
+                return f"{need.path} changed"
+            return None
+    raise TypeError(f"no measurement of {need!r}")
 
 
 def _time(seconds: float) -> datetime:

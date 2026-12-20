@@ -1,4 +1,5 @@
-"""`reelbarrow analyse` on a tree laid out as the share is."""
+"""The listing and the measurements, on a tree laid out as the share is:
+what `reelbarrow analyse` prints, each measurement made by the measurer."""
 
 import os
 from datetime import UTC, datetime, timedelta
@@ -9,15 +10,26 @@ from pydantic import TypeAdapter
 from reelbarrow.analyse import (
     Analysis,
     DvdDisc,
-    File,
+    Measured,
+    MeasuredFile,
     RawDisc,
     Unmeasured,
     UnreadDisc,
     Video,
 )
-from reelbarrow.analyse.measure import analyse
+from reelbarrow.analyse.measure import listing
+from reelbarrow.answerers import Measurer, ShareChanged
 from reelbarrow.intake import FoundBy, RawIndex
 from reelbarrow.manifest import Manifest
+from reelbarrow.needs import (
+    Answers,
+    DiscStructure,
+    SubtitleTracks,
+    VideoMd5,
+    VideoProbe,
+    measurements,
+)
+from reelbarrow.stages.measure import measure
 
 ARM = "import/automatic-ripping-machine"
 START = datetime(2026, 9, 20, 19, 0, 21, tzinfo=UTC)
@@ -55,6 +67,16 @@ def share(tmp_path, ffmpeg, chapters):
     during = (START + timedelta(hours=1)).timestamp()
     os.utime(copy, (during, during))
     return root
+
+
+def analyse(job: Manifest, root, index: RawIndex) -> Measured:
+    """The job's folders listed, every measurement of them made, and the
+    two joined: what `reelbarrow analyse` prints."""
+    listed = listing(job, root, index)
+    answers = Answers(Measurer(root).answer(measurements(listed)))
+    measured = measure(listed, answers).value
+    assert measured is not None
+    return measured
 
 
 def job() -> Manifest:
@@ -180,9 +202,11 @@ def test_a_raw_disc_is_one_kind_whole(fields):
 def test_a_file_is_a_measured_video_an_unmeasured_one_or_no_video():
     when = START
     with pytest.raises(ValueError, match="only a video"):
-        File(path="a/notes.txt", mtime=when, size=1, video=Unmeasured(error="x"))
+        MeasuredFile(
+            path="a/notes.txt", mtime=when, size=1, video=Unmeasured(error="x")
+        )
     with pytest.raises(ValueError, match="only a video"):
-        File(path="a/film.mkv", mtime=when, size=1)
+        MeasuredFile(path="a/film.mkv", mtime=when, size=1)
 
 
 def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, ffmpeg):
@@ -206,11 +230,20 @@ def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, f
     assert film.video.video_duration == pytest.approx(5.0, abs=0.11)
 
 
-def test_a_raw_copys_video_length_isnt_taken(share):
+def test_a_raw_copys_video_length_is_probed_and_not_read(share):
+    """Every video's probe is one need, whoever reads it, so a raw MKV's
+    video stream's length is taken as a transcode's is. Pairing an MKV
+    reads its length and chapters alone, so the view leaves it out."""
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    (copy,) = listed.raw[0].files
+    (probed,) = Measurer(share).answer(
+        frozenset({VideoProbe(copy.path, copy.size, copy.mtime)})
+    )
+    assert probed.value.video_duration == pytest.approx(10, abs=0.11)
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
-    (copy,) = document.raw[0].files
-    assert isinstance(copy.video, Video)
-    assert copy.video.video_duration is None
+    (raw,) = document.raw[0].files
+    assert isinstance(raw.video, Video)
+    assert raw.video.video_duration is None
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
@@ -271,13 +304,124 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
     assert [s.events for s in film.video.subtitles or []] == [0]
 
 
-def test_the_document_reads_back_as_written(share):
-    document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
+def test_the_listing_reads_back_as_written(share):
+    document = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     assert Analysis.model_validate(document.to_json()) == document
-    assert document.to_json()["schema"] == 1
+    assert document.to_json()["schema"] == 2
 
 
 def test_a_missing_completed_folder_is_reported_not_raised(tmp_path):
-    document = analyse(job(), tmp_path, RawIndex(tmp_path, f"{ARM}/raw"))
+    document = listing(job(), tmp_path, RawIndex(tmp_path, f"{ARM}/raw"))
     assert document.completed is None
     assert document.missing == [COMPLETED]
+
+
+# The listing reads no media; each measurement is a need of what it lists.
+
+
+def test_the_listing_reads_no_media(share, monkeypatch):
+    """Listing a job's folders starts no tool: every measurement is a need, which
+    only the measurer reads."""
+    from reelbarrow.analysis import tools
+
+    def refused(*args, **kwargs):
+        raise AssertionError("the listing started a tool")
+
+    monkeypatch.setattr(tools, "run", refused)
+    monkeypatch.setattr(tools, "pipe", refused)
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    # The completed folder, its extras/, its three files, the raw folder,
+    # and its MKV.
+    assert len(listed.listing) == 7
+
+
+def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
+    """What each kind of measurement is asked of: every video's probe, a
+    transcode's MD5 and subtitles, and every raw folder's disc. A file that
+    isn't a video is asked nothing."""
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    asked = {(type(need).__name__, need.at) for need in measurements(listed)}
+    film, broken = f"{COMPLETED}/Film (1969).mkv", f"{COMPLETED}/extras/title_2.mkv"
+    raw = f"{ARM}/raw/Film"
+    assert asked == {
+        *(
+            (kind, path)
+            for kind in ("VideoProbe", "VideoMd5", "SubtitleTracks")
+            for path in (film, broken)
+        ),
+        ("VideoProbe", f"{raw}/B1_t00.mkv"),
+        ("DiscStructure", raw),
+    }
+
+
+def test_a_measurement_is_keyed_by_its_files_size_and_time(share):
+    """The same file, unchanged, is the same need; rewritten, another."""
+    index = RawIndex(share, f"{ARM}/raw")
+    before = measurements(listing(job(), share, index))
+    assert measurements(listing(job(), share, index)) == before
+    film = share / COMPLETED / "Film (1969).mkv"
+    os.utime(film, (0, 0))
+    after = measurements(listing(job(), share, index))
+    changed = {need.at for need in after - before}
+    assert changed == {f"{COMPLETED}/Film (1969).mkv"}
+
+
+def test_a_raw_folder_gaining_a_file_is_another_disc_need(share):
+    index = RawIndex(share, f"{ARM}/raw")
+    (before,) = [
+        n
+        for n in measurements(listing(job(), share, index))
+        if isinstance(n, DiscStructure)
+    ]
+    copy = share / ARM / "raw" / "Film" / "B1_t00.mkv"
+    second = copy.with_name("B1_t01.mkv")
+    second.write_bytes(b"")
+    os.utime(second, (copy.stat().st_mtime,) * 2)
+    (after,) = [
+        n
+        for n in measurements(listing(job(), share, index))
+        if isinstance(n, DiscStructure)
+    ]
+    assert after.path == before.path
+    assert after != before
+
+
+def test_the_measurer_refuses_a_file_changed_since_it_was_listed(share):
+    """Measured under its old key, a file's new content would be reused as
+    the old's by every later run."""
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
+    (share / film.path).write_bytes(b"rewritten")
+    with pytest.raises(ShareChanged, match="changed since it was listed"):
+        Measurer(share).answer(frozenset({VideoMd5(film.path, film.size, film.mtime)}))
+
+
+def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
+    """Kept for the run by its need, so the check before filing reads
+    nothing this run has measured, however many measurers ask."""
+    from reelbarrow.analysis import video
+
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
+    need = VideoMd5(film.path, film.size, film.mtime)
+    taken = []
+    real = video.md5
+    monkeypatch.setattr(video, "md5", lambda path: taken.append(path) or real(path))
+    first, second = Measurer(share), Measurer(share)
+    assert first.answer(frozenset({need})) == second.answer(frozenset({need}))
+    assert len(taken) == 1
+    assert (first.read, second.read) == ([need], [])
+
+
+def test_a_measurement_records_how_it_was_measured(share):
+    listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
+    film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
+    (counted,) = Measurer(share).answer(
+        frozenset({SubtitleTracks(film.path, film.size, film.mtime)})
+    )
+    from reelbarrow.analyse import MEASURE_VERSION
+
+    assert counted.given == {
+        "measure_version": MEASURE_VERSION,
+        "measured": {"subtitles": []},
+    }

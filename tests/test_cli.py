@@ -584,7 +584,7 @@ def test_the_case_folder_may_be_under_the_video_root(
     module alone: the library isn't."""
     cases = share / "reelbarrow-cases"
     for made in guarded.guards:
-        made.allow("case_dir.py", cases)
+        made.allow("case_folder.py", cases)
     monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
     code, _, _ = run(monkeypatch, capsys, "file")
     assert code == 0
@@ -596,8 +596,10 @@ def test_the_case_folder_may_be_under_the_video_root(
 def test_a_name_shared_with_other_evidence_fails_the_run(
     share, tmp_path, monkeypatch, capsys
 ):
-    """The first case kept as it was, the unit unplanned, and both files
-    named. The other manifests are planned and kept regardless, and the run
+    """The first case kept as it was, the unit unplanned, and the file and
+    the case it holds named. Planning reads the unit's earlier cases for
+    their measurements, so it is found there, before the plan's case is
+    kept. The other manifests are planned and kept regardless, and the run
     fails."""
     cases = tmp_path / "cases"
     monkeypatch.setenv("REELBARROW_CASE_DIR", str(cases))
@@ -616,8 +618,7 @@ def test_a_name_shared_with_other_evidence_fails_the_run(
     before = listing(share)
     code, out, err = run(monkeypatch, capsys, "file")
     assert code == 1
-    assert f"arm 34-178993082181: {path} holds" in err
-    assert "isn't written" in err
+    assert f"arm 34-178993082181: {path} holds the case" in err
     assert json.loads(path.read_text()) == other
     # The failed job's plan, refused in dry run, and its case kept.
     assert "arm 36-1: dry_run" in out
@@ -661,16 +662,15 @@ def test_a_deletion_with_no_case_folder_says_no_case_was_kept(
     manifest = str(share / ARM / "manifests" / "manifest-arm-36-1.json")
     code, out, _ = run(monkeypatch, capsys, "file", manifest)
     assert code == 0
-    assert out.rstrip().endswith(
+    assert (
         "would delete 1 folder; no case would be kept (REELBARROW_CASE_DIR unset)"
+        in out
     )
 
     live(monkeypatch)
     code, out, _ = run(monkeypatch, capsys, "file", manifest)
     assert code == 0
-    assert out.rstrip().endswith(
-        "deleted 1 folder; no case kept (REELBARROW_CASE_DIR unset)"
-    )
+    assert "deleted 1 folder; no case kept (REELBARROW_CASE_DIR unset)" in out
     assert not (share / EMPTIED).exists()
     assert kept(share) == []
 
@@ -723,4 +723,4 @@ def test_a_filed_unit_plans_nothing_left_filed_on_the_next_run(
 
     code, out, _ = run(monkeypatch, capsys, "plan")
     assert code == 0
-    assert out.rstrip().endswith("Nothing left: 1 filed (arm 34).")
+    assert "Nothing left: 1 filed (arm 34).\n" in out

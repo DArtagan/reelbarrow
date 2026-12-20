@@ -947,8 +947,8 @@ beside the feature is an extra only where no earlier rule could claim it. It
 goes to review where a rule could claim it but can't yet decide. Three
 conditions stand in for those rules:
 
-- **Every copy's video MD5 is measured, and no two are equal.** `reelbarrow
-  analyse` takes the MD5 for a completed folder's videos. Two equal are one
+- **Every copy's video MD5 is measured, and no two are equal.** A
+  completed folder's videos have their MD5 measured. Two equal are one
   title twice, for choose to decide between once it is built.
 - **The manifest's titles were compared for wholes and parts**
   (`raw.titles_compared`). Or there are fewer than three titles, since a whole
@@ -1171,6 +1171,8 @@ reelbarrow's own, once resolved:
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
+| unit | one unit of work, planned as one: today, one manifest, by its `source` and `id` (`model.Unit`), which stay the same while the exporter rewrites the manifest, so every version of it is the same unit. Its cases are kept together, in its folder in the case folder, and a filing is of the unit, not of one version of its manifest. A library entry or a backlog folder, which has no manifest, is a unit too ([library-source](../todos/library-source.md)). Not the job's files, which are its analysis, nor a disc |
+| case folder | where `REELBARROW_CASE_DIR` points: a case for every plan made, of every unit, in dry run too, in a folder for each unit, `<source>-<id>/` (`case_dir.CaseFolder`, `UnitFolder`). The corpus replay reads. Not the film's folder, where a filed case is also kept |
 | case | everything about one unit of work, in one file, `reelbarrow-<hash>.json`: what the planner was given, the plan, and what carrying it out did (`case.Case`). Kept in the library, in the film's folder, once filed |
 | situation | a kind of unit an ingest must tell apart, numbered in *The situations an ingest must tell apart*: "situation 9" |
 | report | the executor's account of carrying out one plan: each operation and its outcome, as `reelbarrow file` prints it (`executor.Report`). Printed, never kept; the case keeps the same steps where there is a library folder for it |
@@ -1190,7 +1192,7 @@ the specs bring them:
 | a check's copies and evidence | the first reader of them; until then a check is its rule, whether it passed, and its sentence |
 | related copies, choose | the first group of manifests sharing a disc one member of which files: [hard-movie-cases](../todos/hard-movie-cases.md)'s Rescuers, or *Le Mans* once job 61's IMDb id is corrected. A plan compares its copies with the library alone, never another job's folders (Will, 2026-12-11). On 2026-12-11 no manifest's disc was in the library, so the rule would have changed no plan, and *The Polar Express*'s manifest records its own raw copy |
 | needs | built: TMDB, TheDiscDB, and the library are needs, answered in a loop that stops on its own ([architecture.md](architecture.md)) |
-| `Measure` | the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
+| `Measure` | built for a video's lengths, MD5, and subtitles and a raw folder's disc, each a need answered from earlier cases (*Plans and their evidence*); a fingerprint is one more kind, with the first pairing by fingerprint: [hard-movie-cases](../todos/hard-movie-cases.md) |
 | the error policy | the first spec whose unit has to be held; until then `reelbarrow plan` reports a service that failed and plans nothing for that unit, as it does for TMDB, and the next run asks again |
 | nothing left | built: a manifest none of whose files is left plans no operations, as filed where the case folder holds its carried-out case, and as gone where it doesn't (*Nothing left*, in *The manifest*) |
 
@@ -1521,7 +1523,7 @@ The pipeline, per ARM job (and later per backlog folder):
    **The case is written** into the film's folder,
    `reelbarrow-<hash>.json`, once the operations have finished or
    stopped (Will, 2026-12-13). That is the one library folder the plan's
-   operations write into (`executor.case_folder`), so every filing into the
+   operations write into (`executor.film_folder`), so every filing into the
    library keeps one, with or without a disc, and a fold that later
    replaces a disc's folder keeps each earlier filing's case. The plan
    doesn't name the place, since its operations say it; a plan writing into
@@ -1545,13 +1547,14 @@ The pipeline, per ARM job (and later per backlog folder):
    held once (Will, 2026-12-13):
 
    - **`manifest`** as it was, and **`analysis`**, the job's files
-     measured before they moved.
+     listed before they moved: every folder and file, its size and time.
    - **`answers`**: every need the planner was given, and its answer, each
      once, ordered by the need, each need tagged by its `kind`. That is
-     TMDB's and TheDiscDB's replies, trimmed, and the library's answers
-     without what their needs say. They are the evidence beside the
-     manifest and the analysis, and the executor asks every one again
-     before filing.
+     every measurement of the listed files, each with the
+     `measure_version` that made it; TMDB's and TheDiscDB's replies,
+     trimmed; and the library's answers without what their needs say. They
+     are the evidence beside the manifest and the analysis, and the
+     executor asks every one again before filing.
    - **`plan`**: the decision alone, its gate, checks, and operations.
    - **`version`** and **`planned`**: the reelbarrow that planned it, and
      when. A release records its version, `0.10.1`; code after one, a
@@ -1563,6 +1566,11 @@ The pipeline, per ARM job (and later per backlog folder):
      what the sidecars asked beyond the evidence (TMDB's credits and
      images, and fanart.tv's art). A reply is the evidence's or the
      outcome's, never both.
+
+   A case of an older `schema` is read through its upgrade. Schema 2 held
+   its measurements in its analysis. Read as schema 3, they are answers
+   at `measure_version` 0, which no run reuses, and the case keeps the
+   name its file has.
 
    Its hash is SHA-256, as canonical JSON, of the manifest's hash, the
    `analysis`, and the `answers` (`Case.hashed`): everything the planner
@@ -1578,8 +1586,10 @@ The pipeline, per ARM job (and later per backlog folder):
    carried out, and any case's name is computed again from its own
    contents. Its format is
    [`case.schema.json`](case.schema.json), generated from
-   `reelbarrow.case.Case`. A reader ignores fields it doesn't know, so a
-   case written by a newer reelbarrow loads on an older one.
+   `reelbarrow.case.Case`, each answer in the form its kind of need reads
+   it, so the schema documents every field a case records. A reader
+   ignores fields it doesn't know, so a case written by a newer reelbarrow
+   loads on an older one.
 
    **An operation that fails stops the rest**, and the report and the
    case say what was done and what wasn't; nothing is undone
@@ -1592,12 +1602,12 @@ The pipeline, per ARM job (and later per backlog folder):
 
    **The case folder.** `REELBARROW_CASE_DIR`, unset by default, keeps a
    case for every plan made, by `plan` or `file`, in dry run too, as
-   `<dir>/<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow
+   `<folder>/<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow
    replay` plans again. Unset, reelbarrow stays a command with no data
-   directory, and the one case kept is the one filed into the library
+   folder, and the one case kept is the one filed into the library
    (Will, 2026-12-11). It is written wherever it is set, the video root
    included (Will, 2026-12-14), so dry run means no change to the
-   library, not none to the share; `reelbarrow.case_dir` is the one module
+   library, not none to the share; `reelbarrow.case_folder` is the one module
    that writes there, which the write guard holds. In the cluster it is
    `/data/cases`.
 
@@ -1658,9 +1668,53 @@ answer, among them the state of every library path the plan writes,
 renames onto, or deletes, absent ones included. The answers also hold
 the library's answer to which of its folders hold the film (*The
 library, as a question*).
-The media's content isn't hashed for it: a video MD5 over tens of gigabytes is
-analysis, which a later run reuses from an earlier case where a file's size
-and time are unchanged ([plan-cache](../todos/plan-cache.md)).
+Its answers also hold every measurement of the files the analysis lists:
+each video's lengths and chapters, a transcode's video MD5 and subtitle
+counts, and a raw folder's disc. Each is a need keyed by its file's path,
+size, and time, so a later run reuses it from an earlier case of the unit
+where the file is unchanged, and measures only what is new.
+
+**Measured once, and every measurement recorded.** A file unchanged since
+an earlier case is not read again: measuring a pass over every manifest
+is most of its time, spent on video MD5s and subtitle counts, which read
+every byte of each transcode (E61, E64). So the planner asks every
+measurement of the analysis before it plans, and the gatherer answers
+each from the newest of the manifest's own cases that holds it, where its
+file's size and time are unchanged. It never answers from another
+manifest's case of the same path, so a measurement can't leave its job.
+A measurement isn't reused:
+
+- **where it failed**, as a service that didn't answer is asked again;
+- **where the measuring has changed since**: each answer carries the
+  `measure_version` that made it, raised by any change to what is
+  measured or how, and a test fails any change to the measuring code
+  until the version is raised or the change is declared not to measure
+  differently. The version is the measuring's, not the release's, which
+  would measure everything again at every release.
+
+Every measurement is asked, not only those a stage reads, because a case
+must hold what a later rule will read: a plan stopped at identify that
+recorded no MD5s would replay as `unanswerable` the day a rule let it
+reach classify, as two cases did for library paths when `RUNTIME_TOLERANCE`
+was widened (E61). Once measurements are reused, measuring them all
+costs only a new file's first reading, and a widened rule fails no case
+for a missing measurement (E64). Each kind of measurement says
+which entries of a listing it is asked of, so "every" is mechanical, and
+a test holds that no stage reads one that isn't asked.
+
+**Before filing, measured afresh, and only once a run.** The check before
+filing asks every recorded need again, and a measurement is asked of the
+measurer alone, never of an earlier case, so nothing is filed on a
+measurement from an earlier run. A measurement carried over from a case
+days old, of a file rewritten in place since, stops the filing as
+`basis_changed`. A measurement this run made is kept for the run and
+isn't made again, since a process's own measurement minutes old isn't
+that risk, and reading a feature twice would double a filing's cost. Dry
+run checks the same way, so the dry-run code stays the live code, and a
+dry-run night shows the filing's cost.
+Size and time can't see a file rewritten in place to the same size within
+the share's time resolution; nothing on the share is known to do that, and
+the fresh measurement before filing is the guard if something does.
 
 The gate gives a plan one of three outcomes:
 
@@ -1878,14 +1932,14 @@ the tests nothing. Where it came from is in the commit that added it.
 
 **The planner's fixtures, case by case.** A fixture is a folder under
 `tests/fixtures/<situation>/` holding one job's case, `reelbarrow.json`, as
-`reelbarrow replay --export` writes it. It holds the job's manifest,
-`reelbarrow analyse`'s document of the job, the replies the planner was given
+`reelbarrow replay --export` writes it. It holds the job's manifest, the
+listing of its files and each measurement of them, the replies the planner was given
 (TMDB's as `python -m reelbarrow.tmdb.client <imdb_id>` records them, and
 TheDiscDB's as `python -m reelbarrow.thediscdb.client <content hash>` does),
 and the plan, with its plan as a person reads it in `plan.txt`.
 `tests/cases.py` loads it as intake would see the job on the share. The
-planner reads the same document from a fixture as from the share, so a
-fixture is the analyse command's output.
+planner reads the same evidence from a fixture as from the share, so a
+fixture is what `reelbarrow plan` records.
 
 - **Captured with the rule that reads it, never ahead of it** (Will,
   2026-11-09). A capture made before its rules has to guess at what they need
@@ -2526,6 +2580,7 @@ All read-only against the cluster and the share. Artefacts in
 | E57 | 12-11 | `bluray.Backup.from_folder` over every Blu-ray backup on the share, in the reelbarrow pod as a zipapp checksummed there and after the copy; TheDiscDB's data repository at `9586ddb` against our 47 Blu-rays it knows; job 79's manifest from the branch's exporter over a copy of ARM's `arm.db` (checksummed in the sidecar and after the copy), and the branch's `reelbarrow analyse` of it in the pod, checked against a fresh listing (723 entries) and ffprobe's durations | All 93 backups read whole: every clip a playlist plays has its `.clpi`. Of 98,493 play items, 88,698 play their clip whole. Of 3,337 one-clip playlists, 157 play part of theirs. Of 219 labelled playlist entries, 199 agree in length within a second. The 20 that don't are menu loops labelled for one pass, play-alls labelled for less than they play, and two features: *The Dark Knight Rises*'s is 13 minutes longer than labelled, and *Scott Pilgrim*'s 4K one 6 s shorter. Job 79's re-encode finished on 12-10 with nine transcodes. Its manifest equals the fixture's. Its analysis equals the fixture's in every entry, size, time, duration, and MD5. Its 92 playlists equal the fixture's in every length and play item. TheDiscDB's reply is unchanged. The deployed exporter (0.8.0) refuses the manifest, because `short_and_unlabelled` is only the branch's |
 | E59 | 12-11 | ffprobe of the 113 Blu-ray transcodes 25 manifests pair with a playlist, each stream's length against HandBrake's predicted length, in the reelbarrow pod as a zipapp, the results checksummed there and after the copy; job 25's backup's `00027.mpls` and its five clips copied out (checksummed in the pod and after the copy) and encoded three times on the workstation by ARM's image (`automatic-ripping-machine:2.25.0`, HandBrake 1.11.2) with ARM's preset and arguments; ARM's `notifications` table for jobs 24–26; then the branch's `reelbarrow analyse` of jobs 25 and 79 in the pod, checked against a fresh listing (935 entries) and each video's container and stream lengths | One transcode of 113, job 25's `title_26.mkv`, has a file length more than 0.1 s from its video's: its audio runs 0.249 s past its video, the file 0.201 s past the prediction, its video 0.048 s short of it. Every re-encode did the same, 0.268–0.296 s, each video within 0.06 s of the prediction and all three byte-identical. Jobs 24 and 26 were abandoned by hand in ARM's UI, 24 before its rip and 26 112 s into its backup. Both analyses match the listing in every entry, size, time, and length; job 79's equals its fixture but for the new field |
 | E58 | 12-11 | the branch's `reelbarrow plan --json`, in dry run, over every manifest the branch's exporter wrote from a fresh copy of `arm.db` (checksummed in the sidecar and after the copy); run in the reelbarrow pod as a zipapp, with the manifests and the plans checksummed there and after the copy | 116 manifests: 78 succeeded, 37 failed, and 1 running (116), which isn't planned. 115 plans: 32 automatic and 83 review. Nine automatic plans file a film: jobs 29, 43, 47, 55, 56, 62, 68, 78, and 79. Jobs 29 and 43 file one extra each by the fallback name, job 78 two, and job 79 eight by TheDiscDB's labels. The other 23 automatic plans are failed jobs: 13 delete their empty completed folder, and 10 have nothing to do. Of the review plans, 41 fail on their kind (series and the like), 9 on classify's stand-ins for fingerprints, 8 at TMDB, and 8 on the runtime bar. Every job E56 planned has the same gate and fails the same checks. The three new jobs are 113 (*Spider-Man: Into the Spider-Verse*), review on runtime at −9.9%; 114 (*Cowboy Bebop*), failed, its empty folder deleted; and 115, failed again, review. The run took about 45 minutes, most of it taking video MD5s |
+| E64 | 12-18 | the branch's `reelbarrow plan` (0.11.0 and plan-cache's measurements as needs), run twice in a row as a zipapp checksummed in a one-off pod from the CronJob's template, the share read-only, `REELBARROW_CASE_DIR` a copy of the service's `/data/cases` (161 cases, all of case schema 2) in the pod's `/tmp`; the cases checksummed there and after the copy, then replayed; and `RUNTIME_TOLERANCE` widened to 10% in a scratch copy, replayed against them | first run 37 min 42 s: 619 of 619 videos and 87 of 87 discs measured, every one *measured by older code*, the schema-2 cases' measurements never reused. Second run, straight after, 58 s: 0 videos and 0 discs measured, no case written, its plans byte-identical to the first's. The 161 schema-2 cases read through their upgrade, keep their names, and replay as on main: 157 `same`, 4 `unanswerable` for filings older than the need. With the tolerance widened, no case of the 291 fails for a missing measurement; three fail for library paths their plans never reached |
 | E61 | 12-14 | the pre-filing corpus: the branch's `reelbarrow plan --json` (0.10.0, with a manifest whose files the share refuses to measure left unplanned), in dry run with `REELBARROW_CASE_DIR` in the pod's `/tmp`, over every manifest the deployed exporter (0.10.0) wrote; run in the reelbarrow pod as a zipapp checksummed there and after the copy, the cases checksummed there and after the copy, and counted against the manifests; then `reelbarrow replay` of the corpus on the capturing code, a baseline made at `v0.10.0` by `scripts/replay-baseline`, and two rules changed on purpose in a scratch checkout, replayed against it | 123 manifests, none running: 82 succeeded and 41 failed. 122 cases, 19.8 MB, the largest 1.5 MB; job 119 left unplanned: its manifest records a raw folder, `Field of Dreams `, that ARM failed to make, and SMB answers that name with `EIO`, not as absent. 35 automatic and 87 review. Ten automatic plans file a film: jobs 25, 29, 43, 47, 55, 56, 62, 68, 79, and 121. The other 25 are failed jobs: 15 delete their empty completed folder, and 10 have nothing to do. Job 78, automatic in E58, is review: its 00010.mpls transcode's video is 5.5 s against 330.3 s predicted (E59's pairing). The corpus replays 122 `same`, against its recorded plans and against `v0.10.0`. `FEATURE_LENGTH` at 5 minutes changed the 13 cases holding an extra shorter than 40 minutes, and only those, 4 from automatic to review. `RUNTIME_TOLERANCE` at 10% reached the 44 cases with a runtime check, and only those: it changed 42 and failed 2, jobs 18 and 113, as `unanswerable`: each now lays out a film folder whose state no case recorded, since a plan stopped at classify records none. The run took 35 minutes |
 | E63 | 12-16 | 0.11.0's switch to live filing: a dry-run pass over every manifest, then *Pale Rider* (job 55) filed by hand from the CronJob's template, then the CronJob run by hand; each filing checked on the share and in Plex, from a pod that read both | the dry run: 25 automatic, each with its check before filing done and every change refused, 85 for review, 15 nothing left, gone. Live: 24 filed, 85 for review, nothing left 1 filed and 15 gone, no step failed. Each of the 10 films in Plex at full length with its extras (1 to 21), without a manual scan; each case the same bytes in its folder and the case folder; each raw disc folder with `disc.json`; nothing of the jobs left in `import/`; the 15 failed jobs' empty folders gone. The first nightly run, 2026-12-17: 24 filed and 15 gone as nothing left, 88 for review, *The Great Race* (job 29) among them, back from filed, its completed folder's name taken by job 126's re-rip of the same disc |
 | E62 | 12-14 | the deployed service's case folder (0.10.1, `/data/cases`, written by one `plan` pass in dry run over every manifest), checksummed in the pod and after the copy and counted against the manifests; `reelbarrow replay` of it on `main`; each plan compared with the fixtures table, row by row | 123 manifests, none running, and 123 cases: 82 succeeded and 41 failed. All replay `same`. 35 automatic and 88 review: ten film plans (jobs 25, 29, 43, 47, 55, 56, 62, 68, 79, and 121), 15 failed jobs' empty folders deleted, and 10 failed jobs with nothing to do. Every row of the table that was planned matches, with no misfile. Three rows had fallen behind: job 34, filed, now plans review on its files having left `import/`; Around the World's disc 2 was ripped as job 48 (69.1 min beside disc 1's 112.7, 181.8 against TMDB's 182); and later jobs (60, 78, 113, 114, 117–123) had no row. 12 manifests record a DVD image, which join doesn't plan yet; each fails on something else as well. Review's commonest checks: `kind` 42, `pairing` 23, `raw copy` 22, `runtime` 19 |

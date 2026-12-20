@@ -38,7 +38,7 @@ from reelbarrow.executor import (
     Refused,
     Writer,
     WriterError,
-    case_folder,
+    film_folder,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
@@ -229,7 +229,7 @@ def planned(root: Path, case: Case) -> Plan:
     made = cases.plan(case, ShareLibrary(root, "movies"))
     assert made == cases.plan(case), "the share's library is the empty one"
     assert made.gate is Gate.AUTOMATIC
-    assert case_folder(made, ["movies"]) == FOLDER
+    assert film_folder(made, ["movies"]) == FOLDER
     return made
 
 

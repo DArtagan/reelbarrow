@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import AnyHttpUrl, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -16,14 +16,23 @@ class Settings(BaseSettings):
     # Root of the video share: holds both import/ and the movies/ and shows/
     # libraries, which must be one filesystem for filing to be a rename().
     video_root: Path = Path("/video")
+    # The settings say folder, as the code and the docs do. The environment
+    # variables keep their `_DIR`, the convention for a variable naming a
+    # directory, and what the deployment sets.
+    #
     # Where the exporter (`reelbarrow arm-export-manifests`) writes ARM's
     # manifests, one a job.
-    manifest_dir: Path = Path("/video/import/automatic-ripping-machine/manifests")
+    manifest_folder: Path = Field(
+        default=Path("/video/import/automatic-ripping-machine/manifests"),
+        validation_alias="REELBARROW_MANIFEST_DIR",
+    )
     # Where a case is kept for every plan made, in dry run too, as
     # `<source>-<id>/reelbarrow-<hash>.json`: the corpus `reelbarrow replay`
     # plans again. Unset, the one case kept is the one filed into the
     # library. Written wherever it is set, the video root included.
-    case_dir: Path | None = None
+    case_folder: Path | None = Field(
+        default=None, validation_alias="REELBARROW_CASE_DIR"
+    )
 
     # The share's paths, from video_root, as a manifest's are. Where ARM puts
     # its raw copies: intake looks here for a job's when its manifest records
@@ -50,7 +59,7 @@ class Settings(BaseSettings):
         "fanart_key",
         "plex_token",
         "plex_url",
-        "case_dir",
+        "case_folder",
         mode="before",
     )
     @classmethod

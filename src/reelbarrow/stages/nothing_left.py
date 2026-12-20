@@ -39,9 +39,10 @@ Three jobs with no file on the share aren't one:
   plans one, and this doesn't either.
 """
 
+from collections.abc import Sequence
 from datetime import UTC
 
-from reelbarrow.analyse import Analysis, File
+from reelbarrow.analyse import File, Measured
 from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import NothingLeft, Rule, Step
 from reelbarrow.needs import Answers, CarriedOut, Filing
@@ -49,7 +50,7 @@ from reelbarrow.stages import Checks
 
 
 def nothing_left(
-    job: Manifest, analysis: Analysis, answers: Answers
+    job: Manifest, analysis: Measured, answers: Answers
 ) -> Step[None] | None:
     """The unit's one check where nothing of its is on the share; None where
     something is, or may be. Needs the unit's filings, from the case
@@ -63,7 +64,7 @@ def nothing_left(
         return _since_filed(job, files, answers)
     if job.state is State.FAILED and folders:
         return None
-    asked = CarriedOut(job.source, job.id)
+    asked = CarriedOut.of(job.unit)
     if asked not in answers:
         return Step(None, needs=frozenset({asked}))
     check = Checks()
@@ -89,7 +90,7 @@ def nothing_left(
 
 
 def _since_filed(
-    job: Manifest, files: list[File], answers: Answers
+    job: Manifest, files: Sequence[File], answers: Answers
 ) -> Step[None] | None:
     """Files in the unit's folders, every one written since the unit was
     filed: a later job's, not this one's, so nothing of this job's is left.
@@ -110,7 +111,7 @@ def _since_filed(
     finished = job.finish_time
     if finished is None or any(file.mtime <= finished for file in files):
         return None
-    asked = CarriedOut(job.source, job.id)
+    asked = CarriedOut.of(job.unit)
     if asked not in answers:
         return Step(None, needs=frozenset({asked}))
     filings = answers[asked]

@@ -49,8 +49,8 @@ def answered(case: Case) -> Answers:
     return cases.settled(case).answers
 
 
-def test_join_reads_the_manifest_and_its_analysis_alone(case):
-    joined = join(case.manifest, case.analysis, Answers())
+def test_join_reads_the_manifest_and_its_analysis_measured_alone(case):
+    joined = join(case.manifest, case.measured, Answers())
     assert joined.needs == frozenset()
     found = joined.value
     assert found is not None
@@ -83,10 +83,10 @@ def test_join_needs_theDiscDBs_reply_for_a_content_hash():
         for a in case.evidence.answers
         if isinstance(a.need, DiscLabels)
     ]
-    joined = join(case.manifest, case.analysis, Answers())
+    joined = join(case.manifest, case.measured, Answers())
     assert joined.value is None
     assert joined.needs == frozenset({DiscLabels(content_hash)})
-    again = join(case.manifest, case.analysis, answered(case))
+    again = join(case.manifest, case.measured, answered(case))
     assert again.needs == frozenset()
     assert again.value is not None
     assert again.value.records
@@ -120,7 +120,7 @@ def test_identify_without_an_identity_finds_no_work(case):
 
 
 def test_classify_finds_the_feature(case):
-    found = join(case.manifest, case.analysis, Answers()).value
+    found = join(case.manifest, case.measured, Answers()).value
     assert found is not None
     movie = cases.tmdb(case).movie(38792)
     classified = classify(found.copies, movie, titles_compared=False)
@@ -175,7 +175,6 @@ def test_corroborate_reviews_an_extra_theDiscDB_calls_the_film():
                 path=f"completed/{playlist}.mkv",
                 mtime=datetime(2026, 1, 1, tzinfo=UTC),
                 size=1,
-                video=video,
             ),
             video=video,
             title=title,
