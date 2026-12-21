@@ -41,7 +41,7 @@ predates reelbarrow:
 | *Spider-Man: Across the Spider-Verse* | 121 ok; 117 and 118 failed | nothing, until going-live files 121 | 117's and 118's empty folders are deleted by their own plans already |
 | *The Rescuers* | 27 ok; 5 ok; 7, 8, and 23 failed backups | nothing | 27 is situation 6, which isn't this spec's; its other backups are the same disc, and are leftovers once 27 files |
 | *Le Mans* | 3 ok, 61 ok (tt1179062, a wrong IMDb id); 2 failed | nothing | 3's one raw MKV has 61's video MD5 (measured 2026-12-11); a leftover once 61 is filed, which waits on its identity |
-| *Field of Dreams* | 60 and 120 ok; 30, 31, and 119 failed | nothing | the best of two discs' raw copies (60's MKVs, 120's image), once classify's feature-length stand-in is resolved |
+| *Field of Dreams* | 60 and 120 ok; 30, 31, and 119 failed | nothing | the best of two discs' raw copies (60's MKVs, 120's image), once its 88.8-minute documentary, which no label vouches for, is decided |
 | *Cowboy Bebop*, *Downton Abbey* | several discs, each ripped once or more (jobs 82/83, 99–103, and 112/115/116 are the same disc) | nothing | series: [episode-matching](episode-matching.md)'s, using what this spec builds |
 
 So *Shrek the Third* is the acceptance case, and the others say what the

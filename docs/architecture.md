@@ -41,7 +41,7 @@ CronJob.
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
 | `intake` | where a manifest's unit is on the share: the paths it records, checked, and for a job with no recorded raw copy, the MKVs written into `raw/` while it ran |
 | `analyse` | the types of the analysis (`Analysis`), the job's folders listed; its measurements; and the analysis measured, which the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
-| `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint), `tools` (the one place a reading tool is started) |
+| `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint, and how much audio two videos share), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
@@ -102,7 +102,7 @@ The stages, as their signatures stand:
 measure(analysis, answers)                  -> Step[Measured | None]
 join(job, measured, answers)                -> Step[Joined | None]
 identify(identity, answers)                 -> Step[Work | None]
-classify(copies, movie, titles_compared)    -> Step[list[Classified]]
+classify(copies, movie, titles_compared, answers) -> Step[list[Classified]]
 corroborate(classified, movie, records)     -> Step[list[Classified]]
 name(classified, movie, volume_label)       -> Step[Placed | None]
 lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | None]
@@ -126,11 +126,26 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 | `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
 
+One kind of measurement is asked by a stage as it plans, not up front
+(`needs.ASKED_BY_STAGES`): `AudioOverlap(path, size, mtime, feature_path,
+feature_size, feature_mtime)`, how much of a title's audio the feature
+shares, by their Chromaprint fingerprints (`analysis.fingerprint` and
+`analysis.alignment`). The pair exists only once classify has found the
+feature, and only a title of 40 minutes or more beside it is compared, so
+classify asks it then. A case records the coverage and the windows
+counted, never the fingerprints: a film's is about 200 KB compressed, and
+a case is read by people too. Each file's fingerprint is kept for the run,
+so a feature compared with several titles is decoded once. It is answered
+from earlier cases while neither file has changed, as every measurement
+is. The cost is a library path's: an old case replayed under a rule that
+compares a title it never compared is `unanswerable`.
+
 Before join, `nothing_left(job, measured, answers)` decides
-whether anything of the job's is on the share. Four stages more need answers:
+whether anything of the job's is on the share. Five stages more need answers:
 nothing left the case folder's, join TheDiscDB's reply for a disc with a
 content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
-the film's record (`TmdbFind`, `TmdbMovie`), and lay out the state of every
+the film's record (`TmdbFind`, `TmdbMovie`), classify each long title's
+audio against the feature's (`AudioOverlap`), and lay out the state of every
 library path it writes and the library's folders for the film, all at once
 (`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
 and planning stops there. A film's plan takes five passes, a failed
@@ -181,9 +196,9 @@ Where the code still falls short of the design's target:
 
 | the design | as built |
 |---|---|
-| `Measure`, hold | the measurements are needs, answered before planning; fingerprints aren't measured yet. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
+| `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
-| classify's rules by fingerprint | three stand-ins: every copy's video MD5 differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell; no title beside the feature is 40 minutes or longer |
+| classify's rules by fingerprint | two stand-ins: every copy's video MD5 differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
 | a check's copies and evidence | a check is its rule, its path, whether it passed, and its sentence |
@@ -200,7 +215,7 @@ Where the code still falls short of the design's target:
   of its guards stops a planner written to misbehave.
 - `test_measurements.py`: every measurement a stage reads is one the
   planner asks up front, every fixture holds every measurement of its
-  listing, and a schema-2 case reads through its upgrade and plans as it
+  listing, a kind a stage asks is asked of no listing, and a schema-2 case reads through its upgrade and plans as it
   did. `test_measure_version.py`: any change to the measuring code fails
   until `MEASURE_VERSION` is raised, or the change is declared not to
   measure differently by recording its hash alone.

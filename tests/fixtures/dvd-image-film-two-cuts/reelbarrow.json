@@ -1,0 +1,1944 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "88-179332820300",
+  "version": "0.12.0+g399ae5c",
+  "planned": "2026-12-21T07:09:17.064776Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "88-179332820300",
+    "state": "succeeded",
+    "start_time": "2026-10-30T02:43:23.103880Z",
+    "finish_time": "2026-10-30T05:46:28.507713Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "ROBIN_HOOD",
+      "crc64": "4391d7e10469999f"
+    },
+    "identity": {
+      "title": {
+        "value": "Robin-Hood",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "2010",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0955308",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/Robin-Hood_179332820300.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/D2_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 2,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/C1_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 3,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/B1_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "88-179332820300",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300",
+      "mtime": "2026-12-15T23:58:56.818004Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras",
+          "mtime": "2026-12-15T23:58:56.859004Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+          "mtime": "2026-12-15T23:58:56.817244Z",
+          "size": 1919967454
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+          "mtime": "2026-12-15T21:57:50.026503Z",
+          "size": 22295327
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+          "mtime": "2026-12-15T22:54:56.105360Z",
+          "size": 1729511579
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
+        "mtime": "2026-12-16T00:00:44.128037Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles",
+            "mtime": "2026-12-15T21:56:47.807853Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/Robin-Hood_179332820300.iso",
+            "mtime": "2026-10-30T03:05:27.826587Z",
+            "size": 8150224896
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/arm-job.json",
+            "mtime": "2026-10-30T03:08:45.805690Z",
+            "size": 489
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/B1_t02.mkv",
+            "mtime": "2026-12-15T21:56:49.418467Z",
+            "size": 66286052
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/C1_t01.mkv",
+            "mtime": "2026-12-15T21:56:42.479354Z",
+            "size": 6074071776
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/D2_t00.mkv",
+            "mtime": "2026-12-15T21:55:38.075571Z",
+            "size": 6704686402
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "070ACEFF3387A487A65976ACBA9176D6",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
+        "contents": "a7c7120b3c3273e23c6120cb707eca8b1ae448afd546cafd2c4e2554a585d309",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "070ACEFF3387A487A65976ACBA9176D6",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 9354.678333,
+              "chapters": [
+                0.0,
+                725.9252,
+                1107.340234,
+                1511.444935,
+                2011.245236,
+                2316.850536,
+                2922.455536,
+                3431.730302,
+                3854.051201,
+                4241.404167,
+                5004.433434,
+                5536.865334,
+                6029.9239,
+                6555.581032,
+                6966.157198,
+                7348.772431,
+                7760.349597,
+                8301.089797,
+                8568.355796,
+                8828.282463,
+                9354.17483
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 113580,
+                  "seconds": 304.837533
+                },
+                {
+                  "vts": 1,
+                  "start": 116966,
+                  "end": 150004,
+                  "seconds": 66.3663
+                },
+                {
+                  "vts": 1,
+                  "start": 150004,
+                  "end": 175762,
+                  "seconds": 71.604533
+                },
+                {
+                  "vts": 1,
+                  "start": 180886,
+                  "end": 197755,
+                  "seconds": 34.4344
+                },
+                {
+                  "vts": 1,
+                  "start": 197755,
+                  "end": 214798,
+                  "seconds": 47.414367
+                },
+                {
+                  "vts": 1,
+                  "start": 220777,
+                  "end": 226981,
+                  "seconds": 17.6176
+                },
+                {
+                  "vts": 1,
+                  "start": 226981,
+                  "end": 293069,
+                  "seconds": 183.650467
+                },
+                {
+                  "vts": 1,
+                  "start": 293069,
+                  "end": 359322,
+                  "seconds": 182.749567
+                },
+                {
+                  "vts": 1,
+                  "start": 359322,
+                  "end": 428994,
+                  "seconds": 198.665467
+                },
+                {
+                  "vts": 1,
+                  "start": 428994,
+                  "end": 465049,
+                  "seconds": 94.928834
+                },
+                {
+                  "vts": 1,
+                  "start": 470071,
+                  "end": 497742,
+                  "seconds": 51.1511
+                },
+                {
+                  "vts": 1,
+                  "start": 497742,
+                  "end": 514319,
+                  "seconds": 46.012967
+                },
+                {
+                  "vts": 1,
+                  "start": 517320,
+                  "end": 618499,
+                  "seconds": 212.0118
+                },
+                {
+                  "vts": 1,
+                  "start": 618499,
+                  "end": 620709,
+                  "seconds": 5.572567
+                },
+                {
+                  "vts": 1,
+                  "start": 620709,
+                  "end": 645181,
+                  "seconds": 68.2682
+                },
+                {
+                  "vts": 1,
+                  "start": 650441,
+                  "end": 677170,
+                  "seconds": 48.181133
+                },
+                {
+                  "vts": 1,
+                  "start": 677170,
+                  "end": 803222,
+                  "seconds": 350.183834
+                },
+                {
+                  "vts": 1,
+                  "start": 809116,
+                  "end": 824381,
+                  "seconds": 27.594567
+                },
+                {
+                  "vts": 1,
+                  "start": 824381,
+                  "end": 948027,
+                  "seconds": 186.186
+                },
+                {
+                  "vts": 1,
+                  "start": 948027,
+                  "end": 991827,
+                  "seconds": 119.4193
+                },
+                {
+                  "vts": 1,
+                  "start": 991827,
+                  "end": 1003583,
+                  "seconds": 30.063033
+                },
+                {
+                  "vts": 1,
+                  "start": 1006530,
+                  "end": 1053250,
+                  "seconds": 93.960867
+                },
+                {
+                  "vts": 1,
+                  "start": 1053250,
+                  "end": 1163759,
+                  "seconds": 305.171867
+                },
+                {
+                  "vts": 1,
+                  "start": 1168781,
+                  "end": 1275387,
+                  "seconds": 176.409233
+                },
+                {
+                  "vts": 1,
+                  "start": 1275387,
+                  "end": 1412535,
+                  "seconds": 238.471233
+                },
+                {
+                  "vts": 1,
+                  "start": 1412535,
+                  "end": 1509015,
+                  "seconds": 267.433166
+                },
+                {
+                  "vts": 1,
+                  "start": 1513909,
+                  "end": 1514977,
+                  "seconds": 3.370367
+                },
+                {
+                  "vts": 1,
+                  "start": 1514977,
+                  "end": 1542483,
+                  "seconds": 28.294266
+                },
+                {
+                  "vts": 1,
+                  "start": 1542483,
+                  "end": 1686483,
+                  "seconds": 394.026633
+                },
+                {
+                  "vts": 1,
+                  "start": 1686483,
+                  "end": 1697156,
+                  "seconds": 31.564533
+                },
+                {
+                  "vts": 1,
+                  "start": 1697156,
+                  "end": 1830848,
+                  "seconds": 355.788433
+                },
+                {
+                  "vts": 1,
+                  "start": 1830848,
+                  "end": 1876581,
+                  "seconds": 129.0289
+                },
+                {
+                  "vts": 1,
+                  "start": 1881261,
+                  "end": 1972697,
+                  "seconds": 151.017867
+                },
+                {
+                  "vts": 1,
+                  "start": 1972697,
+                  "end": 1977330,
+                  "seconds": 12.679667
+                },
+                {
+                  "vts": 1,
+                  "start": 1977330,
+                  "end": 2057558,
+                  "seconds": 222.388166
+                },
+                {
+                  "vts": 1,
+                  "start": 2059067,
+                  "end": 2165726,
+                  "seconds": 247.914667
+                },
+                {
+                  "vts": 1,
+                  "start": 2165726,
+                  "end": 2169191,
+                  "seconds": 11.4114
+                },
+                {
+                  "vts": 1,
+                  "start": 2169191,
+                  "end": 2185189,
+                  "seconds": 44.411367
+                },
+                {
+                  "vts": 1,
+                  "start": 2185189,
+                  "end": 2305497,
+                  "seconds": 322.488166
+                },
+                {
+                  "vts": 1,
+                  "start": 2305497,
+                  "end": 2361375,
+                  "seconds": 154.120967
+                },
+                {
+                  "vts": 1,
+                  "start": 2361375,
+                  "end": 2376217,
+                  "seconds": 42.075033
+                },
+                {
+                  "vts": 1,
+                  "start": 2378726,
+                  "end": 2510790,
+                  "seconds": 264.397133
+                },
+                {
+                  "vts": 1,
+                  "start": 2510790,
+                  "end": 2575080,
+                  "seconds": 178.3782
+                },
+                {
+                  "vts": 1,
+                  "start": 2579345,
+                  "end": 2581708,
+                  "seconds": 8.2082
+                },
+                {
+                  "vts": 1,
+                  "start": 2581708,
+                  "end": 2616028,
+                  "seconds": 54.020967
+                },
+                {
+                  "vts": 1,
+                  "start": 2616028,
+                  "end": 2642713,
+                  "seconds": 74.5745
+                },
+                {
+                  "vts": 1,
+                  "start": 2643719,
+                  "end": 2707606,
+                  "seconds": 163.329166
+                },
+                {
+                  "vts": 1,
+                  "start": 2707606,
+                  "end": 2738015,
+                  "seconds": 84.250166
+                },
+                {
+                  "vts": 1,
+                  "start": 2741980,
+                  "end": 2754611,
+                  "seconds": 23.7237
+                },
+                {
+                  "vts": 1,
+                  "start": 2754611,
+                  "end": 2798387,
+                  "seconds": 125.758633
+                },
+                {
+                  "vts": 1,
+                  "start": 2798387,
+                  "end": 2836620,
+                  "seconds": 101.8017
+                },
+                {
+                  "vts": 1,
+                  "start": 2836620,
+                  "end": 2939527,
+                  "seconds": 285.451166
+                },
+                {
+                  "vts": 1,
+                  "start": 2942791,
+                  "end": 2954180,
+                  "seconds": 23.3233
+                },
+                {
+                  "vts": 1,
+                  "start": 2954180,
+                  "end": 2956341,
+                  "seconds": 5.338333
+                },
+                {
+                  "vts": 1,
+                  "start": 2956341,
+                  "end": 3014772,
+                  "seconds": 161.194033
+                },
+                {
+                  "vts": 1,
+                  "start": 3021022,
+                  "end": 3064945,
+                  "seconds": 73.740667
+                },
+                {
+                  "vts": 1,
+                  "start": 3064945,
+                  "end": 3112359,
+                  "seconds": 142.3422
+                },
+                {
+                  "vts": 1,
+                  "start": 3112359,
+                  "end": 3168045,
+                  "seconds": 144.9448
+                },
+                {
+                  "vts": 1,
+                  "start": 3171145,
+                  "end": 3233746,
+                  "seconds": 121.354233
+                },
+                {
+                  "vts": 1,
+                  "start": 3233746,
+                  "end": 3286041,
+                  "seconds": 145.278133
+                },
+                {
+                  "vts": 1,
+                  "start": 3286041,
+                  "end": 3366598,
+                  "seconds": 222.222
+                },
+                {
+                  "vts": 1,
+                  "start": 3366598,
+                  "end": 3480916,
+                  "seconds": 318.5182
+                },
+                {
+                  "vts": 1,
+                  "start": 3480916,
+                  "end": 3492662,
+                  "seconds": 31.197166
+                },
+                {
+                  "vts": 1,
+                  "start": 3498099,
+                  "end": 3594024,
+                  "seconds": 149.5494
+                },
+                {
+                  "vts": 1,
+                  "start": 3594024,
+                  "end": 3625558,
+                  "seconds": 86.519433
+                },
+                {
+                  "vts": 1,
+                  "start": 3625558,
+                  "end": 3717373,
+                  "seconds": 259.926667
+                },
+                {
+                  "vts": 1,
+                  "start": 3717373,
+                  "end": 3781004,
+                  "seconds": 180.547367
+                },
+                {
+                  "vts": 1,
+                  "start": 3781004,
+                  "end": 3897223,
+                  "seconds": 337.337
+                },
+                {
+                  "vts": 1,
+                  "start": 3898964,
+                  "end": 3899378,
+                  "seconds": 5.5055
+                },
+                {
+                  "vts": 1,
+                  "start": 3899378,
+                  "end": 3899588,
+                  "seconds": 2.5025
+                },
+                {
+                  "vts": 1,
+                  "start": 3899588,
+                  "end": 3899593,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 8431.289867,
+              "chapters": [
+                0.0,
+                690.323634,
+                1071.738668,
+                1334.134802,
+                1829.830002,
+                2120.453335,
+                2672.371702,
+                3069.234168,
+                3524.188668,
+                3911.541634,
+                4440.770334,
+                4973.302334,
+                5324.8195,
+                5704.697999,
+                6106.265165,
+                6485.510031,
+                6839.829997,
+                7380.570197,
+                7640.428796,
+                7900.355463,
+                8430.785363
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 113580,
+                  "seconds": 304.837533
+                },
+                {
+                  "vts": 1,
+                  "start": 113580,
+                  "end": 144056,
+                  "seconds": 37.504467
+                },
+                {
+                  "vts": 1,
+                  "start": 150004,
+                  "end": 175762,
+                  "seconds": 71.604533
+                },
+                {
+                  "vts": 1,
+                  "start": 175762,
+                  "end": 191696,
+                  "seconds": 28.3283
+                },
+                {
+                  "vts": 1,
+                  "start": 197755,
+                  "end": 214798,
+                  "seconds": 47.414367
+                },
+                {
+                  "vts": 1,
+                  "start": 214798,
+                  "end": 220777,
+                  "seconds": 16.983967
+                },
+                {
+                  "vts": 1,
+                  "start": 226981,
+                  "end": 293069,
+                  "seconds": 183.650467
+                },
+                {
+                  "vts": 1,
+                  "start": 293069,
+                  "end": 359322,
+                  "seconds": 182.749567
+                },
+                {
+                  "vts": 1,
+                  "start": 359322,
+                  "end": 428994,
+                  "seconds": 198.665467
+                },
+                {
+                  "vts": 1,
+                  "start": 428994,
+                  "end": 465049,
+                  "seconds": 94.928834
+                },
+                {
+                  "vts": 1,
+                  "start": 465049,
+                  "end": 491402,
+                  "seconds": 41.574533
+                },
+                {
+                  "vts": 1,
+                  "start": 497742,
+                  "end": 514319,
+                  "seconds": 46.012967
+                },
+                {
+                  "vts": 1,
+                  "start": 514319,
+                  "end": 612608,
+                  "seconds": 79.8798
+                },
+                {
+                  "vts": 1,
+                  "start": 612608,
+                  "end": 614681,
+                  "seconds": 5.538533
+                },
+                {
+                  "vts": 1,
+                  "start": 620709,
+                  "end": 645181,
+                  "seconds": 68.2682
+                },
+                {
+                  "vts": 1,
+                  "start": 645181,
+                  "end": 671845,
+                  "seconds": 44.044
+                },
+                {
+                  "vts": 1,
+                  "start": 677170,
+                  "end": 803222,
+                  "seconds": 350.183834
+                },
+                {
+                  "vts": 1,
+                  "start": 803222,
+                  "end": 819088,
+                  "seconds": 27.660633
+                },
+                {
+                  "vts": 1,
+                  "start": 819088,
+                  "end": 941646,
+                  "seconds": 171.204033
+                },
+                {
+                  "vts": 1,
+                  "start": 948027,
+                  "end": 991827,
+                  "seconds": 119.4193
+                },
+                {
+                  "vts": 1,
+                  "start": 991827,
+                  "end": 1003583,
+                  "seconds": 30.063033
+                },
+                {
+                  "vts": 1,
+                  "start": 1003583,
+                  "end": 1048089,
+                  "seconds": 48.681633
+                },
+                {
+                  "vts": 1,
+                  "start": 1053250,
+                  "end": 1163759,
+                  "seconds": 305.171867
+                },
+                {
+                  "vts": 1,
+                  "start": 1163759,
+                  "end": 1310250,
+                  "seconds": 168.001834
+                },
+                {
+                  "vts": 1,
+                  "start": 1310250,
+                  "end": 1406635,
+                  "seconds": 126.126
+                },
+                {
+                  "vts": 1,
+                  "start": 1412535,
+                  "end": 1509015,
+                  "seconds": 267.433166
+                },
+                {
+                  "vts": 1,
+                  "start": 1509015,
+                  "end": 1510077,
+                  "seconds": 3.3033
+                },
+                {
+                  "vts": 1,
+                  "start": 1510077,
+                  "end": 1539862,
+                  "seconds": 60.927867
+                },
+                {
+                  "vts": 1,
+                  "start": 1542483,
+                  "end": 1686483,
+                  "seconds": 394.026633
+                },
+                {
+                  "vts": 1,
+                  "start": 1686483,
+                  "end": 1697156,
+                  "seconds": 31.564533
+                },
+                {
+                  "vts": 1,
+                  "start": 1697156,
+                  "end": 1830848,
+                  "seconds": 355.788433
+                },
+                {
+                  "vts": 1,
+                  "start": 1830848,
+                  "end": 1876581,
+                  "seconds": 129.0289
+                },
+                {
+                  "vts": 1,
+                  "start": 1876581,
+                  "end": 1966054,
+                  "seconds": 114.781667
+                },
+                {
+                  "vts": 1,
+                  "start": 1972697,
+                  "end": 1977330,
+                  "seconds": 12.679667
+                },
+                {
+                  "vts": 1,
+                  "start": 1977330,
+                  "end": 2057558,
+                  "seconds": 222.388166
+                },
+                {
+                  "vts": 1,
+                  "start": 2057558,
+                  "end": 2147619,
+                  "seconds": 50.3503
+                },
+                {
+                  "vts": 1,
+                  "start": 2147619,
+                  "end": 2163780,
+                  "seconds": 11.5115
+                },
+                {
+                  "vts": 1,
+                  "start": 2169191,
+                  "end": 2185189,
+                  "seconds": 44.411367
+                },
+                {
+                  "vts": 1,
+                  "start": 2185189,
+                  "end": 2305497,
+                  "seconds": 322.488166
+                },
+                {
+                  "vts": 1,
+                  "start": 2305497,
+                  "end": 2361375,
+                  "seconds": 154.120967
+                },
+                {
+                  "vts": 1,
+                  "start": 2361375,
+                  "end": 2376217,
+                  "seconds": 42.075033
+                },
+                {
+                  "vts": 1,
+                  "start": 2376217,
+                  "end": 2504468,
+                  "seconds": 122.9228
+                },
+                {
+                  "vts": 1,
+                  "start": 2510790,
+                  "end": 2575080,
+                  "seconds": 178.3782
+                },
+                {
+                  "vts": 1,
+                  "start": 2575080,
+                  "end": 2577442,
+                  "seconds": 8.141133
+                },
+                {
+                  "vts": 1,
+                  "start": 2577442,
+                  "end": 2610628,
+                  "seconds": 47.2472
+                },
+                {
+                  "vts": 1,
+                  "start": 2616028,
+                  "end": 2642713,
+                  "seconds": 74.5745
+                },
+                {
+                  "vts": 1,
+                  "start": 2642713,
+                  "end": 2700438,
+                  "seconds": 24.3243
+                },
+                {
+                  "vts": 1,
+                  "start": 2707606,
+                  "end": 2738015,
+                  "seconds": 84.250166
+                },
+                {
+                  "vts": 1,
+                  "start": 2738015,
+                  "end": 2750268,
+                  "seconds": 23.7237
+                },
+                {
+                  "vts": 1,
+                  "start": 2754611,
+                  "end": 2798387,
+                  "seconds": 125.758633
+                },
+                {
+                  "vts": 1,
+                  "start": 2798387,
+                  "end": 2836620,
+                  "seconds": 101.8017
+                },
+                {
+                  "vts": 1,
+                  "start": 2836620,
+                  "end": 2939527,
+                  "seconds": 285.451166
+                },
+                {
+                  "vts": 1,
+                  "start": 2939527,
+                  "end": 2949071,
+                  "seconds": 14.3143
+                },
+                {
+                  "vts": 1,
+                  "start": 2949071,
+                  "end": 2951233,
+                  "seconds": 5.338333
+                },
+                {
+                  "vts": 1,
+                  "start": 2956341,
+                  "end": 3014772,
+                  "seconds": 161.194033
+                },
+                {
+                  "vts": 1,
+                  "start": 3014772,
+                  "end": 3058660,
+                  "seconds": 70.3703
+                },
+                {
+                  "vts": 1,
+                  "start": 3064945,
+                  "end": 3112359,
+                  "seconds": 142.3422
+                },
+                {
+                  "vts": 1,
+                  "start": 3112359,
+                  "end": 3168045,
+                  "seconds": 144.9448
+                },
+                {
+                  "vts": 1,
+                  "start": 3168045,
+                  "end": 3228196,
+                  "seconds": 64.097033
+                },
+                {
+                  "vts": 1,
+                  "start": 3233746,
+                  "end": 3286041,
+                  "seconds": 145.278133
+                },
+                {
+                  "vts": 1,
+                  "start": 3286041,
+                  "end": 3366598,
+                  "seconds": 222.222
+                },
+                {
+                  "vts": 1,
+                  "start": 3366598,
+                  "end": 3480916,
+                  "seconds": 318.5182
+                },
+                {
+                  "vts": 1,
+                  "start": 3480916,
+                  "end": 3492662,
+                  "seconds": 31.197166
+                },
+                {
+                  "vts": 1,
+                  "start": 3492662,
+                  "end": 3588390,
+                  "seconds": 142.142
+                },
+                {
+                  "vts": 1,
+                  "start": 3594024,
+                  "end": 3625558,
+                  "seconds": 86.519433
+                },
+                {
+                  "vts": 1,
+                  "start": 3625558,
+                  "end": 3717373,
+                  "seconds": 259.926667
+                },
+                {
+                  "vts": 1,
+                  "start": 3717373,
+                  "end": 3781004,
+                  "seconds": 180.547367
+                },
+                {
+                  "vts": 1,
+                  "start": 3781004,
+                  "end": 3897223,
+                  "seconds": 337.337
+                },
+                {
+                  "vts": 1,
+                  "start": 3897223,
+                  "end": 3898964,
+                  "seconds": 10.043033
+                },
+                {
+                  "vts": 1,
+                  "start": 3899378,
+                  "end": 3899588,
+                  "seconds": 2.5025
+                },
+                {
+                  "vts": 1,
+                  "start": 3899588,
+                  "end": 3899593,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 102.6025,
+              "chapters": [
+                0.0,
+                102.102
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 33016,
+                  "seconds": 102.102
+                },
+                {
+                  "vts": 2,
+                  "start": 33016,
+                  "end": 33021,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 1.001,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 8681,
+                  "end": 8687,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 14.681667,
+              "chapters": [
+                0.0,
+                13.680667
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 5979,
+                  "seconds": 13.680667
+                },
+                {
+                  "vts": 4,
+                  "start": 5979,
+                  "end": 5985,
+                  "seconds": 1.001
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3899593,
+                  "end": 3899598,
+                  "seconds": 0.5005
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "size": 1919967454,
+        "mtime": "2026-12-15T23:58:56.817244Z",
+        "feature_path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "feature_size": 1729511579,
+        "feature_mtime": "2026-12-15T22:54:56.105360Z",
+        "kind": "audio_overlap"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "windows": 562,
+          "matched": 536,
+          "coverage": 0.9527
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0955308",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 20662
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "Robin Hood (2010)",
+        "tmdb_id": 20662,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/Robin Hood (2010).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "size": 22295327,
+        "mtime": "2026-12-15T21:57:50.026503Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "size": 1729511579,
+        "mtime": "2026-12-15T22:54:56.105360Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1488
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 1358
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 1298
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 131
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 76
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "size": 1919967454,
+        "mtime": "2026-12-15T23:58:56.817244Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1650
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 1509
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 1442
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 138
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 76
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 20662,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 20662,
+        "title": "Robin Hood",
+        "release_date": "2010-05-12",
+        "runtime": 140,
+        "imdb_id": "tt0955308",
+        "original_title": "Robin Hood",
+        "overview": "When soldier Robin happens upon the dying Robert of Loxley, he promises to return the man's sword to his family in Nottingham. There, he assumes Robert's identity; romances his widow, Marion; and draws the ire of the town's sheriff and King John's henchman, Godfrey.",
+        "tagline": "Rise and rise again, until lambs become lions",
+        "genres": [
+          {
+            "name": "Action"
+          },
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "History"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Imagine Entertainment"
+          },
+          {
+            "name": "Relativity Media"
+          },
+          {
+            "name": "Scott Free Productions"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "size": 22295327,
+        "mtime": "2026-12-15T21:57:50.026503Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "6a540719b2f481c5aec3caccf74665b9"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "size": 1729511579,
+        "mtime": "2026-12-15T22:54:56.105360Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "d5fb884a6421dce2d8dd181e35873048"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "size": 1919967454,
+        "mtime": "2026-12-15T23:58:56.817244Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b35c4a22aea3276988854f915877018b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/D2_t00.mkv",
+        "size": 6704686402,
+        "mtime": "2026-12-15T21:55:38.075571Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 9354.178,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            725.9252,
+            1107.339567,
+            1511.443267,
+            2011.242567,
+            2316.847867,
+            2922.452867,
+            3431.7283,
+            3854.0502,
+            4241.403833,
+            5004.432767,
+            5536.864667,
+            6029.9239,
+            6555.582367,
+            6966.1592,
+            7348.774767,
+            7760.3526,
+            8301.0928,
+            8568.3598,
+            8828.286133
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/C1_t01.mkv",
+        "size": 6074071776,
+        "mtime": "2026-12-15T21:56:42.479354Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 8430.789,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            690.322967,
+            1071.737333,
+            1334.1328,
+            1829.828,
+            2120.451667,
+            2672.3697,
+            3069.232833,
+            3524.187333,
+            3911.540967,
+            4440.769667,
+            4973.301667,
+            5324.8195,
+            5704.699,
+            6106.266833,
+            6485.512367,
+            6839.833,
+            7380.5732,
+            7640.4328,
+            7900.359133
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles/B1_t02.mkv",
+        "size": 66286052,
+        "mtime": "2026-12-15T21:56:49.418467Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 102.112,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "size": 22295327,
+        "mtime": "2026-12-15T21:57:50.026503Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 102.121,
+          "video_duration": 102.102,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "size": 1729511579,
+        "mtime": "2026-12-15T22:54:56.105360Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 8430.801,
+          "video_duration": 8430.796,
+          "chapters": [
+            0.0,
+            690.33,
+            1071.869,
+            1334.14,
+            1829.836,
+            2120.459,
+            2672.385,
+            3069.239,
+            3524.326,
+            3911.55,
+            4440.779,
+            4973.31,
+            5324.829,
+            5704.709,
+            6106.276,
+            6485.655,
+            6839.842,
+            7380.716,
+            7640.442,
+            7900.501
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "size": 1919967454,
+        "mtime": "2026-12-15T23:58:56.817244Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 9354.201,
+          "video_duration": 9354.186,
+          "chapters": [
+            0.0,
+            726.032,
+            1107.346,
+            1511.573,
+            2011.259,
+            2316.856,
+            2922.469,
+            3431.861,
+            3854.182,
+            4241.411,
+            5004.44,
+            5536.872,
+            6029.94,
+            6555.714,
+            6966.291,
+            7348.791,
+            7760.36,
+            8301.109,
+            8568.368,
+            8828.427
+          ]
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "88-179332820300",
+    "gate": "review",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300",
+        "passed": true,
+        "detail": "3 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0955308, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0955308 is TMDB 20662"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'Robin Hood', 2010, 140 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_3.mkv 155.9 min (+11.4%), title_1.mkv 1.7 min (-98.8%), title_2.mkv 140.5 min (+0.4%) within 3% of TMDB's 140 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": false,
+        "detail": "the transcodes of a whole and its parts: disc title 1 plays 98% of 2"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "passed": false,
+        "detail": "155.9 min: as long as a film, and 95.3% of its audio is in the feature's: perhaps another cut, whose edition needs a name"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "passed": true,
+        "detail": "1.7 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "passed": true,
+        "detail": "5 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 070ACEFF3387A487A65976ACBA9176D6, from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 070ACEFF3387A487A65976ACBA9176D6"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
+        "passed": true,
+        "detail": "Robin-Hood_179332820300.iso, arm-job.json, titles: 6 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 1, through D2_t00.mkv: lengths 0.023 s apart, 20 chapters within 0.141 s; the image holds it, as cells 1 to 70 of its 71"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 3, through B1_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 2, through C1_t01.mkv: lengths 0.012 s apart, 20 chapters within 0.143 s; the image holds it, as cells 1 to 70 of its 71"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles",
+        "passed": true,
+        "detail": "3 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'Robin Hood (2010)', from TMDB's 'Robin Hood'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Robin Hood (2010).mkv"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "Robin Hood (2010) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "Robin Hood",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "Robin Hood",
+              "DATE_RELEASED": "2010-05-12",
+              "IMDB": "tt0955308",
+              "TMDB": "movie/20662"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}",
+        "reason": "Robin Hood's folder, TMDB 20662"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "target": "movies/Robin Hood (2010) {tmdb-20662}/Robin Hood (2010).mkv",
+        "reason": "the feature: 140.5 min against TMDB's 140 min"
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 20662,
+          "imdb_id": "tt0955308"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Robin Hood (2010) {tmdb-20662}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 20662,
+          "kind": "disc"
+        }
+      }
+    ]
+  }
+}

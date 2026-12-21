@@ -32,6 +32,7 @@ from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
 from reelbarrow.model import Answer, Need, PathState, ServiceError, Unit
 from reelbarrow.needs import (
+    ASKED_BY_STAGES,
     MEASUREMENTS,
     Answers,
     CarriedOut,
@@ -279,9 +280,10 @@ class Measuring:
 
     earlier: EarlierCases
     live: Measurer
-    # Each path asked of, as a person counts it: a video, or a disc.
+    # Each thing asked of (`Measurement.counted`: a path, or two compared),
+    # as a person counts it: a video, a disc, or an audio comparison.
     asked: dict[str, str] = field(default_factory=dict)
-    # Each path read of the share, and why it wasn't answered from a case.
+    # Each thing read of the share, and why it wasn't answered from a case.
     measured: dict[str, Why] = field(default_factory=dict)
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
@@ -289,7 +291,7 @@ class Measuring:
         for need in sorted(needs, key=repr):
             if not isinstance(need, Measurement):
                 raise TypeError(f"measuring doesn't answer {need!r}")
-            self.asked[need.at] = need.counted_as
+            self.asked[need.counted] = need.counted_as
             found = self.earlier.find(need)
             if isinstance(found, Answer):
                 answers.append(found)
@@ -297,7 +299,7 @@ class Measuring:
             before = len(self.live.read)
             answers += self.live.answer(frozenset({need}))
             if len(self.live.read) > before:
-                self.measured.setdefault(need.at, found)
+                self.measured.setdefault(need.counted, found)
         return answers
 
 
@@ -477,6 +479,6 @@ def _routed(
             LibraryPath: library,
             LibraryFolders: library,
             CarriedOut: carried_out,
-            **dict.fromkeys(MEASUREMENTS, measurements),
+            **dict.fromkeys((*MEASUREMENTS, *ASKED_BY_STAGES), measurements),
         }
     )

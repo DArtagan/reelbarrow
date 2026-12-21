@@ -21,12 +21,10 @@ from dataclasses import replace
 
 from reelbarrow.model import BlurayPlaylist, DiscTitle, Role, Rule, Step
 from reelbarrow.stages import Checks
-from reelbarrow.stages.classify import Classified
+from reelbarrow.stages.classify import NOT_AN_EXTRA, Classified
 from reelbarrow.thediscdb import ReleaseRecord
 from reelbarrow.tmdb import Movie
 
-# TheDiscDB's types for what no extra is: a film, or a series' episode.
-NOT_AN_EXTRA = frozenset({"MainMovie", "Episode"})
 FEATURE = "MainMovie"
 
 

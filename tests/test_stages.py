@@ -123,7 +123,7 @@ def test_classify_finds_the_feature(case):
     found = join(case.manifest, case.measured, Answers()).value
     assert found is not None
     movie = cases.tmdb(case).movie(38792)
-    classified = classify(found.copies, movie, titles_compared=False)
+    classified = classify(found.copies, movie, False, Answers())
     ((feature, role),) = [(c.copy, c.role) for c in classified.value]
     assert feature is found.copies[0]
     assert role is Role.FEATURE

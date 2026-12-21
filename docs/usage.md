@@ -39,7 +39,9 @@ is gone.
 
 Each plan measures its job's files first: every video's length and
 chapters, a transcode's video MD5 and subtitle counts, and a raw folder's
-disc. A measurement is taken from the manifest's earlier cases in
+disc. Once the feature is found, a title of 40 minutes or more beside it
+has its audio compared with the feature's, which decodes both files' audio
+and counts as an audio comparison. A measurement is taken from the manifest's earlier cases in
 `REELBARROW_CASE_DIR` where its file's size and time are unchanged, so a
 run reads only what is new, changed, measured by older code, or failed
 last time. A plan that read the share says so, and why, under its checks:
@@ -211,7 +213,7 @@ are `model.Rule`:
 | `tmdb`, `tmdb record` | TMDB has one film for it, with a year and a runtime |
 | `runtime` | exactly one title within 3% of TMDB's runtime: the feature |
 | `wholes and parts` | no whole and its parts left to decide among the titles |
-| `extra` | each other title is an extra: not a duplicate, and shorter than a film |
+| `extra` | each other title is an extra: not a duplicate, and shorter than a film; or as long, sharing under 5% of its audio with the feature, and labelled an extra by TheDiscDB |
 | `labels` | each copy agrees with its TheDiscDB label |
 | `matroska` | a copy can carry its identity inside the file |
 | `subtitles` | each subtitle track's flags, a full track not forced |

@@ -42,6 +42,7 @@ FILED = {
     "bluray-film-backup-recorded-afterwards",
     "dvd-failed-rip-empty",
     "dvd-image-film-cells-trimmed",
+    "bluray-film-long-extra-labelled",
 }
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
@@ -191,6 +192,7 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
     )
     assert films == [
         "Downton Abbey (2019) {tmdb-535544}",
+        "Everything Everywhere All at Once (2022) {tmdb-545611}",
         "Monte Carlo or Bust! (1969) {tmdb-38792}",
         "The Great Race (1965) {tmdb-11575}",
         "The Polar Express (2004) {tmdb-5255}",
@@ -207,6 +209,7 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342",
         "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_178986306879",
         "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949",
+        "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300",
         "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)",
         "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992",
         "import/automatic-ripping-machine/completed/tv/Sherlock Holmes in the 22nd Century (1999-2001)",
@@ -214,5 +217,6 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879",
         "import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949",
         "import/automatic-ripping-machine/raw/Pinky-and-the-Brain_179261218992",
+        "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
         "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
     ]

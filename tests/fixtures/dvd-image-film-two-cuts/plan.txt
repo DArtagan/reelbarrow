@@ -1,0 +1,58 @@
+arm 88-179332820300: review
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0955308, by lookup
+  ok   tmdb                tt0955308 is TMDB 20662
+  ok   tmdb record         'Robin Hood', 2010, 140 min
+  ok   runtime             1 of title_3.mkv 155.9 min (+11.4%), title_1.mkv 1.7 min (-98.8%), title_2.mkv 140.5 min (+0.4%) within 3% of TMDB's 140 min
+  FAIL wholes and parts    the transcodes of a whole and its parts: disc title 1 plays 98% of 2
+  ok   disc identity       TheDiscDB content hash 070ACEFF3387A487A65976ACBA9176D6, from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 070ACEFF3387A487A65976ACBA9176D6
+  ok   name                'Robin Hood (2010)', from TMDB's 'Robin Hood'
+  ok   library             Robin Hood (2010) isn't in the library
+  import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300
+    ok   completed folder  3 videos
+  import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           disc title 2, through C1_t01.mkv: lengths 0.012 s apart, 20 chapters within 0.143 s; the image holds it, as cells 1 to 70 of its 71
+    ok   name              Robin Hood (2010).mkv
+  import/automatic-ripping-machine/raw/Robin-Hood_179332820300
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        Robin-Hood_179332820300.iso, arm-job.json, titles: 6 titles
+  import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv
+    FAIL extra             155.9 min: as long as a film, and 95.3% of its audio is in the feature's: perhaps another cut, whose edition needs a name
+    ok   pairing           disc title 1, through D2_t00.mkv: lengths 0.023 s apart, 20 chapters within 0.141 s; the image holds it, as cells 1 to 70 of its 71
+  import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv
+    ok   extra             1.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           disc title 3, through B1_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
+  import/automatic-ripping-machine/raw/Robin-Hood_179332820300/titles
+    ok   pairing           3 MKVs, each held by the image
+  edit         import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv
+               the feature's identity, inside the file
+               segment title  Robin Hood
+               50 MOVIE
+                 TITLE          Robin Hood
+                 DATE_RELEASED  2010-05-12
+                 IMDB           tt0955308
+                 TMDB           movie/20662
+  make folder  movies/Robin Hood (2010) {tmdb-20662}
+               Robin Hood's folder, TMDB 20662
+  rename       import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv
+           to  movies/Robin Hood (2010) {tmdb-20662}/Robin Hood (2010).mkv
+               the feature: 140.5 min against TMDB's 140 min
+  write        movies/Robin Hood (2010) {tmdb-20662}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Robin Hood (2010) {tmdb-20662}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Robin Hood (2010) {tmdb-20662}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Robin Hood (2010) {tmdb-20662}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Robin Hood (2010) {tmdb-20662}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Robin Hood (2010) {tmdb-20662}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Robin Hood (2010) {tmdb-20662}/disc.png
+               artwork, where TMDB or fanart.tv has it

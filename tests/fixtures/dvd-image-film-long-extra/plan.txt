@@ -25,7 +25,7 @@ arm 120-179710138949: review
     ok   extra             2.5 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   pairing           disc title 15, through B5_t02.mkv: lengths 0.035 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
   import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv
-    FAIL extra             88.8 min: as long as a film, so perhaps another cut or another work
+    FAIL extra             88.8 min: as long as a film, and 0.3% of its audio is in the feature's, so it isn't another cut, but it could be another film, and has no label
     ok   pairing           disc title 2, through C1_t01.mkv: lengths 0.044 s apart, 30 chapters within 0.100 s; the image holds it, as cells 1 to 40 of its 47
   import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949/titles
     ok   pairing           3 MKVs, each held by the image

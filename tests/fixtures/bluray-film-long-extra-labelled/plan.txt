@@ -1,0 +1,245 @@
+arm 125-179739224535: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt6710474, by lookup
+  ok   tmdb                tt6710474 is TMDB 545611
+  ok   tmdb record         'Everything Everywhere All at Once', 2022, 140 min
+  ok   runtime             1 of title_16.mkv 139.3 min (-0.5%), title_15.mkv 9.1 min (-93.5%), title_17.mkv 40.8 min (-70.9%), title_18.mkv 10.0 min (-92.8%), title_19.mkv 8.5 min (-93.9%), title_20.mkv 2.7 min (-98.1%), title_21.mkv 2.7 min (-98.0%), title_22.mkv 13.8 min (-90.1%), title_23.mkv 11.4 min (-91.9%) within 3% of TMDB's 140 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   labels              TheDiscDB's release records are of TMDB 545611
+  ok   disc identity       TheDiscDB content hash F51302026CCFDB00F00714F9B8B9A627, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB knows F51302026CCFDB00F00714F9B8B9A627 as 'Everything Everywhere All at Once' (2022): 1 release record, 8 entries labelled where they agree
+  ok   name                'Everything Everywhere All at Once (2022)', from TMDB's 'Everything Everywhere All at Once'
+  ok   library             Everything Everywhere All at Once (2022) isn't in the library
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535
+    ok   completed folder  9 videos
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv
+    ok   labels            the feature: MainMovie 'Everything Everywhere All At Once' for 00664.mpls
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         3 subtitle tracks, none forced
+    ok   pairing           00664.mpls's transcode: its video 8358.552 s against 8358.639 s predicted, 0.087 s apart
+    ok   name              Everything Everywhere All at Once (2022).mkv
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv
+    ok   extra             40.8 min: its video unlike any other title's, and as long as a film, and 1.2% of its audio is in the feature's, so it isn't another cut, and TheDiscDB labels it Extra
+    ok   labels            the extra: Extra 'Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once' for 02800.m2ts, the one clip 00702.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00702.mpls's transcode: its video 2446.319 s against 2446.359 s predicted, 0.040 s apart
+    ok   name              Featurettes/Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once.mkv, by TheDiscDB's Extra 'Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv
+    ok   extra             10.0 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Extra 'Putting Everything On The Bagel: Cooking Up The Multiverse' for 02801.m2ts, the one clip 00703.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00703.mpls's transcode: its video 602.352 s against 602.306 s predicted, 0.046 s apart
+    ok   name              Featurettes/Putting Everything On The Bagel - Cooking Up The Multiverse.mkv, by TheDiscDB's Extra 'Putting Everything On The Bagel: Cooking Up The Multiverse'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv
+    ok   extra             8.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Extra 'Outtakes' for 02803.m2ts, the one clip 00705.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00705.mpls's transcode: its video 509.176 s against 509.213 s predicted, 0.037 s apart
+    ok   name              Featurettes/Outtakes.mkv, by TheDiscDB's Extra 'Outtakes'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv
+    ok   extra             2.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Extra 'Music Visual' for 02804.m2ts, the one clip 00706.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00706.mpls's transcode: its video 162.037 s against 162.037 s predicted, 0.000 s apart
+    ok   name              Featurettes/Music Visual.mkv, by TheDiscDB's Extra 'Music Visual'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv
+    ok   extra             2.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Trailer 'Theatrical Trailer' for 02805.m2ts, the one clip 00707.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00707.mpls's transcode: its video 164.039 s against 163.994 s predicted, 0.045 s apart
+    ok   name              Trailers/Theatrical.mkv, by TheDiscDB's Trailer 'Theatrical Trailer'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv
+    ok   extra             13.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: DeletedScene 'Deleted Scenes' for 02802.m2ts, the one clip 00710.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00710.mpls's transcode: its video 830.914 s against 830.953 s predicted, 0.039 s apart
+    ok   name              Deleted Scenes/Deleted Scenes.mkv, by TheDiscDB's DeletedScene 'Deleted Scenes'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv
+    ok   extra             11.4 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Extra 'Alpha Bits' for 02807.m2ts, the one clip 00712.mpls plays
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00712.mpls's transcode: its video 683.058 s against 683.094 s predicted, 0.036 s apart
+    ok   name              Featurettes/Alpha Bits.mkv, by TheDiscDB's Extra 'Alpha Bits'
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv
+    ok   extra             9.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           00451.mpls's transcode: its video 544.309 s against 544.294 s predicted, 0.015 s apart
+    ok   name              Other/EVERYTHINGEVERYWHEREALLATONCE_playlist_00451.mkv, by its disc title's number
+  import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once_179739224535
+    ok   raw copy          a Blu-ray backup, recorded: sizes passed, hashes passed
+    ok   raw folder        BDMV, CERTIFICATE, MAKEMKV: 30 playlists
+  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw
+    ok   ignore markers    .ignore written before anything moves in
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv
+               the feature's identity, inside the file
+               segment title  Everything Everywhere All at Once
+               50 MOVIE
+                 TITLE          Everything Everywhere All at Once
+                 DATE_RELEASED  2022-03-24
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv
+               the extra's identity, inside the file
+               segment title  EVERYTHINGEVERYWHEREALLATONCE_playlist_00451
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          EVERYTHINGEVERYWHEREALLATONCE_playlist_00451
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv
+               the extra's identity, inside the file
+               segment title  Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv
+               the extra's identity, inside the file
+               segment title  Putting Everything On The Bagel: Cooking Up The Multiverse
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Putting Everything On The Bagel: Cooking Up The Multiverse
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv
+               the extra's identity, inside the file
+               segment title  Outtakes
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Outtakes
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv
+               the extra's identity, inside the file
+               segment title  Music Visual
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Music Visual
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv
+               the extra's identity, inside the file
+               segment title  Theatrical Trailer
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Theatrical Trailer
+                 CONTENT_TYPE   Trailer
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv
+               the extra's identity, inside the file
+               segment title  Deleted Scenes
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Deleted Scenes
+                 CONTENT_TYPE   DeletedScene
+  edit         import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv
+               the extra's identity, inside the file
+               segment title  Alpha Bits
+               70 COLLECTION
+                 TITLE          Everything Everywhere All at Once
+                 IMDB           tt6710474
+                 TMDB           movie/545611
+               50 MOVIE
+                 TITLE          Alpha Bits
+                 CONTENT_TYPE   Extra
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}
+               Everything Everywhere All at Once's folder, TMDB 545611
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Other
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Trailers
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Deleted Scenes
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw
+               raw copies, one folder for each disc
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}
+               disc EVERYTHINGEVERYWHEREALLATONCE, TheDiscDB content hash F51302026CCFDB00F00714F9B8B9A627, as ripped and from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Everything Everywhere All at Once (2022).mkv
+               the feature: 139.3 min against TMDB's 140 min
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Other/EVERYTHINGEVERYWHEREALLATONCE_playlist_00451.mkv
+               an extra, 9.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once.mkv
+               an extra, 40.8 min, named by TheDiscDB's Extra 'Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Putting Everything On The Bagel - Cooking Up The Multiverse.mkv
+               an extra, 10.0 min, named by TheDiscDB's Extra 'Putting Everything On The Bagel: Cooking Up The Multiverse'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Outtakes.mkv
+               an extra, 8.5 min, named by TheDiscDB's Extra 'Outtakes'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Music Visual.mkv
+               an extra, 2.7 min, named by TheDiscDB's Extra 'Music Visual'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Trailers/Theatrical.mkv
+               an extra, 2.7 min, named by TheDiscDB's Trailer 'Theatrical Trailer'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Deleted Scenes/Deleted Scenes.mkv
+               an extra, 13.8 min, named by TheDiscDB's DeletedScene 'Deleted Scenes'
+  rename       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Alpha Bits.mkv
+               an extra, 11.4 min, named by TheDiscDB's Extra 'Alpha Bits'
+  rename       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once_179739224535/BDMV
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/BDMV
+               the disc's backup
+  rename       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once_179739224535/CERTIFICATE
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/CERTIFICATE
+               the disc's backup: its certificates
+  rename       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once_179739224535/MAKEMKV
+           to  movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/MAKEMKV
+               the disc's backup: what MakeMKV moved aside to decrypt it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once_179739224535
+               the job's raw folder, emptied

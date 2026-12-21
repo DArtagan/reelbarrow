@@ -123,7 +123,9 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     if work is None:
         return stopped()
 
-    classified = classify(found.copies, work.movie, found.titles_compared)
+    classified = classify(found.copies, work.movie, found.titles_compared, answers)
+    if classified.needs:
+        return Needed(classified.needs)
     checks += classified.checks
     if not classified.value:
         return stopped()
