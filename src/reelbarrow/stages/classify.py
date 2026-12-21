@@ -57,7 +57,7 @@ RUNTIME_TOLERANCE = 0.03
 FEATURE_LENGTH = 40 * 60
 # A copy as long as a film sharing this share of its audio with the
 # feature, or more, could be another cut of it. On the share's long titles
-# (E66), audio of another work shares at most 1.2%: a making-of quoting
+# (E67), audio of another work shares at most 1.2%: a making-of quoting
 # 30 s of its film. Another cut shares 94.9% or more.
 SHARED = 0.05
 # TheDiscDB's types for what no extra is: a film, or a series' episode.

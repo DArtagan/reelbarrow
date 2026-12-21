@@ -61,11 +61,11 @@ What removing them unbuilt would have done, from a pod run
 155.9-minute director's cut, job 35, as `Other/ROBIN_HOOD_B1_t01.mkv`;
 *Field of Dreams*' 88.8-minute title, job 60, 4:3 with 31 chapters. The
 deployment's disc-ripping evidence read that title as another cut; its
-audio and frames show a documentary (E66), which still can't be told from
+audio and frames show a documentary (E67), which still can't be told from
 a second film without a label. *The Shack* (52), *Dust to Glory* (59) and
 *True Crime* (69) file their 9–23-minute extras, probably rightly. Jobs
 35 and 60 are the first rule's regression cases: both come out for
-review, never as an extra (E66).
+review, never as an extra (E67).
 
 ## Kept titles holding one another
 

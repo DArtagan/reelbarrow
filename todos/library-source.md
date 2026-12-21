@@ -50,7 +50,8 @@ those plans do is the two specs'.
    to review. That is enough for plans that only delete, such as
    superseded-sources'.
 4. **Cases for scanned units**, kept in the case folder under
-   `scan-<id>/`, so replay and plan-cache work on them unchanged.
+   `scan-<id>/`, so replay and the measurements answered from earlier
+   cases work on them unchanged.
 
 ## The example, to agree before building
 
@@ -65,5 +66,5 @@ folder of `raw/` with no manifest.
   with nothing on the share changed. Every plan is review, and each names
   the check it failed.
 - The same over `raw/` and `completed/unidentified/`.
-- A second run with nothing changed measured nothing (plan-cache).
+- A second run with nothing changed measured nothing, by its report.
 - The cases replay `same`.
