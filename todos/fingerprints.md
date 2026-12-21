@@ -49,7 +49,8 @@ found Robin Hood job 87's titles 13 and 18 so, 2026-12-20).
 - *Title identity* 2's table: the two Robin Hood cuts 94.9%, the Rescuers'
   two films 0.0%, and unrelated controls at most 0.3% (one window of
   silence).
-- The measurements as needs (plan-cache): a fingerprint is one more kind,
+- The measurements as needs (plan-cache, retired 2026-12-21; *The planner,
+  as built* in `docs/architecture.md`): a fingerprint is one more kind,
   keyed by its file's path, size, and time, answered from earlier cases
   where unchanged.
 - ffmpeg 7.1 in the image reads a DVD image's title directly
