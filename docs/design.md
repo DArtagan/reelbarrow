@@ -998,9 +998,8 @@ those rules:
   an extra. So it is an extra only where TheDiscDB labels it, and not as
   `MainMovie` or `Episode`.
 
-The second stands in for structure and fingerprints. It stays until they
-replace it (Will, 2026-12-08: *"keep the rules in"*). The third did,
-until the audio was compared. Without them, jobs 35 and 60 would file a
+The second stands in for structure and fingerprints, and stays until they
+replace it. The third did, until the audio was compared. Without them, jobs 35 and 60 would file a
 second cut and a documentary as extras (E56), so each now goes to review.
 
 The audio comparison is the one measurement a stage asks as it plans,
