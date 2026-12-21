@@ -167,7 +167,8 @@ every finished unit plans gone, not filed.
 
 A release that raises `MEASURE_VERSION` measures every file again on its
 first run, which then takes as long as a run with no case folder, most of
-an hour over the whole share (E64, in the design).
+an hour over the whole share. A run that measures only the units new since
+the last takes minutes (E64 and E66, in the design).
 
 ## Checking a release
 
