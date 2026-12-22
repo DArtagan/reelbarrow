@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/DArtagan/reelbarrow/compare/v0.12.0...v0.13.0) (2026-12-22)
+
+
+### Features
+
+* **case:** a case of schema 1 is read through its upgrades, keeping its name ([#82](https://github.com/DArtagan/reelbarrow/issues/82)) ([3e6090b](https://github.com/DArtagan/reelbarrow/commit/3e6090b666212174901134c45b4fd67417aab6c7))
+* **classify:** a title as long as a film is an extra only by its audio and its label ([#77](https://github.com/DArtagan/reelbarrow/issues/77)) ([1781ea0](https://github.com/DArtagan/reelbarrow/commit/1781ea07414f1c53d14e1f6858ccd33dbfa9f046))
+
+
+### Bug Fixes
+
+* **intake:** a name the share won't stat is read from its parent's listing ([#80](https://github.com/DArtagan/reelbarrow/issues/80)) ([f0d7daf](https://github.com/DArtagan/reelbarrow/commit/f0d7daf9f45ea05983eb08c16b4ce67f9970eb40))
+
+
+### Documentation
+
+* **todos:** library-reconciliation worked in tiers, the library measured and never read for its records ([#81](https://github.com/DArtagan/reelbarrow/issues/81)) ([0fb1e6d](https://github.com/DArtagan/reelbarrow/commit/0fb1e6d98a0d21121b4917d0dd563f764472bc37))
+* **todos:** retire plan-cache spec ([#78](https://github.com/DArtagan/reelbarrow/issues/78)) ([f2095cb](https://github.com/DArtagan/reelbarrow/commit/f2095cb3f6554be06da516c6c95dc3a928b93d8d))
+
 ## [0.12.0](https://github.com/DArtagan/reelbarrow/compare/v0.11.0...v0.12.0) (2026-12-20)
 
 
