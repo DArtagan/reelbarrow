@@ -73,13 +73,7 @@ from reelbarrow.model import (
     TargetTags,
     Write,
 )
-from reelbarrow.needs import (
-    COUNTED,
-    LibraryFolders,
-    LibraryPath,
-    Measurement,
-    ServiceReply,
-)
+from reelbarrow.needs import LibraryFolders, LibraryPath, Measurement, ServiceReply
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError
@@ -568,12 +562,12 @@ class Executor:
         before = len(read)
 
         def again() -> str:
-            paths = {need.counted: need.counted_as for need in read[before:]}
+            paths = {need.at: need.counted_as for need in read[before:]}
             if not paths:
                 return ""
             counts = [
                 f"{n} {kind}{'' if n == 1 else 's'}"
-                for kind in COUNTED
+                for kind in ("video", "disc")
                 if (n := sum(1 for k in paths.values() if k == kind))
             ]
             return f"; measured again: {' and '.join(counts)} from earlier cases"

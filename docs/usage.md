@@ -40,8 +40,9 @@ is gone.
 Each plan measures its job's files first: every video's length and
 chapters, a transcode's video MD5 and subtitle counts, and a raw folder's
 disc. Once the feature is found, a title of 40 minutes or more beside it
-has its audio compared with the feature's, which decodes both files' audio
-and counts as an audio comparison. A measurement is taken from the manifest's earlier cases in
+has its audio compared with the feature's, which decodes both files' audio.
+The report counts the files read, so a title read for its comparison is
+one more video. A measurement is taken from the manifest's earlier cases in
 `REELBARROW_CASE_DIR` where its file's size and time are unchanged, so a
 run reads only what is new, changed, measured by older code, or failed
 last time. A plan that read the share says so, and why, under its checks:

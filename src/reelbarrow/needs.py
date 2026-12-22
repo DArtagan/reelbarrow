@@ -350,10 +350,9 @@ def _adapter(form: Any) -> TypeAdapter:
     return TypeAdapter(form)
 
 
-# What a person counts a measurement as, in a run's report, and the order
-# the report counts them in.
-type Counted = Literal["video", "disc", "audio comparison"]
-COUNTED: tuple[Counted, ...] = ("video", "disc", "audio comparison")
+# What a person counts a measurement as, in a run's report: the file it
+# read, a video, or the raw folder it read, a disc.
+type Counted = Literal["video", "disc"]
 
 
 class Measurement[T](Need[T], ABC):
@@ -367,8 +366,8 @@ class Measurement[T](Need[T], ABC):
     answered. An earlier case's answer of another version is never reused,
     and replay reads it as recorded."""
 
-    # What a person counts it as: a video, a disc, or two videos' audio
-    # compared.
+    # What a person counts it as: a video, or a disc. The report counts
+    # the files read, by `at`, so a video measured several ways is one.
     counted_as: ClassVar[Counted]
     # Its answer's form, `MeasuredGiven` of what it measures: each kind
     # sets it.
@@ -384,12 +383,6 @@ class Measurement[T](Need[T], ABC):
     def kind(self) -> str:
         """Its kind, as a case records it: each sets it as its tagged
         field."""
-
-    @property
-    def counted(self) -> str:
-        """What a run's report counts it by: the path it measures, so a
-        file measured several ways is one video."""
-        return self.at
 
     @property
     def files(self) -> "tuple[tuple[str, int, datetime], ...]":
@@ -588,7 +581,9 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
     fingerprints: a film's is about 200 KB, compressed, and the case is
     read by people too."""
 
-    counted_as: ClassVar[Counted] = "audio comparison"
+    # Counted as its title read, which it is: the report counts files, and
+    # a title measured again says why on its own line.
+    counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = OverlapGiven
     # The title's, as every measurement of a video is keyed.
     path: str
@@ -603,10 +598,6 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
     @property
     def at(self) -> str:
         return self.path
-
-    @property
-    def counted(self) -> str:
-        return f"{self.path} against {self.feature_path}"
 
     @property
     def files(self) -> tuple[tuple[str, int, datetime], ...]:
