@@ -31,7 +31,7 @@ so finishing one renumbers nothing.
 |---|---|---|---|
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
 | 12 | [fingerprints](fingerprints.md) | Classify's 40-minute stand-in replaced by audio overlap and a label: Field of Dreams 120, Everything Everywhere 125, Robin Hood 88 | — |
-| 13 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | dvd-images, fingerprints |
+| 13 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's, in tiers: identical copies, re-rips that lose, sets that win, images over MKVs, incomplete copies, no disc identity, and the 2024 entries | dvd-images, fingerprints |
 | 14 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
 | 15 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |
 | 16 | [hard-movie-cases](hard-movie-cases.md) | Robin Hood, The Rescuers, Field of Dreams, Around the World across two discs, Spider-Verse's split feature; wholes and parts no manifest records | library-reconciliation, editions |
