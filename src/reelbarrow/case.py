@@ -17,7 +17,8 @@ executor asks every recorded need again before filing.
 A case of schema 2, from before the measurements were needs, is read
 through its upgrade (`_from_schema_2`): its analysis's measurements become
 answers, at `measure_version` 0, so no later run reuses them, and it keeps
-the hash its file is named by.
+the hash its file is named by. A case of schema 1, from before every answer
+was a need, is read as schema 2 first (`_from_schema_1`), then so.
 
 `python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
 """
@@ -358,6 +359,8 @@ class Case(Model):
         ignored, so a newer writer's case loads. One of another `schema` is
         refused, never guessed at."""
         document = json.loads(data)
+        if isinstance(document, dict) and document.get("schema") == 1:
+            return _from_schema_2(*_from_schema_1(document))
         if isinstance(document, dict) and document.get("schema") == 2:
             return _from_schema_2(document)
         return cls.model_validate(document, extra="ignore")
@@ -387,23 +390,139 @@ def _hashed(document: dict) -> str:
 UPGRADED_MEASURE_VERSION = 0
 
 
-def _from_schema_2(document: dict) -> Case:
+def _from_schema_1(document: dict) -> tuple[dict, str]:
+    """A case of schema 1 as schema 2 holds it, and the name its file has.
+
+    Schema 1 kept the services' replies by request (`replies`) and what
+    the library answered in the plan's `basis`: every path it read or
+    wrote, with its state, and the film's folders. Schema 2 holds each as
+    the answer to its need, so each becomes one: a TMDB reply by its
+    request, TheDiscDB's by its content hash, each library path the plan
+    wrote as a `library_path`, and the film's folders as a
+    `library_folders`. The job's own paths in the basis are its listing's,
+    which the analysis holds already. The plan keeps its decision, its
+    basis dropped.
+
+    Its name is schema 1's: the hash of its analysis, replies, and basis,
+    as written. The one schema 1 case still read is the filing of *Monte
+    Carlo or Bust!* (job 34), from before the case folder kept filings."""
+    # Refused as a case of no schema where it lacks what the upgrade reads,
+    # rather than failing part way with a KeyError.
+    _Schema1.model_validate(document)
+    named = _hashed(
+        {
+            "analysis": document["analysis"],
+            "replies": document["replies"],
+            "basis": document["plan"]["basis"],
+        }
+    )
+    basis = document["plan"]["basis"]
+    replies = document["replies"]
+    answers: list[dict] = []
+    for request, reply in replies.get("tmdb", {}).items():
+        kind, _, key = request.partition("/")
+        need = (
+            {"kind": "tmdb_find", "imdb_id": key}
+            if kind == "find"
+            else {"kind": "tmdb_movie", "tmdb_id": int(key)}
+        )
+        answers.append({"need": need, "given": reply})
+    answers += [
+        {"need": {"kind": "disc_labels", "content_hash": key}, "given": reply}
+        for key, reply in replies.get("thediscdb", {}).items()
+    ]
+    for film in (basis.get("library") or {}).get("films", []):
+        answers.append(
+            {
+                "need": {
+                    "kind": "library_folders",
+                    "name": film["name"],
+                    "tmdb_id": film["tmdb_id"],
+                },
+                "given": {"folders": film["folders"]},
+            }
+        )
+    analysed = _listed(document["analysis"])
+    for state in basis["paths"]:
+        if state["path"] in analysed:
+            continue
+        stated = {
+            key: value
+            for key, value in state.items()
+            if key != "path" and value is not None
+        }
+        answers.append(
+            {"need": {"kind": "library_path", "path": state["path"]}, "given": stated}
+        )
+    upgraded = {
+        **document,
+        "schema": 2,
+        "answers": [
+            Recorded.model_validate(a).model_dump(mode="json")
+            for a in sorted(answers, key=lambda a: _order(Recorded.model_validate(a)))
+        ],
+        "plan": {
+            **{k: v for k, v in document["plan"].items() if k != "basis"},
+            "schema": 2,
+        },
+    }
+    del upgraded["replies"]
+    return upgraded, named
+
+
+class _Schema1Basis(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    manifest_sha256: str
+    paths: list[dict[str, JsonValue]]
+    library: dict[str, JsonValue] | None = None
+
+
+class _Schema1Plan(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    basis: _Schema1Basis
+
+
+class _Schema1(BaseModel):
+    """What a schema 1 case must hold for its upgrade: the rest is read as
+    schema 2 reads it, so a file missing any of these is refused as a case
+    of no schema, never half read."""
+
+    model_config = ConfigDict(extra="allow")
+    analysis: dict[str, JsonValue]
+    replies: dict[str, dict[str, JsonValue]]
+    plan: _Schema1Plan
+
+
+def _listed(analysis: dict) -> set[str]:
+    """Every path a schema 1 or 2 analysis lists: its folders and files."""
+    folders = [analysis.get("completed"), *analysis.get("raw", [])]
+    return {
+        entry["path"]
+        for folder in folders
+        if folder
+        for entry in [folder, *folder.get("folders", []), *folder.get("files", [])]
+    }
+
+
+def _from_schema_2(document: dict, named: str | None = None) -> Case:
     """A case of schema 2, whose analysis held its measurements, as this
     schema holds it: the analysis its listing alone, each measurement an
     answer to its need.
 
     Its hash is the one its file is named by, computed from the file as
-    written, so the case folder and replay still find it by its name. Its
+    written, so the case folder and replay still find it by its name; or
+    `named`, one of schema 1's, upgraded through schema 2. Its
     measurements are recorded at `UPGRADED_MEASURE_VERSION`, so replay
     reads them as recorded, and no run reuses one: the first run on this
     code measures each file once."""
-    named = _hashed(
-        {
-            "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
-            "analysis": document["analysis"],
-            "answers": document["answers"],
-        }
-    )
+    if named is None:
+        named = _hashed(
+            {
+                "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
+                "analysis": document["analysis"],
+                "answers": document["answers"],
+            }
+        )
     # Schema 2's analysis held its measurements joined, as `Measured` does,
     # which `split` takes apart.
     measured = Measured.model_validate(document["analysis"])

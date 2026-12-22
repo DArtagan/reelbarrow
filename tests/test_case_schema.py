@@ -101,14 +101,11 @@ def corpus_cases() -> list[Path]:
 
 @pytest.mark.skipif(not corpus_cases(), reason="no corpus in captures/")
 def test_every_corpus_case_read_is_one_the_schema_describes(validator):
-    """A case of schema 2, read through its upgrade, is one of schema 3.
-    A corpus of an older schema is history (`docs/replay.md`), and no
-    reelbarrow reads it."""
+    """A case of schema 1 or 2, read through its upgrades, is one of
+    schema 3."""
     failures = {}
     for path in corpus_cases():
         data = path.read_bytes()
-        if json.loads(data).get("schema") not in (2, 3):
-            continue
         document = json.loads(Case.read(data).to_bytes())
         if found := errors(validator, document):
             failures[str(path)] = found[:3]

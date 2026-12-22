@@ -290,3 +290,29 @@ def test_a_filed_units_case_replays_from_its_own_file_alone(folder, tmp_path):
     alone.write_bytes(made.to_bytes())
     entry = replay.replay_one(alone)
     assert entry["verdict"] == "same", entry["error"]
+
+
+SCHEMA_1 = cases.FIXTURES / "case-schema-1" / "dvd-film-raw-unrecorded-filed.json"
+
+
+def test_a_filing_recorded_at_schema_1_leaves_its_unit_filed(folder):
+    """Job 34 was filed before the case folder kept filings, and its case,
+    written at schema 1, is in the library alone. Copied into the case
+    folder under its own name, it is read through its upgrade, and the
+    unit, its folder taken since by job 133's re-rip, plans nothing left,
+    filed."""
+    unit = folder.root / "arm-34-178993082181"
+    unit.mkdir(parents=True)
+    (unit / "reelbarrow-aiunsasalzap.json").write_bytes(SCHEMA_1.read_bytes())
+    made = cases.made(
+        refilled(cases.load(FILM), REFILLED, REFILLED.replace(minute=46)),
+        case_folder=folder,
+    )
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == []
+    assert made.left == "filed"
+    assert check(made).detail == (
+        "filed: case reelbarrow-aiunsasalzap carried this manifest out, "
+        "filed 2026-12-01 01:57 UTC; its folders now hold only files written "
+        "since, a later job's: 2 files"
+    )

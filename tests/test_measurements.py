@@ -137,6 +137,34 @@ def test_a_case_of_schema_2_reads_through_its_upgrade(fixtures):
         )
 
 
+def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
+    """Job 34's filing, the one case of schema 1 still read: through schema
+    2 to schema 3, its replies and its plan's basis become answers to their
+    needs, it keeps the name its file has, its outcome is kept, and it
+    plans as it did."""
+    from reelbarrow import replay
+    from reelbarrow.needs import LibraryFolders, LibraryPath, TmdbFind, TmdbMovie
+
+    path = fixtures / "case-schema-1" / "dvd-film-raw-unrecorded-filed.json"
+    old = Case.read(path.read_bytes())
+    assert old.schema_ == 3
+    # Its name in the library: reelbarrow-aiunsasalzap.json.
+    assert old.hash == "aiunsasalzap"
+    assert old.result == "filed"
+    assert old.finished is not None
+    kinds = {type(answer.need) for answer in old.evidence.answers}
+    assert {TmdbFind, TmdbMovie, LibraryFolders, LibraryPath} <= kinds
+    # Every library path the filing wrote was absent when it was planned.
+    library = [
+        answer.need.read(answer.given)
+        for answer in old.evidence.answers
+        if isinstance(answer.need, LibraryPath)
+    ]
+    assert len(library) == 15
+    assert not any(state.present for state in library)
+    assert replay.replan(old) == old.plan
+
+
 def _schema_2_name(path) -> str:
     """The name schema 2 gave a case: the hash of its file's evidence as
     written."""

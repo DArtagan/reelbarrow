@@ -39,7 +39,7 @@ addopts = "-n auto"
 # TMDB reply is the service's text as it came, cast names among it. A
 # fixture's case holds all three, as does a case of an older schema kept to
 # test its upgrade.
-skip = "uv.lock,devenv.lock,CHANGELOG.md,*.BUP,*.IFO,*.iso,*.fp,tests/fixtures/*/reelbarrow.json,tests/fixtures/case-schema-2/*.json"
+skip = "uv.lock,devenv.lock,CHANGELOG.md,*.BUP,*.IFO,*.iso,*.fp,tests/fixtures/*/reelbarrow.json,tests/fixtures/case-schema-2/*.json,tests/fixtures/case-schema-1/*.json"
 
 [tool.deptry]
 # deptry finds a first-party package at the root, not under src/.
