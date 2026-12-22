@@ -23,8 +23,10 @@ from reelbarrow.case import Case
 from reelbarrow.model import Answer, Need
 from reelbarrow.needs import (
     ASKED_BY_STAGES,
+    COUNTED,
     MEASUREMENTS,
     AnyNeed,
+    Counted,
     Measurement,
     measurements,
 )
@@ -78,6 +80,15 @@ def test_every_kind_of_measurement_is_asked():
     kinds = {kind for kind in get_args(union) if issubclass(kind, Measurement)}
     assert kinds == set(MEASUREMENTS) | set(ASKED_BY_STAGES)
     assert not set(MEASUREMENTS) & set(ASKED_BY_STAGES)
+
+
+def test_the_report_counts_every_word_a_measurement_is_counted_as():
+    """`COUNTED`, the order the reports count in, is every value of
+    `Counted`, so a kind counted as a new word can't go uncounted."""
+    assert set(COUNTED) == set(get_args(Counted.__value__))
+    assert {kind.counted_as for kind in (*MEASUREMENTS, *ASKED_BY_STAGES)} <= set(
+        COUNTED
+    )
 
 
 @pytest.mark.parametrize("name", cases.names())

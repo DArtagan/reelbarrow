@@ -351,8 +351,10 @@ def _adapter(form: Any) -> TypeAdapter:
 
 
 # What a person counts a measurement as, in a run's report: the file it
-# read, a video, or the raw folder it read, a disc.
+# read, a video, or the raw folder it read, a disc. `COUNTED` is the order
+# every report counts them in.
 type Counted = Literal["video", "disc"]
+COUNTED: tuple[Counted, ...] = ("video", "disc")
 
 
 class Measurement[T](Need[T], ABC):
