@@ -1608,10 +1608,12 @@ The pipeline, per ARM job (and later per backlog folder):
      images, and fanart.tv's art). A reply is the evidence's or the
      outcome's, never both.
 
-   A case of an older `schema` is read through its upgrade. Schema 2 held
-   its measurements in its analysis. Read as schema 3, they are answers
-   at `measure_version` 0, which no run reuses, and the case keeps the
-   name its file has.
+   A case of an older `schema` is read through its upgrade, and keeps the
+   name its file has. Schema 2 held its measurements in its analysis. Read
+   as schema 3, they are answers at `measure_version` 0, which no run
+   reuses. Schema 1 kept the services' replies by request and the
+   library's answers in the plan's `basis`. Read as schema 2 first, each
+   becomes the answer to its need.
 
    Its hash is SHA-256, as canonical JSON, of the manifest's hash, the
    `analysis`, and the `answers` (`Case.hashed`): everything the planner

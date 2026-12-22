@@ -189,8 +189,11 @@ code*, or *failed last time*.
 A case of schema 2, whose analysis held its measurements, is read through
 its upgrade (`case._from_schema_2`): its analysis's measurements become
 answers at `measure_version` 0, which no run reuses, and it keeps the name
-its file has. So the case folder's filed units, which nothing left reads,
-still load.
+its file has. A case of schema 1, whose replies and library answers were
+kept apart from its needs, is read as schema 2 first
+(`case._from_schema_1`), its replies and its plan's `basis` each made the
+answer to its need. So the case folder's filed units, which nothing left
+reads, still load, *Monte Carlo or Bust!*'s schema-1 filing among them.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
@@ -219,7 +222,7 @@ Where the code still falls short of the design's target:
   of its guards stops a planner written to misbehave.
 - `test_measurements.py`: every measurement a stage reads is one the
   planner asks up front, every fixture holds every measurement of its
-  listing, a kind a stage asks is asked of no listing, and a schema-2 case reads through its upgrade and plans as it
+  listing, a kind a stage asks is asked of no listing, and a schema-1 or schema-2 case reads through its upgrades and plans as it
   did. `test_measure_version.py`: any change to the measuring code fails
   until `MEASURE_VERSION` is raised, or the change is declared not to
   measure differently by recording its hash alone.
