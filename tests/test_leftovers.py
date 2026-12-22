@@ -135,6 +135,36 @@ def test_a_recorded_folder_gone_from_the_share_leaves_nothing():
     assert made.left == "gone"
 
 
+def test_a_failed_jobs_folder_never_made_leaves_the_rest_its_leftovers():
+    """Job 119's shape: ARM recorded a raw folder whose `mkdir` failed on
+    its name, so it never was, and made the completed folder, empty. The
+    folder not there has nothing to delete, and the one there is deleted."""
+    case = cases.load(EMPTY)
+    never = "import/automatic-ripping-machine/raw/The-Hallelujah-Trail "
+    analysis = case.analysis.model_copy(update={"missing": [never]})
+    made = cases.made(cases.with_(case, analysis=analysis))
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == [
+        DeleteFolder(path=COMPLETED, reason="the failed job's folder, empty")
+    ]
+    (recorded,) = [c for c in made.plan.checks if c.rule is Rule.RECORDED_PATHS]
+    assert recorded.passed
+    assert recorded.detail == (
+        f"the failed job's folders not on the share have nothing to delete: {never}"
+    )
+
+
+def test_a_failed_jobs_folder_the_share_wont_tell_of_is_reviewed():
+    """One the share won't say the state of may hold files: the plan waits
+    on it, and nothing of the job's is deleted until it is settled."""
+    case = cases.load(EMPTY)
+    unknown = "import/automatic-ripping-machine/raw/The-Hallelujah-Trail "
+    analysis = case.analysis.model_copy(update={"unreadable": [unknown]})
+    made = cases.made(cases.with_(case, analysis=analysis))
+    assert made.plan.gate is Gate.REVIEW
+    assert [c.rule for c in made.plan.checks if not c.passed] == [Rule.RECORDED_PATHS]
+
+
 def test_a_succeeded_jobs_empty_folders_are_kept_and_nothing_is_left():
     """As job 5's are, *The Rescuers*', its completed folder holding only an
     empty `extras/`. Only a failed job's folders are leftovers to delete:

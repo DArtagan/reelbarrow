@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from reelbarrow import cli, fanart, plex, run_cache, sidecars
+from reelbarrow import cli, fanart, intake, plex, run_cache, sidecars
 from reelbarrow.analysis.probe import probe
 from reelbarrow.case import Case, case_name
 from reelbarrow.thediscdb import client as thediscdb
@@ -308,12 +308,11 @@ def test_a_planner_that_never_settles_fails_the_run(share, monkeypatch, capsys):
     assert "arm 35-1: running, not planned yet" in out
 
 
-def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
-    share, monkeypatch, capsys
-):
-    """Job 119's: a failed job whose manifest records a raw folder named
-    with a trailing space, which SMB answers with EIO. Not a leftover to
-    delete, since it may hold files: review."""
+def trailing_space_job(share, monkeypatch, *, listed: bool) -> None:
+    """Job 119's shape: a failed job whose manifest records a raw folder
+    named with a trailing space, which SMB answers with EIO whether or not
+    it is there. `listed`: its parent lists the name, as Samba would one
+    made on the fileserver, under a mangled name."""
     failed = {
         **MANIFEST,
         "id": "33-1",
@@ -336,6 +335,19 @@ def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
         return real(self, **kwargs)
 
     monkeypatch.setattr(Path, "is_dir", is_dir)
+    if listed:
+        real_listdir = intake.os.listdir
+        monkeypatch.setattr(
+            intake.os, "listdir", lambda path: [*real_listdir(path), "A-Film "]
+        )
+
+
+def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
+    share, monkeypatch, capsys
+):
+    """Its parent lists it, so it may hold files: not a leftover to delete,
+    and review."""
+    trailing_space_job(share, monkeypatch, listed=True)
     code, out, _ = run(monkeypatch, capsys, "plan", "--json")
     plans = {plan["id"]: plan for plan in json.loads(out)}
     assert code == 0
@@ -346,6 +358,19 @@ def test_a_recorded_folder_the_share_wont_tell_of_goes_to_review(
         f"the share won't say whether these are there: {ARM}/raw/A-Film "
     )
     assert plans["34-178993082181"]["gate"] == "automatic"
+
+
+def test_a_recorded_folder_never_made_leaves_nothing(share, monkeypatch, capsys):
+    """Its parent doesn't list it: ARM's `mkdir` failed on the name, so it
+    never was, and the failed job left nothing."""
+    trailing_space_job(share, monkeypatch, listed=False)
+    code, out, _ = run(monkeypatch, capsys, "plan", "--json")
+    plans = {plan["id"]: plan for plan in json.loads(out)}
+    assert code == 0
+    assert plans["33-1"]["gate"] == "automatic"
+    assert plans["33-1"]["operations"] == []
+    (left,) = plans["33-1"]["checks"]
+    assert (left["rule"], left["passed"]) == ("nothing left", True)
 
 
 def test_a_unit_the_share_refuses_to_measure_is_left_unplanned(

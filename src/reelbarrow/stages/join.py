@@ -297,28 +297,38 @@ def nothing_to_file(job: Manifest, analysis: Measured) -> Step[Leftovers] | None
         return None
     check = Checks()
     check(Rule.STATE, True, "the job failed, and left no file")
-    check.extend(_recorded_paths(analysis))
+    check.extend(_recorded_paths(analysis, failed=True))
     check(Rule.LEFTOVERS, True, f"empty: {', '.join(f.path for f in folders)}")
     return Step(Leftovers(folders=folders), check.checks)
 
 
-def _recorded_paths(analysis: Measured) -> list[Check]:
+def _recorded_paths(analysis: Measured, *, failed: bool = False) -> list[Check]:
     """Whether every path the manifest records is on the share. One the
-    share won't say the state of fails it too: it may hold files."""
+    share won't say the state of fails it too: it may hold files.
+
+    A failed job's path that isn't there passes, `failed`: its state is
+    final, so nothing of it is lost, and nothing is there to delete. ARM
+    records a raw folder before it makes it, and job 119's `mkdir` failed
+    on its name, so the folder its record names never was."""
     problems = []
-    if analysis.missing:
+    if analysis.missing and not failed:
         problems.append(f"not on the share: {', '.join(analysis.missing)}")
     if analysis.unreadable:
         problems.append(
             "the share won't say whether these are there: "
             + ", ".join(analysis.unreadable)
         )
+    fine = "every path the manifest records is on the share"
+    if analysis.missing and failed:
+        fine = (
+            "the failed job's folders not on the share have nothing to "
+            f"delete: {', '.join(analysis.missing)}"
+        )
     return [
         Check(
             rule=Rule.RECORDED_PATHS,
             passed=not problems,
-            detail="; ".join(problems)
-            or "every path the manifest records is on the share",
+            detail="; ".join(problems) or fine,
         )
     ]
 
