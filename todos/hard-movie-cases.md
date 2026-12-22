@@ -39,6 +39,7 @@ backups, Field of Dreams' two raws) use what it builds.
 | Around the World in 80 Days, jobs 39 and 123 (disc 1), 48 (disc 2) | one film split across two discs (situation 4): disc 1's feature 112.7 min, disc 2's 69.1, together 181.8 against TMDB's 182 (E62). Both discs are ripped; a film whose later disc isn't is a **hold**, which needs and the hold bring | the discs as one unit, related by the film; *A film split across discs*, in *Target layout*, unverified until here |
 | Spider-Man: Into the Spider-Verse, job 113 | the feature is a whole and its parts: ARM kept the body (`00001.mpls`, 105.4 min) and its two end-credits variants, and recorded the whole (`00249.mpls`, 116.8 min, TheDiscDB's `MainMovie`) as played by them. Its runtime check, against the parts, fails at −9.9% | the runtime check taken from the whole the manifest records, where TheDiscDB labels it `MainMovie`, or another rule for a feature split into parts; and which parts file |
 | Willy Wonka & the Chocolate Factory, job 131 (a DVD image) | disc title 8 (9.4 min) is a play-all of disc titles 9–12, and ARM transcoded it beside 9–11, its manifest's titles compared. Title 12 (53 s) is under `MINLENGTH` and wasn't extracted, so the kept titles play 90% of title 8, under the deployment's 99%, and title 8 isn't recorded as played by them. MakeMKV then trimmed title 8 at its junk cell 4, so its MKV and transcode lack title 12's 53 s as well (2026-12-20, `captures/dvd-images/`). So title 8's transcode, 8:18.5 of the disc's 9:21.7, is titles 9 (2:53.7), 10 (3:36.3), and 11 (1:48.4) again, and nothing more. dvd-images first planned it automatic, title 8 an extra beside its own parts (Will, 2026-12-20: *"Yep, sounds like Willy Wonka needs to be added to the hard-movie-cases."*); then, on finding the transcode holds nothing of its own, a review rule: classify sends to review any image whose paired titles' cells one holds 95% or more of another's, whatever the manifest says (Will: *"I concur that the wholes-and-parts needs a review rule, and the data we found filed - for proper building in the hard-movies"*). It reviews on `wholes and parts` alone; its fixture is `dvd-image-film-play-all-kept` | which of a whole and its parts to keep where ARM compared the titles and MakeMKV's trim undid it (*Confidence*, which of a whole and its parts is kept: a movie disc keeps the whole where its parts follow one another with a chapter at each join, which title 8's do, so 9–11 would be leftovers). See *Kept titles holding one another*, below |
+| Le Mans, jobs 3, 61, and 129 (129 a DVD image) | the film. Each job's feature is disc title 1, 108.6 min, and TMDB gives 104 (TMDB 5920), so job 129 fails `runtime` at +4.5%; job 61 fails `tmdb` first, its IMDb id `tt1179062` unknown to TMDB, and job 3 left no transcode. The disc isn't long; TMDB is short. Its feature (see *Le Mans' runtime*, below) holds the film and nothing more | a source of this release's runtime beside TMDB's one runtime, as *The Hallelujah Trail* needs; then job 129 files, and jobs 3 and 61 are library-reconciliation's |
 | Downton Abbey: A New Era, job 78 | its disclaimer card, `00010.mpls` (one clip of one card played as about forty stretches, 330.3 s), came out of HandBrake 5.5 s long, so it isn't paired, and the plan goes to review (E61). Its film and the rest pair | a transcode much shorter than its playlist predicts: a rule for what HandBrake makes of a playlist repeating one stretch, or ARM not keeping such a title |
 
 ## Fingerprints in place of classify's two stand-ins
@@ -66,6 +67,39 @@ a second film without a label. *The Shack* (52), *Dust to Glory* (59) and
 *True Crime* (69) file their 9–23-minute extras, probably rightly. Jobs
 35 and 60 are the first rule's regression cases: both come out for
 review, never as an extra (E67).
+
+## Le Mans' runtime
+
+Measured 2026-12-22 in a one-off pod from the CronJob's template, the
+share read-only (`captures/library-reconciliation/le-mans/`):
+
+- **One feature, ripped three times.** The raw MKV of disc title 1 is
+  7,431,779,485 bytes in jobs 3, 61, and 129, and 108.6 min in each.
+  `lsdvd` gives the title 1:48:32 in 12 chapters and 28 cells; the disc
+  has two other titles, of 21 s and 0.5 s.
+- **No modern cards.** Job 129's transcode opens on 2 s of black, then
+  the Solar Productions logo at 0:10 and the film at about 0:20. It ends
+  on the original closing credits, their last card *"A Cinema Center
+  Films Presentation / A National General Release"*, then 2.5 s of black
+  at 1:48:27. No distributor logo, restoration card, or warning: the
+  108.6 minutes are the 1971 film.
+- **The sources disagree, and TMDB is lowest.** The AFI catalogue gives
+  *"105-106 or 108 mins"*, IMDb 1h 46m, the New York Times' 1971 review
+  106 minutes, TMDB 104. The disc agrees with the AFI's 108.
+- **Not the ripper.** Of the film manifests measured against TMDB in the
+  2026-12-21 corpus, 18 features are within 1% and three at +2.3%. Of the
+  nine outside 3%, each but Le Mans is a case of its own: a roadshow
+  length (*The Hallelujah Trail*), a film split across discs (*Around the
+  World*, *The Ten Commandments*), a bonus disc (*Robin Hood* 87,
+  *Victory by Design*), a feature in parts (*Into the Spider-Verse*), a
+  director's cut (*Robin Hood* 88), and *Duel* at +20.7%, its theatrical
+  cut against TMDB's television runtime.
+
+So Le Mans is the runtime bar's second film released at more than one
+length, after *The Hallelujah Trail* (*Confidence*, in the design). What
+would decide both is a second source of a release's runtime, such as
+TMDB's release data or the AFI catalogue, taken as evidence beside
+TMDB's one runtime.
 
 ## Kept titles holding one another
 
