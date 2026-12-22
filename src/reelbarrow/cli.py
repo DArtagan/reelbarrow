@@ -557,9 +557,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             if error is not None:
                 print(f"{made.source} {made.id}: {error}", file=sys.stderr)
                 failed = True
-        again = sorted(
-            {path for need in checking.read[before:] for path in _read_paths(need)}
-        )
+        again = sorted({path for need in checking.read[before:] for path in need.paths})
         if as_json:
             documents.append(
                 {
@@ -667,20 +665,14 @@ class MeasuredTally:
         reused = False
         for kind in COUNTED:
             asked = sum(1 for k in self._asked.values() if k == kind)
-            made = len({n.at for n in read if n.counted_as == kind})
+            made = len({p for n in read if n.counted_as == kind for p in n.paths})
             reused = reused or made < asked
             counts.append(f"{made} of {_count(asked, kind)}")
-        checked = {n.at for n in again or []}
+        checked = {path for need in again or [] for path in need.paths}
         line = f"Measured {' and '.join(counts)}"
         if checked:
             line += f", and {len(checked)} again before filing"
         return line + ("; the rest from earlier cases." if reused else ".")
-
-
-def _read_paths(need: "Measurement") -> list[str]:
-    """The share paths a measurement reads: each file it is keyed by, or
-    the folder it measures."""
-    return [path for path, _, _ in need.files] or [need.at]
 
 
 def _count(n: int, kind: str) -> str:

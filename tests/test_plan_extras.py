@@ -274,7 +274,26 @@ def test_a_title_as_long_as_a_film_is_compared_by_its_audio():
     )
     with pytest.raises(Unanswerable) as raised:
         planned(case, analysis=with_completed(case, feature, other))
-    assert raised.value.request == f"audio overlap of {other.path}"
+    assert raised.value.request == (f"audio overlap of {feature.path} and {other.path}")
+
+
+def test_an_audio_overlap_is_one_need_whichever_video_comes_first():
+    """The comparison has no direction: two rules comparing the same
+    files ask the one need, and its videos are in path order."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.measured.completed.files
+    forward, backward = AudioOverlap.of(feature, extra), AudioOverlap.of(extra, feature)
+    assert forward == backward
+    assert [video.path for video in forward.videos] == sorted(
+        [feature.path, extra.path]
+    )
+    assert forward.paths == (feature.path, extra.path)
+
+
+def test_a_video_is_never_compared_with_itself():
+    feature = cases.load(GREAT_RACE).measured.completed.files[0]
+    with pytest.raises(ValueError, match="compared with itself"):
+        AudioOverlap.of(feature, feature)
 
 
 LONG = "bluray-film-long-extra-labelled"

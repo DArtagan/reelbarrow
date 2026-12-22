@@ -392,6 +392,12 @@ class Measurement[T](Need[T], ABC):
         listed: none of a folder, which is keyed by its contents."""
         return ()
 
+    @property
+    def paths(self) -> tuple[str, ...]:
+        """Each share path it reads: the files it is keyed by, or the
+        folder it measures. What a run's report counts it by."""
+        return tuple(path for path, _, _ in self.files) or (self.at,)
+
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "Iterable[Measurement]":  # noqa: ARG003
         """This kind's needs of a listing: every entry it measures. None
@@ -566,58 +572,73 @@ class DiscStructure(Measurement[Read]):
 
 
 @dataclass(frozen=True)
-class AudioOverlap(Measurement[Overlap | Unmeasured]):
-    """How much audio a title as long as a film shares with the feature,
-    by their Chromaprint fingerprints (*Title identity* 2, in the design):
-    whether it could be another cut of the film.
+class ListedVideo:
+    """A video as a measurement of two is keyed by each: its path, size,
+    and time, as the listing found it."""
 
-    Asked by classify, not up front: the pair exists only once the
-    feature is found, and only a title of 40 minutes or more is compared.
-    So a case holds it only where its plan reached classify, and an old
-    case replayed under a rule that asks a pair it never recorded can't be
-    answered. Keyed by both files, each by its path, size, and time, so it
-    is answered from an earlier case while neither has changed. Decoding
-    each file's audio reads the whole file.
+    path: str
+    size: int
+    mtime: AwareDatetime
+
+    @classmethod
+    def of(cls, file: File) -> "ListedVideo":
+        return cls(file.path, file.size, file.mtime)
+
+
+@dataclass(frozen=True)
+class AudioOverlap(Measurement[Overlap | Unmeasured]):
+    """How much audio two videos share, by their Chromaprint fingerprints
+    (*Title identity* 2, in the design): the share of the shorter's audio
+    found in the longer's. Classify asks it of a title as long as a film
+    and the feature, to tell another cut; a whole and its parts, and a
+    library's copy against a new one, are the same question of other
+    pairs.
+
+    The pair is unordered: the comparison looks for the shorter in the
+    longer whichever is given first, so the two are kept in path order,
+    and any rule comparing the same two files asks the one need. Which of
+    them is the feature is the asker's to know.
+
+    Asked by a stage, not up front, since a pair exists only once a stage
+    has chosen it. So a case holds it only where its plan reached that
+    stage, and an old case replayed under a rule that asks a pair it never
+    recorded can't be answered. Keyed by both files, each by its path,
+    size, and time, so it is answered from an earlier case while neither
+    has changed. Decoding each file's audio reads the whole file.
 
     The case records what the rule reads, the coverage, and not the
     fingerprints: a film's is about 200 KB, compressed, and the case is
     read by people too."""
 
-    # Counted as its title read, which it is: the report counts files, and
-    # a title measured again says why on its own line.
+    # Counted as its two videos read, which they are: the report counts
+    # files, each saying why it was read.
     counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = OverlapGiven
-    # The title's, as every measurement of a video is keyed.
-    path: str
-    size: int
-    mtime: AwareDatetime
-    # The feature's.
-    feature_path: str
-    feature_size: int
-    feature_mtime: AwareDatetime
+    videos: tuple[ListedVideo, ListedVideo]
     kind: Literal["audio_overlap"] = _tag("audio_overlap")
+
+    @field_validator("videos")
+    @classmethod
+    def _in_path_order(
+        cls, videos: tuple[ListedVideo, ListedVideo]
+    ) -> tuple[ListedVideo, ListedVideo]:
+        one, other = sorted(videos, key=lambda video: video.path)
+        if one.path == other.path:
+            raise ValueError(f"{one.path} compared with itself")
+        return one, other
 
     @property
     def at(self) -> str:
-        return self.path
+        """The first of the two, in path order."""
+        return self.videos[0].path
 
     @property
     def files(self) -> tuple[tuple[str, int, datetime], ...]:
-        return (
-            (self.path, self.size, self.mtime),
-            (self.feature_path, self.feature_size, self.feature_mtime),
-        )
+        return tuple((video.path, video.size, video.mtime) for video in self.videos)
 
     @classmethod
-    def of(cls, title: File, feature: File) -> "AudioOverlap":
-        return cls(
-            title.path,
-            title.size,
-            title.mtime,
-            feature.path,
-            feature.size,
-            feature.mtime,
-        )
+    def of(cls, one: File, other: File) -> "AudioOverlap":
+        return cls((ListedVideo.of(one), ListedVideo.of(other)))
 
     def failed(self, value: Overlap | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)

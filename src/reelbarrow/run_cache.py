@@ -21,21 +21,23 @@ from collections.abc import Callable, Hashable
 _CACHES: list[dict] = []
 
 
-def cached_per_run[C, K: Hashable, V](
-    get: Callable[[C, K], V],
-) -> Callable[[C, K], V]:
-    """`get(self, key)`, its result kept for the process by `key` alone,
-    so every instance shares it: the command line makes a client for each
-    manifest, so that each case records its own replies, and they ask the
-    service once between them. A key is a request, or a need. A failure
-    raises out and is not kept, so the next ask tries again."""
+def cached_per_run[*A, K: Hashable, V](
+    get: Callable[[*A, K], V],
+) -> Callable[[*A, K], V]:
+    """`get(key)`, or a method's `get(self, key)`, its result kept for the
+    process by `key`, its last argument, alone. A method's is shared by
+    every instance: the command line makes a client for each manifest, so
+    that each case records its own replies, and they ask the service once
+    between them. A key is a request, a need, or a file. A failure raises
+    out and is not kept, so the next ask tries again."""
     kept: dict[K, V] = {}
     _CACHES.append(kept)
 
     @functools.wraps(get)
-    def cached(self: C, key: K) -> V:
+    def cached(*args: *tuple[*A, K]) -> V:
+        key = args[-1]
         if key not in kept:
-            kept[key] = get(self, key)
+            kept[key] = get(*args)
         return kept[key]
 
     return cached

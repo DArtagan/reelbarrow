@@ -127,18 +127,22 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
 
 One kind of measurement is asked by a stage as it plans, not up front
-(`needs.ASKED_BY_STAGES`): `AudioOverlap(path, size, mtime, feature_path,
-feature_size, feature_mtime)`, how much of a title's audio the feature
-shares, by their Chromaprint fingerprints (`analysis.fingerprint` and
-`analysis.alignment`). The pair exists only once classify has found the
-feature, and only a title of 40 minutes or more beside it is compared, so
-classify asks it then. A case records the coverage and the windows
+(`needs.ASKED_BY_STAGES`): `AudioOverlap(videos)`, how much audio two
+videos share, by their Chromaprint fingerprints (`analysis.fingerprint`
+and `analysis.alignment`). Its two videos are each keyed by path, size,
+and time, and kept in path order: the comparison has no direction, so a
+rule that compares the same two files asks the one need, and which is the
+feature is the asker's to know. Classify asks it of each title of 40
+minutes or more and the feature, once it has found the feature; a whole
+and its parts, and a library's copy against a new one, are the same
+question of other pairs. A case records the coverage and the windows
 counted, never the fingerprints: a film's is about 200 KB compressed, and
 a case is read by people too. Each file's fingerprint is kept for the run,
-so a feature compared with several titles is decoded once. It is answered
-from earlier cases while neither file has changed, as every measurement
-is. The cost is a library path's: an old case replayed under a rule that
-compares a title it never compared is `unanswerable`.
+so a video compared with several others is decoded once. A run's report
+counts a comparison as the two videos it read. It is answered from
+earlier cases while neither file has changed, as every measurement is.
+The cost is a library path's: an old case replayed under a rule that
+compares a pair it never compared is `unanswerable`.
 
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:

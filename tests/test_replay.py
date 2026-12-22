@@ -208,7 +208,9 @@ def test_a_rule_asking_a_measurement_never_recorded_fails_the_case(monkeypatch):
     assert great_race["asked"] == {
         "service": "share",
         "request": "audio overlap of import/automatic-ripping-machine/completed/"
-        "movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "movies/The-Great-Race (1965)/The-Great-Race (1965).mkv and "
+        "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/"
+        "extras/title_2.mkv",
     }
 
 

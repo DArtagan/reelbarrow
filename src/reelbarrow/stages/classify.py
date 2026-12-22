@@ -25,8 +25,8 @@ What an extra must not be, and what rules each out here:
   left to hard-movie-cases, and the plan goes to review.
 - **Another cut, or another work.** A copy shorter than a feature film's
   40 minutes is neither. One as long is compared with the feature by its
-  audio (`needs.AudioOverlap`, which classify asks once it has found the
-  feature). Sharing 5% or more of it, the copy could be another cut, and
+  audio (`needs.AudioOverlap` of the two, which classify asks once it
+  has found the feature). Sharing 5% or more of it, the copy could be another cut, and
   goes to review: what an edition is called is for a later rule. Sharing
   less, it isn't the film, but it could be another film as well as an
   extra, and audio can't tell those apart: *The Rescuers Down Under*

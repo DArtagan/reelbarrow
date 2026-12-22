@@ -86,10 +86,19 @@ fingerprint just about blows the case file's usability."* So a case
 records the comparison, not the fingerprints: one need per pair,
 `AudioOverlap`, keyed by both files' paths, sizes, and times.
 
+The pair is two videos, not a title and a feature. Will, on the first
+shape's `feature_` fields: *"Might this `AudioOverlap` technology be used
+beyond just comparing against features?"* It will be: a whole and its
+parts (hard-movie-cases), a library's copy against a new one
+(library-reconciliation), and a transcode against its raw MKV. The
+comparison has no direction, so the two are kept in path order, and any
+rule comparing the same files asks the one need. Renamed before release,
+since a case's fields, once written, change only by a migration.
+
 ```json
 {"need": {"kind": "audio_overlap",
-          "path": "…/extras/title_3.mkv", "size": 920195316, "mtime": "…",
-          "feature_path": "…/title_1.mkv", "feature_size": 1133301441, "feature_mtime": "…"},
+          "videos": [{"path": "…/extras/title_3.mkv", "size": 920195316, "mtime": "…"},
+                     {"path": "…/title_1.mkv", "size": 1133301441, "mtime": "…"}]},
  "given": {"measure_version": 2, "measured": {"windows": 355, "matched": 1, "coverage": 0.0028}}}
 ```
 

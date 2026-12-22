@@ -67,33 +67,21 @@
       "type": "object"
     },
     "AudioOverlap": {
-      "description": "How much audio a title as long as a film shares with the feature,\nby their Chromaprint fingerprints (*Title identity* 2, in the design):\nwhether it could be another cut of the film.\n\nAsked by classify, not up front: the pair exists only once the\nfeature is found, and only a title of 40 minutes or more is compared.\nSo a case holds it only where its plan reached classify, and an old\ncase replayed under a rule that asks a pair it never recorded can't be\nanswered. Keyed by both files, each by its path, size, and time, so it\nis answered from an earlier case while neither has changed. Decoding\neach file's audio reads the whole file.\n\nThe case records what the rule reads, the coverage, and not the\nfingerprints: a film's is about 200 KB, compressed, and the case is\nread by people too.",
+      "description": "How much audio two videos share, by their Chromaprint fingerprints\n(*Title identity* 2, in the design): the share of the shorter's audio\nfound in the longer's. Classify asks it of a title as long as a film\nand the feature, to tell another cut; a whole and its parts, and a\nlibrary's copy against a new one, are the same question of other\npairs.\n\nThe pair is unordered: the comparison looks for the shorter in the\nlonger whichever is given first, so the two are kept in path order,\nand any rule comparing the same two files asks the one need. Which of\nthem is the feature is the asker's to know.\n\nAsked by a stage, not up front, since a pair exists only once a stage\nhas chosen it. So a case holds it only where its plan reached that\nstage, and an old case replayed under a rule that asks a pair it never\nrecorded can't be answered. Keyed by both files, each by its path,\nsize, and time, so it is answered from an earlier case while neither\nhas changed. Decoding each file's audio reads the whole file.\n\nThe case records what the rule reads, the coverage, and not the\nfingerprints: a film's is about 200 KB, compressed, and the case is\nread by people too.",
       "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "feature_path": {
-          "title": "Feature Path",
-          "type": "string"
-        },
-        "feature_size": {
-          "title": "Feature Size",
-          "type": "integer"
-        },
-        "feature_mtime": {
-          "format": "date-time",
-          "title": "Feature Mtime",
-          "type": "string"
+        "videos": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/ListedVideo"
+            },
+            {
+              "$ref": "#/$defs/ListedVideo"
+            }
+          ],
+          "title": "Videos",
+          "type": "array"
         },
         "kind": {
           "const": "audio_overlap",
@@ -103,12 +91,7 @@
         }
       },
       "required": [
-        "path",
-        "size",
-        "mtime",
-        "feature_path",
-        "feature_size",
-        "feature_mtime"
+        "videos"
       ],
       "title": "AudioOverlap",
       "type": "object"
@@ -605,6 +588,31 @@
         "path"
       ],
       "title": "LibraryPath",
+      "type": "object"
+    },
+    "ListedVideo": {
+      "description": "A video as a measurement of two is keyed by each: its path, size,\nand time, as the listing found it.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "ListedVideo",
       "type": "object"
     },
     "MakeFolder": {

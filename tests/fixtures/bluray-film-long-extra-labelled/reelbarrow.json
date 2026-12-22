@@ -2,8 +2,8 @@
   "schema": 3,
   "source": "arm",
   "id": "125-179739224535",
-  "version": "0.12.0+g399ae5c",
-  "planned": "2026-12-21T07:00:42.458344Z",
+  "version": "0.12.0+g7bcd937",
+  "planned": "2026-12-22T03:20:38.411970Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -5057,25 +5057,6 @@
     },
     {
       "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
-        "size": 870119602,
-        "mtime": "2026-12-16T14:48:21.294337Z",
-        "feature_path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
-        "feature_size": 2665063683,
-        "feature_mtime": "2026-12-16T13:21:10.825769Z",
-        "kind": "audio_overlap"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "windows": 163,
-          "matched": 2,
-          "coverage": 0.0123
-        }
-      }
-    },
-    {
-      "need": {
         "imdb_id": "tt6710474",
         "kind": "tmdb_find"
       },
@@ -5085,6 +5066,31 @@
             "id": 545611
           }
         ]
+      }
+    },
+    {
+      "need": {
+        "videos": [
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
+            "size": 870119602,
+            "mtime": "2026-12-16T14:48:21.294337Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
+            "size": 2665063683,
+            "mtime": "2026-12-16T13:21:10.825769Z"
+          }
+        ],
+        "kind": "audio_overlap"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "windows": 163,
+          "matched": 2,
+          "coverage": 0.0123
+        }
       }
     },
     {

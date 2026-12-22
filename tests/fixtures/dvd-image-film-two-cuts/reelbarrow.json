@@ -2,8 +2,8 @@
   "schema": 3,
   "source": "arm",
   "id": "88-179332820300",
-  "version": "0.12.0+g399ae5c",
-  "planned": "2026-12-21T07:09:17.064776Z",
+  "version": "0.12.0+g7bcd937",
+  "planned": "2026-12-22T03:26:59.935103Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -1183,25 +1183,6 @@
     },
     {
       "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
-        "size": 1919967454,
-        "mtime": "2026-12-15T23:58:56.817244Z",
-        "feature_path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
-        "feature_size": 1729511579,
-        "feature_mtime": "2026-12-15T22:54:56.105360Z",
-        "kind": "audio_overlap"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "windows": 562,
-          "matched": 536,
-          "coverage": 0.9527
-        }
-      }
-    },
-    {
-      "need": {
         "imdb_id": "tt0955308",
         "kind": "tmdb_find"
       },
@@ -1211,6 +1192,31 @@
             "id": 20662
           }
         ]
+      }
+    },
+    {
+      "need": {
+        "videos": [
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+            "size": 1729511579,
+            "mtime": "2026-12-15T22:54:56.105360Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+            "size": 1919967454,
+            "mtime": "2026-12-15T23:58:56.817244Z"
+          }
+        ],
+        "kind": "audio_overlap"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "windows": 562,
+          "matched": 536,
+          "coverage": 0.9527
+        }
       }
     },
     {

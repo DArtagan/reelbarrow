@@ -467,7 +467,8 @@ def _changed(need: Need, then: object, now: object) -> str:
         case ServiceReply():
             return f"{need.service}'s {need.recorded_as}"
         case Measurement():
-            return f"{need.at}'s {need.kind.replace('_', ' ')}, measured again"
+            what = need.kind.replace("_", " ")
+            return f"{' and '.join(need.paths)}'s {what}, measured again"
     return repr(need)
 
 
@@ -568,7 +569,9 @@ class Executor:
         before = len(read)
 
         def again() -> str:
-            paths = {need.at: need.counted_as for need in read[before:]}
+            paths = {
+                path: need.counted_as for need in read[before:] for path in need.paths
+            }
             if not paths:
                 return ""
             counts = [

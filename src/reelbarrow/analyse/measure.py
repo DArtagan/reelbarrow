@@ -119,14 +119,16 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
         case AudioOverlap():
-            feature = ShareRef(path=need.feature_path).resolve(video_root)
-            return _failed_as_unmeasured(lambda: _overlap(target, feature))
+            one, other = (
+                ShareRef(path=video.path).resolve(video_root) for video in need.videos
+            )
+            return _failed_as_unmeasured(lambda: _overlap(one, other))
     raise TypeError(f"no measurement of {need!r}")
 
 
-def _overlap(title: Path, feature: Path) -> Overlap:
+def _overlap(one: Path, other: Path) -> Overlap:
     """How much of the shorter's audio is found in the longer's."""
-    found = align(_FINGERPRINTS.of(title).frames, _FINGERPRINTS.of(feature).frames)
+    found = align(_fingerprint(one).frames, _fingerprint(other).frames)
     return Overlap(
         windows=len(found.windows),
         matched=sum(1 for window in found.windows if window.matched),
@@ -134,18 +136,13 @@ def _overlap(title: Path, feature: Path) -> Overlap:
     )
 
 
-class _Fingerprints:
-    """Each file's fingerprint, kept for the run, so a feature compared
-    with several titles is decoded once. Kept by its path alone: the
-    measurer refuses a file changed since it was listed before it measures
+@cached_per_run
+def _fingerprint(path: Path) -> Fingerprint:
+    """A file's fingerprint, kept for the run, so a video compared with
+    several others is decoded once. Kept by its path alone: the measurer
+    refuses a file changed since it was listed before it measures
     (`unchanged`), and a run is one process (`run_cache`)."""
-
-    @cached_per_run
-    def of(self, path: Path) -> Fingerprint:
-        return fingerprint(path)
-
-
-_FINGERPRINTS = _Fingerprints()
+    return fingerprint(path)
 
 
 def _failed_as_unmeasured(measuring) -> BaseModel:
