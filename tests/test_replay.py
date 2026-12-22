@@ -3,8 +3,8 @@ compared with the plan each recorded or with a baseline's.
 
 The fixtures are cases, so replaying `tests/fixtures/` is the planner's
 regression test: every case `same`, and each `plan.txt` byte for byte. A
-rule changed on purpose here (classify's `FEATURE_LENGTH`, as the 5-minute
-experiment changed it) shows the report a real change makes.
+rule changed on purpose here (join's `BLURAY_PAIRING_TOLERANCE`, narrowed
+to 0.05 s) shows the report a real change makes.
 """
 
 import json
@@ -18,7 +18,7 @@ from reelbarrow import cli, gather, replay
 from reelbarrow.case import Case, case_name
 from reelbarrow.needs import TmdbFind, TmdbMovie
 from reelbarrow.plan import render
-from reelbarrow.stages import classify
+from reelbarrow.stages import classify, join
 
 CODE = replay.Code("0.10.0", "4f1c2ab")
 DOWNTON = "bluray-film-extras-labelled"
@@ -37,10 +37,11 @@ def run(*names: str, baseline: dict | None = None) -> dict:
 
 
 @pytest.fixture
-def five_minutes(monkeypatch):
-    """Classify's line between a film and an extra lowered from 40 minutes
-    to 5: Downton Abbey's and The Great Race's longer extras become films."""
-    monkeypatch.setattr(classify, "FEATURE_LENGTH", 5 * 60)
+def narrowed(monkeypatch):
+    """Join's Blu-ray pairing narrowed from 0.15 s to 0.05 s: Downton
+    Abbey's feature and seven of its extras, 0.052 to 0.079 s from their
+    predicted lengths, are no longer paired."""
+    monkeypatch.setattr(join, "BLURAY_PAIRING_TOLERANCE", 0.05)
 
 
 # --- The fixtures, through replay ---------------------------------------
@@ -113,12 +114,12 @@ def root_case(tmp_path) -> Path:
 # --- A rule changed on purpose ------------------------------------------
 
 
-def test_the_5_minute_experiment_takes_two_films_from_automatic(five_minutes):
+def test_narrowed_pairing_takes_a_film_from_automatic(narrowed):
     document = run(DOWNTON, GREAT_RACE, MONTE_CARLO)
     verdicts = {case["id"]: case["verdict"] for case in document["cases"]}
     assert verdicts == {
         "79-179276153586": "from_automatic",
-        "29-178977980949": "from_automatic",
+        "29-178977980949": "same",
         "34-178993082181": "same",
     }
     assert not replay.failed(document)
@@ -127,7 +128,7 @@ def test_the_5_minute_experiment_takes_two_films_from_automatic(five_minutes):
     assert (len(removed), len(downton["plans"]["old"]["operations"])) == (30, 40)
 
 
-def test_the_report_says_what_the_experiment_changed(five_minutes):
+def test_the_report_says_what_the_experiment_changed(narrowed):
     """The format agreed with Will (*The report*, in the replay spec): a
     check that turned, copies changed alike named on one line, and the
     operations no longer planned counted by kind."""
@@ -148,16 +149,20 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
         f"  written by    {written.version}, planned {when}, not carried out\n"
         "\n"
         "  checks\n"
+        f"    {C}/title_57.mkv\n"
+        "    - labels            the feature: MainMovie 'Downton Abbey (2019)' for "
+        "00612.mpls, which plays as 00800.mpls does\n"
+        "      pairing           ok → FAIL\n"
+        "                        00800.mpls's transcode: its video 7302.128 s "
+        "against 7302.207 s predicted, 0.079 s apart\n"
         f"    {C}/extras/title_76.mkv\n"
-        "      extra             ok → FAIL\n"
-        "                        7.4 min: its video unlike any other title's, and "
-        "shorter than a film's 40 min\n"
-        "                     →  7.4 min: as long as a film, so perhaps another cut "
-        "or another work\n"
+        "    - labels            the extra: Featurette 'Upstairs Cast' for "
+        "01227.mpls\n"
+        "      pairing           ok → FAIL\n"
     )
     assert (
-        "    (3 more copies' checks changed alike: title_77.mkv, title_80.mkv, "
-        "title_83.mkv)\n"
+        "    (6 more copies' checks changed alike: title_77.mkv, title_78.mkv, "
+        "title_79.mkv, title_80.mkv, title_81.mkv, title_82.mkv)\n"
     ) in text
     assert (
         "  operations            30 of 40 no longer planned: 8 edits, 11 renames, "
@@ -166,7 +171,7 @@ def test_the_report_says_what_the_experiment_changed(five_minutes):
     ) in text
 
 
-def test_brief_keeps_only_the_count(five_minutes):
+def test_brief_keeps_only_the_count(narrowed):
     text = replay.render(run(DOWNTON), brief=True)
     assert "30 of 40 no longer planned" in text
     assert "    - edit" not in text
@@ -174,40 +179,69 @@ def test_brief_keeps_only_the_count(five_minutes):
 
 def test_a_gate_to_automatic_fails_the_run(monkeypatch):
     """Replayed the other way: a plan recorded under the experiment, and the
-    code as it is, puts the two films back to automatic, which a person
+    code as it is, puts the film back to automatic, which a person
     checks."""
-    monkeypatch.setattr(classify, "FEATURE_LENGTH", 5 * 60)
+    monkeypatch.setattr(join, "BLURAY_PAIRING_TOLERANCE", 0.05)
     experiment = run(DOWNTON, GREAT_RACE, MONTE_CARLO)
     monkeypatch.undo()
     document = run(DOWNTON, GREAT_RACE, MONTE_CARLO, baseline=experiment)
-    assert document["counts"]["to_automatic"] == 2
+    assert document["counts"]["to_automatic"] == 1
     assert replay.failed(document)
-    assert "  gate to automatic      2\n" in replay.render(document)
+    assert "  gate to automatic      1\n" in replay.render(document)
+
+
+def test_a_rule_asking_a_measurement_never_recorded_fails_the_case(monkeypatch):
+    """Classify's line between a film and an extra lowered from 40 minutes
+    to 5: Downton Abbey's and The Great Race's extras would now be compared
+    with their features by audio, which classify asks as it plans, and
+    their cases never recorded. Replay says so rather than guess."""
+    monkeypatch.setattr(classify, "FEATURE_LENGTH", 5 * 60)
+    document = run(DOWNTON, GREAT_RACE, MONTE_CARLO)
+    verdicts = {case["id"]: case["verdict"] for case in document["cases"]}
+    assert verdicts == {
+        "79-179276153586": "failed",
+        "29-178977980949": "failed",
+        "34-178993082181": "same",
+    }
+    great_race = document["cases"][1]["error"]
+    assert great_race["kind"] == "unanswerable"
+    assert great_race["asked"] == {
+        "service": "share",
+        "request": "audio overlap of import/automatic-ripping-machine/completed/"
+        "movies/The-Great-Race (1965)/The-Great-Race (1965).mkv and "
+        "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/"
+        "extras/title_2.mkv",
+    }
 
 
 # --- Against a baseline --------------------------------------------------
 
 
-def test_a_baseline_shows_only_what_changed_since_it(five_minutes, monkeypatch):
-    """Main's change (the 5-minute line) in the baseline, and the branch's
-    (a 10-minute line) on top: compared with the baseline, only what the
-    branch changes shows, and as main's detail → the branch's."""
+def test_a_baseline_shows_only_what_changed_since_it(monkeypatch):
+    """Main's change (pairing within 0.06 s) in the baseline, and the
+    branch's (0.04 s) on top: compared with the baseline, only what the
+    branch changes shows. Downton Abbey's feature is 0.079 s from its
+    prediction, unpaired at either, and `title_76.mkv` 0.052 s, paired by
+    main and not by the branch."""
+    monkeypatch.setattr(join, "BLURAY_PAIRING_TOLERANCE", 0.06)
     main = run(DOWNTON, GREAT_RACE, MONTE_CARLO)
-    monkeypatch.setattr(classify, "FEATURE_LENGTH", 10 * 60)
+    monkeypatch.setattr(join, "BLURAY_PAIRING_TOLERANCE", 0.04)
     document = run(DOWNTON, GREAT_RACE, MONTE_CARLO, baseline=main)
     verdicts = {case["id"]: case["verdict"] for case in document["cases"]}
-    # The Great Race's 15.5-minute extra is a film at 5 and at 10 alike.
-    assert verdicts["29-178977980949"] == "same"
-    assert verdicts["34-178993082181"] == "same"
-    assert verdicts["79-179276153586"] == "changed"
-    (turned,) = [
+    assert verdicts == {
+        "79-179276153586": "changed",
+        "29-178977980949": "same",
+        "34-178993082181": "same",
+    }
+    pairings = [
         check
         for check in document["cases"][0]["checks"]
-        if check["new"]["path"] == f"{C}/extras/title_78.mkv"
-        and check["new"]["rule"] == "extra"
+        if check["new"] is not None
+        and check["new"]["rule"] == "pairing"
+        and check["old"] is not None
+        and check["old"]["passed"] != check["new"]["passed"]
     ]
-    assert turned["old"]["detail"].endswith("a film's 5 min")
-    assert turned["new"]["detail"].endswith("a film's 10 min")
+    assert [check["new"]["path"] for check in pairings] == [f"{C}/extras/title_76.mkv"]
 
 
 def test_a_baseline_matches_by_hash_and_a_case_it_lacks_is_new():

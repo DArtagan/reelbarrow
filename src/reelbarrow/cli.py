@@ -557,7 +557,7 @@ def _file(path: Path | None, as_json: bool) -> int:
             if error is not None:
                 print(f"{made.source} {made.id}: {error}", file=sys.stderr)
                 failed = True
-        again = sorted({need.at for need in checking.read[before:]})
+        again = sorted({path for need in checking.read[before:] for path in need.paths})
         if as_json:
             documents.append(
                 {
@@ -634,11 +634,13 @@ class MeasuredTally:
         """Count one manifest's measuring; its line, `measured 3 of 7 videos:
         2 new, 1 changed since its last case`, or None where it measured
         nothing."""
+        from reelbarrow.needs import COUNTED
+
         self._asked |= measuring.asked
         if not measuring.measured:
             return None
         parts = []
-        for kind in ("video", "disc"):
+        for kind in COUNTED:
             asked = [p for p, k in measuring.asked.items() if k == kind]
             read = [p for p in measuring.measured if measuring.asked[p] == kind]
             if read:
@@ -655,16 +657,18 @@ class MeasuredTally:
         """The run's last line: `Measured 3 of 412 videos and 0 of 57
         discs, and 4 again before filing; the rest from earlier cases.`
         None where the run read nothing of the share."""
+        from reelbarrow.needs import COUNTED
+
         if not read and not again:
             return None
         counts = []
         reused = False
-        for kind in ("video", "disc"):
+        for kind in COUNTED:
             asked = sum(1 for k in self._asked.values() if k == kind)
-            made = len({n.at for n in read if n.counted_as == kind})
+            made = len({p for n in read if n.counted_as == kind for p in n.paths})
             reused = reused or made < asked
             counts.append(f"{made} of {_count(asked, kind)}")
-        checked = {n.at for n in again or []}
+        checked = {path for need in again or [] for path in need.paths}
         line = f"Measured {' and '.join(counts)}"
         if checked:
             line += f", and {len(checked)} again before filing"

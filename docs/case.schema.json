@@ -66,6 +66,36 @@
       "title": "Analysis",
       "type": "object"
     },
+    "AudioOverlap": {
+      "description": "How much audio two videos share, by their Chromaprint fingerprints\n(*Title identity* 2, in the design): the share of the shorter's audio\nfound in the longer's. Classify asks it of a title as long as a film\nand the feature, to tell another cut; a whole and its parts, and a\nlibrary's copy against a new one, are the same question of other\npairs.\n\nThe pair is unordered: the comparison looks for the shorter in the\nlonger whichever is given first, so the two are kept in path order,\nand any rule comparing the same two files asks the one need. Which of\nthem is the feature is the asker's to know.\n\nAsked by a stage, not up front, since a pair exists only once a stage\nhas chosen it. So a case holds it only where its plan reached that\nstage, and an old case replayed under a rule that asks a pair it never\nrecorded can't be answered. Keyed by both files, each by its path,\nsize, and time, so it is answered from an earlier case while neither\nhas changed. Decoding each file's audio reads the whole file.\n\nEach video is a `File` as the listing found it, never a measured one:\na need says which file to measure, and a file's other measurements are\nanswers of their own, so they are neither repeated here nor part of\nits key.\n\nThe case records what the rule reads, the coverage, and not the\nfingerprints: a film's is about 200 KB, compressed, and the case is\nread by people too.",
+      "properties": {
+        "videos": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/File"
+            },
+            {
+              "$ref": "#/$defs/File"
+            }
+          ],
+          "title": "Videos",
+          "type": "array"
+        },
+        "kind": {
+          "const": "audio_overlap",
+          "default": "audio_overlap",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "videos"
+      ],
+      "title": "AudioOverlap",
+      "type": "object"
+    },
     "CarriedOut": {
       "description": "The unit's filings: its cases whose plans were carried out, as the\ncase folder holds them. None where nothing of its was ever carried out,\nor no case folder is set. Asked only of a manifest with nothing left on\nthe share (*Nothing left*, in the design).",
       "properties": {
@@ -927,6 +957,9 @@
         },
         {
           "$ref": "#/$defs/DiscStructureAnswer"
+        },
+        {
+          "$ref": "#/$defs/AudioOverlapAnswer"
         }
       ]
     },
@@ -2262,6 +2295,79 @@
         "given"
       ],
       "title": "DiscStructureAnswer",
+      "type": "object"
+    },
+    "Overlap": {
+      "additionalProperties": false,
+      "description": "How much of two videos' audio is the same, by Chromaprint\n(`analysis.alignment`): the shorter's audio, in 15-second windows,\neach looked for in the longer's.",
+      "properties": {
+        "windows": {
+          "description": "The shorter's whole windows.",
+          "title": "Windows",
+          "type": "integer"
+        },
+        "matched": {
+          "description": "Those found in the longer.",
+          "title": "Matched",
+          "type": "integer"
+        },
+        "coverage": {
+          "description": "The share of the shorter's audio found in the longer, 0 to 1: its matched windows' frames over all of its frames.",
+          "title": "Coverage",
+          "type": "number"
+        }
+      },
+      "required": [
+        "windows",
+        "matched",
+        "coverage"
+      ],
+      "title": "Overlap",
+      "type": "object"
+    },
+    "OverlapGiven": {
+      "additionalProperties": false,
+      "description": "How much audio two videos share, or why it couldn't be found.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Overlap"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "OverlapGiven",
+      "type": "object"
+    },
+    "AudioOverlapAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/AudioOverlap"
+        },
+        "given": {
+          "$ref": "#/$defs/OverlapGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "AudioOverlapAnswer",
       "type": "object"
     }
   },

@@ -6,7 +6,8 @@ The gatherer's: it runs the analysis tools, so the planner never imports it
 - **`listing`** walks the job's folders, reading no media, into the
   analysis a case records: every folder and file, its size and time.
 - **`measure`** makes one measurement need's measurement: a video's probe,
-  its MD5, its subtitle counts, or a raw folder's disc. A measurement that
+  its MD5, its subtitle counts, a raw folder's disc, or how much audio two
+  videos share. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
   file or disc sends its unit to review and the rest are measured.
 
@@ -32,6 +33,7 @@ from reelbarrow.analyse import (
     File,
     Folder,
     Md5,
+    Overlap,
     PlayItem,
     Playlist,
     Probed,
@@ -44,17 +46,21 @@ from reelbarrow.analyse import (
     UnreadDisc,
 )
 from reelbarrow.analysis import bluray, content_hash, dvd, video
+from reelbarrow.analysis.alignment import align
+from reelbarrow.analysis.fingerprint import Fingerprint, fingerprint
 from reelbarrow.analysis.probe import Probe, probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.needs import (
+    AudioOverlap,
     DiscStructure,
     Measurement,
     SubtitleTracks,
     VideoMd5,
     VideoProbe,
 )
+from reelbarrow.run_cache import cached_per_run
 
 
 def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
@@ -112,7 +118,31 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
+        case AudioOverlap():
+            one, other = (
+                ShareRef(path=video.path).resolve(video_root) for video in need.videos
+            )
+            return _failed_as_unmeasured(lambda: _overlap(one, other))
     raise TypeError(f"no measurement of {need!r}")
+
+
+def _overlap(one: Path, other: Path) -> Overlap:
+    """How much of the shorter's audio is found in the longer's."""
+    found = align(_fingerprint(one).frames, _fingerprint(other).frames)
+    return Overlap(
+        windows=len(found.windows),
+        matched=sum(1 for window in found.windows if window.matched),
+        coverage=round(found.coverage, 4),
+    )
+
+
+@cached_per_run
+def _fingerprint(path: Path) -> Fingerprint:
+    """A file's fingerprint, kept for the run, so a video compared with
+    several others is decoded once. Kept by its path alone: the measurer
+    refuses a file changed since it was listed before it measures
+    (`unchanged`), and a run is one process (`run_cache`)."""
+    return fingerprint(path)
 
 
 def _failed_as_unmeasured(measuring) -> BaseModel:
@@ -268,16 +298,17 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case VideoProbe() | VideoMd5() | SubtitleTracks():
-            try:
-                found = os.stat(
-                    ShareRef(path=need.path).resolve(video_root),
-                    follow_symlinks=False,
-                )
-            except FileNotFoundError:
-                return f"{need.path} went"
-            if (found.st_size, _time(found.st_mtime)) != (need.size, need.mtime):
-                return f"{need.path} changed"
+        case VideoProbe() | VideoMd5() | SubtitleTracks() | AudioOverlap():
+            for path, size, mtime in need.files:
+                try:
+                    found = os.stat(
+                        ShareRef(path=path).resolve(video_root),
+                        follow_symlinks=False,
+                    )
+                except FileNotFoundError:
+                    return f"{path} went"
+                if (found.st_size, _time(found.st_mtime)) != (size, mtime):
+                    return f"{path} changed"
             return None
         case DiscStructure():
             if not ShareRef(path=need.path).resolve(video_root).is_dir():

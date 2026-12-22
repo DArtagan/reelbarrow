@@ -32,7 +32,11 @@ library of their own in the case's place:
   as recorded, whatever its `measure_version`. Every answer is in the
   case's own file, so a case replays alone, wherever it is copied. Every
   case holds every measurement of its listing, whatever stage its plan
-  stopped at, so a rule that reads further finds them.
+  stopped at, so a rule that reads further finds them. The exception is
+  how much audio a long title shares with the feature, which classify
+  asks once it has found the feature: a case holds it only where its
+  plan reached classify with such a title, and a rule that compares more
+  titles is `unanswerable` on an older case.
 - **A library path it doesn't hold** is answered where its answers imply
   it: a path under a folder recorded absent is absent, since a file can't
   exist inside a folder that didn't, and a path in a folder for this film,
@@ -100,10 +104,9 @@ otherwise.
 
 ## The report
 
-The 5-minute experiment, with classify's `FEATURE_LENGTH` lowered from 40
-minutes to 5, replayed against Downton Abbey's fixture. `C` stands here
-only for `import/automatic-ripping-machine/completed/movies/Downton-Abbey
-(2019)`:
+Join's `BLURAY_PAIRING_TOLERANCE` narrowed from 0.15 s to 0.05 s, replayed
+against Downton Abbey's fixture. `C` stands here only for
+`import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)`:
 
 ```
 replay: 1 case on reelbarrow 0.10.0 (checkout 4f1c2ab), against each case's recorded plan
@@ -115,22 +118,26 @@ replay: 1 case on reelbarrow 0.10.0 (checkout 4f1c2ab), against each case's reco
 
 arm 79-179276153586  automatic → review
   from          tests/fixtures/bluray-film-extras-labelled/reelbarrow.json
-  written by    0.9.0, planned 2026-11-10T11:59:00Z, not carried out
+  written by    0.10.1+gfee1b67, planned 2026-12-16T08:48:07Z, not carried out
 
   checks
+    C/title_57.mkv
+    - labels            the feature: MainMovie 'Downton Abbey (2019)' for 00612.mpls, which plays as 00800.mpls does
+      pairing           ok → FAIL
+                        00800.mpls's transcode: its video 7302.128 s against 7302.207 s predicted, 0.079 s apart
     C/extras/title_76.mkv
-      extra             ok → FAIL
-                        7.4 min: its video unlike any other title's, and shorter than a film's 40 min
-                     →  7.4 min: as long as a film, so perhaps another cut or another work
     - labels            the extra: Featurette 'Upstairs Cast' for 01227.mpls
-    - matroska          Matroska, so it can carry its identity
+      pairing           ok → FAIL
+                        01227.mpls's transcode: its video 446.058 s against 446.110 s predicted, 0.052 s apart
+      name              ok → FAIL
+                        Featurettes/Upstairs Cast.mkv, by TheDiscDB's Featurette 'Upstairs Cast'
+                     →  no disc title to name it by, as it isn't paired
+    (6 more copies' checks changed alike: title_77.mkv, title_78.mkv, title_79.mkv, title_80.mkv, title_81.mkv, title_82.mkv)
     …
-    (3 more copies' checks changed alike: title_77.mkv, title_80.mkv, title_83.mkv)
 
   operations            30 of 40 no longer planned: 8 edits, 11 renames, 4 make folders, 3 writes, 4 deletes
     - edit              C/extras/title_76.mkv
     …
-      answers           18 no longer asked
 ```
 
 - **The header** names the version, the commit where replay runs from a

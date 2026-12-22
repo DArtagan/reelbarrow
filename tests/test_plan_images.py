@@ -12,7 +12,12 @@ Each fixture is one job's case, planned against an empty library:
   title 6 is a gallery of 22 stills, 0.7 s of MKV, with no transcode and no
   reason recorded.
 - `dvd-image-film-long-extra`: *Field of Dreams* (job 120), review on its
-  88.8-minute title, its image's checks passing.
+  88.8-minute title, its image's checks passing. The title is a
+  documentary, sharing 0.3% of its audio with the film, and no label says
+  it isn't a second film.
+- `dvd-image-film-two-cuts`: *Robin Hood* (job 88), review on its
+  140.5-minute cut, which shares 95.3% of its audio with the 155.9, and
+  on wholes and parts, its two cuts playing most of the same cells.
 - `dvd-image-series-titles-not-compared`: *Pinky and the Brain* D2 (job
   76), review on its kind, its titles not compared.
 """
@@ -42,6 +47,7 @@ WONKA = "dvd-image-film-play-all-kept"
 DUEL = "dvd-image-stills"
 FIELD = "dvd-image-film-long-extra"
 PINKY = "dvd-image-series-titles-not-compared"
+ROBIN = "dvd-image-film-two-cuts"
 
 
 def failed(plan: Plan) -> list[str]:
@@ -131,10 +137,42 @@ def test_a_whole_kept_beside_its_parts_is_reviewed():
         (DUEL, ["runtime"]),
         (FIELD, ["extra"]),
         (PINKY, ["kind"]),
+        (ROBIN, ["extra", "wholes and parts"]),
     ],
 )
 def test_an_image_job_is_reviewed_on_its_own_check_alone(name, rules):
     assert failed(cases.plan(cases.load(name))) == rules
+
+
+@pytest.mark.parametrize(
+    ("name", "detail"),
+    [
+        (
+            FIELD,
+            (
+                "88.8 min: as long as a film, and 0.3% of its audio is in the "
+                "feature's, so it isn't another cut, but it could be another "
+                "film, and has no label"
+            ),
+        ),
+        (
+            ROBIN,
+            (
+                "155.9 min: as long as a film, and 95.3% of its audio is in the "
+                "feature's: perhaps another cut, whose edition needs a name"
+            ),
+        ),
+    ],
+)
+def test_a_title_as_long_as_a_film_is_never_filed_as_an_extra(name, detail):
+    """Field of Dreams' documentary and Robin Hood's other cut, as the
+    hard movie cases hold them: review, and nothing of the title filed."""
+    plan = cases.plan(cases.load(name))
+    (long,) = [c for c in plan.checks if c.rule is Rule.EXTRA and not c.passed]
+    assert long.detail == detail
+    assert not any(
+        isinstance(op, Rename) and op.source == long.path for op in plan.operations
+    )
 
 
 def test_the_image_files_whole_and_its_extracted_titles_are_leftovers():

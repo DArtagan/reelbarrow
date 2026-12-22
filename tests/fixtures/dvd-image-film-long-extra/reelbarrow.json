@@ -2,8 +2,8 @@
   "schema": 3,
   "source": "arm",
   "id": "120-179710138949",
-  "version": "0.11.0+g6c24280",
-  "planned": "2026-12-20T16:15:25.364676Z",
+  "version": "0.12.0+g7bcd937",
+  "planned": "2026-12-22T03:18:32.763833Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -5512,6 +5512,31 @@
     },
     {
       "need": {
+        "videos": [
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
+            "size": 920195316,
+            "mtime": "2026-12-12T21:00:56.007564Z"
+          },
+          {
+            "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
+            "size": 1133301441,
+            "mtime": "2026-12-12T20:00:55.306949Z"
+          }
+        ],
+        "kind": "audio_overlap"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "windows": 355,
+          "matched": 1,
+          "coverage": 0.0028
+        }
+      }
+    },
+    {
+      "need": {
         "name": "Field of Dreams (1989)",
         "tmdb_id": 2323,
         "kind": "library_folders"
@@ -6064,7 +6089,7 @@
         "rule": "extra",
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
         "passed": false,
-        "detail": "88.8 min: as long as a film, so perhaps another cut or another work"
+        "detail": "88.8 min: as long as a film, and 0.3% of its audio is in the feature's, so it isn't another cut, but it could be another film, and has no label"
       },
       {
         "rule": "matroska",

@@ -30,7 +30,7 @@ so finishing one renumbers nothing.
 | # | spec | what | needs |
 |---|---|---|---|
 | 11 | [dvd-images](dvd-images.md) | A DVD ripped to an image planned: paired by its titles, filed as the image and `disc.json` | — |
-| 12 | [fingerprints](fingerprints.md) | Audio fingerprints measured as needs, and classify's 40-minute stand-in replaced by coverage: Field of Dreams job 120 first | — |
+| 12 | [fingerprints](fingerprints.md) | Classify's 40-minute stand-in replaced by audio overlap and a label: Field of Dreams 120, Everything Everywhere 125, Robin Hood 88 | — |
 | 13 | [library-reconciliation](library-reconciliation.md) | A manifest's copies weighed against the library's: choose, the fold, the lesser deleted; *Shrek the Third* first | dvd-images, fingerprints |
 | 14 | [series-by-thediscdb](series-by-thediscdb.md) | A series' disc filed under `shows/` by TheDiscDB's season and episode labels: Downton Abbey, Cowboy Bebop | library-reconciliation |
 | 15 | [episode-matching](episode-matching.md) | The series discs TheDiscDB doesn't know: transcripts, reference text, the LLM matcher; Tweety season 1 | series-by-thediscdb |

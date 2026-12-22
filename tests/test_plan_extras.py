@@ -21,6 +21,7 @@ Cases are loaded by `cases.load`; each is named for what it holds:
   them paired by its video's length, its audio running past it
 """
 
+import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -32,12 +33,15 @@ from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
+    File,
     Measured,
     MeasuredFile,
+    Overlap,
     RawDisc,
     Unmeasured,
     UnreadDisc,
 )
+from reelbarrow.answerers import Unanswerable
 from reelbarrow.case import Case, Result, case_name
 from reelbarrow.disc_record import DiscRecord
 from reelbarrow.executor import Executor, Writer, film_folder
@@ -54,7 +58,7 @@ from reelbarrow.model import (
     Sidecar,
     Write,
 )
-from reelbarrow.needs import DiscLabels, LibraryFolders
+from reelbarrow.needs import AudioOverlap, DiscLabels, LibraryFolders
 from reelbarrow.plan import grouped, render
 from reelbarrow.sidecars import MAGIC
 from reelbarrow.thediscdb import Reply
@@ -260,24 +264,154 @@ def raw_left(made: Plan) -> bool:
     )
 
 
-def test_a_title_as_long_as_a_film_is_reviewed():
-    """Another cut or another work, which only fingerprints tell from an
-    extra."""
+def test_a_title_as_long_as_a_film_is_compared_by_its_audio():
+    """The Great Race's 15.5-minute extra made 45 minutes long: classify
+    asks how much of its audio the feature shares before it decides,
+    which the case never recorded."""
     case = cases.load(GREAT_RACE)
     feature, extra = case.measured.completed.files
     other = extra.model_copy(
         update={"video": extra.video.model_copy(update={"duration": 45 * 60.0})}
     )
-    made = planned(case, analysis=with_completed(case, feature, other))
+    with pytest.raises(Unanswerable) as raised:
+        planned(case, analysis=with_completed(case, feature, other))
+    assert raised.value.request == (f"audio overlap of {feature.path} and {other.path}")
+
+
+def test_an_audio_overlap_is_one_need_whichever_video_comes_first():
+    """The comparison has no direction: two rules comparing the same
+    files ask the one need, and its videos are in path order."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.measured.completed.files
+    forward, backward = AudioOverlap.of(feature, extra), AudioOverlap.of(extra, feature)
+    assert forward == backward
+    assert [video.path for video in forward.videos] == sorted(
+        [feature.path, extra.path]
+    )
+    assert forward.paths == (feature.path, extra.path)
+
+
+def test_an_audio_overlap_is_keyed_by_the_listing_not_the_measurements():
+    """A file measured otherwise, its probe made again by newer code, is
+    the same file: its comparison is the same need, and isn't measured
+    again for it. Only the listing's path, size, and time key it."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.measured.completed.files
+    remeasured = extra.model_copy(
+        update={"video": extra.video.model_copy(update={"duration": 1.0})}
+    )
+    assert AudioOverlap.of(feature, extra) == AudioOverlap.of(feature, remeasured)
+    assert all(type(video) is File for video in AudioOverlap.of(feature, extra).videos)
+
+
+def test_a_video_is_never_compared_with_itself():
+    feature = cases.load(GREAT_RACE).measured.completed.files[0]
+    with pytest.raises(ValueError, match="compared with itself"):
+        AudioOverlap.of(feature, feature)
+
+
+LONG = "bluray-film-long-extra-labelled"
+MAKING_OF = (
+    f"{ARM}/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535"
+    "/extras/title_17.mkv"
+)
+
+
+def overlapped(case: Case, given: Overlap | Unmeasured) -> Plan:
+    """Everything Everywhere's case, its making-of's audio found to share
+    `given` with the feature's."""
+    (need,) = [a.need for a in case.answers if isinstance(a.need, AudioOverlap)]
+    varied = cases.with_(case, answers=[need.made(given)])
+    return cases.plan(varied)
+
+
+def labelled(case: Case, kind: str | None) -> Case:
+    """Everything Everywhere's case, TheDiscDB's label for the making-of's
+    clip of another type, or gone."""
+    (answer,) = [a for a in case.answers if isinstance(a.need, DiscLabels)]
+    body = json.loads(json.dumps(answer.given))
+    for title in body["data"]["mediaItems"]["nodes"][0]["releases"][0]["discs"][0][
+        "titles"
+    ]:
+        if title["sourceFile"] == "02800.m2ts":
+            title["item"] = None if kind is None else {**title["item"], "type": kind}
+    return cases.with_(case, answers=[answer.need.answered(body)])
+
+
+def test_a_long_extra_sharing_little_audio_and_labelled_is_filed():
+    """Everything Everywhere's 40.8-minute making-of: 1.2% of its audio is
+    the film's, 30 s it quotes, and TheDiscDB labels it an extra."""
+    case = cases.load(LONG)
+    assert case.plan.gate is Gate.AUTOMATIC
+    extra = check_of(case.plan, "extra", MAKING_OF)
+    assert extra.passed
+    assert extra.detail == (
+        "40.8 min: its video unlike any other title's, and as long as a film, "
+        "and 1.2% of its audio is in the feature's, so it isn't another cut, "
+        "and TheDiscDB labels it Extra"
+    )
+    assert any(
+        isinstance(op, Rename) and op.source == MAKING_OF for op in case.plan.operations
+    )
+
+
+def test_a_long_title_sharing_its_audio_is_perhaps_another_cut():
+    case = cases.load(LONG)
+    made = overlapped(case, Overlap(windows=163, matched=9, coverage=0.0552))
     assert made.gate is Gate.REVIEW
-    extra = check_of(made, "extra", other.path)
+    extra = check_of(made, "extra", MAKING_OF)
     assert not extra.passed
     assert extra.detail == (
-        "45.0 min: as long as a film, so perhaps another cut or another work"
+        "40.8 min: as long as a film, and 5.5% of its audio is in the "
+        "feature's: perhaps another cut, whose edition needs a name"
     )
     # Nothing of an unclassified title is planned.
     assert not any(
-        isinstance(op, Rename) and op.source == other.path for op in made.operations
+        isinstance(op, Rename) and op.source == MAKING_OF for op in made.operations
+    )
+
+
+def test_the_line_is_5_percent():
+    case = cases.load(LONG)
+    under = overlapped(case, Overlap(windows=163, matched=8, coverage=0.0499))
+    at = overlapped(case, Overlap(windows=163, matched=8, coverage=0.05))
+    assert (under.gate, at.gate) == (Gate.AUTOMATIC, Gate.REVIEW)
+
+
+def test_a_long_title_sharing_no_audio_and_unlabelled_could_be_another_film():
+    """As Field of Dreams' documentary and The Rescuers Down Under both
+    are: audio alone can't tell an extra from a second film."""
+    case = labelled(cases.load(LONG), None)
+    made = cases.plan(case)
+    assert made.gate is Gate.REVIEW
+    extra = check_of(made, "extra", MAKING_OF)
+    assert not extra.passed
+    assert extra.detail == (
+        "40.8 min: as long as a film, and 1.2% of its audio is in the "
+        "feature's, so it isn't another cut, but it could be another film, "
+        "and has no label"
+    )
+
+
+@pytest.mark.parametrize("kind", ["MainMovie", "Episode"])
+def test_a_long_title_labelled_a_film_or_an_episode_isnt_an_extra(kind):
+    case = labelled(cases.load(LONG), kind)
+    made = cases.plan(case)
+    assert made.gate is Gate.REVIEW
+    extra = check_of(made, "extra", MAKING_OF)
+    assert not extra.passed
+    assert extra.detail.endswith(
+        f"so it isn't another cut, but TheDiscDB labels it {kind}"
+    )
+
+
+def test_a_long_title_whose_audio_couldnt_be_compared_is_reviewed():
+    case = cases.load(LONG)
+    made = overlapped(case, Unmeasured(error="title_17.mkv has no audio stream"))
+    assert made.gate is Gate.REVIEW
+    assert check_of(made, "extra", MAKING_OF).detail == (
+        "40.8 min: as long as a film, and its audio couldn't be compared with "
+        "the feature's: title_17.mkv has no audio stream"
     )
 
 

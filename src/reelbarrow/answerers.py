@@ -32,6 +32,7 @@ from reelbarrow.interfaces import Library, TrimmedReplies
 from reelbarrow.library import holds_film
 from reelbarrow.model import Answer, Need, PathState, ServiceError, Unit
 from reelbarrow.needs import (
+    ASKED_BY_STAGES,
     MEASUREMENTS,
     Answers,
     CarriedOut,
@@ -239,14 +240,14 @@ class EarlierCases:
     folder: CaseFolder | None
     unit: Unit
     _held: dict[Need, Answer] | None = None
-    _paths: set[tuple[str, str]] | None = None
+    _paths: set[tuple[str, tuple[str, ...]]] | None = None
 
     def find(self, need: Measurement) -> Answer | Why:
         """The answer to reuse, or why there is none."""
         held, paths = self._read()
         found = held.get(need)
         if found is None:
-            return Why.CHANGED if (need.kind, need.at) in paths else Why.NEW
+            return Why.CHANGED if (need.kind, need.paths) in paths else Why.NEW
         assert isinstance(found.need, Measurement)
         if found.need.version(found.given) != MEASURE_VERSION:
             return Why.VERSION
@@ -254,18 +255,18 @@ class EarlierCases:
             return Why.FAILED
         return found
 
-    def _read(self) -> tuple[dict[Need, Answer], set[tuple[str, str]]]:
+    def _read(self) -> tuple[dict[Need, Answer], set[tuple[str, tuple[str, ...]]]]:
         if self._held is None or self._paths is None:
             cases = (
                 [] if self.folder is None else self.folder.unit_folder(self.unit).cases
             )
             held: dict[Need, Answer] = {}
-            paths: set[tuple[str, str]] = set()
+            paths: set[tuple[str, tuple[str, ...]]] = set()
             for case in sorted(cases, key=lambda case: case.planned, reverse=True):
                 for recorded in case.answers:
                     if isinstance(recorded.need, Measurement):
                         held.setdefault(recorded.need, recorded.answer)
-                        paths.add((recorded.need.kind, recorded.need.at))
+                        paths.add((recorded.need.kind, recorded.need.paths))
             self._held, self._paths = held, paths
         return self._held, self._paths
 
@@ -289,7 +290,7 @@ class Measuring:
         for need in sorted(needs, key=repr):
             if not isinstance(need, Measurement):
                 raise TypeError(f"measuring doesn't answer {need!r}")
-            self.asked[need.at] = need.counted_as
+            self.asked |= dict.fromkeys(need.paths, need.counted_as)
             found = self.earlier.find(need)
             if isinstance(found, Answer):
                 answers.append(found)
@@ -297,7 +298,8 @@ class Measuring:
             before = len(self.live.read)
             answers += self.live.answer(frozenset({need}))
             if len(self.live.read) > before:
-                self.measured.setdefault(need.at, found)
+                for path in need.paths:
+                    self.measured.setdefault(path, found)
         return answers
 
 
@@ -399,7 +401,7 @@ def _gap(need: Need) -> Unanswerable:
                 "among the case's answers",
             )
         case Measurement():
-            what = f"{need.kind.replace('_', ' ')} of {need.at}"
+            what = f"{need.kind.replace('_', ' ')} of {' and '.join(need.paths)}"
             return Unanswerable(
                 "share", what, f"the {what} is not among the case's answers"
             )
@@ -477,6 +479,6 @@ def _routed(
             LibraryPath: library,
             LibraryFolders: library,
             CarriedOut: carried_out,
-            **dict.fromkeys(MEASUREMENTS, measurements),
+            **dict.fromkeys((*MEASUREMENTS, *ASKED_BY_STAGES), measurements),
         }
     )

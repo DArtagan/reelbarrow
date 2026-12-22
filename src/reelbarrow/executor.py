@@ -73,7 +73,13 @@ from reelbarrow.model import (
     TargetTags,
     Write,
 )
-from reelbarrow.needs import LibraryFolders, LibraryPath, Measurement, ServiceReply
+from reelbarrow.needs import (
+    COUNTED,
+    LibraryFolders,
+    LibraryPath,
+    Measurement,
+    ServiceReply,
+)
 from reelbarrow.plex import Plex, PlexError
 from reelbarrow.sidecars import Rendered, SidecarError, Sources, render
 from reelbarrow.tmdb import TmdbError
@@ -461,7 +467,8 @@ def _changed(need: Need, then: object, now: object) -> str:
         case ServiceReply():
             return f"{need.service}'s {need.recorded_as}"
         case Measurement():
-            return f"{need.at}'s {need.kind.replace('_', ' ')}, measured again"
+            what = need.kind.replace("_", " ")
+            return f"{' and '.join(need.paths)}'s {what}, measured again"
     return repr(need)
 
 
@@ -562,12 +569,14 @@ class Executor:
         before = len(read)
 
         def again() -> str:
-            paths = {need.at: need.counted_as for need in read[before:]}
+            paths = {
+                path: need.counted_as for need in read[before:] for path in need.paths
+            }
             if not paths:
                 return ""
             counts = [
                 f"{n} {kind}{'' if n == 1 else 's'}"
-                for kind in ("video", "disc")
+                for kind in COUNTED
                 if (n := sum(1 for k in paths.values() if k == kind))
             ]
             return f"; measured again: {' and '.join(counts)} from earlier cases"

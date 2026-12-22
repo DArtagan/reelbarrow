@@ -45,6 +45,7 @@ import dataclasses
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import field, replace
+from datetime import datetime
 from functools import cache
 from types import MappingProxyType
 from typing import Annotated, Any, ClassVar, Final, Literal
@@ -69,6 +70,7 @@ from reelbarrow.analyse import (
     Analysis,
     File,
     Md5,
+    Overlap,
     Probed,
     RawDisc,
     Read,
@@ -334,6 +336,10 @@ class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
     Null: not taken, as for `Md5Given`."""
 
 
+class OverlapGiven(MeasuredGiven[Overlap | Unmeasured]):
+    """How much audio two videos share, or why it couldn't be found."""
+
+
 class DiscGiven(MeasuredGiven[RawDisc | None]):
     """A raw folder's disc, read or why not. Null: the folder holds no
     disc structure, as a DVD ripped to MKVs alone doesn't."""
@@ -342,6 +348,13 @@ class DiscGiven(MeasuredGiven[RawDisc | None]):
 @cache
 def _adapter(form: Any) -> TypeAdapter:
     return TypeAdapter(form)
+
+
+# What a person counts a measurement as, in a run's report: the file it
+# read, a video, or the raw folder it read, a disc. `COUNTED` is the order
+# every report counts them in.
+type Counted = Literal["video", "disc"]
+COUNTED: tuple[Counted, ...] = ("video", "disc")
 
 
 class Measurement[T](Need[T], ABC):
@@ -355,8 +368,9 @@ class Measurement[T](Need[T], ABC):
     answered. An earlier case's answer of another version is never reused,
     and replay reads it as recorded."""
 
-    # What a person counts it as: a video, or a disc.
-    counted_as: ClassVar[Literal["video", "disc"]]
+    # What a person counts it as: a video, or a disc. The report counts
+    # the files read, by `at`, so a video measured several ways is one.
+    counted_as: ClassVar[Counted]
     # Its answer's form, `MeasuredGiven` of what it measures: each kind
     # sets it.
     given_form: ClassVar[Any]
@@ -372,10 +386,23 @@ class Measurement[T](Need[T], ABC):
         """Its kind, as a case records it: each sets it as its tagged
         field."""
 
+    @property
+    def files(self) -> "tuple[tuple[str, int, datetime], ...]":
+        """Each file it reads, by its path, size, and time as it was
+        listed: none of a folder, which is keyed by its contents."""
+        return ()
+
+    @property
+    def paths(self) -> tuple[str, ...]:
+        """Each share path it reads: the files it is keyed by, or the
+        folder it measures. What a run's report counts it by."""
+        return tuple(path for path, _, _ in self.files) or (self.at,)
+
     @classmethod
-    @abstractmethod
-    def asked_of(cls, analysis: Analysis) -> "Iterable[Measurement]":
-        """This kind's needs of a listing: every entry it measures."""
+    def asked_of(cls, analysis: Analysis) -> "Iterable[Measurement]":  # noqa: ARG003
+        """This kind's needs of a listing: every entry it measures. None
+        of a kind a stage asks (`ASKED_BY_STAGES`)."""
+        return ()
 
     def measured(self, value: Any) -> T:
         """The measurement as a stage reads it, from `value`, its answer's
@@ -423,7 +450,7 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
     """A video's lengths and chapters, by ffprobe: asked of every video, a
     transcode's and a raw MKV's, since pairing reads both."""
 
-    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = ProbeGiven
     path: str
     size: int
@@ -433,6 +460,10 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
     @property
     def at(self) -> str:
         return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
@@ -449,7 +480,7 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
     """A transcode's video MD5, which classify reads for duplicates. Reads
     the whole file. None: not taken, as an upgraded case can record."""
 
-    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = Md5Given
     path: str
     size: int
@@ -459,6 +490,10 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
     @property
     def at(self) -> str:
         return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
@@ -477,7 +512,7 @@ class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
     events reads the whole file. None: not taken, as an upgraded case can
     record."""
 
-    counted_as: ClassVar[Literal["video", "disc"]] = "video"
+    counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = TracksGiven
     path: str
     size: int
@@ -487,6 +522,10 @@ class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
     @property
     def at(self) -> str:
         return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
@@ -505,7 +544,7 @@ class DiscStructure(Measurement[Read]):
     under it with its size and time, so a folder that gained or changed a
     file is read again."""
 
-    counted_as: ClassVar[Literal["video", "disc"]] = "disc"
+    counted_as: ClassVar[Counted] = "disc"
     given_form: ClassVar[Any] = DiscGiven
     path: str
     contents: str
@@ -532,15 +571,88 @@ class DiscStructure(Measurement[Read]):
         return super().made(value.disc, version)
 
 
-# Every kind of measurement, each asked of the entries it says
-# (`asked_of`). A kind added to `AnyNeed` and not here fails
-# `tests/test_measurements.py`.
+@dataclass(frozen=True)
+class AudioOverlap(Measurement[Overlap | Unmeasured]):
+    """How much audio two videos share, by their Chromaprint fingerprints
+    (*Title identity* 2, in the design): the share of the shorter's audio
+    found in the longer's. Classify asks it of a title as long as a film
+    and the feature, to tell another cut; a whole and its parts, and a
+    library's copy against a new one, are the same question of other
+    pairs.
+
+    The pair is unordered: the comparison looks for the shorter in the
+    longer whichever is given first, so the two are kept in path order,
+    and any rule comparing the same two files asks the one need. Which of
+    them is the feature is the asker's to know.
+
+    Asked by a stage, not up front, since a pair exists only once a stage
+    has chosen it. So a case holds it only where its plan reached that
+    stage, and an old case replayed under a rule that asks a pair it never
+    recorded can't be answered. Keyed by both files, each by its path,
+    size, and time, so it is answered from an earlier case while neither
+    has changed. Decoding each file's audio reads the whole file.
+
+    Each video is a `File` as the listing found it, never a measured one:
+    a need says which file to measure, and a file's other measurements are
+    answers of their own, so they are neither repeated here nor part of
+    its key.
+
+    The case records what the rule reads, the coverage, and not the
+    fingerprints: a film's is about 200 KB, compressed, and the case is
+    read by people too."""
+
+    # Counted as its two videos read, which they are: the report counts
+    # files, each saying why it was read.
+    counted_as: ClassVar[Counted] = "video"
+    given_form: ClassVar[Any] = OverlapGiven
+    videos: tuple[File, File]
+    kind: Literal["audio_overlap"] = _tag("audio_overlap")
+
+    @field_validator("videos")
+    @classmethod
+    def _in_path_order(cls, videos: tuple[File, File]) -> tuple[File, File]:
+        one, other = sorted(videos, key=lambda video: video.path)
+        if one.path == other.path:
+            raise ValueError(f"{one.path} compared with itself")
+        return one, other
+
+    @property
+    def at(self) -> str:
+        """The first of the two, in path order."""
+        return self.videos[0].path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return tuple((video.path, video.size, video.mtime) for video in self.videos)
+
+    @classmethod
+    def of(cls, one: File, other: File) -> "AudioOverlap":
+        """The comparison of two files, each as the listing found it: a
+        measured file is taken back to its listing, so the need is the
+        same whatever was measured of it."""
+        return cls((_listed(one), _listed(other)))
+
+    def failed(self, value: Overlap | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+def _listed(file: File) -> File:
+    """`file` as the listing found it: its path, size, and time alone."""
+    return File(path=file.path, mtime=file.mtime, size=file.size)
+
+
+# Every kind of measurement asked before planning, each of the entries it
+# says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
     VideoProbe,
     VideoMd5,
     SubtitleTracks,
     DiscStructure,
 )
+# The kinds a stage asks as it plans, of what it has found, rather than
+# of the listing. A kind of measurement in `AnyNeed` and in neither fails
+# `tests/test_measurements.py`.
+ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap,)
 
 
 def measurements(analysis: Analysis) -> frozenset[Measurement]:
@@ -560,7 +672,8 @@ AnyNeed = Annotated[
     | VideoProbe
     | VideoMd5
     | SubtitleTracks
-    | DiscStructure,
+    | DiscStructure
+    | AudioOverlap,
     Field(discriminator="kind"),
 ]
 
@@ -575,6 +688,7 @@ KINDS: tuple[type[Need], ...] = (
     LibraryFolders,
     CarriedOut,
     *MEASUREMENTS,
+    *ASKED_BY_STAGES,
 )
 
 

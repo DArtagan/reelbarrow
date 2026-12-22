@@ -6,6 +6,11 @@ stops at, and a rule added later finds them recorded. "Every" is
 mechanical: each kind of measurement says which entries it is asked of
 (`Measurement.asked_of`). These tests hold the two together: a stage that
 read a measurement no kind asks would plan from something no case records.
+
+The one exception is a kind a stage asks of what it has found
+(`ASKED_BY_STAGES`): how much audio a long title shares with the feature,
+which exists only once classify has found the feature. It is asked of
+nothing up front.
 """
 
 from typing import get_args
@@ -16,7 +21,15 @@ import pytest
 from reelbarrow.analyse import Measured
 from reelbarrow.case import Case
 from reelbarrow.model import Answer, Need
-from reelbarrow.needs import MEASUREMENTS, AnyNeed, Measurement, measurements
+from reelbarrow.needs import (
+    ASKED_BY_STAGES,
+    COUNTED,
+    MEASUREMENTS,
+    AnyNeed,
+    Counted,
+    Measurement,
+    measurements,
+)
 from reelbarrow.stages.measure import measure, split
 
 
@@ -52,15 +65,37 @@ def test_every_measurement_read_is_asked_up_front(name):
 @pytest.mark.parametrize("name", cases.names())
 def test_every_case_holds_every_measurement_of_its_listing(name):
     case = cases.load(name)
-    recorded = {a.need for a in case.answers if isinstance(a.need, Measurement)}
+    recorded = {
+        a.need
+        for a in case.answers
+        if isinstance(a.need, Measurement) and not isinstance(a.need, ASKED_BY_STAGES)
+    }
     assert recorded == measurements(case.analysis)
 
 
 def test_every_kind_of_measurement_is_asked():
-    """A kind added to the case's needs is asked of a listing too."""
+    """A kind added to the case's needs is asked of a listing too, or by
+    a stage, and not both."""
     (union, _) = get_args(AnyNeed)
     kinds = {kind for kind in get_args(union) if issubclass(kind, Measurement)}
-    assert kinds == set(MEASUREMENTS)
+    assert kinds == set(MEASUREMENTS) | set(ASKED_BY_STAGES)
+    assert not set(MEASUREMENTS) & set(ASKED_BY_STAGES)
+
+
+def test_the_report_counts_every_word_a_measurement_is_counted_as():
+    """`COUNTED`, the order the reports count in, is every value of
+    `Counted`, so a kind counted as a new word can't go uncounted."""
+    assert set(COUNTED) == set(get_args(Counted.__value__))
+    assert {kind.counted_as for kind in (*MEASUREMENTS, *ASKED_BY_STAGES)} <= set(
+        COUNTED
+    )
+
+
+@pytest.mark.parametrize("name", cases.names())
+def test_a_kind_a_stage_asks_is_asked_of_no_listing(name):
+    case = cases.load(name)
+    for kind in ASKED_BY_STAGES:
+        assert list(kind.asked_of(case.analysis)) == []
 
 
 @pytest.mark.parametrize("name", cases.names())

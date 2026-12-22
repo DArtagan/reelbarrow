@@ -11,7 +11,10 @@ Two documents, each holding what a different part reads:
   the same manifest where the file is unchanged: a video's probe
   (`Probed`), its video MD5 (`Md5`), its subtitle tracks (`Tracks`), and
   a raw folder's disc (`Read`). Each kind of need says which entries of
-  the analysis it is asked of, so every file is measured.
+  the analysis it is asked of, so every file is measured. One kind is
+  asked by a stage instead: how much audio a long title shares with the
+  feature (`Overlap`), which classify asks once it has found the
+  feature.
 
 The planner's first stage, measure, joins the two (`Measured`): the form
 every later stage reads, each video with its measurements and each raw
@@ -46,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 2
-MEASURING_SHA256 = "d5c240ea5b59ed9e8a61faddf49e7303af3221d9b819f24ada282d393738d3de"
+MEASURING_SHA256 = "0675e3a43fbb903b829cf487873a3e1843e06bcbbc5dda337688c6d79282edaa"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -118,6 +121,19 @@ class Tracks(Strict):
     subtitles: list[Subtitle] = Field(
         description="Each subtitle track, in the file's order: its codec, "
         "language, flags, and events."
+    )
+
+
+class Overlap(Strict):
+    """How much of two videos' audio is the same, by Chromaprint
+    (`analysis.alignment`): the shorter's audio, in 15-second windows,
+    each looked for in the longer's."""
+
+    windows: int = Field(description="The shorter's whole windows.")
+    matched: int = Field(description="Those found in the longer.")
+    coverage: float = Field(
+        description="The share of the shorter's audio found in the longer, "
+        "0 to 1: its matched windows' frames over all of its frames."
     )
 
 

@@ -23,9 +23,16 @@ What an extra must not be, and what rules each out here:
   the same clip or cell, so none can be a whole and another its part (Will, 2026-12-11: *"keep it simple with
   the overlap plan for now"*). Where two do, which to keep is a decision
   left to hard-movie-cases, and the plan goes to review.
-- **Another cut, or another work.** The copy is shorter than a feature
-  film's 40 minutes. Fingerprints would tell a longer one apart, and aren't
-  measured yet.
+- **Another cut, or another work.** A copy shorter than a feature film's
+  40 minutes is neither. One as long is compared with the feature by its
+  audio (`needs.AudioOverlap` of the two, which classify asks once it
+  has found the feature). Sharing 5% or more of it, the copy could be another cut, and
+  goes to review: what an edition is called is for a later rule. Sharing
+  less, it isn't the film, but it could be another film as well as an
+  extra, and audio can't tell those apart: *The Rescuers Down Under*
+  shares none of *The Rescuers*' audio, and Field of Dreams' documentary
+  0.3% of the film's. So it is an extra only where a second signal
+  agrees: TheDiscDB labels it, and not as a film or an episode.
 - **An episode.** The work is a film.
 
 What a copy filed becomes, its edit included, is name's.
@@ -33,7 +40,9 @@ What a copy filed becomes, its edit included, is name's.
 
 from dataclasses import dataclass
 
+from reelbarrow.analyse import Overlap, Unmeasured
 from reelbarrow.model import BlurayPlaylist, DvdTitle, Role, Rule, Step
+from reelbarrow.needs import Answers, AudioOverlap
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import Copy
 from reelbarrow.tmdb import Movie
@@ -43,9 +52,16 @@ from reelbarrow.tmdb import Movie
 RUNTIME_TOLERANCE = 0.03
 # A feature film runs more than 40 minutes, by the Academy's, the AFI's, and
 # the BFI's definitions. A copy that long beside the feature could be another
-# cut of it (case 5) or another film (case 6), which only fingerprints tell
-# from an extra; one shorter is neither.
+# cut of it (case 5) or another film (case 6), which its audio and a label
+# tell from an extra; one shorter is neither.
 FEATURE_LENGTH = 40 * 60
+# A copy as long as a film sharing this share of its audio with the
+# feature, or more, could be another cut of it. On the share's long titles
+# (E67), audio of another work shares at most 1.2%: a making-of quoting
+# 30 s of its film. Another cut shares 94.9% or more.
+SHARED = 0.05
+# TheDiscDB's types for what no extra is: a film, or a series' episode.
+NOT_AN_EXTRA = frozenset({"MainMovie", "Episode"})
 # One paired title holding this share of another's cells plays it, so the
 # two are a whole and its part. On the share's DVD images every kept title
 # that shares any sectors with another holds 97.8% or all of it, or under
@@ -62,11 +78,13 @@ class Classified:
 
 
 def classify(
-    copies: list[Copy], movie: Movie, titles_compared: bool
+    copies: list[Copy], movie: Movie, titles_compared: bool, answers: Answers
 ) -> Step[list[Classified]]:
     """Every copy's role, or none where the feature isn't found.
     `titles_compared` is join's: the manifest's titles were compared for
-    wholes and parts, so a third copy can be an extra."""
+    wholes and parts, so a third copy can be an extra. Once the feature is
+    found, it needs the audio of each copy as long as a film compared with
+    the feature's."""
     check = Checks()
     if not movie.runtime:
         return Step([])
@@ -88,8 +106,25 @@ def classify(
         return Step([], check.checks)
     (feature,) = near
     rest = [c for c in copies if c is not feature]
+    overlaps = {
+        copy.name: AudioOverlap.of(copy.transcode, feature.transcode)
+        for copy in rest
+        if copy.video.duration >= FEATURE_LENGTH
+    }
+    needed = answers.missing(frozenset(overlaps.values()))
+    if needed:
+        return Step([], check.checks, needed)
     apart = check(Rule.WHOLES_AND_PARTS, *_wholes_and_parts(copies, titles_compared))
-    extras = [check.take(_extra(copy, copies)) for copy in rest]
+    extras = [
+        check.take(
+            _extra(
+                copy,
+                copies,
+                answers[overlaps[copy.name]] if copy.name in overlaps else None,
+            )
+        )
+        for copy in rest
+    ]
     if not apart or not all(extras):
         # Unclassified, so not filed: nothing of theirs is planned.
         rest = []
@@ -142,12 +177,17 @@ def _held(copies: list[Copy]) -> list[tuple[DvdTitle, DvdTitle, float]]:
     return found
 
 
-def _extra(copy: Copy, copies: list[Copy]) -> Step[bool]:
+def _extra(
+    copy: Copy, copies: list[Copy], overlap: Overlap | Unmeasured | None
+) -> Step[bool]:
     """Whether a copy beside the feature is an extra, by elimination: its
-    video unlike any other copy's, and shorter than a film."""
+    video unlike any other copy's, and shorter than a film, or as long and
+    neither another cut nor another work. `overlap` is how much audio it
+    shares with the feature, where it is as long as a film."""
     check = Checks()
     others = [c for c in copies if c is not copy]
     faults = []
+    found = []
     if copy.video.md5 is None:
         faults.append("no video MD5, so a duplicate can't be ruled out")
     else:
@@ -161,20 +201,45 @@ def _extra(copy: Copy, copies: list[Copy]) -> Step[bool]:
         if alike:
             faults.append(f"its video identical to {' and '.join(alike)}'s")
     length = minutes(copy.video.duration)
-    if copy.video.duration >= FEATURE_LENGTH:
-        faults.append(
-            f"{length}: as long as a film, so perhaps another cut or another work"
-        )
+    if copy.video.duration < FEATURE_LENGTH:
+        found.append(f"shorter than a film's {FEATURE_LENGTH // 60} min")
+    else:
+        assert overlap is not None
+        judged, said = _long(copy, overlap)
+        if judged:
+            found.append(said)
+        else:
+            faults.append(f"{length}: {said}")
     passed = check(
         Rule.EXTRA,
         not faults,
         "; ".join(faults)
         if faults
-        else f"{length}: its video unlike any other title's, and shorter than a "
-        f"film's {FEATURE_LENGTH // 60} min",
+        else f"{length}: its video unlike any other title's, and {found[0]}",
         path=copy.transcode.path,
     )
     return Step(passed, check.checks)
+
+
+def _long(copy: Copy, overlap: Overlap | Unmeasured) -> tuple[bool, str]:
+    """Whether a copy as long as a film is an extra, by its audio and its
+    label, and why."""
+    if isinstance(overlap, Unmeasured):
+        return False, (
+            "as long as a film, and its audio couldn't be compared with the "
+            f"feature's: {overlap.error}"
+        )
+    share = f"{overlap.coverage:.1%}"
+    shared = f"as long as a film, and {share} of its audio is in the feature's"
+    if overlap.coverage >= SHARED:
+        return False, f"{shared}: perhaps another cut, whose edition needs a name"
+    shared += ", so it isn't another cut"
+    label = copy.label
+    if label is None:
+        return False, f"{shared}, but it could be another film, and has no label"
+    if label.type in NOT_AN_EXTRA:
+        return False, f"{shared}, but TheDiscDB labels it {label.type}"
+    return True, f"{shared}, and TheDiscDB labels it {label.type}"
 
 
 def _apart(copies: list[Copy]) -> tuple[bool, str] | str | None:

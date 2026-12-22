@@ -43,26 +43,29 @@ backups, Field of Dreams' two raws) use what it builds.
 
 ## Fingerprints in place of classify's two stand-ins
 
-Until fingerprints are measured, classify sends two cases to
-review (*Classify by elimination*, in the design):
+Classify sent two cases to review until fingerprints were measured
+(*Classify by elimination*, in the design):
 
 1. a title 40 minutes or longer beside the feature, perhaps another cut or
    another work;
 2. three or more titles whose wholes and parts the manifest doesn't record.
 
-Fingerprint coverage (*Title identity* 2) decides the first. Structure or
+[fingerprints](fingerprints.md) replaced the first, 2026-12-21: such a
+title is an extra only where it shares under 5% of its audio with the
+feature and TheDiscDB labels it so; otherwise review. Structure or
 fingerprints decide the second (*Title identity* 4, and the section below).
 Will, 2026-12-08: *"Good investigation, keep the rules in."*
 
 What removing them unbuilt would have done, from a pod run
 (E56): five plans turn automatic, two of them misfiles. *Robin Hood*'s
 155.9-minute director's cut, job 35, as `Other/ROBIN_HOOD_B1_t01.mkv`;
-*Field of Dreams*' 88.8-minute title, job 60, 4:3 with 31 chapters, which
-the deployment's disc-ripping evidence reads as another cut. *The Shack*
-(52), *Dust to Glory* (59) and *True Crime* (69) file their 9–23-minute
-extras, probably rightly. So replace each rule with its fingerprint check
-when this spec builds it, and hold jobs 35 and 60 as its regression cases:
-both must come out as an edition or for review, never as an extra.
+*Field of Dreams*' 88.8-minute title, job 60, 4:3 with 31 chapters. The
+deployment's disc-ripping evidence read that title as another cut; its
+audio and frames show a documentary (E67), which still can't be told from
+a second film without a label. *The Shack* (52), *Dust to Glory* (59) and
+*True Crime* (69) file their 9–23-minute extras, probably rightly. Jobs
+35 and 60 are the first rule's regression cases: both come out for
+review, never as an extra (E67).
 
 ## Kept titles holding one another
 
