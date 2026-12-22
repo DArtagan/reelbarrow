@@ -572,20 +572,6 @@ class DiscStructure(Measurement[Read]):
 
 
 @dataclass(frozen=True)
-class ListedVideo:
-    """A video as a measurement of two is keyed by each: its path, size,
-    and time, as the listing found it."""
-
-    path: str
-    size: int
-    mtime: AwareDatetime
-
-    @classmethod
-    def of(cls, file: File) -> "ListedVideo":
-        return cls(file.path, file.size, file.mtime)
-
-
-@dataclass(frozen=True)
 class AudioOverlap(Measurement[Overlap | Unmeasured]):
     """How much audio two videos share, by their Chromaprint fingerprints
     (*Title identity* 2, in the design): the share of the shorter's audio
@@ -606,6 +592,11 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
     size, and time, so it is answered from an earlier case while neither
     has changed. Decoding each file's audio reads the whole file.
 
+    Each video is a `File` as the listing found it, never a measured one:
+    a need says which file to measure, and a file's other measurements are
+    answers of their own, so they are neither repeated here nor part of
+    its key.
+
     The case records what the rule reads, the coverage, and not the
     fingerprints: a film's is about 200 KB, compressed, and the case is
     read by people too."""
@@ -614,14 +605,12 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
     # files, each saying why it was read.
     counted_as: ClassVar[Counted] = "video"
     given_form: ClassVar[Any] = OverlapGiven
-    videos: tuple[ListedVideo, ListedVideo]
+    videos: tuple[File, File]
     kind: Literal["audio_overlap"] = _tag("audio_overlap")
 
     @field_validator("videos")
     @classmethod
-    def _in_path_order(
-        cls, videos: tuple[ListedVideo, ListedVideo]
-    ) -> tuple[ListedVideo, ListedVideo]:
+    def _in_path_order(cls, videos: tuple[File, File]) -> tuple[File, File]:
         one, other = sorted(videos, key=lambda video: video.path)
         if one.path == other.path:
             raise ValueError(f"{one.path} compared with itself")
@@ -638,10 +627,18 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
 
     @classmethod
     def of(cls, one: File, other: File) -> "AudioOverlap":
-        return cls((ListedVideo.of(one), ListedVideo.of(other)))
+        """The comparison of two files, each as the listing found it: a
+        measured file is taken back to its listing, so the need is the
+        same whatever was measured of it."""
+        return cls((_listed(one), _listed(other)))
 
     def failed(self, value: Overlap | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
+
+
+def _listed(file: File) -> File:
+    """`file` as the listing found it: its path, size, and time alone."""
+    return File(path=file.path, mtime=file.mtime, size=file.size)
 
 
 # Every kind of measurement asked before planning, each of the entries it

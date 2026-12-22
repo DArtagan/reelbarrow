@@ -33,6 +33,7 @@ from reelbarrow import replay
 from reelbarrow.analyse import (
     Analysis,
     BlurayDisc,
+    File,
     Measured,
     MeasuredFile,
     Overlap,
@@ -288,6 +289,19 @@ def test_an_audio_overlap_is_one_need_whichever_video_comes_first():
         [feature.path, extra.path]
     )
     assert forward.paths == (feature.path, extra.path)
+
+
+def test_an_audio_overlap_is_keyed_by_the_listing_not_the_measurements():
+    """A file measured otherwise, its probe made again by newer code, is
+    the same file: its comparison is the same need, and isn't measured
+    again for it. Only the listing's path, size, and time key it."""
+    case = cases.load(GREAT_RACE)
+    feature, extra = case.measured.completed.files
+    remeasured = extra.model_copy(
+        update={"video": extra.video.model_copy(update={"duration": 1.0})}
+    )
+    assert AudioOverlap.of(feature, extra) == AudioOverlap.of(feature, remeasured)
+    assert all(type(video) is File for video in AudioOverlap.of(feature, extra).videos)
 
 
 def test_a_video_is_never_compared_with_itself():
