@@ -107,11 +107,13 @@ def locate(job: Manifest, video_root: Path, raw_index: RawIndex) -> Location:
 
     def is_folder(ref: ShareRef) -> bool:
         """Whether a recorded folder is there. One whose state the share
-        refuses to tell is neither: SMB answers a name ending in a space
-        with EIO, whether or not it exists (job 119's raw folder)."""
+        refuses to tell is neither, unless its parent's listing says it is
+        absent (`absent`)."""
         try:
             return ref.resolve(video_root).is_dir()
         except OSError:
+            if absent(video_root, ref.path):
+                return False
             unreadable.append(ref.path)
             return False
 
@@ -140,6 +142,27 @@ def locate(job: Manifest, video_root: Path, raw_index: RawIndex) -> Location:
         missing=tuple(missing),
         unreadable=tuple(unreadable),
     )
+
+
+def absent(video_root: Path, path: str) -> bool:
+    """Whether a path the share won't stat is absent by its parent's
+    listing: the parent lists, and no entry has its name.
+
+    SMB answers a stat of a name ending in a space with EIO, whether or not
+    it exists, as Windows' rules forbid it (job 119's raw folder, `Field of
+    Dreams `). A listing answers either way, with one gap: the share's Samba
+    lists a name Windows can't hold under a mangled one (`mangled names =
+    illegal`), never its own. Such a name can't be made over SMB at all
+    (ARM's `mkdir` of job 119's failed), so one could exist only if made on
+    the fileserver itself; none does (2026-12-21, E68). Where the parent
+    can't be listed either, or lists the name, nothing is said: the path
+    stays unreadable."""
+    try:
+        parent = ShareRef(path=str(PurePosixPath(path).parent)).resolve(video_root)
+        names = os.listdir(parent)
+    except (OSError, ValueError):
+        return False
+    return PurePosixPath(path).name not in names
 
 
 def walk(video_root: Path, folder: str) -> Iterator[tuple[str, os.stat_result, bool]]:

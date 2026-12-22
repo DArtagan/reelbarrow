@@ -108,27 +108,72 @@ def test_recorded_folders_not_on_the_share_are_missing(share):
     )
 
 
-def test_a_recorded_folder_the_share_wont_tell_of_is_unreadable(share, monkeypatch):
-    """As SMB answers a name ending in a space with EIO, whether or not it
-    is there: neither found nor missing."""
-    raw = {
-        "form": "mkv-titles",
-        "folder": {"path": f"{ARM}/raw/Field of Dreams "},
-        "check": {"sizes": "passed", "hashes": "passed"},
-        "problems": [],
-    }
-    real = type(share).is_dir
+FIELD = f"{ARM}/raw/Field of Dreams "
+
+
+@pytest.fixture
+def smb(share, monkeypatch):
+    """The share as SMB answers a name ending in a space: a stat of it is
+    EIO, whether or not it is there. A test lists such a name in its parent
+    by `listed`, as Samba would under a mangled name, or makes the parent
+    unlistable by `unlistable`."""
+    real_is_dir, real_listdir = type(share).is_dir, intake.os.listdir
+    state = {"listed": set(), "unlistable": set()}
 
     def is_dir(path, **kwargs):
         if path.name.endswith(" "):
             raise OSError(5, "Input/output error", str(path))
-        return real(path, **kwargs)
+        return real_is_dir(path, **kwargs)
+
+    def listdir(path):
+        if str(path) in state["unlistable"]:
+            raise OSError(5, "Input/output error", str(path))
+        return [*real_listdir(path), *state["listed"]]
 
     monkeypatch.setattr(type(share), "is_dir", is_dir)
-    location = intake.locate(job(raw=raw), share, RawIndex(share, f"{ARM}/raw"))
+    monkeypatch.setattr(intake.os, "listdir", listdir)
+    (share / f"{ARM}/raw").mkdir(parents=True, exist_ok=True)
+    return state
+
+
+def recorded_raw(path: str) -> dict:
+    return {
+        "form": "dvd-image",
+        "folder": {"path": path},
+        "check": {"sizes": "failed", "hashes": "passed"},
+        "problems": ["its image is missing"],
+    }
+
+
+def test_a_name_the_share_wont_stat_and_its_parent_lacks_is_missing(share, smb):
+    """Job 119's raw folder: ARM recorded it, and its `mkdir` failed on the
+    name, so it never was. The parent's listing says so."""
+    location = intake.locate(
+        job(raw=recorded_raw(FIELD)), share, RawIndex(share, f"{ARM}/raw")
+    )
     assert location.raw == ()
+    assert location.missing == (FIELD,)
+    assert location.unreadable == ()
+
+
+def test_a_name_the_share_wont_stat_and_its_parent_lists_is_unreadable(share, smb):
+    """A name its parent lists is there, though the share won't say of it
+    more: neither found nor missing."""
+    smb["listed"].add("Field of Dreams ")
+    location = intake.locate(
+        job(raw=recorded_raw(FIELD)), share, RawIndex(share, f"{ARM}/raw")
+    )
     assert location.missing == ()
-    assert location.unreadable == (f"{ARM}/raw/Field of Dreams ",)
+    assert location.unreadable == (FIELD,)
+
+
+def test_a_name_whose_parent_cant_be_listed_is_unreadable(share, smb):
+    smb["unlistable"].add(str(share / f"{ARM}/raw"))
+    location = intake.locate(
+        job(raw=recorded_raw(FIELD)), share, RawIndex(share, f"{ARM}/raw")
+    )
+    assert location.missing == ()
+    assert location.unreadable == (FIELD,)
 
 
 def test_a_job_still_running_has_no_window(share):
