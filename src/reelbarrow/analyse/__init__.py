@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 2
-MEASURING_SHA256 = "0675e3a43fbb903b829cf487873a3e1843e06bcbbc5dda337688c6d79282edaa"
+MEASURING_SHA256 = "9542b1616708283755f319d19f83abe712268aa7136171cde96b471e3fffd391"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -114,6 +114,13 @@ class Md5(Strict):
     md5: Md5Digest = Field(
         description="MD5 of the video stream's packets, undecoded: equal in two "
         "files, the same video."
+    )
+
+
+class Sha256(Strict):
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] = Field(
+        description="SHA-256 of the file's bytes, whole: equal in two files, "
+        "the same file."
     )
 
 

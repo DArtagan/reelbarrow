@@ -547,8 +547,13 @@ class Executor:
         if plan.gate is not Gate.AUTOMATIC:
             raise ValueError(f"{plan.source} {plan.id} is for {plan.gate}")
         folder = film_folder(plan, self.libraries)
+        # A plan that files nothing deletes outside the library alone: a
+        # failed job's empty folders, or a re-rip whose every copy the
+        # library already holds. Its case is the case folder's.
         if folder is None and not all(
-            isinstance(op, DeleteFolder) for op in plan.operations
+            isinstance(op, DeleteFile | DeleteFolder)
+            and not any(op.path.startswith(f"{lib}/") for lib in self.libraries)
+            for op in plan.operations
         ):
             raise ValueError(f"{plan.id}'s plan has no place for its case")
         hash = planned.hash

@@ -40,12 +40,13 @@ from reelbarrow.analyse import (
     RawDisc,
     RawFolder,
     Read,
+    Sha256,
     Subtitle,
     Tracks,
     Unmeasured,
     UnreadDisc,
 )
-from reelbarrow.analysis import bluray, content_hash, dvd, video
+from reelbarrow.analysis import bluray, content_hash, dvd, video, whole
 from reelbarrow.analysis.alignment import align
 from reelbarrow.analysis.fingerprint import Fingerprint, fingerprint
 from reelbarrow.analysis.probe import Probe, probe, subtitle_events
@@ -55,7 +56,9 @@ from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
+    FileSha256,
     Measurement,
+    StreamsMd5,
     SubtitleTracks,
     VideoMd5,
     VideoProbe,
@@ -114,6 +117,10 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _probed(target))
         case VideoMd5():
             return _failed_as_unmeasured(lambda: Md5(md5=video.md5(target)))
+        case StreamsMd5():
+            return _failed_as_unmeasured(lambda: Md5(md5=video.streams_md5(target)))
+        case FileSha256():
+            return _failed_as_unmeasured(lambda: Sha256(sha256=whole.sha256(target)))
         case SubtitleTracks():
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
@@ -298,7 +305,14 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case VideoProbe() | VideoMd5() | SubtitleTracks() | AudioOverlap():
+        case (
+            VideoProbe()
+            | VideoMd5()
+            | SubtitleTracks()
+            | AudioOverlap()
+            | StreamsMd5()
+            | FileSha256()
+        ):
             for path, size, mtime in need.files:
                 try:
                     found = os.stat(

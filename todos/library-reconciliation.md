@@ -119,7 +119,7 @@ entry.
 
 | tier | what is new | jobs on the share |
 |---|---|---|
-| T1 | a copy identical to the library's: the library's stays, the job's is deleted | none live; job 34's case read |
+| T1 | a copy identical to the library's: the library's stays, the job's is deleted | 153 (filed by 145), a re-rip made for it; job 34's case read |
 | T2 | a re-rip that loses outright: deletions in `import/` only | 52 (filed by 127), 59 (143), 69 (135) |
 | T3 | a whole set that wins: the library's transcodes and raw copy replaced | 134 (filed by 25) |
 | T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56) |
@@ -139,9 +139,26 @@ Brain* D2, 76/77/90, a series).
 
 ### T1: identical copies
 
-A copy whose video MD5 equals the library's copy of the same place is
-equal to it, and the copy filed stays (*Confidence*, best copy rule 1).
-The job's copy is deleted from `import/`.
+Built. A job whose every copy is in the library at the place it would be
+filed at, the same file, deletes its copies and files nothing
+(`stages.choose`). The copy filed stays (*Confidence*, best copy rule 1).
+Agreed with Will, 2026-12-23, on job 153's example (*"For all three of your
+questions: yes, your approach looks right."*):
+
+- **Same by every stream, not the video alone.** A transcode equals the
+  library's where every stream's packets do (`StreamsMd5`): a preset
+  changing only the audio would leave the video's MD5 as it was. Filing's
+  edit writes tags and flags, never packets.
+- **An image by its bytes** (`FileSha256`), several gigabytes read once a
+  file.
+- **The library is listed and measured** (`LibraryListing`), never read
+  for what a file in it says.
+
+*Von Ryan's Express* job 153, ripped again for this on 2026-12-23 by
+Will's brother, is the case (E69): every transcode and the image equal the
+library's. Its fixture is `dvd-image-film-rerip-identical`, beside job
+145's as `dvd-image-film-filed-first`, and `test_any_order.py` files the
+two in every order to the same library.
 
 - **Job 34** plans nothing left, filed, once its case is readable: every
   file in its folder was written after its filing finished (#71's rule).
@@ -150,9 +167,6 @@ The job's copy is deleted from `import/`.
   copied into `/data/cases/arm-34-178993082181/` with the CronJob
   suspended, after the release that reads it. Copied before, the run
   can't read the folder and fails (`Unreadable`).
-- **No live case.** The rule is held by `test_any_order.py`: a fixture's
-  manifest twice, its files byte-identical, ends in one filing whichever
-  is planned first. Which fixture is agreed with the example.
 
 ### T2: a re-rip that loses outright
 
@@ -314,7 +328,6 @@ tracks are measured for Pale Rider only so far.
 
 ## Still to decide, each with its tier's example
 
-- T1: the fixture `test_any_order.py` files twice.
 - T3: whether a filed copy with no counterpart reviews the plan or stays
   beside the new set (above it reviews; no case today).
 - T5: a failed job's empty folder another `running` manifest names (jobs
@@ -354,7 +367,10 @@ failed job's is, since the plan writes into no film folder.
 Each tier is done when its jobs plan as its example on the share, and
 what they filed or deleted is listed there and in Plex:
 
-- T1: job 34 plans nothing left, filed, in the deployment's run.
+- T1: job 34 plans nothing left, filed, in the deployment's run (done,
+  2026-12-22, 0.13.0's ad hoc run); job 153's files are gone from
+  `import/`, and *Von Ryan's Express*'s folder is as it was, listed before
+  and after.
 - T2: jobs 52, 59, and 69's files are gone from `import/`, and their
   library entries are unchanged, listed before and after.
 - T3: *The Polar Express* holds job 134's set and backup, the old gone; in

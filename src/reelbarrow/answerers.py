@@ -39,6 +39,7 @@ from reelbarrow.needs import (
     DiscLabels,
     Filing,
     LibraryFolders,
+    LibraryListing,
     LibraryPath,
     Measurement,
     ServiceReply,
@@ -135,6 +136,8 @@ class LibraryAnswers:
                     answers.append(
                         need.answered(self.library.film_folders(name, tmdb_id))
                     )
+                case LibraryListing(path=path):
+                    answers.append(need.answered(self.library.listing(path)))
                 case _:
                     raise TypeError(f"the library doesn't answer {need!r}")
         return answers
@@ -393,6 +396,12 @@ def _gap(need: Need) -> Unanswerable:
             return Unanswerable(
                 "library", f"state of {path}", f"{path} is not among the case's paths"
             )
+        case LibraryListing(path=path):
+            return Unanswerable(
+                "library",
+                f"listing of {path}",
+                f"the listing of {path} is not among the case's answers",
+            )
         case LibraryFolders(name=name, tmdb_id=tmdb_id):
             return Unanswerable(
                 "library",
@@ -424,17 +433,21 @@ class Recording:
         return RecordedAnswers(self.case.evidence.answers, self.movies)
 
     def answerer(
-        self, library: Library | None = None, cases: Answerer | None = None
+        self,
+        library: Library | None = None,
+        cases: Answerer | None = None,
+        measurements: Answerer | None = None,
     ) -> Answerers:
         """The case's answers, routed as live ones are. `library` puts a
-        library in the case's place, and `cases` a case folder."""
+        library in the case's place, `cases` a case folder, and
+        `measurements` a measurer."""
         recorded = self.answers
         return _routed(
             tmdb=recorded,
             thediscdb=recorded,
             library=recorded if library is None else LibraryAnswers(library),
             carried_out=recorded if cases is None else cases,
-            measurements=recorded,
+            measurements=recorded if measurements is None else measurements,
         )
 
 
@@ -478,6 +491,7 @@ def _routed(
             DiscLabels: thediscdb,
             LibraryPath: library,
             LibraryFolders: library,
+            LibraryListing: library,
             CarriedOut: carried_out,
             **dict.fromkeys((*MEASUREMENTS, *ASKED_BY_STAGES), measurements),
         }
