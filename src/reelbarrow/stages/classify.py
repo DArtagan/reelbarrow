@@ -8,7 +8,7 @@ can't be decided from what is measured, the plan goes to review.
 
 What an extra must not be, and what rules each out here:
 
-- **A duplicate.** Every copy's video MD5 is measured, and no two are equal.
+- **A duplicate.** Every copy's video stream is hashed, and no two are equal.
   Two equal are one title twice, which choose decides between once it is
   built (*Confidence*, a file is a duplicate). Until then they go to review.
 - **A whole or a part.** No copy paired with a DVD image's title plays
@@ -188,16 +188,17 @@ def _extra(
     others = [c for c in copies if c is not copy]
     faults = []
     found = []
-    if copy.video.md5 is None:
-        faults.append("no video MD5, so a duplicate can't be ruled out")
+    mine = copy.video.video_sha256
+    if mine is None:
+        faults.append("no video hash, so a duplicate can't be ruled out")
     else:
-        unmeasured = [c.name for c in others if c.video.md5 is None]
+        unmeasured = [c.name for c in others if c.video.video_sha256 is None]
         if unmeasured:
             faults.append(
-                f"no video MD5 for {', '.join(unmeasured)}, so a duplicate can't "
-                "be ruled out"
+                f"no video hash for {', '.join(unmeasured)}, so a duplicate "
+                "can't be ruled out"
             )
-        alike = [c.name for c in others if c.video.md5 == copy.video.md5]
+        alike = [c.name for c in others if c.video.video_sha256 == mine]
         if alike:
             faults.append(f"its video identical to {' and '.join(alike)}'s")
     length = minutes(copy.video.duration)

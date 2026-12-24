@@ -38,7 +38,7 @@ carried the manifest out, so without the case folder every finished unit
 is gone.
 
 Each plan measures its job's files first: every video's length and
-chapters, a transcode's video MD5 and subtitle counts, and a raw folder's
+chapters, a transcode's stream hashes and subtitle counts, and a raw folder's
 disc. Once the feature is found, a title of 40 minutes or more beside it
 has its audio compared with the feature's, which decodes both files' audio.
 The report counts the files read, so a title read for its comparison is
@@ -139,7 +139,8 @@ completed folder and each raw folder intake found, every file's size and
 modification time, and every measurement made afresh, reusing no case:
 
 - each video's length and chapter starts;
-- a transcode's video stream's length, subtitle tracks, and video MD5;
+- a transcode's video stream's length, subtitle tracks, and each stream's
+  SHA-256;
 - for a disc's structure, its content hash and a Blu-ray's playlists.
 
 It reads every byte of each transcode, for the MD5s and the subtitle

@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "34-178993082181",
   "version": "0.10.1+gfee1b67",
@@ -103,7 +103,7 @@
       "need": {
         "name": "Monte Carlo or Bust! (1969)",
         "tmdb_id": 38792,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -111,137 +111,33 @@
     },
     {
       "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "size": 1821842964,
+        "mtime": "2026-09-20T21:48:45.082030Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/Monte Carlo or Bust! (1969).mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/B1_t00.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Monte Carlo or Bust! (1969) {tmdb-38792}/raw/THOSE_DARING_YOUNG_MEN {dvd-ef68a3c769a42a4f}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "b9f352b5733422236a6b0595f1ccafcb4e3b1679a4f781d542d992587d74b444"
+            },
+            {
+              "kind": "audio",
+              "sha256": "31b5d66edc3d9980ec2df1eff44916aa7331b34acc5e13fe26e258819f207a1c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "134298631ace90cdbcdb08961f08524e5a407635d7fde7e7d2a73f14e61edeef"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "30327e7d9faefb42ab7c2d1437edcd3f3930f31951618fd1012fe20462d1189b"
+            }
+          ]
+        }
       }
     },
     {
@@ -304,18 +200,6 @@
             "name": "United Kingdom"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
-        "size": 1821842964,
-        "mtime": "2026-09-20T21:48:45.082030Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": null
       }
     },
     {

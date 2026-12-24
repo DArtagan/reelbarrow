@@ -9,7 +9,7 @@ Two documents, each holding what a different part reads:
 - **The measurements** are needs (`reelbarrow.needs`), each keyed by the
   file it measures, answered by the measurer or from an earlier case of
   the same manifest where the file is unchanged: a video's probe
-  (`Probed`), its video MD5 (`Md5`), its subtitle tracks (`Tracks`), and
+  (`Probed`), its streams' hashes (`Streams`), its subtitle tracks (`Tracks`), and
   a raw folder's disc (`Read`). Each kind of need says which entries of
   the analysis it is asked of, so every file is measured. One kind is
   asked by a stage instead: how much audio a long title shares with the
@@ -48,8 +48,8 @@ SCHEMA = 2
 # file is measured afresh. `tests/test_measure_version.py` holds it: any
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
-MEASURE_VERSION = 2
-MEASURING_SHA256 = "0675e3a43fbb903b829cf487873a3e1843e06bcbbc5dda337688c6d79282edaa"
+MEASURE_VERSION = 3
+MEASURING_SHA256 = "ee3bcf3ff7ff20c5d03bf93f31cbda583e8cf9a9c58684a4f996ddd767bc9cb6"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -107,13 +107,21 @@ class Probed(Strict):
     )
 
 
-Md5Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+Sha256Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
-class Md5(Strict):
-    md5: Md5Digest = Field(
-        description="MD5 of the video stream's packets, undecoded: equal in two "
-        "files, the same video."
+class StreamHash(Strict):
+    kind: Literal["video", "audio", "subtitle"]
+    sha256: Sha256Digest = Field(
+        description="SHA-256 of the stream's packets, undecoded: equal in two "
+        "files, the same stream."
+    )
+
+
+class Streams(Strict):
+    streams: list[StreamHash] = Field(
+        description="Each video, audio, and subtitle stream, in the file's "
+        "order, the video first: equal in two files, every stream the same."
     )
 
 
@@ -293,6 +301,30 @@ class Folder(Entry):
     # narrowed by a subclass.
     files: Sequence[File] = Field(description="Every file under it, at any depth.")
 
+    def file(self, path: str) -> File | None:
+        """The file at `path`, under this folder; None where it holds none
+        there."""
+        return next((f for f in self.files if f.path == path), None)
+
+    def holds(self, path: str) -> bool:
+        """Whether anything is at `path`: this folder, a folder under it,
+        or a file."""
+        return (
+            path == self.path
+            or any(f.path == path for f in self.folders)
+            or self.file(path) is not None
+        )
+
+    @property
+    def listing(self) -> dict[str, tuple[int | None, datetime]]:
+        """Every entry by path, this folder's own among them: a file's size
+        and a folder's None, and each one's time. Two listings equal, the
+        folder holds what it did."""
+        found: dict[str, tuple[int | None, datetime]] = {self.path: (None, self.mtime)}
+        found |= {entry.path: (None, entry.mtime) for entry in self.folders}
+        found |= {file.path: (file.size, file.mtime) for file in self.files}
+        return found
+
     @property
     def contents(self) -> str:
         """A hash of every path under it, with each file's size and each
@@ -345,11 +377,8 @@ class Analysis(Model):
         it."""
         found: dict[str, tuple[int | None, datetime]] = {}
         for folder in [self.completed, *self.raw]:
-            if folder is None:
-                continue
-            found[folder.path] = (None, folder.mtime)
-            found |= {entry.path: (None, entry.mtime) for entry in folder.folders}
-            found |= {file.path: (file.size, file.mtime) for file in folder.files}
+            if folder is not None:
+                found |= folder.listing
         return found
 
 
@@ -378,11 +407,18 @@ class Video(Model):
         "counted, as a raw copy's aren't: counting reads the whole file, and "
         "only a transcode's flags are edited.",
     )
-    md5: Md5Digest | None = Field(
+    streams: list[StreamHash] | None = Field(
         default=None,
-        description="MD5 of the video stream's packets. Null: not measured, as "
-        "a raw copy's isn't, since only a transcode is classified.",
+        description="Each stream's packets hashed, the video first. Null: not "
+        "measured, as a raw copy's aren't, since only a transcode is "
+        "classified.",
     )
+
+    @property
+    def video_sha256(self) -> str | None:
+        """The video stream's hash: equal in two files, the same picture.
+        None where the streams weren't hashed."""
+        return None if self.streams is None else self.streams[0].sha256
 
 
 class MeasuredFile(File):

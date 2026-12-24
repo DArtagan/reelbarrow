@@ -387,12 +387,12 @@ def test_the_case_keeps_the_manifest_in_its_own_form(root, case):
         "checks",
         "operations",
     }
-    (folders,) = [
-        a for a in document["answers"] if a["need"]["kind"] == "library_folders"
+    (entries,) = [
+        a for a in document["answers"] if a["need"]["kind"] == "library_entries"
     ]
-    assert folders == {
+    assert entries == {
         "need": {
-            "kind": "library_folders",
+            "kind": "library_entries",
             "name": "Monte Carlo or Bust! (1969)",
             "tmdb_id": 38792,
         },
@@ -520,7 +520,7 @@ def test_a_target_that_appeared_since_planning_does_nothing(root, case):
 def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(
     root, case
 ):
-    """The library is asked again which of its folders hold the film: one
+    """The library is asked again what it holds of the film: a folder
     under another name holds none of the plan's paths, so only the question
     sees it."""
     made = planned(root, case)
@@ -529,7 +529,8 @@ def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(
     report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.BASIS_CHANGED
     assert report.steps[0].detail == (
-        "changed since planned: the library's folders for Monte Carlo or Bust! (1969)"
+        "changed since planned: the library's entries for Monte Carlo or Bust! "
+        "(1969): movies/Those Daring Young Men (1969) {tmdb-38792} appeared"
     )
     assert not (root / FOLDER).exists()
 

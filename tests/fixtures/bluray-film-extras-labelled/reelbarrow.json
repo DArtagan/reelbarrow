@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "79-179276153586",
   "version": "0.10.1+gfee1b67",
@@ -20435,7 +20435,7 @@
       "need": {
         "name": "Downton Abbey (2019)",
         "tmdb_id": 535544,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -20443,245 +20443,337 @@
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
+        "size": 2274002790,
+        "mtime": "2026-12-10T20:32:42.890090Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "a205c6e5c001882fce0768cf8ab5832d00dc5d3328423d897107972ed671b08d"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0e366a986666271b519d815d1e17387f25e3005fa892bb6910f918b750a5ed09"
+            },
+            {
+              "kind": "audio",
+              "sha256": "9f316c9f216504c89b47659461486c7d464b84446e2acbe801c593a25a7654db"
+            },
+            {
+              "kind": "audio",
+              "sha256": "61d5e6097416ff1fae60527fb48aa61cbc4a746fde2b1d9b989c9f976befb144"
+            },
+            {
+              "kind": "audio",
+              "sha256": "74a5c587898d369842c3ad51ec533bc84bf0422e4bf828234c77db0a88c9f846"
+            },
+            {
+              "kind": "audio",
+              "sha256": "9ef952df97d58a941e4698fa8880748086f4f61b25d67b0c253b4713a915f270"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "212b39e8b03e78108cd30a1e3747192078e282671c6f092cbc260b04ea02d3f0"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "fe84937e4f6b58b6d635819d1709009b3aa56fcb0beb30f163da4e7a124c2a03"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "00afc0c1b338be42badbe5a9f3ea3404b4e395b6d8775a870b92816316376215"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "94d702240c330dac09db610228d7b0f590dc166436b9e9513d7a05d9bb5dbc9c"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
+        "size": 103703904,
+        "mtime": "2026-12-10T20:48:31.498406Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "fa59c832dd8923b52e69629ba1cced645aca25f766efe7a9497f55f4b9662f0b"
+            },
+            {
+              "kind": "audio",
+              "sha256": "09b29199b6da21bf4cca036487899ea6ae872924192d92c3499f3e7198a3113f"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "4a4823304ca12b983b240e7ccc908b0beab8812c6f95b56748ae1adaa856b9df"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e494ec88985a17b940d0f2d5a332d22b326386c7ca50270c38097da5899adf64"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "0b7b26b6fe937307ca3ffe5bfacd61dd3f3f2e84cc789b8f933bf016b5f2aad0"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Deleted Scenes/Deleted Scenes.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
+        "size": 132620085,
+        "mtime": "2026-12-10T21:08:35.598581Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "80416cd10676e02d85e4ab9480b6836cccfb761668b1f73fcdf7eef79dd9daf7"
+            },
+            {
+              "kind": "audio",
+              "sha256": "74af193bf8eb6619d4f72a02fbc64f81b276c454a5bbead597dff6af0981dbf7"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "42f58abe6421e54686d9e074891d8c7f8056fc4efe5463b01fd071192b490ca1"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "8c19b464f2335b7b1f530533e89bfc83396d75d9872edf225952698f0885c51e"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "298e36fbdcf3bd30a4a7429f95a406150b980b492799ff4318bc5a719535a393"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Downton Abbey (2019).mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
+        "size": 69146518,
+        "mtime": "2026-12-10T21:15:43.050337Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "6558f277d14db64f1c255aa8157c25808e12a5b88d95e83bd2575744c69f3fe1"
+            },
+            {
+              "kind": "audio",
+              "sha256": "6ca5b57351d0998dbbdc682bfb01dd8c7b0fe1aa4a9edcaa15a31742db625efc"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b0c3bd2e98a51fcd1db0aaa6d33b695433933d821243771ca561a04474dc6c54"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "f39677986a587032947cf8a993c729091b37a0657066fd910cbc4d8292dd35da"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "643f755c413ef8ed11554b2bd62628bb326091f0753e96024fb2d99541d11aa4"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
+        "size": 44565711,
+        "mtime": "2026-12-10T21:20:45.194323Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "cabfe2515286458d94188ab83464519ceae0586622fb530f995d7d3c9f57ba25"
+            },
+            {
+              "kind": "audio",
+              "sha256": "11616d83efde7ef9b87d5b59a0dda8b506d6ee3a2425de2c833aa2eb9e6a9fdd"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "d3e08ed78bd33b21b74e061f7a28f99173006954758500405eeb364c03d61b39"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "fde6703375170ecd6a3812a2aadbc2d7b297d5ff37c594852b4d744723536dc5"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "47444e519b5cce5d1b92ba0b36da57f56f9c00ced5ac9015662035598870db8b"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/'Downton Abbey' Series Recap.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
+        "size": 59376392,
+        "mtime": "2026-12-10T21:29:23.818249Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "23958790632ad89cae08eec21ed157def0ac8b0d25dfa034021e8594ea875fb1"
+            },
+            {
+              "kind": "audio",
+              "sha256": "996fc624e3baa0f8c62582b1b426b304e34ba08a5429491a749c9131f4a8e49a"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "6642e99e8e647212a2cae047e147f7b1ae702af3cedebb5847d8db0647865d3d"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "0321c613a17fd2324e2b8f542539dd095c2cfe98f1c5c60eb6d46a3a62e3a817"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b48ca56f3af7e9972206be4dfbea1c3aa93c5d1906c7899b3a2fc138d1639aa5"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Downstairs Cast.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
+        "size": 48953287,
+        "mtime": "2026-12-10T21:35:26.026405Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "37d1f0d60beabf3854f86fafb8ef99913f14f2fb0eb8d762a503bf37fe9670f6"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d4542916c5a2e25d7441f56c70b8335a6935a02875a4d03a01689b0a39f19bcf"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "43f7ac3570d1a3250ff18cea02adecd45944125644c0db18a6890347b8ae9aa3"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "f19cbc63ecdd5a08aef203d07fe2ee104cb1ca8f78c94948ef8d6b3de1fe617d"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "749a27d788dce11372d8e112d4f17bf59ae19e14a55e02b96b48343aef4b151a"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Brilliance of Julian Fellowes.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
+        "size": 31686600,
+        "mtime": "2026-12-10T21:39:53.706356Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "88de647875d4065051b101d05a87a7cfe1e8cf4796129e115ba658c30000c026"
+            },
+            {
+              "kind": "audio",
+              "sha256": "f60d118f77e9443948c80366bed2661aaf369ad6b3be4e4572b823a6edced7c9"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "7832f95427fd68c2853bbf4f82098716be7addce8fea1fe31e0f9c1fb218d709"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "ba1e24fa33d360e9029ab2067b51fd3b179b220fbe2842e0c2594fd2a08a0413"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "007159f931d20b58e5fd4d9ca5dc7821ef7983dd907132c8e81d199fc4911acf"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/The Royal Visit.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
+        "size": 248478258,
+        "mtime": "2026-12-10T22:03:52.938627Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/True to the Twenties.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Upstairs Cast.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/Featurettes/Welcome to Downton Abbey.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/BDMV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/CERTIFICATE",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/MAKEMKV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Downton Abbey (2019) {tmdb-535544}/raw/DOWNTON_ABBEY {thediscdb-6586016A6669180E10B1667F1F636F18}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "608732f3e17167cba68d85dfe39b0cabb8f17b76e0ad84b237ecb9409acda812"
+            },
+            {
+              "kind": "audio",
+              "sha256": "eac1a63ff3a0a2a889c696bbe39f1276872e659d42852467cd7a10739ebf83ae"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a037af52677bff11dabde1164b0358c501fff9312c46e42711b62c47fce4158a"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "ec34934f9f3a6c0125bded17732181a07f78adbeac732ff3afce60176ca2730e"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "8920bd097424bfce87a332790335cdd740d47805e4cabc8e2378d30aa822c296"
+            }
+          ]
+        }
       }
     },
     {
@@ -21059,132 +21151,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
-        "size": 2274002790,
-        "mtime": "2026-12-10T20:32:42.890090Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "b0a77b1c47751ebe832e64efef4c144f"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
-        "size": 103703904,
-        "mtime": "2026-12-10T20:48:31.498406Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "e2a3ca846238765be70f47fe371b56e7"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
-        "size": 132620085,
-        "mtime": "2026-12-10T21:08:35.598581Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "8b2b3008ac3ccc0b399d953ce29d7ba1"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
-        "size": 69146518,
-        "mtime": "2026-12-10T21:15:43.050337Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "98a58c46b716931d5c6537ccd7b77a88"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
-        "size": 44565711,
-        "mtime": "2026-12-10T21:20:45.194323Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "54eb6697e5713727463ea2ea107845a2"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
-        "size": 59376392,
-        "mtime": "2026-12-10T21:29:23.818249Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "11dee6d0154997fc1ac8fc1456bb189f"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
-        "size": 48953287,
-        "mtime": "2026-12-10T21:35:26.026405Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "59f92ad8ac60a0b7c87b2b2e5508c995"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
-        "size": 31686600,
-        "mtime": "2026-12-10T21:39:53.706356Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "b5e772aa41e98475ceb30cdfab6bc591"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
-        "size": 248478258,
-        "mtime": "2026-12-10T22:03:52.938627Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "1ccbc659de9c256666d3173c3d6dba12"
-        }
       }
     },
     {

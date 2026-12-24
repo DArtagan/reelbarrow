@@ -24,8 +24,8 @@ from reelbarrow.manifest import Manifest
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
+    StreamHashes,
     SubtitleTracks,
-    VideoMd5,
     VideoProbe,
     measurements,
 )
@@ -117,19 +117,24 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert "ffprobe" in broken.error
 
 
-def test_a_completed_videos_md5_is_taken_and_a_raw_copys_isnt(share):
-    """Classify reads it to rule out one title twice; the raw copy is never
-    classified, and hashing it would read every byte of a disc's backup."""
+def test_a_completed_videos_streams_are_hashed_and_a_raw_copys_arent(share):
+    """Classify reads the video's to rule out one title twice; the raw copy
+    is never classified, and hashing it would read every byte of a disc's
+    backup."""
     from reelbarrow.analysis import video
 
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
 
     film = next(f for f in document.completed.files if f.name == "Film (1969).mkv")
     assert isinstance(film.video, Video)
-    assert film.video.md5 == video.md5(share / film.path)
+    assert film.video.streams is not None
+    expected = video.stream_hashes(share / film.path)
+    assert [(s.kind, s.sha256) for s in film.video.streams] == [
+        (h.kind, h.sha256) for h in expected
+    ]
     (copy,) = document.raw[0].files
     assert isinstance(copy.video, Video)
-    assert copy.video.md5 is None
+    assert copy.video.streams is None
 
 
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
@@ -389,7 +394,7 @@ def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
     assert asked == {
         *(
             (kind, path)
-            for kind in ("VideoProbe", "VideoMd5", "SubtitleTracks")
+            for kind in ("VideoProbe", "StreamHashes", "SubtitleTracks")
             for path in (film, broken)
         ),
         ("VideoProbe", f"{raw}/B1_t00.mkv"),
@@ -436,7 +441,9 @@ def test_the_measurer_refuses_a_file_changed_since_it_was_listed(share):
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
     (share / film.path).write_bytes(b"rewritten")
     with pytest.raises(ShareChanged, match="changed since it was listed"):
-        Measurer(share).answer(frozenset({VideoMd5(film.path, film.size, film.mtime)}))
+        Measurer(share).answer(
+            frozenset({StreamHashes(film.path, film.size, film.mtime)})
+        )
 
 
 def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
@@ -446,10 +453,12 @@ def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
 
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
-    need = VideoMd5(film.path, film.size, film.mtime)
+    need = StreamHashes(film.path, film.size, film.mtime)
     taken = []
-    real = video.md5
-    monkeypatch.setattr(video, "md5", lambda path: taken.append(path) or real(path))
+    real = video.stream_hashes
+    monkeypatch.setattr(
+        video, "stream_hashes", lambda path: taken.append(path) or real(path)
+    )
     first, second = Measurer(share), Measurer(share)
     assert first.answer(frozenset({need})) == second.answer(frozenset({need}))
     assert len(taken) == 1

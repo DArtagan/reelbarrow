@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "131-179758083919",
   "version": "0.11.0+g6c24280",
@@ -967,7 +967,7 @@
       "need": {
         "name": "Willy Wonka & the Chocolate Factory (1971)",
         "tmdb_id": 252,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -975,209 +975,222 @@
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
+        "size": 1632103376,
+        "mtime": "2026-12-18T09:24:03.377380Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "bdf2b793c047a5fe788def79e8a0be13062a9d8182fc9cb5ddb15ba4163c2e40"
+            },
+            {
+              "kind": "audio",
+              "sha256": "465dabf72b092b4c86d1b7d6393ba12d90752d67008b1ddf4817654e351a5642"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d532f3588b37f6228e55f6d52f1388bfd699b0a37fd8378505d7ab9b2c070991"
+            },
+            {
+              "kind": "audio",
+              "sha256": "92d3bd742241a7c7007a62453fccbdddb4a46a21be34bf8fa51be2117f9126fa"
+            },
+            {
+              "kind": "audio",
+              "sha256": "2d58331214e2473c9c07cc759dcc59bebb8f7815274abb10feee0d9488ae8746"
+            },
+            {
+              "kind": "audio",
+              "sha256": "9df209f17dc183a895fbb1f2c660d155d290c43248c9397c5a7e9cf6615b1dab"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "105e8a80daaa96261ebb5579f44e14b7449feaa75b0371bb5bece1fb1987a434"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c5fc06fd28c27d831afdc45fc017cd600ccc78b4241f68e8dd3ba356e912e6de"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "3539e832b1c6a117a05c0aa1e1802ffadd8dda193b2842008332aee97f77c013"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e043a76ee27d37c575b143b337b0c44beb548fe6e08a8509806918eab8b35747"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "0a80ddb80e604821a15ace4d8dd2e5845f922856c3413d1e925536e0f27651e2"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
+        "size": 384283780,
+        "mtime": "2026-12-18T09:43:17.836752Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "df3dccb9cce566e3372263750f58520c7562efd634d20fefef75610c7fe77229"
+            },
+            {
+              "kind": "audio",
+              "sha256": "3795b40514c36bc4cd0ce3f5e2819048617cd27413057c5c009f0c7e47c1f039"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_10.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
+        "size": 37647206,
+        "mtime": "2026-12-18T09:45:09.036745Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "01ad6a0026ad7a9a9b9ec85a4f4473d08cf24a0471e50a027bd7cae211e7c328"
+            },
+            {
+              "kind": "audio",
+              "sha256": "654b4143c7172493961121cb6490f92dbf114aede8fe4adfffb784fab7e93684"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_11.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
+        "size": 94417369,
+        "mtime": "2026-12-18T09:47:54.832658Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "017e9fb4b71595b4db64994185b4f11500fdcfd3f908898f8421acadde275caf"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7e097fc356b09564c64479d432b1fba3ff006bfb0b25e4671ece3d12e3113ce0"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_5.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
+        "size": 143193814,
+        "mtime": "2026-12-18T09:53:03.372754Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "06fe26f5e913d674b2770681b74fdb15a40b7e0f6e3db8cb597d229d9b872400"
+            },
+            {
+              "kind": "audio",
+              "sha256": "cf593f97dd6f1bbe2cc4f57097d6184a388caefc5338edd32d64068aed2dee47"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_6.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
+        "size": 35009950,
+        "mtime": "2026-12-18T09:54:39.916686Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "403ad8b8b555c0fc89853326fd3a8b73d01fe838c4864ae34f382fe063b5abd1"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7fc3769d08d21a1a66fe4ea9a7c0ec4ee95cff138c370216384ae0907eb9f4e4"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_7.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
+        "size": 64796361,
+        "mtime": "2026-12-18T09:56:51.724652Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "02d60a78e24dd817a3ca2e259879bed3f99b067da89b247f2634ba2053e8f954"
+            },
+            {
+              "kind": "audio",
+              "sha256": "4fcae266c8f694cff12f1f05bcf19a79661efdd1ffeeac6ab1227b10ca5c552f"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_8.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
+        "size": 43585084,
+        "mtime": "2026-12-18T09:58:12.682165Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Other/WILLY_WONKA_disc_title_9.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/Willy Wonka & the Chocolate Factory (1971).mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/Willy-Wonka-and-the-Chocolate-Factory.iso",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Willy Wonka & the Chocolate Factory (1971) {tmdb-252}/raw/WILLY_WONKA {thediscdb-6EC1E585D0DBCD7998858F20324BA81C}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "04df0a1cad76ca4114cec6e4cf617094f9934c207d39858a3dda8b24e1c3fb1c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "1a843a9945376a30b499f2902b8aea00795cf7dc96c5f13055fbf2b883bfecba"
+            }
+          ]
+        }
       }
     },
     {
@@ -1363,118 +1376,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/title_1.mkv",
-        "size": 1632103376,
-        "mtime": "2026-12-18T09:24:03.377380Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "533d8386ebe5243fc1aaa81eaf264a5b"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_2.mkv",
-        "size": 384283780,
-        "mtime": "2026-12-18T09:43:17.836752Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "121e6d3e904751043be948c6c3a49975"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_3.mkv",
-        "size": 37647206,
-        "mtime": "2026-12-18T09:45:09.036745Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "5244c7bb30ade410374990a563e91be8"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_4.mkv",
-        "size": 94417369,
-        "mtime": "2026-12-18T09:47:54.832658Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "762714254fb37d220878d58115c18578"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_5.mkv",
-        "size": 143193814,
-        "mtime": "2026-12-18T09:53:03.372754Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "660eec24d7dd5395e42cc424661b7e9b"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_6.mkv",
-        "size": 35009950,
-        "mtime": "2026-12-18T09:54:39.916686Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "dedd99bfb33b01e4bb249cd66d82013d"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_7.mkv",
-        "size": 64796361,
-        "mtime": "2026-12-18T09:56:51.724652Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "bf668eb63deabb385f0295f21de09a22"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Willy-Wonka-and-the-Chocolate-Factory (1971)/extras/title_8.mkv",
-        "size": 43585084,
-        "mtime": "2026-12-18T09:58:12.682165Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "0482a4f8d81e7bab0dca68b0704da217"
-        }
       }
     },
     {

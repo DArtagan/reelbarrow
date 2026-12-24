@@ -5,7 +5,7 @@ would read.
 
 What a run reads is counted by the tools it starts: `analysis.tools` is
 the one place a measurement starts one (`test_write_guard.py`), so every
-probe, MD5, and subtitle count passes through its `subprocess`, and
+probe, stream hashes, and subtitle count passes through its `subprocess`, and
 nothing else does.
 """
 
@@ -255,14 +255,14 @@ def test_a_measurement_that_differs_at_the_check_stops_the_filing(
     share, cases, reads, monkeypatch, capsys
 ):
     """A file whose content changed without its size or time changing: the
-    earlier case's MD5 differs from today's, so the filing stops as
+    earlier case's stream hashes differ from today's, so the filing stops as
     `basis_changed`, naming it, and nothing moves."""
     run(monkeypatch, capsys, "plan")
     (path,) = cases.rglob("reelbarrow-*.json")
     document = json.loads(path.read_text())
     for answer in document["answers"]:
-        if answer["need"]["kind"] == "video_md5":
-            answer["given"]["measured"]["md5"] = "0" * 32
+        if answer["need"]["kind"] == "stream_hashes":
+            answer["given"]["measured"]["streams"][0]["sha256"] = "0" * 64
     tampered = Case.read(json.dumps(document))
     path.unlink()
     path.with_name(f"reelbarrow-{tampered.hash}.json").write_bytes(tampered.to_bytes())
@@ -274,5 +274,5 @@ def test_a_measurement_that_differs_at_the_check_stops_the_filing(
     (document,) = [d for d in json.loads(out) if d["plan"]["id"] == "34-178993082181"]
     assert document["report"]["result"] == "basis_changed"
     (basis,) = document["report"]["steps"]
-    assert f"{FILM}'s video md5, measured again" in basis["detail"]
+    assert f"{FILM}'s stream hashes, measured again" in basis["detail"]
     assert (share / FILM).exists()

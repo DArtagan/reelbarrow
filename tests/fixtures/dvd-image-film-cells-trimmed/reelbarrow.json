@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "127-179748310432",
   "version": "0.11.0+g6c24280",
@@ -1689,7 +1689,7 @@
       "need": {
         "name": "The Shack (2017)",
         "tmdb_id": 345938,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -1697,245 +1697,298 @@
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
+        "size": 12890474,
+        "mtime": "2026-12-17T05:17:22.349894Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "44c4e1c7599e51fe3603a16a31a31e2a629eb33a7d3338fbbcbe5ebcd5cdd681"
+            },
+            {
+              "kind": "audio",
+              "sha256": "ee3c151bc57b978bd24521647f66c86e1d972df951b7cb4a508c476853900393"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
+        "size": 13209066,
+        "mtime": "2026-12-17T05:18:03.145819Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "aebe630ef5e789344d0acb79504ada6dfd7e58738a7cd2943d4de1028e896f31"
+            },
+            {
+              "kind": "audio",
+              "sha256": "8113cff8f240fadf597aafe96fdfeab67682b3734454369d3621d1734c3ee122"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
+        "size": 13859735,
+        "mtime": "2026-12-17T05:18:45.417891Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "48b7b080ad4cfbc09cfc8efcbf553d7a8bf10cc146e2edfb5e12eec355cdfcc0"
+            },
+            {
+              "kind": "audio",
+              "sha256": "932152323fb899293923c2a674c6e843a88290c02f8ea28a49280d3191f55879"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_11.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
+        "size": 13811916,
+        "mtime": "2026-12-17T05:19:44.105853Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "eacf3cf4a30ac4046b912a3f835563e0a605573fbc9e76344423439a7b558906"
+            },
+            {
+              "kind": "audio",
+              "sha256": "e283151cc8dd8cd91a80cc084f8637c84b3bc4e5be372d582c7641eb7c11644b"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_15.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
+        "size": 12282849,
+        "mtime": "2026-12-17T05:20:32.141845Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "fedf63c8cac0b3cc2c23a7bca6de8bf808d449cd7e43a311f70f0567db006e1c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "63a3e2aedbed811bfe7a2fb2cc9dd1f95effd15a61ce76a15df526993b1f4968"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_17.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
+        "size": 72952316,
+        "mtime": "2026-12-17T05:24:58.505847Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "a3f45ad3dec43915872e3a5c393708ad5c3a7b427246063bfb5f401767c42be9"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7a1b4f8ffa5d8dadacd51156ca6ec8f2b97d45e1398dceab0674206e9ec3e2c5"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_18.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
+        "size": 53590102,
+        "mtime": "2026-12-17T05:28:04.425857Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "00fddb06c7c85f075722855538a6c0686cb2150f4fe9777ea51e0664f88801f2"
+            },
+            {
+              "kind": "audio",
+              "sha256": "870ffaca830df85db2d1039335835f0a2ea9ab303d27d594a953cbda92f954f6"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_19.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
+        "size": 37844304,
+        "mtime": "2026-12-17T05:30:35.721801Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7fd7f1464749bb475bf3311278d5e481bc78446b877ff908d0481ed375cd378c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "aec6f5791388f0c2bf8f9cb612ba042145bfaddcc8bcaf20fc6db954d2c250d1"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_20.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
+        "size": 96516585,
+        "mtime": "2026-12-17T05:35:46.121717Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "38dd8c311fe6efeca19a142a1b45930786080a333fd349f9efd5707513f38781"
+            },
+            {
+              "kind": "audio",
+              "sha256": "83b28ae31290f28dbeb384e931c811728bdcebc031f13cc11ed9c0ee2e7d0f75"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
+        "size": 93024919,
+        "mtime": "2026-12-17T05:42:37.225609Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "d3eb907ccd48dae8e34a74cd1f5eb363399cd57dd590b9d4bc4846fa1a68bba5"
+            },
+            {
+              "kind": "audio",
+              "sha256": "b2e0a6b75b489b5d3107b6620a715b8ad85c7585384c70b31bff6bc2c0d340dd"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
+        "size": 4069398,
+        "mtime": "2026-12-17T05:43:03.177610Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7fd99b7314adcb66ce97caa4925e54f19c1b006b7fa254158324854ba0d48cd4"
+            },
+            {
+              "kind": "audio",
+              "sha256": "cffde9c8435606a61e2b453b89accb81f61c3db6afb5a6d31979ea683ecb714c"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
+        "size": 1432883678,
+        "mtime": "2026-12-17T06:33:01.725835Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_9.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "f869fc97fbe795c56dd334d895dad924eebe2727b46fc90de59d11f7cb9766b5"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d7c0cb318dab37e9ac0adc6f9555809fc3b7448d73ab5b546e49f8fa34323dc3"
+            },
+            {
+              "kind": "audio",
+              "sha256": "f525fc7b42879ebf4ff2ef1e697e431f2b0cab9b417e69f2cc24f4deacbb0748"
+            },
+            {
+              "kind": "audio",
+              "sha256": "3acf8b2fdea8e1a8d49211ac7d9e132aa5889251cf83efa4d8d8858ccaaa9907"
+            },
+            {
+              "kind": "audio",
+              "sha256": "8634a948d4e26567d3ea2dbe40ebe526a697e08e5cb010a9910b63859f099da8"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "7004e30dc466055ad1143f99fdf51aaf8b5b64ec11fe3b5e3d6295c4914bdd42"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5aaef9eb5568f6c01832129a311be5caa54ade30a47abf9261be20c3d327b2e4"
+            }
+          ]
+        }
       }
     },
     {
@@ -2168,174 +2221,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
-        "size": 12890474,
-        "mtime": "2026-12-17T05:17:22.349894Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b6c4dd851cea9488af1010f66d63c38f"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
-        "size": 13209066,
-        "mtime": "2026-12-17T05:18:03.145819Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "9f4ce87e3d0216aff772715f4a75c445"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
-        "size": 13859735,
-        "mtime": "2026-12-17T05:18:45.417891Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "c232a028071f51b90ad6801973686f1c"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
-        "size": 13811916,
-        "mtime": "2026-12-17T05:19:44.105853Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "d2adba964c2f15346fab161985d217c2"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
-        "size": 12282849,
-        "mtime": "2026-12-17T05:20:32.141845Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "acff1b88f5bf718c10117182c83fdc1d"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
-        "size": 72952316,
-        "mtime": "2026-12-17T05:24:58.505847Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "a7b9df56726324d5dbd12153adcdd920"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
-        "size": 53590102,
-        "mtime": "2026-12-17T05:28:04.425857Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "8bc841cf6a28928485d59fdfbdeff113"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
-        "size": 37844304,
-        "mtime": "2026-12-17T05:30:35.721801Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b86d63c9830e1824955c9f9500472bbb"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
-        "size": 96516585,
-        "mtime": "2026-12-17T05:35:46.121717Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "8c5c1d20d686e3433a047284806cc592"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
-        "size": 93024919,
-        "mtime": "2026-12-17T05:42:37.225609Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "e0a6b48dd08a1dd300563caec211467a"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
-        "size": 4069398,
-        "mtime": "2026-12-17T05:43:03.177610Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "fcaa683c25cbd74c97fe32bfe4aace9b"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
-        "size": 1432883678,
-        "mtime": "2026-12-17T06:33:01.725835Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "478859f737a94cdb2e02769132858cc5"
-        }
       }
     },
     {

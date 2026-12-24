@@ -8,18 +8,17 @@ from datetime import UTC, datetime
 import cases
 import pytest
 
+from reelbarrow.analyse import File, Folder
 from reelbarrow.answerers import (
     RecordedAnswers,
     Recording,
     Unanswerable,
 )
 from reelbarrow.case import Recorded
-from reelbarrow.model import FilmFolders, PathState
 from reelbarrow.needs import (
     Answers,
     DiscLabels,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
     TmdbFind,
     TmdbMovie,
 )
@@ -30,53 +29,21 @@ def answer(answerer, need):
     return answered
 
 
-def library(*answered) -> RecordedAnswers:
-    """A case's answers about the library alone."""
-    return RecordedAnswers(Answers(answered), "movies")
-
-
-def test_a_path_inside_a_folder_recorded_absent_is_inferred_absent():
-    recorded = library(
-        LibraryPath("movies/A (1)").answered(
-            PathState(path="movies/A (1)", present=False)
-        ),
-        LibraryFolders("A (1)", 1).answered(
-            FilmFolders(name="A (1)", tmdb_id=1, folders=[])
-        ),
-    )
-    inside = answer(recorded, LibraryPath("movies/A (1)/raw/x"))
-    assert inside.value.present is False
-    assert (
-        recorded.inferred("movies/A (1)/raw/x")
-        == "inside movies/A (1), recorded absent"
-    )
-    # One the case recorded isn't inferred.
-    assert recorded.inferred("movies/A (1)") is None
-    # A folder for the film, by its id, where the library answered none.
-    by_id = answer(recorded, LibraryPath("movies/A (1) {tmdb-1}/x.mkv"))
-    assert by_id.value.present is False
-    assert recorded.inferred("movies/A (1) {tmdb-1}/x.mkv") == (
-        "a folder for A (1), of which the library answered none"
-    )
-    with pytest.raises(Unanswerable, match="movies/B"):
-        answer(recorded, LibraryPath("movies/B/x.mkv"))
-    with pytest.raises(Unanswerable, match="TMDB 2"):
-        answer(recorded, LibraryFolders("B (2)", 2))
-
-
-def test_a_library_answer_is_recorded_without_what_its_need_says():
-    """Each fact once: a path's answer holds whether it is there, and its
-    size and time, not the path; the folders' answer, not the film."""
-    path = LibraryPath("movies/A (1)")
-    given = path.answered(PathState(path="movies/A (1)", present=False)).given
-    assert given == {"present": False}
-    folders = LibraryFolders("A (1)", 1)
-    answered = folders.answered(FilmFolders(name="A (1)", tmdb_id=1, folders=["x"]))
-    assert answered.given == {"folders": ["x"]}
-    assert answered.value == FilmFolders(name="A (1)", tmdb_id=1, folders=["x"])
+def test_a_case_names_the_library_entries_it_holds_no_answer_to():
+    """Never inferred: a rule asking of a film the case didn't record is
+    a gap, which replay reports."""
+    with pytest.raises(Unanswerable, match="TMDB 2") as gap:
+        answer(RecordedAnswers(Answers()), LibraryEntries("B (2)", 2))
+    assert gap.value.service == "library"
 
 
 WHEN = datetime(2026, 12, 16, 3, tzinfo=UTC)
+FILED = Folder(
+    path="movies/A (1) {tmdb-1}",
+    mtime=WHEN,
+    folders=[],
+    files=[File(path="movies/A (1) {tmdb-1}/A (1).mkv", mtime=WHEN, size=9)],
+)
 UNKNOWN = {"data": {"mediaItems": {"nodes": []}}}
 
 
@@ -86,15 +53,8 @@ UNKNOWN = {"data": {"mediaItems": {"nodes": []}}}
         (TmdbFind("tt1"), {"movie_results": [{"id": 7}]}),
         (TmdbMovie(7), {"id": 7, "title": "A", "release_date": "1969-04-28"}),
         (DiscLabels("ab"), UNKNOWN),
-        (
-            LibraryPath("movies/A (1)/A (1).mkv"),
-            PathState(path="movies/A (1)/A (1).mkv", present=True, size=9, mtime=WHEN),
-        ),
-        (LibraryPath("movies/B (2)"), PathState(path="movies/B (2)", present=False)),
-        (
-            LibraryFolders("A (1)", 1),
-            FilmFolders(name="A (1)", tmdb_id=1, folders=["movies/A (1)"]),
-        ),
+        (LibraryEntries("A (1)", 1), [FILED]),
+        (LibraryEntries("B (2)", 2), []),
     ],
     ids=lambda given: getattr(given, "kind", None),
 )
@@ -125,7 +85,7 @@ def test_a_recording_plans_its_case_again_and_takes_another_library():
     case = cases.load("dvd-film-raw-unrecorded")
     assert cases.plan(case) == case.plan
     folder = "Monte Carlo or Bust! (1969)"
-    held = cases.plan(case, cases.Library(folders=[folder]))
+    held = cases.plan(case, cases.Library.with_folders(folder))
     assert held.gate.value == "review"
-    recorded = answer(Recording(case).answerer(), LibraryFolders(folder, 38792))
-    assert recorded.value.folders == []
+    recorded = answer(Recording(case).answerer(), LibraryEntries(folder, 38792))
+    assert not recorded.value.held
