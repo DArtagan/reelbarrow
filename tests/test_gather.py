@@ -17,8 +17,7 @@ from reelbarrow.gather import Gatherer, Outcome, Unsettled
 from reelbarrow.model import Answer, Need, ServiceError
 from reelbarrow.needs import (
     Evidence,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
     TmdbFind,
     TmdbMovie,
     measurements,
@@ -71,7 +70,7 @@ def test_it_answers_each_pass_until_the_plan_needs_nothing(case, evidence):
     assert measured == measurements(case.analysis)
     assert first == frozenset({TmdbFind("tt0064688")})
     assert second == frozenset({TmdbMovie(38792)})
-    assert all(isinstance(need, LibraryPath | LibraryFolders) for need in third)
+    assert third == frozenset({LibraryEntries("Monte Carlo or Bust! (1969)", 38792)})
     # Every answer is kept with the plan, and they are the case's own.
     assert {a.need for a in settled.answers} == measured | first | second | third
     assert settled.answers == case.evidence.answers

@@ -56,7 +56,6 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
-    StrictBool,
     StrictInt,
     StrictStr,
     TypeAdapter,
@@ -69,17 +68,18 @@ from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
     File,
-    Md5,
+    Folder,
     Overlap,
     Probed,
     RawDisc,
     Read,
+    Streams,
     Tracks,
     Unmeasured,
     UnreadDisc,
 )
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, FilmFolders, Need, PathState, Unit
+from reelbarrow.model import Answer, FilmKey, Need, Unit
 from reelbarrow.tmdb import Movie, find_request, movie_ids, movie_request
 
 
@@ -186,75 +186,88 @@ class _Given(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class PathGiven(_Given):
-    """What a library path's answer holds beside its need's path: whether
-    it is there, and if so its size (a file's) and time."""
+class EntriesGiven(_Given):
+    """What the library holds of a film: each of its folders, listed.
+    Empty: it holds none."""
 
-    present: StrictBool
-    size: StrictInt | None = Field(default=None, exclude_if=lambda size: size is None)
-    mtime: AwareDatetime | None = Field(
-        default=None, exclude_if=lambda mtime: mtime is None
-    )
-
-
-class FoldersGiven(_Given):
-    """What the library's folders for a film hold beside its need's film."""
-
-    folders: list[StrictStr]
+    folders: list[Folder]
 
 
 @dataclass(frozen=True)
-class LibraryPath(Need[PathState]):
-    """A library path's state: its size and time, or its absence. Given as
-    `PathGiven`, or the library's `PathState` of this path."""
+class LibraryEntries(Need["LibraryEntry"]):
+    """What the film library holds of a film (*The library, as a
+    question*, in the design): every folder that holds it, by
+    `FilmKey.matches`, each listed as a job's folders are, its entries'
+    sizes and times and no media read.
 
-    given_form: ClassVar[Any] = PathGiven
-    path: str
-    kind: Literal["library_path"] = _tag("library_path")
+    The folder a plan would file into is among them where it is there,
+    since it is named for the film, so a path a plan writes is there or not
+    by these listings alone. Given as `EntriesGiven`, or the folders."""
 
-    def read(self, given: object) -> PathState:
-        if isinstance(given, PathState) and given.path == self.path:
-            return given
-        try:
-            stated = PathGiven.model_validate(given)
-        except ValueError as error:
-            raise WrongAnswer(self, given) from error
-        return PathState(path=self.path, **stated.model_dump())
-
-    def answered(self, given: object) -> Answer[PathState]:
-        """The answer as a case records it, as JSON: what the library said
-        of the path, without the path."""
-        state = self.read(given)
-        recorded = PathGiven.model_validate(state.model_dump(exclude={"path"}))
-        return Answer(self, recorded.model_dump(mode="json"))
-
-
-@dataclass(frozen=True)
-class LibraryFolders(Need[FilmFolders]):
-    """Which of the film library's folders hold a film, by its name or its
-    TMDB id (*The library, as a question*, in the design). Given as
-    `FoldersGiven`, or the library's `FilmFolders` for this film."""
-
-    given_form: ClassVar[Any] = FoldersGiven
+    given_form: ClassVar[Any] = EntriesGiven
     name: str
     tmdb_id: int
-    kind: Literal["library_folders"] = _tag("library_folders")
+    kind: Literal["library_entries"] = _tag("library_entries")
 
-    def read(self, given: object) -> FilmFolders:
-        if isinstance(given, FilmFolders) and (given.name, given.tmdb_id) == (
-            self.name,
-            self.tmdb_id,
-        ):
-            return given
+    @classmethod
+    def of(cls, key: FilmKey) -> "LibraryEntries":
+        return cls(key.name, key.tmdb_id)
+
+    @property
+    def key(self) -> FilmKey:
+        return FilmKey(self.name, self.tmdb_id)
+
+    def read(self, given: object) -> "LibraryEntry":
+        if isinstance(given, list) and all(isinstance(f, Folder) for f in given):
+            return LibraryEntry(self.key, tuple(sorted(given, key=_by_path)))
         try:
-            stated = FoldersGiven.model_validate(given)
+            stated = EntriesGiven.model_validate(given)
         except ValueError as error:
             raise WrongAnswer(self, given) from error
-        return FilmFolders(name=self.name, tmdb_id=self.tmdb_id, folders=stated.folders)
+        return LibraryEntry(self.key, tuple(sorted(stated.folders, key=_by_path)))
 
-    def answered(self, given: object) -> Answer[FilmFolders]:
-        """The answer as a case records it: the folders, without the film."""
-        return Answer(self, {"folders": self.read(given).folders})
+    def answered(self, given: object) -> Answer["LibraryEntry"]:
+        """The answer as a case records it: each folder's listing, in
+        order by path."""
+        entry = self.read(given)
+        return Answer(
+            self, {"folders": [f.model_dump(mode="json") for f in entry.folders]}
+        )
+
+
+def _by_path(folder: Folder) -> str:
+    return folder.path
+
+
+@dataclass(frozen=True)
+class LibraryEntry:
+    """What the library holds of one film: each folder holding it, listed
+    (`LibraryEntries`'s answer, as the stages read it)."""
+
+    key: FilmKey
+    folders: tuple[Folder, ...]
+
+    @property
+    def held(self) -> bool:
+        """Whether the library holds the film at all."""
+        return bool(self.folders)
+
+    def folder(self, path: str) -> Folder | None:
+        """The folder at `path`, one of those holding the film; None where
+        none is."""
+        return next((f for f in self.folders if f.path == path), None)
+
+    def holds(self, path: str) -> bool:
+        """Whether anything is at `path`: one of the film's folders, or an
+        entry in one. A path in none of them isn't there, since a folder
+        named for the film is among them."""
+        return any(folder.holds(path) for folder in self.folders)
+
+    def file(self, path: str) -> File | None:
+        """The file at `path`, in one of the film's folders."""
+        return next(
+            (found for f in self.folders if (found := f.file(path)) is not None), None
+        )
 
 
 class Filing(_Given):
@@ -325,15 +338,14 @@ class ProbeGiven(MeasuredGiven[Probed | Unmeasured]):
     """A video's probe, or why it couldn't be read."""
 
 
-class Md5Given(MeasuredGiven[Md5 | Unmeasured | None]):
-    """A transcode's video MD5, or why it couldn't be taken. Null: not
-    taken, which only a case upgraded from schema 2 records, of a file the
-    reelbarrow that planned it didn't measure so."""
+class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
+    """A video's streams' hashes, or why they couldn't be taken."""
 
 
 class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
     """A transcode's subtitle tracks, or why they couldn't be counted.
-    Null: not taken, as for `Md5Given`."""
+    Null: not taken, which only a case upgraded from schema 2 records, of a
+    file the reelbarrow that planned it didn't measure so."""
 
 
 class OverlapGiven(MeasuredGiven[Overlap | Unmeasured]):
@@ -476,16 +488,18 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
 
 
 @dataclass(frozen=True)
-class VideoMd5(Measurement[Md5 | Unmeasured | None]):
-    """A transcode's video MD5, which classify reads for duplicates. Reads
-    the whole file. None: not taken, as an upgraded case can record."""
+class StreamHashes(Measurement[Streams | Unmeasured]):
+    """Each of a video's streams, its packets hashed (`analysis.video.
+    stream_hashes`): classify reads the video stream's for duplicates, and
+    a file's every stream equal to another's makes the two the same copy.
+    Asked of the completed folder's videos. Reads the whole file."""
 
     counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = Md5Given
+    given_form: ClassVar[Any] = StreamsGiven
     path: str
     size: int
     mtime: AwareDatetime
-    kind: Literal["video_md5"] = _tag("video_md5")
+    kind: Literal["stream_hashes"] = _tag("stream_hashes")
 
     @property
     def at(self) -> str:
@@ -501,8 +515,8 @@ class VideoMd5(Measurement[Md5 | Unmeasured | None]):
             cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
         ]
 
-    def failed(self, value: Md5 | Unmeasured | None) -> bool:
-        return not isinstance(value, Md5)
+    def failed(self, value: Streams | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
 
 
 @dataclass(frozen=True)
@@ -645,7 +659,7 @@ def _listed(file: File) -> File:
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
     VideoProbe,
-    VideoMd5,
+    StreamHashes,
     SubtitleTracks,
     DiscStructure,
 )
@@ -666,11 +680,10 @@ AnyNeed = Annotated[
     TmdbFind
     | TmdbMovie
     | DiscLabels
-    | LibraryPath
-    | LibraryFolders
+    | LibraryEntries
     | CarriedOut
     | VideoProbe
-    | VideoMd5
+    | StreamHashes
     | SubtitleTracks
     | DiscStructure
     | AudioOverlap,
@@ -684,8 +697,7 @@ KINDS: tuple[type[Need], ...] = (
     TmdbFind,
     TmdbMovie,
     DiscLabels,
-    LibraryPath,
-    LibraryFolders,
+    LibraryEntries,
     CarriedOut,
     *MEASUREMENTS,
     *ASKED_BY_STAGES,

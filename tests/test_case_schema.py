@@ -65,10 +65,9 @@ def test_every_kind_of_need_declares_its_answers_form():
     [
         ("subtitle_tracks", {"measure_version": 1, "measured": {"subtitles": [{}]}}),
         ("video_probe", {"measure_version": "1", "measured": {"error": "x"}}),
-        ("video_md5", {"measured": {"md5": "0" * 32}}),
+        ("stream_hashes", {"measured": {"streams": []}}),
         ("disc_structure", {"measure_version": 1, "measured": {"kind": "vhs"}}),
-        ("library_path", {"present": "yes"}),
-        ("library_folders", {"folders": [1]}),
+        ("library_entries", {"folders": [{"path": 1}]}),
         ("carried_out", [{"hash": "a"}]),
     ],
 )

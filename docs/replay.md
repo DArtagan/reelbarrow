@@ -50,7 +50,7 @@ the folders that matched. A shorter list handed back would let a rule that
 matched more widely plan against it silently, never `unanswerable`.
 
 An answer is replayed as recorded, so a change to how a client answers
-(TMDB's trimming, or `library.holds_film`) is tested in that client's own
+(TMDB's trimming, or `FilmKey.matches`) is tested in that client's own
 unit tests, not here.
 
 ## What it compares with
@@ -159,8 +159,8 @@ arm 79-179276153586  automatic → review
 `--json` writes the structured comparison the report is a view of, whole:
 every case, every check and operation with its `change` (`same`, `changed`,
 `added`, or `removed`) and `matched_by`, each operation whole on both
-sides, and both plans. Its `answers` name each answer the new plan was
-given by inference, with why, and each recorded need it no longer asked.
+sides, and both plans. Its `answers` name each recorded need the new plan
+no longer asked.
 A failure's `error` has a `kind`
 (`unreadable`, `unanswerable`, or `planner_error`), what was `asked`, a
 `detail`, and the planner's `traceback`.
@@ -201,8 +201,9 @@ captures/
 
 Both are under `captures/`, which git ignores, since a corpus and a replay
 name the library's every film. A corpus replays at the case schema
-reelbarrow reads, or one it reads through an upgrade: schema 3 reads
-schemas 1 and 2, keeping each case's name. A worktree reaches them by path, as
+reelbarrow reads, or one it reads through an upgrade: schema 4 reads
+schemas 1 to 3, keeping each case's name. A case from before streams
+were hashed, with a transcode, replays `unanswerable` for them. A worktree reaches them by path, as
 `../../captures/…` (Will, 2026-12-13: no link into each worktree).
 
 ### Capturing

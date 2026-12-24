@@ -53,10 +53,12 @@ FFMPEG_OPTIONS = {
     "-ac": True,
     "-ar": True,
     "-f": True,
+    # The hash `streamhash` takes: a name, never a file.
+    "-hash": True,
 }
 # Formats that write the stream they are given to the output and nowhere
 # else. Some don't: hls and segment write files named after it.
-FFMPEG_FORMATS = frozenset({"md5", "s16le"})
+FFMPEG_FORMATS = frozenset({"streamhash", "s16le"})
 
 
 def ffmpeg_writes(args: Sequence[str | None]) -> str | None:
