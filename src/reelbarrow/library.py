@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
+from reelbarrow.analyse import Folder, measure
 from reelbarrow.manifest import ShareRef
 from reelbarrow.model import FilmFolders, PathState
 
@@ -49,6 +50,14 @@ class ShareLibrary:
         top = ShareRef(path=self.movies).resolve(self.video_root)
         folders = [p.name for p in top.iterdir() if p.is_dir()]
         return film_folders(self.movies, folders, name, tmdb_id)
+
+    def folder(self, path: str) -> Folder | None:
+        """A library folder and everything under it, walked as a job's
+        folders are (`analyse.measure.folder`): each entry's size and
+        time, no media read. None where it isn't there."""
+        if not ShareRef(path=path).resolve(self.video_root).is_dir():
+            return None
+        return measure.folder(self.video_root, path)
 
     def stat(self, path: str) -> PathState:
         try:

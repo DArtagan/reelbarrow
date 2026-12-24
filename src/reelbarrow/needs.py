@@ -69,11 +69,13 @@ from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
     File,
+    Folder,
     Md5,
     Overlap,
     Probed,
     RawDisc,
     Read,
+    Sha256,
     Tracks,
     Unmeasured,
     UnreadDisc,
@@ -641,6 +643,115 @@ def _listed(file: File) -> File:
     return File(path=file.path, mtime=file.mtime, size=file.size)
 
 
+class StreamsMd5Given(MeasuredGiven[Md5 | Unmeasured]):
+    """A video's every stream's packets hashed, or why they couldn't be."""
+
+
+class Sha256Given(MeasuredGiven[Sha256 | Unmeasured]):
+    """A file's bytes hashed, or why they couldn't be."""
+
+
+@dataclass(frozen=True)
+class StreamsMd5(Measurement[Md5 | Unmeasured]):
+    """A video's every stream's packets, hashed (`analysis.video.
+    streams_md5`): equal in two files, the same picture, sound, and
+    subtitles. Choose asks it of a job's transcode and the library's copy
+    of the same disc title, to find the two interchangeable (*Library
+    reconciliation*, T1).
+
+    Asked by a stage, of a library file as well as a job's, so never of the
+    listing up front: the library's files are no unit's listing. Reads the
+    whole file."""
+
+    counted_as: ClassVar[Counted] = "video"
+    given_form: ClassVar[Any] = StreamsMd5Given
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["streams_md5"] = _tag("streams_md5")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
+
+    @classmethod
+    def of(cls, file: File) -> "StreamsMd5":
+        return cls(file.path, file.size, file.mtime)
+
+    def failed(self, value: Md5 | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+@dataclass(frozen=True)
+class FileSha256(Measurement[Sha256 | Unmeasured]):
+    """A file's bytes, hashed whole (`analysis.whole.sha256`): equal in two
+    files, the same file. Choose asks it of a job's raw image and the
+    library's image of the same disc. Asked by a stage, as `StreamsMd5`
+    is. Reads the whole file, an image's several gigabytes."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = Sha256Given
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["file_sha256"] = _tag("file_sha256")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
+
+    @classmethod
+    def of(cls, file: File) -> "FileSha256":
+        return cls(file.path, file.size, file.mtime)
+
+    def failed(self, value: Sha256 | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+class ListingGiven(_Given):
+    """What a library folder's listing holds: every folder and file under
+    it, with each one's size and time. Null: the folder isn't there."""
+
+    folder: Folder | None
+
+
+@dataclass(frozen=True)
+class LibraryListing(Need[Folder | None]):
+    """A library folder, listed as a job's folders are: every folder and
+    file under it, with each one's size and time, reading no media. None
+    where the folder isn't there. Choose asks it of the film's folder, and
+    measures the files it lists; nothing reads what a file in it says, such
+    as `disc.json`."""
+
+    given_form: ClassVar[Any] = ListingGiven
+    path: str
+    kind: Literal["library_listing"] = _tag("library_listing")
+
+    def read(self, given: object) -> Folder | None:
+        if given is None or isinstance(given, Folder):
+            return given
+        try:
+            return ListingGiven.model_validate(given).folder
+        except ValueError as error:
+            raise WrongAnswer(self, given) from error
+
+    def answered(self, given: object) -> Answer[Folder | None]:
+        """The answer as a case records it: the folder's listing, or null."""
+        folder = self.read(given)
+        return Answer(
+            self,
+            {"folder": None if folder is None else folder.model_dump(mode="json")},
+        )
+
+
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
@@ -652,7 +763,11 @@ MEASUREMENTS: tuple[type[Measurement], ...] = (
 # The kinds a stage asks as it plans, of what it has found, rather than
 # of the listing. A kind of measurement in `AnyNeed` and in neither fails
 # `tests/test_measurements.py`.
-ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap,)
+ASKED_BY_STAGES: tuple[type[Measurement], ...] = (
+    AudioOverlap,
+    StreamsMd5,
+    FileSha256,
+)
 
 
 def measurements(analysis: Analysis) -> frozenset[Measurement]:
@@ -668,12 +783,15 @@ AnyNeed = Annotated[
     | DiscLabels
     | LibraryPath
     | LibraryFolders
+    | LibraryListing
     | CarriedOut
     | VideoProbe
     | VideoMd5
     | SubtitleTracks
     | DiscStructure
-    | AudioOverlap,
+    | AudioOverlap
+    | StreamsMd5
+    | FileSha256,
     Field(discriminator="kind"),
 ]
 
@@ -686,6 +804,7 @@ KINDS: tuple[type[Need], ...] = (
     DiscLabels,
     LibraryPath,
     LibraryFolders,
+    LibraryListing,
     CarriedOut,
     *MEASUREMENTS,
     *ASKED_BY_STAGES,

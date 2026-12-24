@@ -44,7 +44,14 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from reelbarrow import answerers, fanart
-from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
+from reelbarrow.analyse import (
+    MEASURE_VERSION,
+    Analysis,
+    Entry,
+    File,
+    Folder,
+    Measured,
+)
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
 from reelbarrow.case_folder import CaseFolder
@@ -99,6 +106,20 @@ class Library:
     def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
         return film_folders("movies", self.folders, name, tmdb_id)
 
+    def folder(self, path: str) -> Folder | None:
+        """A folder the library holds, its files the paths present under
+        it, each empty; None where none is."""
+        top = PurePosixPath(path)
+        if path not in self.present and str(top.name) not in self.folders:
+            return None
+        when = self.present.get(path, PLANNED)
+        files = [
+            File(path=p, mtime=t, size=0)
+            for p, t in sorted(self.present.items())
+            if PurePosixPath(p).is_relative_to(top) and p != path
+        ]
+        return Folder(path=path, mtime=when, folders=[], files=files)
+
     def stat(self, path: str) -> PathState:
         if path in self.present:
             return PathState(path=path, present=True, mtime=self.present[path])
@@ -109,14 +130,15 @@ def _settle(
     case: Case,
     library: LibraryInterface | None,
     case_folder: CaseFolder | None = None,
+    measurements: answerers.Answerer | None = None,
 ) -> tuple[Plan, Evidence]:
     """`case` planned afresh as `reelbarrow plan` plans one: from its
     manifest and analysis alone, every need asked again, of its recording
-    for the services, of `library` (by default, an empty one), and of
+    for the services, of `library` (by default, an empty one), of
     `case_folder` (by default, none set, which records nothing carried
-    out)."""
+    out), and of `measurements` (by default, the case's recording)."""
     answerer = Recording(case).answerer(
-        library or Library(), CaseFolderAnswers(case_folder)
+        library or Library(), CaseFolderAnswers(case_folder), measurements
     )
     return Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
 
@@ -138,10 +160,11 @@ def made(
     case: Case,
     library: LibraryInterface | None = None,
     case_folder: CaseFolder | None = None,
+    measurements: answerers.Answerer | None = None,
 ) -> Case:
     """`case` planned afresh, as the case `reelbarrow plan` would record:
     what the executor carries out, planned at `PLANNED`."""
-    return Case.made(*_settle(case, library, case_folder), PLANNED)
+    return Case.made(*_settle(case, library, case_folder, measurements), PLANNED)
 
 
 def with_(
@@ -211,18 +234,20 @@ def tmdb(case: Case) -> RecordedTmdb:
     return RecordedTmdb(tmdb_replies(case))
 
 
-def checked(case: Case, root: Path) -> Answerers:
+def checked(
+    case: Case, root: Path, measurements: answerers.Answerer | None = None
+) -> Answerers:
     """What the executor asks again before filing `case`'s plan, as the
     command line gives it: the services and the measurements as the case
-    recorded them, since a test's share holds no media to measure, and
-    the library as the share under `root` stands."""
+    recorded them (or `measurements`), since a test's share holds no media
+    to measure, and the library as the share under `root` stands."""
     services = RecordedReplies(case)
     return answerers.live(
         services,
         services,
         ShareLibrary(root, "movies"),
         None,
-        Recording(case).answers,
+        measurements or Recording(case).answers,
     )
 
 

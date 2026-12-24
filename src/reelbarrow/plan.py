@@ -42,6 +42,7 @@ from reelbarrow.model import (
     Write,
 )
 from reelbarrow.needs import Evidence
+from reelbarrow.stages.choose import choose, film_folder
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -145,7 +146,33 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     operations = laid.value
     assert operations is not None
     checks += laid.checks
+
+    # Where the library already holds the film, its copies are weighed
+    # against the job's: every one already there and the same, the job's
+    # are deleted and nothing is filed.
+    held = film_folder(operations, movies)
+    if held is not None and _holds_film(checks):
+        chosen = choose(operations, found, held, answers)
+        if chosen.needs:
+            return Needed(chosen.needs)
+        if chosen.value is not None:
+            # What the plan files, it no longer does: a check of a library
+            # path the plan doesn't write, or of its being taken, is
+            # replaced by choose's account of why nothing is filed.
+            kept = [c for c in checks if c.rule not in _FILING_RULES]
+            return assemble(job, kept + chosen.checks, chosen.value.operations)
     return assemble(job, checks, operations)
+
+
+# The checks lay out makes of what filing writes into the library, which a
+# plan that files nothing doesn't do.
+_FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
+
+
+def _holds_film(checks: list[Check]) -> bool:
+    """Whether lay out found the library holding the film already: its
+    `library` check failed."""
+    return any(c.rule is Rule.LIBRARY and not c.passed for c in checks)
 
 
 def assemble(job: Manifest, checks: list[Check], operations: list[Operation]) -> Plan:

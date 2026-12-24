@@ -424,6 +424,37 @@
       "title": "File",
       "type": "object"
     },
+    "FileSha256": {
+      "description": "A file's bytes, hashed whole (`analysis.whole.sha256`): equal in two\nfiles, the same file. Choose asks it of a job's raw image and the\nlibrary's image of the same disc. Asked by a stage, as `StreamsMd5`\nis. Reads the whole file, an image's several gigabytes.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "file_sha256",
+          "default": "file_sha256",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "FileSha256",
+      "type": "object"
+    },
     "Folder": {
       "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
@@ -568,6 +599,26 @@
         "tmdb_id"
       ],
       "title": "LibraryFolders",
+      "type": "object"
+    },
+    "LibraryListing": {
+      "description": "A library folder, listed as a job's folders are: every folder and\nfile under it, with each one's size and time, reading no media. None\nwhere the folder isn't there. Choose asks it of the film's folder, and\nmeasures the files it lists; nothing reads what a file in it says, such\nas `disc.json`.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "const": "library_listing",
+          "default": "library_listing",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "LibraryListing",
       "type": "object"
     },
     "LibraryPath": {
@@ -944,6 +995,9 @@
           "$ref": "#/$defs/LibraryFoldersAnswer"
         },
         {
+          "$ref": "#/$defs/LibraryListingAnswer"
+        },
+        {
           "$ref": "#/$defs/CarriedOutAnswer"
         },
         {
@@ -960,6 +1014,12 @@
         },
         {
           "$ref": "#/$defs/AudioOverlapAnswer"
+        },
+        {
+          "$ref": "#/$defs/StreamsMd5Answer"
+        },
+        {
+          "$ref": "#/$defs/FileSha256Answer"
         }
       ]
     },
@@ -1016,6 +1076,7 @@
         "pairing",
         "name",
         "ignore markers",
+        "identical",
         "library",
         "leftovers",
         "nothing left"
@@ -1116,6 +1177,37 @@
         "detail"
       ],
       "title": "Step",
+      "type": "object"
+    },
+    "StreamsMd5": {
+      "description": "A video's every stream's packets, hashed (`analysis.video.\nstreams_md5`): equal in two files, the same picture, sound, and\nsubtitles. Choose asks it of a job's transcode and the library's copy\nof the same disc title, to find the two interchangeable (*Library\nreconciliation*, T1).\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "streams_md5",
+          "default": "streams_md5",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "StreamsMd5",
       "type": "object"
     },
     "SubtitleFlags": {
@@ -1635,6 +1727,44 @@
         "given"
       ],
       "title": "LibraryFoldersAnswer",
+      "type": "object"
+    },
+    "ListingGiven": {
+      "additionalProperties": false,
+      "description": "What a library folder's listing holds: every folder and file under\nit, with each one's size and time. Null: the folder isn't there.",
+      "properties": {
+        "folder": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Folder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "folder"
+      ],
+      "title": "ListingGiven",
+      "type": "object"
+    },
+    "LibraryListingAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/LibraryListing"
+        },
+        "given": {
+          "$ref": "#/$defs/ListingGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "LibraryListingAnswer",
       "type": "object"
     },
     "Filing": {
@@ -2368,6 +2498,112 @@
         "given"
       ],
       "title": "AudioOverlapAnswer",
+      "type": "object"
+    },
+    "StreamsMd5Given": {
+      "additionalProperties": false,
+      "description": "A video's every stream's packets hashed, or why they couldn't be.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Md5"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "StreamsMd5Given",
+      "type": "object"
+    },
+    "StreamsMd5Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/StreamsMd5"
+        },
+        "given": {
+          "$ref": "#/$defs/StreamsMd5Given"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "StreamsMd5Answer",
+      "type": "object"
+    },
+    "Sha256": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "description": "SHA-256 of the file's bytes, whole: equal in two files, the same file.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "title": "Sha256",
+      "type": "object"
+    },
+    "Sha256Given": {
+      "additionalProperties": false,
+      "description": "A file's bytes hashed, or why they couldn't be.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sha256"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "Sha256Given",
+      "type": "object"
+    },
+    "FileSha256Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/FileSha256"
+        },
+        "given": {
+          "$ref": "#/$defs/Sha256Given"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "FileSha256Answer",
       "type": "object"
     }
   },

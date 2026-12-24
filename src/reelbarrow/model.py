@@ -62,6 +62,7 @@ class Rule(StrEnum):
     PAIRING = "pairing"
     NAME = "name"
     IGNORE_MARKERS = "ignore markers"
+    IDENTICAL = "identical"
     LIBRARY = "library"
     LEFTOVERS = "leftovers"
     NOTHING_LEFT = "nothing left"

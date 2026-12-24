@@ -1,0 +1,2709 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "145-179780266833",
+  "version": "0.12.0",
+  "planned": "2026-12-21T10:01:37.986519Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "145-179780266833",
+    "state": "succeeded",
+    "start_time": "2026-12-20T21:37:48.349844Z",
+    "finish_time": "2026-12-20T23:08:10.221421Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "VONRYANSEXPRESS_1",
+      "crc64": null,
+      "thediscdb_content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5"
+    },
+    "identity": {
+      "title": {
+        "value": "Von Ryans Express",
+        "reason": "set_by_person"
+      },
+      "year": {
+        "value": "1965",
+        "reason": "set_by_person"
+      },
+      "imdb_id": {
+        "value": "tt0059885",
+        "reason": "set_by_person"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "set_by_person"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 2,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 6,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 9,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 10,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 13,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "145-179780266833",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1",
+      "mtime": "2026-12-20T23:08:08.464464Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras",
+          "mtime": "2026-12-20T23:08:08.604464Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+          "mtime": "2026-12-20T23:02:26.730284Z",
+          "size": 942654854
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+          "mtime": "2026-12-20T22:16:50.537987Z",
+          "size": 17954727
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+          "mtime": "2026-12-20T23:03:52.394310Z",
+          "size": 30772326
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+          "mtime": "2026-12-20T23:04:45.258233Z",
+          "size": 17543719
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+          "mtime": "2026-12-20T23:05:33.390270Z",
+          "size": 17469007
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+          "mtime": "2026-12-20T23:06:56.686288Z",
+          "size": 27017560
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+          "mtime": "2026-12-20T23:08:08.305116Z",
+          "size": 26473320
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "mtime": "2026-12-20T22:13:29.412875Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+            "mtime": "2026-12-20T22:15:33.623952Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+            "mtime": "2026-12-20T22:13:30.057969Z",
+            "size": 7277398016
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+            "mtime": "2026-12-20T22:15:28.234264Z",
+            "size": 103132326
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+            "mtime": "2026-12-20T22:15:19.050119Z",
+            "size": 6221744740
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+            "mtime": "2026-12-20T22:15:34.250028Z",
+            "size": 188527910
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+            "mtime": "2026-12-20T22:15:21.418014Z",
+            "size": 102988187
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+            "mtime": "2026-12-20T22:15:30.318135Z",
+            "size": 101605508
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+            "mtime": "2026-12-20T22:15:25.322119Z",
+            "size": 193472895
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+            "mtime": "2026-12-20T22:15:36.425967Z",
+            "size": 160748355
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "contents": "3597586381facfa8f3efac7e704ac3722f303101cc1878ab6019eefceebe5300",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 7014.774767,
+              "chapters": [
+                0.0,
+                157.991834,
+                259.593334,
+                359.693334,
+                598.131534,
+                782.783001,
+                897.230334,
+                1033.200168,
+                1315.8145,
+                1558.222666,
+                1896.393499,
+                2110.441333,
+                2342.172833,
+                2653.818167,
+                2914.745834,
+                3247.678434,
+                3709.840134,
+                3913.676767,
+                4294.557267,
+                4574.536967,
+                4744.673934,
+                4985.413433,
+                5251.178933,
+                5355.449099,
+                5640.901266,
+                6095.1891,
+                6398.325934,
+                6569.196634,
+                6882.676801,
+                6971.065101,
+                7014.274267
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 66430,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 1,
+                  "start": 66430,
+                  "end": 115425,
+                  "seconds": 101.6015
+                },
+                {
+                  "vts": 1,
+                  "start": 115425,
+                  "end": 156761,
+                  "seconds": 100.1
+                },
+                {
+                  "vts": 1,
+                  "start": 156761,
+                  "end": 248299,
+                  "seconds": 238.4382
+                },
+                {
+                  "vts": 1,
+                  "start": 248299,
+                  "end": 262762,
+                  "seconds": 34.8348
+                },
+                {
+                  "vts": 1,
+                  "start": 262762,
+                  "end": 319426,
+                  "seconds": 149.816667
+                },
+                {
+                  "vts": 1,
+                  "start": 319426,
+                  "end": 360811,
+                  "seconds": 114.447333
+                },
+                {
+                  "vts": 1,
+                  "start": 360811,
+                  "end": 425864,
+                  "seconds": 135.969834
+                },
+                {
+                  "vts": 1,
+                  "start": 425864,
+                  "end": 500449,
+                  "seconds": 173.339166
+                },
+                {
+                  "vts": 1,
+                  "start": 500449,
+                  "end": 538928,
+                  "seconds": 109.275166
+                },
+                {
+                  "vts": 1,
+                  "start": 538928,
+                  "end": 640594,
+                  "seconds": 242.408166
+                },
+                {
+                  "vts": 1,
+                  "start": 640594,
+                  "end": 740120,
+                  "seconds": 244.777533
+                },
+                {
+                  "vts": 1,
+                  "start": 740120,
+                  "end": 780455,
+                  "seconds": 93.3933
+                },
+                {
+                  "vts": 1,
+                  "start": 780455,
+                  "end": 874443,
+                  "seconds": 214.047834
+                },
+                {
+                  "vts": 1,
+                  "start": 874443,
+                  "end": 971227,
+                  "seconds": 231.7315
+                },
+                {
+                  "vts": 1,
+                  "start": 971227,
+                  "end": 984261,
+                  "seconds": 35.702667
+                },
+                {
+                  "vts": 1,
+                  "start": 984261,
+                  "end": 1107132,
+                  "seconds": 275.942667
+                },
+                {
+                  "vts": 1,
+                  "start": 1107132,
+                  "end": 1215189,
+                  "seconds": 260.927667
+                },
+                {
+                  "vts": 1,
+                  "start": 1215189,
+                  "end": 1256786,
+                  "seconds": 110.977867
+                },
+                {
+                  "vts": 1,
+                  "start": 1256786,
+                  "end": 1329615,
+                  "seconds": 173.840667
+                },
+                {
+                  "vts": 1,
+                  "start": 1329615,
+                  "end": 1330829,
+                  "seconds": 2.9029
+                },
+                {
+                  "vts": 1,
+                  "start": 1330829,
+                  "end": 1353143,
+                  "seconds": 45.211166
+                },
+                {
+                  "vts": 1,
+                  "start": 1353143,
+                  "end": 1548900,
+                  "seconds": 462.1617
+                },
+                {
+                  "vts": 1,
+                  "start": 1548900,
+                  "end": 1590658,
+                  "seconds": 104.437333
+                },
+                {
+                  "vts": 1,
+                  "start": 1590658,
+                  "end": 1631647,
+                  "seconds": 99.3993
+                },
+                {
+                  "vts": 1,
+                  "start": 1631647,
+                  "end": 1786241,
+                  "seconds": 380.8805
+                },
+                {
+                  "vts": 1,
+                  "start": 1786241,
+                  "end": 1831662,
+                  "seconds": 108.775667
+                },
+                {
+                  "vts": 1,
+                  "start": 1831662,
+                  "end": 1910812,
+                  "seconds": 171.204033
+                },
+                {
+                  "vts": 1,
+                  "start": 1910812,
+                  "end": 1981222,
+                  "seconds": 170.136967
+                },
+                {
+                  "vts": 1,
+                  "start": 1981222,
+                  "end": 1998100,
+                  "seconds": 34.200166
+                },
+                {
+                  "vts": 1,
+                  "start": 1998100,
+                  "end": 2093809,
+                  "seconds": 206.539333
+                },
+                {
+                  "vts": 1,
+                  "start": 2093809,
+                  "end": 2227445,
+                  "seconds": 265.7655
+                },
+                {
+                  "vts": 1,
+                  "start": 2227445,
+                  "end": 2279596,
+                  "seconds": 104.270166
+                },
+                {
+                  "vts": 1,
+                  "start": 2279596,
+                  "end": 2287903,
+                  "seconds": 16.850834
+                },
+                {
+                  "vts": 1,
+                  "start": 2287903,
+                  "end": 2421789,
+                  "seconds": 268.601333
+                },
+                {
+                  "vts": 1,
+                  "start": 2421789,
+                  "end": 2610491,
+                  "seconds": 384.384
+                },
+                {
+                  "vts": 1,
+                  "start": 2610491,
+                  "end": 2646030,
+                  "seconds": 69.903834
+                },
+                {
+                  "vts": 1,
+                  "start": 2646030,
+                  "end": 2795134,
+                  "seconds": 303.136834
+                },
+                {
+                  "vts": 1,
+                  "start": 2795134,
+                  "end": 2880958,
+                  "seconds": 170.8707
+                },
+                {
+                  "vts": 1,
+                  "start": 2880958,
+                  "end": 2905945,
+                  "seconds": 57.023967
+                },
+                {
+                  "vts": 1,
+                  "start": 2905945,
+                  "end": 3032408,
+                  "seconds": 256.4562
+                },
+                {
+                  "vts": 1,
+                  "start": 3032408,
+                  "end": 3076380,
+                  "seconds": 88.3883
+                },
+                {
+                  "vts": 1,
+                  "start": 3076380,
+                  "end": 3096225,
+                  "seconds": 43.209166
+                },
+                {
+                  "vts": 1,
+                  "start": 3096225,
+                  "end": 3096230,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 108.541433,
+              "chapters": [
+                0.0,
+                108.041934
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 0,
+                  "end": 51158,
+                  "seconds": 108.041934
+                },
+                {
+                  "vts": 3,
+                  "start": 51158,
+                  "end": 51163,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 195293,
+                  "end": 195298,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 201.5013,
+              "chapters": [
+                0.0,
+                201.0008
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 96105,
+                  "seconds": 201.0008
+                },
+                {
+                  "vts": 4,
+                  "start": 96105,
+                  "end": 96110,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 175985,
+                  "end": 175990,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 134.601467,
+              "chapters": [
+                0.0,
+                134.100967
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 0,
+                  "end": 51327,
+                  "seconds": 134.100967
+                },
+                {
+                  "vts": 6,
+                  "start": 51327,
+                  "end": 51332,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 51332,
+                  "end": 51337,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 8.008,
+              "chapters": [
+                0.0,
+                7.5075
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 3868,
+                  "seconds": 7.5075
+                },
+                {
+                  "vts": 2,
+                  "start": 3868,
+                  "end": 3873,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 105.538433,
+              "chapters": [
+                0.0,
+                105.038934
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 51163,
+                  "end": 101630,
+                  "seconds": 105.038934
+                },
+                {
+                  "vts": 3,
+                  "start": 101630,
+                  "end": 101635,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 198.9988,
+              "chapters": [
+                0.0,
+                198.4983
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 101635,
+                  "end": 195288,
+                  "seconds": 198.4983
+                },
+                {
+                  "vts": 3,
+                  "start": 195288,
+                  "end": 195293,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 24874,
+                  "end": 24879,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 60.226166,
+              "chapters": [
+                0.0,
+                59.726667
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 0,
+                  "end": 24869,
+                  "seconds": 59.726667
+                },
+                {
+                  "vts": 5,
+                  "start": 24869,
+                  "end": 24874,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 13,
+              "fps": 29.97,
+              "duration": 171.171,
+              "chapters": [
+                0.0,
+                170.6705
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 96110,
+                  "end": 175980,
+                  "seconds": 170.6705
+                },
+                {
+                  "vts": 4,
+                  "start": 175980,
+                  "end": 175985,
+                  "seconds": 0.5005
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0059885",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 21876
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "Von Ryan's Express (1965)",
+        "tmdb_id": 21876,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-20T22:16:50.537987Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-20T23:02:26.730284Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 925
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 919
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 702
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 74
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-20T23:03:52.394310Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-20T23:04:45.258233Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-20T23:05:33.390270Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-20T23:06:56.686288Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-20T23:08:08.305116Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 21876,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 21876,
+        "title": "Von Ryan's Express",
+        "release_date": "1965-06-23",
+        "runtime": 117,
+        "imdb_id": "tt0059885",
+        "original_title": "Von Ryan's Express",
+        "overview": "Von Ryan's Express stars Frank Sinatra as a POW colonel who leads a daring escape from WWII Italy by taking over a freight train, but he has to win over the British soldiers he finds himself commanding.",
+        "tagline": "",
+        "genres": [
+          {
+            "name": "War"
+          },
+          {
+            "name": "Action"
+          },
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "Thriller"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "P-R Productions Picture"
+          },
+          {
+            "name": "20th Century Fox"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-20T22:16:50.537987Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "2f4ff727e6bd5098f4e2dc890d9a7a45"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-20T23:02:26.730284Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5c8668510a62c6bdd05b1a597ddda390"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-20T23:03:52.394310Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "db4d33cbbf4f7eedbad204c7efee7c92"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-20T23:04:45.258233Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "a705b138dd1df1df49752e1e39e8efeb"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-20T23:05:33.390270Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "1c73f18b262c6336265b9381c8cc320e"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-20T23:06:56.686288Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "78a016215a6c65d8d01555a83fe21b74"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-20T23:08:08.305116Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "046a85b02fa475749207d943117211a1"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+        "size": 6221744740,
+        "mtime": "2026-12-20T22:15:19.050119Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7014.273,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            157.991167,
+            259.592667,
+            359.692667,
+            598.130867,
+            782.782,
+            897.229667,
+            1033.198833,
+            1315.8145,
+            1558.223333,
+            1896.3945,
+            2110.441667,
+            2342.173167,
+            2653.817833,
+            2914.745167,
+            3247.677767,
+            3709.839467,
+            3913.676433,
+            4294.556933,
+            4574.536633,
+            4744.673267,
+            4985.413767,
+            5251.179267,
+            5355.4501,
+            5640.901933,
+            6095.1891,
+            6398.325267,
+            6569.195967,
+            6882.6758,
+            6971.0641
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+        "size": 102988187,
+        "mtime": "2026-12-20T22:15:21.418014Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.041,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+        "size": 193472895,
+        "mtime": "2026-12-20T22:15:25.322119Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 201.0,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+        "size": 103132326,
+        "mtime": "2026-12-20T22:15:28.234264Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 134.1,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+        "size": 101605508,
+        "mtime": "2026-12-20T22:15:30.318135Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 105.038,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+        "size": 188527910,
+        "mtime": "2026-12-20T22:15:34.250028Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 198.511,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+        "size": 160748355,
+        "mtime": "2026-12-20T22:15:36.425967Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 170.67,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-20T22:16:50.537987Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 134.125,
+          "video_duration": 134.1,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-20T23:02:26.730284Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7014.286,
+          "video_duration": 7014.282,
+          "chapters": [
+            0.0,
+            158.116,
+            259.593,
+            359.693,
+            598.139,
+            782.782,
+            897.23,
+            1033.199,
+            1315.815,
+            1558.348,
+            1896.395,
+            2110.442,
+            2342.298,
+            2653.818,
+            2914.87,
+            3247.686,
+            3709.981,
+            3913.81,
+            4294.565,
+            4574.553,
+            4744.807,
+            4985.422,
+            5251.313,
+            5355.5,
+            5640.91,
+            6095.323,
+            6398.459,
+            6569.213,
+            6882.693,
+            6971.198
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-20T23:03:52.394310Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 198.516,
+          "video_duration": 198.507,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-20T23:04:45.258233Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.086,
+          "video_duration": 108.049,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-20T23:05:33.390270Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 105.066,
+          "video_duration": 105.04599999999999,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-20T23:06:56.686288Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 201.016,
+          "video_duration": 201.008,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-20T23:08:08.305116Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 170.679,
+          "video_duration": 170.679,
+          "chapters": []
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "145-179780266833",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1",
+        "passed": true,
+        "detail": "7 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0059885, by set_by_person"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0059885 is TMDB 21876"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "\"Von Ryan's Express\", 1965, 117 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_2.mkv 116.9 min (-0.1%), title_1.mkv 2.2 min (-98.1%), title_3.mkv 3.3 min (-97.2%), title_4.mkv 1.8 min (-98.5%), title_5.mkv 1.8 min (-98.5%), title_6.mkv 3.4 min (-97.1%), title_7.mkv 2.8 min (-97.6%) within 3% of TMDB's 117 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "the manifest's titles were compared for wholes and parts"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "passed": true,
+        "detail": "2.2 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "passed": true,
+        "detail": "3.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "passed": true,
+        "detail": "3.4 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "passed": true,
+        "detail": "2.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "passed": true,
+        "detail": "4 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash A5C0272B986BA9D513FFDF4D22AC75A5, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know A5C0272B986BA9D513FFDF4D22AC75A5"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "passed": true,
+        "detail": "VONRYANSEXPRESS_1.iso, titles: 13 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 1, through C1_t00.mkv: lengths 0.013 s apart, 30 chapters within 0.142 s; the image holds it, as cells 1 to 43 of its 44"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 6, through A6_t03.mkv: lengths 0.025 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 10, through D1_t05.mkv: lengths 0.005 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 2, through E1_t01.mkv: lengths 0.045 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "passed": true,
+        "detail": "disc title 9, through E2_t04.mkv: lengths 0.028 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 4, through E3_t02.mkv: lengths 0.016 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "passed": true,
+        "detail": "disc title 13, through E4_t06.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+        "passed": true,
+        "detail": "7 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "\"Von Ryan's Express (1965)\", from TMDB's \"Von Ryan's Express\""
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "passed": true,
+        "detail": "Von Ryan's Express (1965).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_6.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_10.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_2.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_9.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_4.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_13.mkv, by its disc title's number"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw",
+        "passed": true,
+        "detail": ".ignore written before anything moves in"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "Von Ryan's Express (1965) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "Von Ryan's Express",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "DATE_RELEASED": "1965-06-23",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_6",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_6"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_10",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_10"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_2",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_2"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_9",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_9"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_4",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_4"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "VONRYANSEXPRESS_1_disc_title_13",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "Von Ryan's Express",
+              "IMDB": "tt0059885",
+              "TMDB": "movie/21876"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "VONRYANSEXPRESS_1_disc_title_13"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}",
+        "reason": "Von Ryan's Express's folder, TMDB 21876"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other",
+        "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw",
+        "reason": "raw copies, one folder for each disc"
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.ignore",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.nomedia",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}",
+        "reason": "disc VONRYANSEXPRESS_1, TheDiscDB content hash A5C0272B986BA9D513FFDF4D22AC75A5, as ripped and from the raw copy"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv",
+        "reason": "the feature: 116.9 min against TMDB's 117 min"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv",
+        "reason": "an extra, 2.2 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv",
+        "reason": "an extra, 3.3 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv",
+        "reason": "an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv",
+        "reason": "an extra, 1.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv",
+        "reason": "an extra, 3.4 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv",
+        "reason": "an extra, 2.8 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+        "target": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
+        "reason": "the disc's image"
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 21876,
+          "imdb_id": "tt0059885"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 21876,
+          "kind": "disc"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "145-179780266833",
+            "manifest_sha256": "e2b594a738c1ca9c585f7a3124d7abfee6ff06b56d802a0a79ce52c20219c1a3"
+          },
+          "films": [
+            {
+              "tmdb_id": 21876,
+              "imdb_id": "tt0059885"
+            }
+          ],
+          "disc": {
+            "type": "dvd",
+            "label": "VONRYANSEXPRESS_1",
+            "crc64": null,
+            "thediscdb_content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5"
+          },
+          "raw": {
+            "form": "dvd-image",
+            "image": {
+              "path": "VONRYANSEXPRESS_1.iso"
+            },
+            "check": {
+              "sizes": "passed",
+              "hashes": "passed"
+            },
+            "problems": [],
+            "titles_compared": true
+          },
+          "titles": [
+            {
+              "disc_title": 1,
+              "transcode": {
+                "path": "../../Von Ryan's Express (1965).mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 2,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_2.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 4,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_4.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 6,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_6.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 9,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_9.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 10,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_10.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 13,
+              "transcode": {
+                "path": "../../Other/VONRYANSEXPRESS_1_disc_title_13.mkv"
+              },
+              "reason": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+        "reason": "the titles MakeMKV extracted, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/21876/credits": {
+        "cast": [
+          {
+            "name": "Frank Sinatra",
+            "character": "Col. Joseph L. Ryan",
+            "order": 0
+          },
+          {
+            "name": "Trevor Howard",
+            "character": "Maj. Eric Fincham",
+            "order": 1
+          },
+          {
+            "name": "Raffaella Carrà",
+            "character": "Gabriella",
+            "order": 2
+          },
+          {
+            "name": "Brad Dexter",
+            "character": "Sgt. Bostick",
+            "order": 3
+          },
+          {
+            "name": "Sergio Fantoni",
+            "character": "Capt. Oriani",
+            "order": 4
+          },
+          {
+            "name": "John Leyton",
+            "character": "Lt. Orde",
+            "order": 5
+          },
+          {
+            "name": "Edward Mulhare",
+            "character": "Capt. Costanzo",
+            "order": 6
+          },
+          {
+            "name": "Wolfgang Preiss",
+            "character": "Maj. Von Klemment",
+            "order": 7
+          },
+          {
+            "name": "James Brolin",
+            "character": "Pvt. Ames",
+            "order": 8
+          },
+          {
+            "name": "John van Dreelen",
+            "character": "Col. Gortz",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "Mark Robson",
+            "job": "Director"
+          },
+          {
+            "name": "Joseph Landon",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Wendell Mayes",
+            "job": "Screenplay"
+          },
+          {
+            "name": "David Westheimer",
+            "job": "Novel"
+          }
+        ]
+      },
+      "movie/21876/images": {
+        "posters": [
+          {
+            "file_path": "/7Y27Ev3HGx6kKfK7XIjmR8FUb0k.jpg",
+            "iso_639_1": "en",
+            "vote_average": 8.034,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/kNIpEa4fe0RvgTqjkRrHFuSW8lz.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.786,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/qYYyOPomT1lhZ5mQQBt3JUE1buq.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/pir4LzaEqoWmkKg1wmmkfBLdWbe.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/hwaeSCWhiPZXTmOcK1XJFMbFHjJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/48QWX2EnM8sMcrEsztgn74umXQb.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/d8evK98kl60OfhhkmmRy3AlCjFZ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1YcLYURywO79OhDi3tZjiTjFjxu.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/A89HZx52XA5fbDXcYPmFY9Kyrgn.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/bSLiNHMx8xcpI94MSFmvA8DG6at.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9KV9cpfyVJCCw4RRJRZylyWIyUe.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/iMoM7n6c96r3p7cbynn5H2oNwGP.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/sW4xKHv8lCsunAa5fBTZXcLN76J.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/5WNMBFwwr1vPrkUdMm6aXk8DslV.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/4nIEoIesbcW85iwgneg92a9xU2P.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/eLm9s1DqMYiJ0k7mJy4CMXzc8xO.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/fhG5lDwTI8h2pe7tqCZ4qrNhPan.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/eCjwiOqkW3igulp8A0pTD21WvDs.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/4fKvCUiy22PCzdJ2cpACCANG0Dr.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/oGEdTqyVZkPR2KjnFxo64JZTSpv.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/73LV2f95xlcem3l72CY9SioQJTj.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6dmLuWtT6mRi5Okp6gIf6HEwbMT.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wgczRPde8aK1VPEyIpgAPx0H1rk.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/w6KBmq1vIx86s5tSoWpXDQMuLhN.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/rvS6K9631H9mclXCDUyWMGueGV2.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/vLbz1VBFivR7yesVQh8Jpi5zYvH.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/j0whwGK8Dvtmnmo9A16RlzQAZdv.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/r3e4p1SjKFAtHSzSqGYk7Om7JL2.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2WLENC6JXjU0CcHxiFil57cfM8w.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/qWgtH3e04DF7wZMdhhdmt1WjnNU.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/21876": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-56bb8e52e403c.jpg",
+            "lang": "00",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-56bb8e6003027.jpg",
+            "lang": "en",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-633b48a2c0e39.jpg",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-6400da97ea8e7.jpg",
+            "lang": "",
+            "likes": "1"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-5123a8f595c4d.png",
+            "lang": "en",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-633b488d28d06.png",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-633b48b7c73ed.jpg",
+            "lang": "pl",
+            "likes": "0"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-6400a817d515f.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/von-ryans-express-58d7600c3c7fd.png",
+            "lang": "fr",
+            "likes": "1"
+          }
+        ]
+      }
+    }
+  }
+}

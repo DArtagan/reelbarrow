@@ -1,0 +1,2437 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "153-179798966822",
+  "version": "0.13.0+g86fe939",
+  "planned": "2026-12-23T06:57:50.833331Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "153-179798966822",
+    "state": "succeeded",
+    "start_time": "2026-12-23T01:34:28.262002Z",
+    "finish_time": "2026-12-23T03:05:21.976306Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "VONRYANSEXPRESS_1",
+      "crc64": null,
+      "thediscdb_content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5"
+    },
+    "identity": {
+      "title": {
+        "value": "Von Ryans Express",
+        "reason": "set_by_person"
+      },
+      "year": {
+        "value": "1965",
+        "reason": "set_by_person"
+      },
+      "imdb_id": {
+        "value": "tt0059885",
+        "reason": "set_by_person"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "set_by_person"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 2,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 6,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 9,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 10,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 13,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "153-179798966822",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)",
+      "mtime": "2026-12-23T03:05:20.144121Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras",
+          "mtime": "2026-12-23T03:05:20.279121Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+          "mtime": "2026-12-23T02:59:32.970769Z",
+          "size": 942654854
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+          "mtime": "2026-12-23T02:14:20.618913Z",
+          "size": 17954727
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+          "mtime": "2026-12-23T03:01:02.105602Z",
+          "size": 30772326
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+          "mtime": "2026-12-23T03:01:56.490690Z",
+          "size": 17543719
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+          "mtime": "2026-12-23T03:02:45.418658Z",
+          "size": 17469007
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+          "mtime": "2026-12-23T03:04:09.386704Z",
+          "size": 27017560
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+          "mtime": "2026-12-23T03:05:20.278827Z",
+          "size": 26473320
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "mtime": "2026-12-23T02:10:32.425412Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+            "mtime": "2026-12-23T02:12:57.834445Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+            "mtime": "2026-12-23T02:10:33.066985Z",
+            "size": 7277398016
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+            "mtime": "2026-12-23T02:12:52.046932Z",
+            "size": 103132326
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+            "mtime": "2026-12-23T02:12:42.411450Z",
+            "size": 6221744740
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+            "mtime": "2026-12-23T02:12:58.378970Z",
+            "size": 188527910
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+            "mtime": "2026-12-23T02:12:46.378910Z",
+            "size": 102988187
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+            "mtime": "2026-12-23T02:12:54.794957Z",
+            "size": 101605508
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+            "mtime": "2026-12-23T02:12:49.714886Z",
+            "size": 193472895
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+            "mtime": "2026-12-23T02:13:01.263103Z",
+            "size": 160748355
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "contents": "e554e2ceaad7b4b968530bfbd6989442a1bf8bdddea76416f7d6699f29c64e3f",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "A5C0272B986BA9D513FFDF4D22AC75A5",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 7014.774767,
+              "chapters": [
+                0.0,
+                157.991834,
+                259.593334,
+                359.693334,
+                598.131534,
+                782.783001,
+                897.230334,
+                1033.200168,
+                1315.8145,
+                1558.222666,
+                1896.393499,
+                2110.441333,
+                2342.172833,
+                2653.818167,
+                2914.745834,
+                3247.678434,
+                3709.840134,
+                3913.676767,
+                4294.557267,
+                4574.536967,
+                4744.673934,
+                4985.413433,
+                5251.178933,
+                5355.449099,
+                5640.901266,
+                6095.1891,
+                6398.325934,
+                6569.196634,
+                6882.676801,
+                6971.065101,
+                7014.274267
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 66430,
+                  "seconds": 157.991834
+                },
+                {
+                  "vts": 1,
+                  "start": 66430,
+                  "end": 115425,
+                  "seconds": 101.6015
+                },
+                {
+                  "vts": 1,
+                  "start": 115425,
+                  "end": 156761,
+                  "seconds": 100.1
+                },
+                {
+                  "vts": 1,
+                  "start": 156761,
+                  "end": 248299,
+                  "seconds": 238.4382
+                },
+                {
+                  "vts": 1,
+                  "start": 248299,
+                  "end": 262762,
+                  "seconds": 34.8348
+                },
+                {
+                  "vts": 1,
+                  "start": 262762,
+                  "end": 319426,
+                  "seconds": 149.816667
+                },
+                {
+                  "vts": 1,
+                  "start": 319426,
+                  "end": 360811,
+                  "seconds": 114.447333
+                },
+                {
+                  "vts": 1,
+                  "start": 360811,
+                  "end": 425864,
+                  "seconds": 135.969834
+                },
+                {
+                  "vts": 1,
+                  "start": 425864,
+                  "end": 500449,
+                  "seconds": 173.339166
+                },
+                {
+                  "vts": 1,
+                  "start": 500449,
+                  "end": 538928,
+                  "seconds": 109.275166
+                },
+                {
+                  "vts": 1,
+                  "start": 538928,
+                  "end": 640594,
+                  "seconds": 242.408166
+                },
+                {
+                  "vts": 1,
+                  "start": 640594,
+                  "end": 740120,
+                  "seconds": 244.777533
+                },
+                {
+                  "vts": 1,
+                  "start": 740120,
+                  "end": 780455,
+                  "seconds": 93.3933
+                },
+                {
+                  "vts": 1,
+                  "start": 780455,
+                  "end": 874443,
+                  "seconds": 214.047834
+                },
+                {
+                  "vts": 1,
+                  "start": 874443,
+                  "end": 971227,
+                  "seconds": 231.7315
+                },
+                {
+                  "vts": 1,
+                  "start": 971227,
+                  "end": 984261,
+                  "seconds": 35.702667
+                },
+                {
+                  "vts": 1,
+                  "start": 984261,
+                  "end": 1107132,
+                  "seconds": 275.942667
+                },
+                {
+                  "vts": 1,
+                  "start": 1107132,
+                  "end": 1215189,
+                  "seconds": 260.927667
+                },
+                {
+                  "vts": 1,
+                  "start": 1215189,
+                  "end": 1256786,
+                  "seconds": 110.977867
+                },
+                {
+                  "vts": 1,
+                  "start": 1256786,
+                  "end": 1329615,
+                  "seconds": 173.840667
+                },
+                {
+                  "vts": 1,
+                  "start": 1329615,
+                  "end": 1330829,
+                  "seconds": 2.9029
+                },
+                {
+                  "vts": 1,
+                  "start": 1330829,
+                  "end": 1353143,
+                  "seconds": 45.211166
+                },
+                {
+                  "vts": 1,
+                  "start": 1353143,
+                  "end": 1548900,
+                  "seconds": 462.1617
+                },
+                {
+                  "vts": 1,
+                  "start": 1548900,
+                  "end": 1590658,
+                  "seconds": 104.437333
+                },
+                {
+                  "vts": 1,
+                  "start": 1590658,
+                  "end": 1631647,
+                  "seconds": 99.3993
+                },
+                {
+                  "vts": 1,
+                  "start": 1631647,
+                  "end": 1786241,
+                  "seconds": 380.8805
+                },
+                {
+                  "vts": 1,
+                  "start": 1786241,
+                  "end": 1831662,
+                  "seconds": 108.775667
+                },
+                {
+                  "vts": 1,
+                  "start": 1831662,
+                  "end": 1910812,
+                  "seconds": 171.204033
+                },
+                {
+                  "vts": 1,
+                  "start": 1910812,
+                  "end": 1981222,
+                  "seconds": 170.136967
+                },
+                {
+                  "vts": 1,
+                  "start": 1981222,
+                  "end": 1998100,
+                  "seconds": 34.200166
+                },
+                {
+                  "vts": 1,
+                  "start": 1998100,
+                  "end": 2093809,
+                  "seconds": 206.539333
+                },
+                {
+                  "vts": 1,
+                  "start": 2093809,
+                  "end": 2227445,
+                  "seconds": 265.7655
+                },
+                {
+                  "vts": 1,
+                  "start": 2227445,
+                  "end": 2279596,
+                  "seconds": 104.270166
+                },
+                {
+                  "vts": 1,
+                  "start": 2279596,
+                  "end": 2287903,
+                  "seconds": 16.850834
+                },
+                {
+                  "vts": 1,
+                  "start": 2287903,
+                  "end": 2421789,
+                  "seconds": 268.601333
+                },
+                {
+                  "vts": 1,
+                  "start": 2421789,
+                  "end": 2610491,
+                  "seconds": 384.384
+                },
+                {
+                  "vts": 1,
+                  "start": 2610491,
+                  "end": 2646030,
+                  "seconds": 69.903834
+                },
+                {
+                  "vts": 1,
+                  "start": 2646030,
+                  "end": 2795134,
+                  "seconds": 303.136834
+                },
+                {
+                  "vts": 1,
+                  "start": 2795134,
+                  "end": 2880958,
+                  "seconds": 170.8707
+                },
+                {
+                  "vts": 1,
+                  "start": 2880958,
+                  "end": 2905945,
+                  "seconds": 57.023967
+                },
+                {
+                  "vts": 1,
+                  "start": 2905945,
+                  "end": 3032408,
+                  "seconds": 256.4562
+                },
+                {
+                  "vts": 1,
+                  "start": 3032408,
+                  "end": 3076380,
+                  "seconds": 88.3883
+                },
+                {
+                  "vts": 1,
+                  "start": 3076380,
+                  "end": 3096225,
+                  "seconds": 43.209166
+                },
+                {
+                  "vts": 1,
+                  "start": 3096225,
+                  "end": 3096230,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 108.541433,
+              "chapters": [
+                0.0,
+                108.041934
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 0,
+                  "end": 51158,
+                  "seconds": 108.041934
+                },
+                {
+                  "vts": 3,
+                  "start": 51158,
+                  "end": 51163,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 195293,
+                  "end": 195298,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 201.5013,
+              "chapters": [
+                0.0,
+                201.0008
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 96105,
+                  "seconds": 201.0008
+                },
+                {
+                  "vts": 4,
+                  "start": 96105,
+                  "end": 96110,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 175985,
+                  "end": 175990,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 134.601467,
+              "chapters": [
+                0.0,
+                134.100967
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 0,
+                  "end": 51327,
+                  "seconds": 134.100967
+                },
+                {
+                  "vts": 6,
+                  "start": 51327,
+                  "end": 51332,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 51332,
+                  "end": 51337,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 8.008,
+              "chapters": [
+                0.0,
+                7.5075
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 3868,
+                  "seconds": 7.5075
+                },
+                {
+                  "vts": 2,
+                  "start": 3868,
+                  "end": 3873,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 105.538433,
+              "chapters": [
+                0.0,
+                105.038934
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 51163,
+                  "end": 101630,
+                  "seconds": 105.038934
+                },
+                {
+                  "vts": 3,
+                  "start": 101630,
+                  "end": 101635,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 198.9988,
+              "chapters": [
+                0.0,
+                198.4983
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 101635,
+                  "end": 195288,
+                  "seconds": 198.4983
+                },
+                {
+                  "vts": 3,
+                  "start": 195288,
+                  "end": 195293,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 24874,
+                  "end": 24879,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 60.226166,
+              "chapters": [
+                0.0,
+                59.726667
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 0,
+                  "end": 24869,
+                  "seconds": 59.726667
+                },
+                {
+                  "vts": 5,
+                  "start": 24869,
+                  "end": 24874,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 13,
+              "fps": 29.97,
+              "duration": 171.171,
+              "chapters": [
+                0.0,
+                170.6705
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 96110,
+                  "end": 175980,
+                  "seconds": 170.6705
+                },
+                {
+                  "vts": 4,
+                  "start": 175980,
+                  "end": 175985,
+                  "seconds": 0.5005
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0059885",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 21876
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
+        "size": 7277398016,
+        "mtime": "2026-12-20T22:13:30.057969Z",
+        "kind": "file_sha256"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "sha256": "4d0b1c4b4ef3435471073e0d23e152a1008d876748ee97628382ff877ebf99dd"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+        "size": 7277398016,
+        "mtime": "2026-12-23T02:10:33.066985Z",
+        "kind": "file_sha256"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "sha256": "4d0b1c4b4ef3435471073e0d23e152a1008d876748ee97628382ff877ebf99dd"
+        }
+      }
+    },
+    {
+      "need": {
+        "name": "Von Ryan's Express (1965)",
+        "tmdb_id": 21876,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": [
+          "movies/Von Ryan's Express (1965) {tmdb-21876}"
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}",
+        "kind": "library_listing"
+      },
+      "given": {
+        "folder": {
+          "path": "movies/Von Ryan's Express (1965) {tmdb-21876}",
+          "mtime": "2026-12-21T10:01:45.176870Z",
+          "folders": [
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other",
+              "mtime": "2026-12-21T10:01:44.846870Z"
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw",
+              "mtime": "2026-12-21T10:01:44.796870Z"
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}",
+              "mtime": "2026-12-21T10:01:45.036870Z"
+            }
+          ],
+          "files": [
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv",
+              "mtime": "2026-12-21T10:01:42.851588Z",
+              "size": 942655562
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearlogo.png",
+              "mtime": "2026-12-21T10:01:44.998824Z",
+              "size": 158559
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/disc.png",
+              "mtime": "2026-12-21T10:01:45.034833Z",
+              "size": 1393460
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/fanart.jpg",
+              "mtime": "2026-12-21T10:01:44.959263Z",
+              "size": 1042046
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/movie.nfo",
+              "mtime": "2026-12-21T10:01:44.918328Z",
+              "size": 1941
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/poster.jpg",
+              "mtime": "2026-12-21T10:01:44.938985Z",
+              "size": 1444558
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/reelbarrow-ns5g33lu63kf.json",
+              "mtime": "2026-12-21T10:01:45.197766Z",
+              "size": 91080
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv",
+              "mtime": "2026-12-21T10:01:43.687896Z",
+              "size": 30772740
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv",
+              "mtime": "2026-12-21T10:01:44.845466Z",
+              "size": 26473734
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv",
+              "mtime": "2026-12-21T10:01:44.103704Z",
+              "size": 17544132
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv",
+              "mtime": "2026-12-21T10:01:44.838511Z",
+              "size": 27017973
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv",
+              "mtime": "2026-12-21T10:01:43.267660Z",
+              "size": 17955140
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv",
+              "mtime": "2026-12-21T10:01:44.611614Z",
+              "size": 17469420
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.ignore",
+              "mtime": "2026-12-21T10:01:44.762870Z",
+              "size": 0
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.nomedia",
+              "mtime": "2026-12-21T10:01:44.777870Z",
+              "size": 0
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
+              "mtime": "2026-12-20T22:13:30.057969Z",
+              "size": 7277398016
+            },
+            {
+              "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/disc.json",
+              "mtime": "2026-12-21T10:01:45.059277Z",
+              "size": 1709
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:45.176870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:44.846870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 30772740,
+        "mtime": "2026-12-21T10:01:43.687896Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 26473734,
+        "mtime": "2026-12-21T10:01:44.845466Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 17544132,
+        "mtime": "2026-12-21T10:01:44.103704Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 27017973,
+        "mtime": "2026-12-21T10:01:44.838511Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 17955140,
+        "mtime": "2026-12-21T10:01:43.267660Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 17469420,
+        "mtime": "2026-12-21T10:01:44.611614Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 942655562,
+        "mtime": "2026-12-21T10:01:42.851588Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 158559,
+        "mtime": "2026-12-21T10:01:44.998824Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 1393460,
+        "mtime": "2026-12-21T10:01:45.034833Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 1042046,
+        "mtime": "2026-12-21T10:01:44.959263Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 1941,
+        "mtime": "2026-12-21T10:01:44.918328Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 1444558,
+        "mtime": "2026-12-21T10:01:44.938985Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:44.796870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:44.762870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:44.777870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 0,
+        "mtime": "2026-12-21T10:01:45.036870Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 7277398016,
+        "mtime": "2026-12-20T22:13:30.057969Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": true,
+        "size": 1709,
+        "mtime": "2026-12-21T10:01:45.059277Z"
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv",
+        "size": 942655562,
+        "mtime": "2026-12-21T10:01:42.851588Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f7a2806f26c36215de1daff6dad78784"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv",
+        "size": 17955140,
+        "mtime": "2026-12-21T10:01:43.267660Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "86b5a5fc8da7e098dd23ddebac61c8be"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv",
+        "size": 30772740,
+        "mtime": "2026-12-21T10:01:43.687896Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f23618ccc3d7c691f4c237ec8f603341"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv",
+        "size": 17544132,
+        "mtime": "2026-12-21T10:01:44.103704Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8dee00f9b81e8ad28f6a8464a5f24301"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv",
+        "size": 17469420,
+        "mtime": "2026-12-21T10:01:44.611614Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b698b33c9404a5e237aebbe4d88f7e85"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv",
+        "size": 27017973,
+        "mtime": "2026-12-21T10:01:44.838511Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f3b2a8d4666fe1aef30823a6a1b4868a"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv",
+        "size": 26473734,
+        "mtime": "2026-12-21T10:01:44.845466Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "7b2a92a63556c6c696530e2e0ab2dd2b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-23T02:14:20.618913Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "86b5a5fc8da7e098dd23ddebac61c8be"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-23T02:59:32.970769Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f7a2806f26c36215de1daff6dad78784"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-23T03:01:02.105602Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f23618ccc3d7c691f4c237ec8f603341"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-23T03:01:56.490690Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8dee00f9b81e8ad28f6a8464a5f24301"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-23T03:02:45.418658Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "b698b33c9404a5e237aebbe4d88f7e85"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-23T03:04:09.386704Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f3b2a8d4666fe1aef30823a6a1b4868a"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-23T03:05:20.278827Z",
+        "kind": "streams_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "7b2a92a63556c6c696530e2e0ab2dd2b"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-23T02:14:20.618913Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-23T02:59:32.970769Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 925
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 919
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 702
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 74
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-23T03:01:02.105602Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-23T03:01:56.490690Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-23T03:02:45.418658Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-23T03:04:09.386704Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-23T03:05:20.278827Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 21876,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 21876,
+        "title": "Von Ryan's Express",
+        "release_date": "1965-06-23",
+        "runtime": 117,
+        "imdb_id": "tt0059885",
+        "original_title": "Von Ryan's Express",
+        "overview": "Von Ryan's Express stars Frank Sinatra as a POW colonel who leads a daring escape from WWII Italy by taking over a freight train, but he has to win over the British soldiers he finds himself commanding.",
+        "tagline": "",
+        "genres": [
+          {
+            "name": "War"
+          },
+          {
+            "name": "Action"
+          },
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "Thriller"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "P-R Productions Picture"
+          },
+          {
+            "name": "20th Century Fox"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-23T02:14:20.618913Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "2f4ff727e6bd5098f4e2dc890d9a7a45"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-23T02:59:32.970769Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "5c8668510a62c6bdd05b1a597ddda390"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-23T03:01:02.105602Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "db4d33cbbf4f7eedbad204c7efee7c92"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-23T03:01:56.490690Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "a705b138dd1df1df49752e1e39e8efeb"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-23T03:02:45.418658Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "1c73f18b262c6336265b9381c8cc320e"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-23T03:04:09.386704Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "78a016215a6c65d8d01555a83fe21b74"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-23T03:05:20.278827Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "046a85b02fa475749207d943117211a1"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+        "size": 6221744740,
+        "mtime": "2026-12-23T02:12:42.411450Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7014.273,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            157.991167,
+            259.592667,
+            359.692667,
+            598.130867,
+            782.782,
+            897.229667,
+            1033.198833,
+            1315.8145,
+            1558.223333,
+            1896.3945,
+            2110.441667,
+            2342.173167,
+            2653.817833,
+            2914.745167,
+            3247.677767,
+            3709.839467,
+            3913.676433,
+            4294.556933,
+            4574.536633,
+            4744.673267,
+            4985.413767,
+            5251.179267,
+            5355.4501,
+            5640.901933,
+            6095.1891,
+            6398.325267,
+            6569.195967,
+            6882.6758,
+            6971.0641
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+        "size": 102988187,
+        "mtime": "2026-12-23T02:12:46.378910Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.041,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+        "size": 193472895,
+        "mtime": "2026-12-23T02:12:49.714886Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 201.0,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+        "size": 103132326,
+        "mtime": "2026-12-23T02:12:52.046932Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 134.1,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+        "size": 101605508,
+        "mtime": "2026-12-23T02:12:54.794957Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 105.038,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+        "size": 188527910,
+        "mtime": "2026-12-23T02:12:58.378970Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 198.511,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+        "size": 160748355,
+        "mtime": "2026-12-23T02:13:01.263103Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 170.67,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-23T02:14:20.618913Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 134.125,
+          "video_duration": 134.1,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-23T02:59:32.970769Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 7014.286,
+          "video_duration": 7014.274,
+          "chapters": [
+            0.0,
+            158.116,
+            259.593,
+            359.693,
+            598.139,
+            782.782,
+            897.23,
+            1033.199,
+            1315.815,
+            1558.348,
+            1896.395,
+            2110.442,
+            2342.298,
+            2653.818,
+            2914.87,
+            3247.686,
+            3709.981,
+            3913.81,
+            4294.565,
+            4574.553,
+            4744.807,
+            4985.422,
+            5251.313,
+            5355.5,
+            5640.91,
+            6095.323,
+            6398.459,
+            6569.213,
+            6882.693,
+            6971.198
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-23T03:01:02.105602Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 198.516,
+          "video_duration": 198.507,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-23T03:01:56.490690Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 108.086,
+          "video_duration": 108.049,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-23T03:02:45.418658Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 105.066,
+          "video_duration": 105.04599999999999,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-23T03:04:09.386704Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 201.016,
+          "video_duration": 201.008,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-23T03:05:20.278827Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 170.679,
+          "video_duration": 170.679,
+          "chapters": []
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "153-179798966822",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)",
+        "passed": true,
+        "detail": "7 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0059885, by set_by_person"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0059885 is TMDB 21876"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "\"Von Ryan's Express\", 1965, 117 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_2.mkv 116.9 min (-0.1%), title_1.mkv 2.2 min (-98.1%), title_3.mkv 3.3 min (-97.2%), title_4.mkv 1.8 min (-98.5%), title_5.mkv 1.8 min (-98.5%), title_6.mkv 3.4 min (-97.1%), title_7.mkv 2.8 min (-97.6%) within 3% of TMDB's 117 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "the manifest's titles were compared for wholes and parts"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "2.2 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "3.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "1.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "3.4 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "2.8 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "passed": true,
+        "detail": "4 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash A5C0272B986BA9D513FFDF4D22AC75A5, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know A5C0272B986BA9D513FFDF4D22AC75A5"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "passed": true,
+        "detail": "VONRYANSEXPRESS_1.iso, titles: 13 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 1, through C1_t00.mkv: lengths 0.013 s apart, 30 chapters within 0.142 s; the image holds it, as cells 1 to 43 of its 44"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 6, through A6_t03.mkv: lengths 0.025 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 10, through D1_t05.mkv: lengths 0.005 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 2, through E1_t01.mkv: lengths 0.045 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "disc title 9, through E2_t04.mkv: lengths 0.028 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "disc title 4, through E3_t02.mkv: lengths 0.016 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "disc title 13, through E4_t06.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+        "passed": true,
+        "detail": "7 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "\"Von Ryan's Express (1965)\", from TMDB's \"Von Ryan's Express\""
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "passed": true,
+        "detail": "Von Ryan's Express (1965).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_6.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_10.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_2.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_9.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_4.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "Other/VONRYANSEXPRESS_1_disc_title_13.mkv, by its disc title's number"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv: every stream's packets equal"
+      },
+      {
+        "rule": "identical",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso: byte for byte"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "movies/Von Ryan's Express (1965) {tmdb-21876} holds this disc already, every copy identical: nothing is filed, and the library is unchanged"
+      }
+    ],
+    "operations": [
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv, which stays"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
+        "reason": "identical to movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso, which stays"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles",
+        "reason": "the titles MakeMKV extracted, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  }
+}

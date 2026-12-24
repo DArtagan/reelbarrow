@@ -8,15 +8,23 @@ repeated until it changes nothing, since a run plans every manifest afresh.
 The share each order ends in is the same: every path, each file filing
 wrote by its bytes, and each media file, sparse here, by its size.
 
-The cases share no folder, so nothing here yet makes one plan depend on
-another's outcome: no manifest's disc is filed by another, since related
-copies wait for their first case (hard-movie-cases). It holds the property as cases
-that do are added, and catches a plan that depends on what an unrelated one
-did, such as a folder listed or a name taken.
+One disc is filed by another's manifest: a disc filed
+(`dvd-image-film-filed-first`) and ripped again
+(`dvd-image-film-rerip-identical`), every copy the same file. ARM gave the
+re-rip the raw folder name the first filing had freed, so its files reach
+the share only once the first job's folders are gone (`LATER`): it is
+laid out then, in whatever order the run comes to it. Whichever order the
+two are planned in, the library ends holding the first filing alone, and
+the re-rip's copies are deleted (library-reconciliation's T1).
+
+Apart from that pair the cases share no folder, so it catches a plan that
+depends on what an unrelated one did, such as a folder listed or a name
+taken.
 """
 
 import hashlib
 import random
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -28,7 +36,8 @@ from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
 from reelbarrow.library import ShareLibrary
-from reelbarrow.model import Gate
+from reelbarrow.model import Answer, Gate, Need
+from reelbarrow.needs import Measurement
 from reelbarrow.sidecars import MAGIC
 
 # Every case whose job intake would find on the share: each fixture with a
@@ -43,7 +52,12 @@ FILED = {
     "dvd-failed-rip-empty",
     "dvd-image-film-cells-trimmed",
     "bluray-film-long-extra-labelled",
+    "dvd-image-film-filed-first",
 }
+# A re-rip whose folders took the names of one filed before it, and so
+# reach the share only once that one's are gone: each with the case whose
+# filing frees them. Each deletes itself in a later run.
+LATER = {"dvd-image-film-rerip-identical": "dvd-image-film-filed-first"}
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
 ORDERS = range(6)
@@ -68,10 +82,28 @@ def edited(monkeypatch):
 
 def build(root: Path) -> dict[str, Case]:
     loaded = {name: cases.load(name) for name in CASES}
-    for case in loaded.values():
-        cases.build(case, root)
+    for name, case in loaded.items():
+        if name not in LATER:
+            cases.build(case, root)
     (root / "movies").mkdir()
     return loaded
+
+
+def arrived(root: Path, loaded: dict[str, Case], laid: set[str]) -> None:
+    """Each later case whose folders the earlier's filing has freed, laid
+    out now, as ARM writes the re-rip once the names are free."""
+    for name, before in LATER.items():
+        if name in laid:
+            continue
+        folders = _folders(loaded[before])
+        if not any((root / path).exists() for path in folders):
+            cases.build(loaded[name], root)
+            laid.add(name)
+
+
+def _folders(case: Case) -> list[str]:
+    analysis = case.analysis
+    return [f.path for f in [analysis.completed, *analysis.raw] if f is not None]
 
 
 def seen(root: Path, analysis: Analysis) -> Analysis:
@@ -104,23 +136,61 @@ def seen(root: Path, analysis: Analysis) -> Analysis:
     )
 
 
-def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
+@dataclass(frozen=True)
+class AsOnTheShare:
+    """Each measurement as the cases recorded it. The test's share holds
+    sparse files, and filing moves and edits them, so a library file's
+    size and time aren't what the real share's were. A file the case
+    recorded is answered as it was; one at a path some case measured, as
+    that case found the file there, which on the real share was the same
+    file filing moved in."""
+
+    loaded: dict[str, Case]
+
+    def answer(self, needs: frozenset[Need]) -> list[Answer]:
+        answers = []
+        for need in needs:
+            assert isinstance(need, Measurement)
+            found = [
+                answer
+                for case in self.loaded.values()
+                for answer in case.evidence.answers
+                if answer.need == need
+                or (
+                    isinstance(answer.need, Measurement)
+                    and answer.need.kind == need.kind
+                    and answer.need.paths == need.paths
+                )
+            ]
+            assert found, need
+            answers.append(need.answered(found[0].given))
+        return answers
+
+
+def run(
+    root: Path, loaded: dict[str, Case], order: list[str], laid: set[str]
+) -> list[str]:
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
-    folder plans automatic with nothing to do, every run."""
+    folder plans automatic with nothing to do, every run. A later case not
+    yet on the share isn't planned: ARM hasn't written it."""
     library = ShareLibrary(root, "movies")
     filed = []
     for name in order:
+        arrived(root, loaded, laid)
+        if name in LATER and name not in laid:
+            continue
         case = loaded[name]
         now = cases.with_(case, analysis=seen(root, case.analysis))
-        given = cases.made(now, library)
+        measured = AsOnTheShare(loaded)
+        given = cases.made(now, library, measurements=measured)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
         executor = Executor(
             writer=Writer(root, dry_run=False),
             libraries=["movies"],
             plex=None,
-            answerer=cases.checked(case, root),
+            answerer=cases.checked(case, root, measured),
             clock=lambda: NOW,
         )
         report = executor.carry_out(given, cases.sidecars(case, Images()))
@@ -133,8 +203,9 @@ def run(root: Path, loaded: dict[str, Case], order: list[str]) -> list[str]:
 def settle(root: Path, order: list[str]) -> list[list[str]]:
     """Runs until one files nothing: what each run filed."""
     loaded = build(root)
+    laid: set[str] = set()
     runs = []
-    while filed := run(root, loaded, order):
+    while filed := run(root, loaded, order, laid):
         runs.append(filed)
         assert len(runs) <= len(order), "a run never ended filing something"
     return runs
@@ -168,8 +239,10 @@ def snapshot(root: Path) -> dict[str, str | None]:
 def reference(tmp_path_factory) -> dict[str, str | None]:
     root = tmp_path_factory.mktemp("reference") / "video"
     runs = settle(root, CASES)
-    # Everything that files does so in the first run.
-    assert [set(r) for r in runs] == [FILED]
+    # Everything that files does so in the first run, and the re-rip
+    # deletes itself in the run it is first planned in.
+    assert set(runs[0]) >= FILED
+    assert set().union(*runs) == FILED | set(LATER)
     return snapshot(root)
 
 
@@ -197,7 +270,18 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "The Great Race (1965) {tmdb-11575}",
         "The Polar Express (2004) {tmdb-5255}",
         "The Shack (2017) {tmdb-345938}",
+        "Von Ryan's Express (1965) {tmdb-21876}",
     ]
+
+
+def test_the_rerip_leaves_nothing_of_its_own(reference):
+    """The re-rip's copies deleted, the library's staying, whichever order:
+    nothing of its folders is left on the share."""
+    rerip = cases.load("dvd-image-film-rerip-identical")
+    for folder in _folders(rerip):
+        assert not [p for p in reference if p == folder or p.startswith(f"{folder}/")]
+    film = "movies/Von Ryan's Express (1965) {tmdb-21876}"
+    assert f"{film}/Von Ryan's Express (1965).mkv" in reference
     # What stays in import/ is the review cases' folders alone.
     leftovers = sorted(
         path

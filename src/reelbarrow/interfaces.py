@@ -10,6 +10,7 @@ carrying their questions out, so nothing they run can reach the network.
 
 from typing import Protocol
 
+from reelbarrow.analyse import Folder
 from reelbarrow.model import FilmFolders, PathState
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb import Credits, Details, Images
@@ -55,3 +56,8 @@ class Library(Protocol):
         ...
 
     def stat(self, path: str) -> PathState: ...
+
+    def folder(self, path: str) -> Folder | None:
+        """A library folder, walked as a job's are: every folder and file
+        under it, with its size and time. None where it isn't there."""
+        ...
