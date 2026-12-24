@@ -602,7 +602,7 @@
       "type": "object"
     },
     "LibraryListing": {
-      "description": "A library folder, listed as a job's folders are: every folder and\nfile under it, with each one's size and time, reading no media. Choose\nasks it of the film's folder, so the library's copies are weighed as\nthe job's are: each measured, never read for what a file in it says\n(Will, 2026-12-22: *\"Let's do it without disc.json.\"*). None where the\nfolder isn't there.\n\nThe executor asks it again before filing, so a library changed since\nplanning stops the plan.",
+      "description": "A library folder, listed as a job's folders are: every folder and\nfile under it, with each one's size and time, reading no media. None\nwhere the folder isn't there. Choose asks it of the film's folder, and\nmeasures the files it lists; nothing reads what a file in it says, such\nas `disc.json`.",
       "properties": {
         "path": {
           "title": "Path",

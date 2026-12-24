@@ -3,9 +3,8 @@
 Two images of one disc are the same copy only where every byte is: a
 content hash is of the sizes alone (`content_hash`), so it can't tell one
 image read cleanly from another with a sector misread. ARM's rips of one
-disc give the same image byte for byte (*Pinky and the Brain* D2, jobs 76,
-77, and 90; *Von Ryan's Express*, jobs 145 and 153), so a re-rip's image is
-found equal to a filed one by this, and the filed one stays.
+disc give the same image byte for byte (E69, in the design), so a re-rip's
+image is found equal to a filed one by this, and the filed one stays.
 """
 
 import hashlib

@@ -2,10 +2,10 @@
 library already holds, file for file the same, deletes its own and files
 nothing (`stages.choose`).
 
-The fixture `dvd-image-film-rerip-identical` is *Von Ryan's Express*
-job 153, a re-rip of the disc job 145 filed: every transcode's streams
-equal the library's copy at the place it would be filed at, and its image
-equals the library's byte for byte (2026-12-23). Planned, it deletes the
+The fixture `dvd-image-film-rerip-identical` is a re-rip of a disc
+already filed, *Von Ryan's Express*: every transcode's streams equal the
+library's copy at the place it would be filed at, and its image equals
+the library's byte for byte. Planned, it deletes the
 job's files and changes nothing in the library. Each test varies one
 answer, and the plan goes back to review on `library`, as before choose:
 the library's copies are never deleted, nor the job's unless every one is
@@ -29,7 +29,7 @@ IMAGE = (
 
 
 def planned(**replaced) -> Plan:
-    """Job 153's plan, the answers named in `replaced` (a need's path, or
+    """The re-rip's plan, the answers named in `replaced` (a need's path, or
     `listing`) given otherwise."""
     case = cases.load(VON_RYAN)
     answers = []
@@ -69,7 +69,7 @@ class _Recorded:
 
         return self._find(LibraryPath, path=path)
 
-    def listing(self, path):
+    def folder(self, path):
         return self._find(LibraryListing, path=path)
 
 

@@ -726,14 +726,10 @@ class ListingGiven(_Given):
 @dataclass(frozen=True)
 class LibraryListing(Need[Folder | None]):
     """A library folder, listed as a job's folders are: every folder and
-    file under it, with each one's size and time, reading no media. Choose
-    asks it of the film's folder, so the library's copies are weighed as
-    the job's are: each measured, never read for what a file in it says
-    (Will, 2026-12-22: *"Let's do it without disc.json."*). None where the
-    folder isn't there.
-
-    The executor asks it again before filing, so a library changed since
-    planning stops the plan."""
+    file under it, with each one's size and time, reading no media. None
+    where the folder isn't there. Choose asks it of the film's folder, and
+    measures the files it lists; nothing reads what a file in it says, such
+    as `disc.json`."""
 
     given_form: ClassVar[Any] = ListingGiven
     path: str

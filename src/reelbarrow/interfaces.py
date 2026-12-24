@@ -57,7 +57,7 @@ class Library(Protocol):
 
     def stat(self, path: str) -> PathState: ...
 
-    def listing(self, path: str) -> Folder | None:
-        """A library folder, listed as a job's are: every folder and file
+    def folder(self, path: str) -> Folder | None:
+        """A library folder, walked as a job's are: every folder and file
         under it, with its size and time. None where it isn't there."""
         ...

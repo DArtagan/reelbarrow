@@ -106,7 +106,7 @@ class Library:
     def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
         return film_folders("movies", self.folders, name, tmdb_id)
 
-    def listing(self, path: str) -> Folder | None:
+    def folder(self, path: str) -> Folder | None:
         """A folder the library holds, its files the paths present under
         it, each empty; None where none is."""
         top = PurePosixPath(path)

@@ -8,14 +8,14 @@ repeated until it changes nothing, since a run plans every manifest afresh.
 The share each order ends in is the same: every path, each file filing
 wrote by its bytes, and each media file, sparse here, by its size.
 
-One disc is filed by another's manifest: *Von Ryan's Express*, filed by
-job 145 (`dvd-image-film-filed-first`), and ripped again by job 153
+One disc is filed by another's manifest: a disc filed
+(`dvd-image-film-filed-first`) and ripped again
 (`dvd-image-film-rerip-identical`), every copy the same file. ARM gave the
-re-rip the raw folder name job 145's filing had freed, so its files reach
-the share only once job 145's folders are gone (`LATER`): it is laid out
-then, in whatever order the run comes to it. Whichever order the two are
-planned in, the library ends holding job 145's filing alone, and job 153's
-copies are deleted (library-reconciliation's T1).
+re-rip the raw folder name the first filing had freed, so its files reach
+the share only once the first job's folders are gone (`LATER`): it is
+laid out then, in whatever order the run comes to it. Whichever order the
+two are planned in, the library ends holding the first filing alone, and
+the re-rip's copies are deleted (library-reconciliation's T1).
 
 Apart from that pair the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
@@ -275,7 +275,7 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
 
 
 def test_the_rerip_leaves_nothing_of_its_own(reference):
-    """Job 153's copies deleted, the library's staying, whichever order:
+    """The re-rip's copies deleted, the library's staying, whichever order:
     nothing of its folders is left on the share."""
     rerip = cases.load("dvd-image-film-rerip-identical")
     for folder in _folders(rerip):

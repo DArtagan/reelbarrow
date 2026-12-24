@@ -6,8 +6,7 @@ from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-from reelbarrow import intake
-from reelbarrow.analyse import Entry, File, Folder
+from reelbarrow.analyse import Folder, measure
 from reelbarrow.manifest import ShareRef
 from reelbarrow.model import FilmFolders, PathState
 
@@ -52,29 +51,13 @@ class ShareLibrary:
         folders = [p.name for p in top.iterdir() if p.is_dir()]
         return film_folders(self.movies, folders, name, tmdb_id)
 
-    def listing(self, path: str) -> Folder | None:
-        """A library folder and everything under it, as intake walks a
-        job's folders: each entry's size and time, no media read. None
-        where it isn't there."""
-        resolved = ShareRef(path=path).resolve(self.video_root)
-        try:
-            top = os.stat(resolved, follow_symlinks=False)
-        except FileNotFoundError:
+    def folder(self, path: str) -> Folder | None:
+        """A library folder and everything under it, walked as a job's
+        folders are (`analyse.measure.folder`): each entry's size and
+        time, no media read. None where it isn't there."""
+        if not ShareRef(path=path).resolve(self.video_root).is_dir():
             return None
-        folders: list[Entry] = []
-        files: list[File] = []
-        for share, found, is_folder in intake.walk(self.video_root, path):
-            when = datetime.fromtimestamp(found.st_mtime, UTC)
-            if is_folder:
-                folders.append(Entry(path=share, mtime=when))
-            else:
-                files.append(File(path=share, mtime=when, size=found.st_size))
-        return Folder(
-            path=path,
-            mtime=datetime.fromtimestamp(top.st_mtime, UTC),
-            folders=folders,
-            files=files,
-        )
+        return measure.folder(self.video_root, path)
 
     def stat(self, path: str) -> PathState:
         try:

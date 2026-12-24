@@ -43,8 +43,7 @@ def streams_md5(path: Path) -> str:
     preset changing only the audio gives the same video, so the video's
     hash can't say two copies are interchangeable. reelbarrow's edit
     writes tags and flags, never packets, so a filed copy hashes as it did
-    before filing (job 145's, *Von Ryan's Express*, against job 153's
-    re-rip). `?` takes a stream kind the file may have none of; `0:V`
+    before filing (E69, in the design). `?` takes a stream kind the file may have none of; `0:V`
     leaves out cover art, as `md5` does."""
     output = run(
         [

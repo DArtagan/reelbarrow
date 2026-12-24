@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 2
-MEASURING_SHA256 = "9542b1616708283755f319d19f83abe712268aa7136171cde96b471e3fffd391"
+MEASURING_SHA256 = "0d2086a752eb5cbbb281e2ed7c2c1e09b0e2c197ad52fc6404f7040bb98f49bd"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})

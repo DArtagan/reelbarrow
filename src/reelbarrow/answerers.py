@@ -137,7 +137,7 @@ class LibraryAnswers:
                         need.answered(self.library.film_folders(name, tmdb_id))
                     )
                 case LibraryListing(path=path):
-                    answers.append(need.answered(self.library.listing(path)))
+                    answers.append(need.answered(self.library.folder(path)))
                 case _:
                     raise TypeError(f"the library doesn't answer {need!r}")
         return answers
