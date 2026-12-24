@@ -14,11 +14,13 @@ analysis, and every need the planner was given with its answer
 (`answers`). So `evidence` plans its plan again, asking nothing, and the
 executor asks every recorded need again before filing.
 
-A case of schema 2, from before the measurements were needs, is read
-through its upgrade (`_from_schema_2`): its analysis's measurements become
-answers, at `measure_version` 0, so no later run reuses them, and it keeps
-the hash its file is named by. A case of schema 1, from before every answer
-was a need, is read as schema 2 first (`_from_schema_1`), then so.
+A case of an older schema is read through its upgrades, each to the next,
+and keeps the hash its file is named by. Schema 1 kept its answers apart
+from its needs (`_from_schema_1`); schema 2 held its measurements in its
+analysis (`_from_schema_2`); schema 3 asked the library a path at a time
+and measured a video's MD5 (`_from_schema_3`). An answer an upgrade can't
+carry is dropped, and a measurement it carries is recorded at
+`measure_version` 0, so no later run reuses it.
 
 `python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
 """
@@ -170,7 +172,7 @@ class Case(Model):
         title="reelbarrow case",
     )
 
-    schema_: Literal[3] = Field(alias="schema", default=3)
+    schema_: Literal[4] = Field(alias="schema", default=4)
     source: str
     id: str
     version: str = Field(
@@ -330,8 +332,9 @@ class Case(Model):
 
         Planning the same evidence again gives the same hash, a case carried
         out keeps the name it was planned under, and any case's name is
-        computed again from its own contents. A case of schema 2 keeps the
-        hash it was written under, computed from its file as written."""
+        computed again from its own contents. A case of an older schema
+        keeps the hash it was written under, computed from its file as
+        written."""
         hashed = _hashed(self.hashed)
         if self._named is not None and self._named[1] == hashed:
             return self._named[0]
@@ -354,15 +357,18 @@ class Case(Model):
 
     @classmethod
     def read(cls, data: bytes | str) -> "Case":
-        """A case as written by any reelbarrow of this `schema`, or of
-        schema 2 through its upgrade: fields this one doesn't know are
-        ignored, so a newer writer's case loads. One of another `schema` is
-        refused, never guessed at."""
+        """A case as written by any reelbarrow of this `schema`, or of an
+        older one through its upgrades: fields this one doesn't know are
+        ignored, so a newer writer's case loads. One of an unknown `schema`
+        is refused, never guessed at."""
         document = json.loads(data)
-        if isinstance(document, dict) and document.get("schema") == 1:
-            return _from_schema_2(*_from_schema_1(document))
-        if isinstance(document, dict) and document.get("schema") == 2:
-            return _from_schema_2(document)
+        schema = document.get("schema") if isinstance(document, dict) else None
+        if schema == 1:
+            return _from_schema_3(*_from_schema_2(*_from_schema_1(document)))
+        if schema == 2:
+            return _from_schema_3(*_from_schema_2(document))
+        if schema == 3:
+            return _from_schema_3(document)
         return cls.model_validate(document, extra="ignore")
 
     def to_bytes(self) -> bytes:
@@ -457,10 +463,7 @@ def _from_schema_1(document: dict) -> tuple[dict, str]:
     upgraded = {
         **document,
         "schema": 2,
-        "answers": [
-            Recorded.model_validate(a).model_dump(mode="json")
-            for a in sorted(answers, key=lambda a: _order(Recorded.model_validate(a)))
-        ],
+        "answers": answers,
         "plan": {
             **{k: v for k, v in document["plan"].items() if k != "basis"},
             "schema": 2,
@@ -504,40 +507,103 @@ def _listed(analysis: dict) -> set[str]:
     }
 
 
-def _from_schema_2(document: dict, named: str | None = None) -> Case:
-    """A case of schema 2, whose analysis held its measurements, as this
-    schema holds it: the analysis its listing alone, each measurement an
-    answer to its need.
+def _written_name(document: dict) -> str:
+    """The name a case of schema 2 or 3 was written under: the hash of its
+    manifest's, its analysis, and its answers, as written."""
+    return _hashed(
+        {
+            "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
+            "analysis": document["analysis"],
+            "answers": document["answers"],
+        }
+    )
 
-    Its hash is the one its file is named by, computed from the file as
-    written, so the case folder and replay still find it by its name; or
-    `named`, one of schema 1's, upgraded through schema 2. Its
-    measurements are recorded at `UPGRADED_MEASURE_VERSION`, so replay
-    reads them as recorded, and no run reuses one: the first run on this
-    code measures each file once."""
-    if named is None:
-        named = _hashed(
-            {
-                "manifest_sha256": Manifest.model_validate(document["manifest"]).sha256,
-                "analysis": document["analysis"],
-                "answers": document["answers"],
-            }
-        )
+
+def _from_schema_2(document: dict, named: str | None = None) -> tuple[dict, str]:
+    """A case of schema 2, whose analysis held its measurements, as schema
+    3 holds it, and the name its file has: the analysis its listing alone,
+    each measurement an answer to its need, recorded at
+    `UPGRADED_MEASURE_VERSION`, so replay reads it as recorded and no run
+    reuses it. `named` is a schema 1 case's, upgraded through this."""
+    named = named or _written_name(document)
     # Schema 2's analysis held its measurements joined, as `Measured` does,
-    # which `split` takes apart.
+    # which `split` takes apart. Its video MD5s aren't read, as schema 3's
+    # upgrade drops them.
     measured = Measured.model_validate(document["analysis"])
     analysis, measurements = split(measured, UPGRADED_MEASURE_VERSION)
-    every = [
-        *(Recorded.model_validate(a) for a in document["answers"]),
-        *map(Recorded.of, measurements),
-    ]
     upgraded = {
         **document,
         "schema": 3,
         "analysis": analysis.to_json(),
-        "answers": [a.model_dump(mode="json") for a in sorted(every, key=_order)],
+        "answers": [
+            *document["answers"],
+            *(Recorded.of(m).model_dump(mode="json") for m in measurements),
+        ],
+    }
+    return upgraded, named
+
+
+def _from_schema_3(document: dict, named: str | None = None) -> Case:
+    """A case of schema 3 as this schema holds it, keeping the name its
+    file has; `named` is an older schema's, upgraded through this.
+
+    Schema 3 asked the library a path at a time (`library_path`) and which
+    folders held the film (`library_folders`), and measured a transcode's
+    video MD5 (`video_md5`). Schema 4 asks what the library holds of the
+    film (`library_entries`), and hashes each stream with SHA-256
+    (`stream_hashes`). Each old answer becomes what it says of the new:
+
+    - the library holding no folder of the film becomes its entries, none:
+      every path it wrote was in that folder, so absent. Where it held one,
+      the case recorded some of its paths and no listing, so its library
+      answers are dropped, and replay reports it unanswerable;
+    - a video MD5 is dropped: a SHA-256 can't be made from it. Replay of a
+      case with a transcode reports it unanswerable for the streams'
+      hashes, and the next run hashes each file.
+
+    Every other answer, a filing among them, is kept as it was."""
+    named = named or _written_name(document)
+    answers = document["answers"]
+    library = [a for a in answers if a["need"]["kind"] in _SCHEMA_3_LIBRARY]
+    kept = [
+        a for a in answers if a["need"]["kind"] not in _SCHEMA_3_LIBRARY | {"video_md5"}
+    ]
+    kept += _schema_3_library(library)
+    every = sorted(map(Recorded.model_validate, kept), key=_order)
+    upgraded = {
+        **document,
+        "schema": 4,
+        "answers": [a.model_dump(mode="json") for a in every],
     }
     return Case.model_validate(upgraded, extra="ignore", context={"named": named})
+
+
+_SCHEMA_3_LIBRARY = frozenset({"library_path", "library_folders"})
+
+
+def _schema_3_library(answers: list[dict]) -> list[dict]:
+    """A schema 3 case's library answers as `library_entries`: none of the
+    film's folders, where the library held none and no path it wrote was
+    there. Anything else can't be said as a listing, and is dropped."""
+    folders = [a for a in answers if a["need"]["kind"] == "library_folders"]
+    present = any(
+        a["given"].get("present")
+        for a in answers
+        if a["need"]["kind"] == "library_path"
+    )
+    if len(folders) != 1 or folders[0]["given"]["folders"] or present:
+        return []
+    need = folders[0]["need"]
+    return [
+        {
+            "need": {
+                "kind": "library_entries",
+                "name": need["name"],
+                "tmdb_id": need["tmdb_id"],
+            },
+            "given": {"folders": []},
+        }
+    ]
 
 
 def case_name(hash: str) -> str:

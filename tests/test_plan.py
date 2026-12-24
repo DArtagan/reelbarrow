@@ -37,7 +37,7 @@ from reelbarrow.model import (
     SubtitleFlags,
     Write,
 )
-from reelbarrow.needs import DiscLabels, Evidence, LibraryFolders, LibraryPath
+from reelbarrow.needs import DiscLabels, Evidence, LibraryEntries
 from reelbarrow.plan import render
 from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
@@ -354,15 +354,16 @@ def test_a_raw_folder_without_its_ignore_marker_first_is_refused():
 
 def test_the_evidence_holds_every_path_read_and_every_path_written(case):
     """What the executor checks again before filing: every path the
-    analysis found, and every library path an operation writes, asked of
-    the library."""
+    analysis found, and what the library holds of the film, which says of
+    every library path an operation writes that it isn't there."""
     made = planned(case)
     listed = case.analysis.listing
-    asked = {
-        answer.need.path: answer.value
+    (entry,) = [
+        answer.value
         for answer in cases.settled(case).answers
-        if isinstance(answer.need, LibraryPath)
-    }
+        if isinstance(answer.need, LibraryEntries)
+    ]
+    assert not entry.held
 
     for file in case.analysis.completed.files + case.analysis.raw[0].files:
         assert listed[file.path] == (file.size, file.mtime)
@@ -374,10 +375,7 @@ def test_the_evidence_holds_every_path_read_and_every_path_written(case):
             # Read and changed in place: the feature, where ARM left it.
             assert target in listed
         elif not isinstance(op, DeleteFolder):
-            assert asked[target].present is False
-    # The case's name is its hash, which no answer can hold, so the library
-    # is asked of no file of it.
-    assert not [path for path in asked if "/reelbarrow-" in path]
+            assert not entry.holds(target)
     assert re.fullmatch(r"[0-9a-f]{64}", case.manifest.sha256)
 
 
@@ -473,17 +471,21 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     by its disc title, which its raw MKV gives it. With no MKV its source,
     it has no disc title and so no name, and the whole plan goes to review:
     one failed check holds every operation, the completed folder's deletion
-    too. Each title is given a video MD5, which classify reads."""
+    too. Each title is given its streams' hashes, which classify reads."""
     measured = case.measured
     feature = measured.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
-        update={"video": feature.video.model_copy(update={"md5": "0" * 32})}
+        update={
+            "video": feature.video.model_copy(update={"streams": cases.streams("0")})
+        }
     )
     extra = feature.model_copy(
         update={
             "path": f"{COMPLETED}/extras/title_2.mkv",
-            "video": Video(duration=600.0, chapters=[], subtitles=[], md5="1" * 32),
+            "video": Video(
+                duration=600.0, chapters=[], subtitles=[], streams=cases.streams("1")
+            ),
         }
     )
     made = planned(case, analysis=with_files(measured, "completed", [feature, extra]))
@@ -686,20 +688,20 @@ def test_a_path_the_manifest_records_and_the_share_lacks_is_reviewed(case):
     ],
 )
 def test_a_film_already_in_the_library_is_reviewed(case, existing):
-    library = cases.Library(folders=[existing, "Dredd (2012)"])
+    library = cases.Library.with_folders(existing, "Dredd (2012)")
     made = planned(case, library=library)
     assert failed(made) == ["library"]
     # The library's answer, among the case's, holds only the film's folder.
     answers = cases.settled(case, library).answers
-    folders = answers[LibraryFolders("Monte Carlo or Bust! (1969)", 38792)]
-    assert folders.folders == [f"movies/{existing}"]
+    entry = answers[LibraryEntries("Monte Carlo or Bust! (1969)", 38792)]
+    assert [f.path for f in entry.folders] == [f"movies/{existing}"]
 
 
 def test_a_plan_that_stops_before_lay_out_asks_the_library_nothing(case):
     varied = cases.with_(case, answers=cases.tmdb_answers(with_movie(case, runtime=60)))
     assert failed(cases.plan(varied)) == ["runtime"]
     asked = cases.settled(varied).answers
-    assert not [a for a in asked if isinstance(a.need, LibraryPath | LibraryFolders)]
+    assert not [a for a in asked if isinstance(a.need, LibraryEntries)]
 
 
 def test_a_target_already_there_is_reviewed(case):
@@ -708,7 +710,8 @@ def test_a_target_already_there_is_reviewed(case):
     made = planned(case, library=library)
     assert failed(made) == ["library"]
     answers = cases.settled(case, library).answers
-    assert answers[LibraryPath(f"{FOLDER}/poster.jpg")].present
+    entry = answers[LibraryEntries("Monte Carlo or Bust! (1969)", 38792)]
+    assert entry.holds(f"{FOLDER}/poster.jpg")
 
 
 def test_a_name_with_nothing_writable_is_reviewed(case):

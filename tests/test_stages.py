@@ -17,8 +17,7 @@ from reelbarrow.needs import (
     Answers,
     DiscLabels,
     Evidence,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
     TmdbFind,
     TmdbMovie,
     WrongAnswer,
@@ -214,18 +213,21 @@ def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
     assert len(pairs) == len(set(pairs))
 
 
-def test_lay_out_needs_every_target_and_the_films_folders_at_once(case):
-    """The library is asked once, for everything lay out writes, rather
-    than a path at a time."""
+def test_lay_out_asks_the_library_once_what_it_holds_of_the_film(case):
+    """One question for everything lay out writes, rather than a path at
+    a time."""
     library = {
         answer.need
         for answer in answered(case)
-        if isinstance(answer.need, LibraryPath | LibraryFolders)
+        if isinstance(answer.need, LibraryEntries)
     }
     needed = plan(cases.with_(case, without=library).evidence)
     assert isinstance(needed, Needed)
-    assert needed.needs == library
-    assert LibraryFolders("Monte Carlo or Bust! (1969)", 38792) in library
+    assert (
+        needed.needs
+        == library
+        == {LibraryEntries("Monte Carlo or Bust! (1969)", 38792)}
+    )
 
 
 def test_planning_one_evidence_twice_plans_the_same(case):

@@ -545,8 +545,8 @@
       "title": "KindClaim",
       "type": "object"
     },
-    "LibraryFolders": {
-      "description": "Which of the film library's folders hold a film, by its name or its\nTMDB id (*The library, as a question*, in the design). Given as\n`FoldersGiven`, or the library's `FilmFolders` for this film.",
+    "LibraryEntries": {
+      "description": "What the film library holds of a film (*The library, as a\nquestion*, in the design): every folder that holds it, by\n`FilmKey.matches`, each listed as a job's folders are, its entries'\nsizes and times and no media read.\n\nThe folder a plan would file into is among them where it is there,\nsince it is named for the film, so a path a plan writes is there or not\nby these listings alone. Given as `EntriesGiven`, or the folders.",
       "properties": {
         "name": {
           "title": "Name",
@@ -557,8 +557,8 @@
           "type": "integer"
         },
         "kind": {
-          "const": "library_folders",
-          "default": "library_folders",
+          "const": "library_entries",
+          "default": "library_entries",
           "title": "Kind",
           "type": "string"
         }
@@ -567,27 +567,7 @@
         "name",
         "tmdb_id"
       ],
-      "title": "LibraryFolders",
-      "type": "object"
-    },
-    "LibraryPath": {
-      "description": "A library path's state: its size and time, or its absence. Given as\n`PathGiven`, or the library's `PathState` of this path.",
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "kind": {
-          "const": "library_path",
-          "default": "library_path",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path"
-      ],
-      "title": "LibraryPath",
+      "title": "LibraryEntries",
       "type": "object"
     },
     "MakeFolder": {
@@ -938,10 +918,7 @@
           "$ref": "#/$defs/DiscLabelsAnswer"
         },
         {
-          "$ref": "#/$defs/LibraryPathAnswer"
-        },
-        {
-          "$ref": "#/$defs/LibraryFoldersAnswer"
+          "$ref": "#/$defs/LibraryEntriesAnswer"
         },
         {
           "$ref": "#/$defs/CarriedOutAnswer"
@@ -950,7 +927,7 @@
           "$ref": "#/$defs/VideoProbeAnswer"
         },
         {
-          "$ref": "#/$defs/VideoMd5Answer"
+          "$ref": "#/$defs/StreamHashesAnswer"
         },
         {
           "$ref": "#/$defs/SubtitleTracksAnswer"
@@ -1116,6 +1093,37 @@
         "detail"
       ],
       "title": "Step",
+      "type": "object"
+    },
+    "StreamHashes": {
+      "description": "Each of a video's streams, its packets hashed (`analysis.video.\nstream_hashes`): classify reads the video stream's for duplicates, and\na file's every stream equal to another's makes the two the same copy.\nAsked of the completed folder's videos. Reads the whole file.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "stream_hashes",
+          "default": "stream_hashes",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "StreamHashes",
       "type": "object"
     },
     "SubtitleFlags": {
@@ -1333,37 +1341,6 @@
       "title": "TmdbMovie",
       "type": "object"
     },
-    "VideoMd5": {
-      "description": "A transcode's video MD5, which classify reads for duplicates. Reads\nthe whole file. None: not taken, as an upgraded case can record.",
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "kind": {
-          "const": "video_md5",
-          "default": "video_md5",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "size",
-        "mtime"
-      ],
-      "title": "VideoMd5",
-      "type": "object"
-    },
     "VideoProbe": {
       "description": "A video's lengths and chapters, by ffprobe: asked of every video, a\ntranscode's and a raw MKV's, since pairing reads both.",
       "properties": {
@@ -1545,70 +1522,13 @@
       "title": "DiscLabelsAnswer",
       "type": "object"
     },
-    "PathGiven": {
+    "EntriesGiven": {
       "additionalProperties": false,
-      "description": "What a library path's answer holds beside its need's path: whether\nit is there, and if so its size (a file's) and time.",
-      "properties": {
-        "present": {
-          "title": "Present",
-          "type": "boolean"
-        },
-        "size": {
-          "anyOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Size"
-        },
-        "mtime": {
-          "anyOf": [
-            {
-              "format": "date-time",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Mtime"
-        }
-      },
-      "required": [
-        "present"
-      ],
-      "title": "PathGiven",
-      "type": "object"
-    },
-    "LibraryPathAnswer": {
-      "additionalProperties": false,
-      "properties": {
-        "need": {
-          "$ref": "#/$defs/LibraryPath"
-        },
-        "given": {
-          "$ref": "#/$defs/PathGiven"
-        }
-      },
-      "required": [
-        "need",
-        "given"
-      ],
-      "title": "LibraryPathAnswer",
-      "type": "object"
-    },
-    "FoldersGiven": {
-      "additionalProperties": false,
-      "description": "What the library's folders for a film hold beside its need's film.",
+      "description": "What the library holds of a film: each of its folders, listed.\nEmpty: it holds none.",
       "properties": {
         "folders": {
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/Folder"
           },
           "title": "Folders",
           "type": "array"
@@ -1617,24 +1537,24 @@
       "required": [
         "folders"
       ],
-      "title": "FoldersGiven",
+      "title": "EntriesGiven",
       "type": "object"
     },
-    "LibraryFoldersAnswer": {
+    "LibraryEntriesAnswer": {
       "additionalProperties": false,
       "properties": {
         "need": {
-          "$ref": "#/$defs/LibraryFolders"
+          "$ref": "#/$defs/LibraryEntries"
         },
         "given": {
-          "$ref": "#/$defs/FoldersGiven"
+          "$ref": "#/$defs/EntriesGiven"
         }
       },
       "required": [
         "need",
         "given"
       ],
-      "title": "LibraryFoldersAnswer",
+      "title": "LibraryEntriesAnswer",
       "type": "object"
     },
     "Filing": {
@@ -1806,25 +1726,53 @@
       "title": "VideoProbeAnswer",
       "type": "object"
     },
-    "Md5": {
+    "StreamHash": {
       "additionalProperties": false,
       "properties": {
-        "md5": {
-          "description": "MD5 of the video stream's packets, undecoded: equal in two files, the same video.",
-          "pattern": "^[0-9a-f]{32}$",
-          "title": "Md5",
+        "kind": {
+          "enum": [
+            "video",
+            "audio",
+            "subtitle"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the stream's packets, undecoded: equal in two files, the same stream.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
           "type": "string"
         }
       },
       "required": [
-        "md5"
+        "kind",
+        "sha256"
       ],
-      "title": "Md5",
+      "title": "StreamHash",
       "type": "object"
     },
-    "Md5Given": {
+    "Streams": {
       "additionalProperties": false,
-      "description": "A transcode's video MD5, or why it couldn't be taken. Null: not\ntaken, which only a case upgraded from schema 2 records, of a file the\nreelbarrow that planned it didn't measure so.",
+      "properties": {
+        "streams": {
+          "description": "Each video, audio, and subtitle stream, in the file's order, the video first: equal in two files, every stream the same.",
+          "items": {
+            "$ref": "#/$defs/StreamHash"
+          },
+          "title": "Streams",
+          "type": "array"
+        }
+      },
+      "required": [
+        "streams"
+      ],
+      "title": "Streams",
+      "type": "object"
+    },
+    "StreamsGiven": {
+      "additionalProperties": false,
+      "description": "A video's streams' hashes, or why they couldn't be taken.",
       "properties": {
         "measure_version": {
           "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
@@ -1834,13 +1782,10 @@
         "measured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Md5"
+              "$ref": "#/$defs/Streams"
             },
             {
               "$ref": "#/$defs/Unmeasured"
-            },
-            {
-              "type": "null"
             }
           ],
           "title": "Measured"
@@ -1850,24 +1795,24 @@
         "measure_version",
         "measured"
       ],
-      "title": "Md5Given",
+      "title": "StreamsGiven",
       "type": "object"
     },
-    "VideoMd5Answer": {
+    "StreamHashesAnswer": {
       "additionalProperties": false,
       "properties": {
         "need": {
-          "$ref": "#/$defs/VideoMd5"
+          "$ref": "#/$defs/StreamHashes"
         },
         "given": {
-          "$ref": "#/$defs/Md5Given"
+          "$ref": "#/$defs/StreamsGiven"
         }
       },
       "required": [
         "need",
         "given"
       ],
-      "title": "VideoMd5Answer",
+      "title": "StreamHashesAnswer",
       "type": "object"
     },
     "Subtitle": {
@@ -1939,7 +1884,7 @@
     },
     "TracksGiven": {
       "additionalProperties": false,
-      "description": "A transcode's subtitle tracks, or why they couldn't be counted.\nNull: not taken, as for `Md5Given`.",
+      "description": "A transcode's subtitle tracks, or why they couldn't be counted.\nNull: not taken, which only a case upgraded from schema 2 records, of a\nfile the reelbarrow that planned it didn't measure so.",
       "properties": {
         "measure_version": {
           "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
@@ -2375,8 +2320,8 @@
   "description": "Everything about one unit of work, in one file named\n`reelbarrow-<hash>.json`: what the planner was given, the plan it made,\nand, once the plan is carried out, what that did.",
   "properties": {
     "schema": {
-      "const": 3,
-      "default": 3,
+      "const": 4,
+      "default": 4,
       "title": "Schema",
       "type": "integer"
     },

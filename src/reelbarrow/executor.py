@@ -65,7 +65,6 @@ from reelbarrow.model import (
     MakeFolder,
     Need,
     Operation,
-    PathState,
     Plan,
     Rename,
     ServiceError,
@@ -75,8 +74,8 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import (
     COUNTED,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
+    LibraryEntry,
     Measurement,
     ServiceReply,
 )
@@ -456,20 +455,46 @@ def _changed(need: Need, then: object, now: object) -> str:
     """A recorded need whose answer today differs from its answer then, in
     words."""
     match need:
-        case LibraryPath(path=path):
-            assert isinstance(then, PathState)
-            assert isinstance(now, PathState)
-            if then.present != now.present:
-                return f"{path} {'appeared' if now.present else 'went'}"
-            return f"{path} changed"
-        case LibraryFolders(name=name):
-            return f"the library's folders for {name}"
+        case LibraryEntries(name=name):
+            assert isinstance(then, LibraryEntry)
+            assert isinstance(now, LibraryEntry)
+            return f"the library's entries for {name}: {_entries_changed(then, now)}"
         case ServiceReply():
             return f"{need.service}'s {need.recorded_as}"
         case Measurement():
             what = need.kind.replace("_", " ")
             return f"{' and '.join(need.paths)}'s {what}, measured again"
     return repr(need)
+
+
+def _entries_changed(then: LibraryEntry, now: LibraryEntry) -> str:
+    """What of a film's library folders changed, in words: a folder that
+    appeared or went, by itself; within one there both times, each path
+    that appeared, went, or changed. The first few of each, then how many
+    more."""
+    before = {f.path: f for f in then.folders}
+    after = {f.path: f for f in now.folders}
+    old: dict[str, tuple[int | None, datetime]] = {}
+    new: dict[str, tuple[int | None, datetime]] = {}
+    for path in before.keys() & after.keys():
+        old |= before[path].listing
+        new |= after[path].listing
+    said = []
+    for words, paths in (
+        (
+            "appeared",
+            sorted(after.keys() - before.keys()) + sorted(new.keys() - old.keys()),
+        ),
+        (
+            "went",
+            sorted(before.keys() - after.keys()) + sorted(old.keys() - new.keys()),
+        ),
+        ("changed", sorted(p for p in old.keys() & new.keys() if old[p] != new[p])),
+    ):
+        if paths:
+            more = f" and {len(paths) - 3} more" if len(paths) > 3 else ""
+            said.append(f"{', '.join(paths[:3])}{more} {words}")
+    return "; ".join(said)
 
 
 def _path(op: Operation) -> str:

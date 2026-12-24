@@ -186,7 +186,7 @@ def test_a_case_folder_file_is_json_a_reader_loads(root, folder):
     given = planned(root)
     folder.keep(given)
     document = json.loads(folder.path(given).read_text())
-    assert document["schema"] == 3
+    assert document["schema"] == 4
     assert "result" not in document
 
 

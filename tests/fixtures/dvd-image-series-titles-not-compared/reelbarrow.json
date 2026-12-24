@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "76-179261218992",
   "version": "0.11.0+g6c24280",
@@ -884,6 +884,251 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
         "size": 1278226870,
         "mtime": "2026-10-21T21:54:30.707448Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "ae90bba0e4b5bcbf4187a80102e85cccd978bdaad9be44924022da8c72749bc9"
+            },
+            {
+              "kind": "audio",
+              "sha256": "b2da984ca762cd6ca239592b3a6e4806eee38338d69e82b505e7e048709bc96f"
+            },
+            {
+              "kind": "audio",
+              "sha256": "f4eb7ea7b585d760c74b7f1375e61324583484c4fddacfa6e895f655b0e34307"
+            },
+            {
+              "kind": "audio",
+              "sha256": "89259c53692f2f02500c56ed14b2ce4896d40acc1db99e26cb57f1a290a056ca"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "7175ad02847bef88e3b721a6f3878b0960353d0d9fa70b99ea084b1c3368c513"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
+        "size": 194119649,
+        "mtime": "2026-10-21T22:10:53.815578Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "0f7065ca903fbea6cd503eabb8103f4b4c5627163f3f87c5a9e59b9c52bf1dc5"
+            },
+            {
+              "kind": "audio",
+              "sha256": "4ff14f4ea30663f29949f4e83e4880fd5969d10d0fa300d61c4203736d358a58"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a4854cf345d8022abde23e0f784910919843a366f2d8fac14c73f7e66788497e"
+            },
+            {
+              "kind": "audio",
+              "sha256": "04d6f42233f4f250f9acefb6f799a33daf4ac8a70d44e46cbc0f75fd2d94b57f"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e40e916301d9e1efda807972c4c4ee349d747ea3b609946772694d9997746d8b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
+        "size": 229561026,
+        "mtime": "2026-10-21T22:27:55.763788Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "2b0e3096743bdf9a24f6223fb81346e53f04e25b3bff8962a551ebfb3a622fa5"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0c2965b702c369e03b41e4cd35676ae0ca1f69e0721ba8d2a0bdac40725d5f9e"
+            },
+            {
+              "kind": "audio",
+              "sha256": "cf239c98a08b314997005194ff04962a50ad6e3d62625cacc3b6d55892c3c275"
+            },
+            {
+              "kind": "audio",
+              "sha256": "6637f726e394234f9f36b65ee4be9088578689b06584fb8a3b399c06f857293c"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "9d130ddd5f6b3bf1fa20691fed56ad86dadc6551afe1a5c08c838078d096ca62"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
+        "size": 200135883,
+        "mtime": "2026-10-21T22:43:32.726972Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "b91dc1e5113c98336847e6e5f6f69760b61e84f591df1d82c96a08e512e41769"
+            },
+            {
+              "kind": "audio",
+              "sha256": "8c23e59a96e5a3ba8a79d69207590758f7d1201cce9d9da86ae49a8ec9bf5af9"
+            },
+            {
+              "kind": "audio",
+              "sha256": "da28f9224a3047a223250573dc187092ad7d1ed94e81ca193c4eefa37f15c281"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7b086a6adf297d7f9e1d655e286b54aa118f8757b5a5837e1c89f33406663d3b"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5ee332384d217a86e8425d58c03cfb05fee02ae401908e590f3298ea429516c5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
+        "size": 226321824,
+        "mtime": "2026-10-21T23:01:25.811154Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "0cdc18599cdc1d046b4318085e11adca600686a1506ea13c517da3ef375ba8dd"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a30b2fbd1c94c02c99820f2ea6b541984d030f62b1eb1af7b5688df57f4b3b1c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "61712275fd3cd3422ae0002f44189341be33ecce8d05c47c4c02024ca7b2a3dc"
+            },
+            {
+              "kind": "audio",
+              "sha256": "991102d30d14049497acba970e72473b2235f87baa65f2e40fa0026e78febe96"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e742452cc3903f2a3e4f512513849911bc2abdaf393f94e30c88e7dec459c633"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
+        "size": 213057117,
+        "mtime": "2026-10-21T23:18:15.255381Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "e912d9fe7181d1c905c3764d4a1b252ed8896563c230a31bee06a6c924871ffc"
+            },
+            {
+              "kind": "audio",
+              "sha256": "c7fc219a35ee79d532229594b6ec25102dc8ffb46c8c7d719329cec87cffc148"
+            },
+            {
+              "kind": "audio",
+              "sha256": "db9c3a31f1bd0b3770d5c4ea6854a272ab7ef2100ac6c3d5a1fca1534c0ac625"
+            },
+            {
+              "kind": "audio",
+              "sha256": "087cb9735da38a5e5af72d5a37533a1dc50bbf94652c220ba618ae5088013547"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "53cfc9e9bdb3ce6370ebcb89f6983a739a269a4ea4de3691881b6e86670b7ece"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
+        "size": 215594751,
+        "mtime": "2026-10-21T23:34:48.558800Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "50f5b9492d19fc7db142788923f4b708b4ea3f0f9525eaa36bf0b2339dee88c6"
+            },
+            {
+              "kind": "audio",
+              "sha256": "90d88cb79daee2f393bca33982b4a7af055f2128cade93f9fe585f0e6a68fd70"
+            },
+            {
+              "kind": "audio",
+              "sha256": "95a6855cd8e24600927e4ca894df4461660be9d816323137c28a3807a5502027"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0f9684a7b6a9d8f89d5983ceed0476ff8a616b74b0d98a492ba19de79a1c8a6d"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "fc11f9c1edc847446cf7c8d0b283fce88768a28f3e893d4aec1642c89fbdf373"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
+        "size": 1278226870,
+        "mtime": "2026-10-21T21:54:30.707448Z",
         "kind": "subtitle_tracks"
       },
       "given": {
@@ -1030,104 +1275,6 @@
               "events": 520
             }
           ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
-        "size": 1278226870,
-        "mtime": "2026-10-21T21:54:30.707448Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "8cac9a4e4aa1e6a03747318b44c762d4"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
-        "size": 194119649,
-        "mtime": "2026-10-21T22:10:53.815578Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "30bd3822a4b6745f50b6cf71261392bb"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
-        "size": 229561026,
-        "mtime": "2026-10-21T22:27:55.763788Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "5e225d8bbe4c92ffc95d2fb46f4be3d7"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
-        "size": 200135883,
-        "mtime": "2026-10-21T22:43:32.726972Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b99522d32635f50daaefb8eb83dfae91"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
-        "size": 226321824,
-        "mtime": "2026-10-21T23:01:25.811154Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "5ba5500eff178e771b657748ce81dd7c"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
-        "size": 213057117,
-        "mtime": "2026-10-21T23:18:15.255381Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "2707ce43962f0b8543d46dcb5148f3d3"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
-        "size": 215594751,
-        "mtime": "2026-10-21T23:34:48.558800Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "dc668ce8f8e3a60cd598735140096581"
         }
       }
     },

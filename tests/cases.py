@@ -44,15 +44,23 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from reelbarrow import answerers, fanart
-from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
+from reelbarrow.analyse import (
+    MEASURE_VERSION,
+    Analysis,
+    Entry,
+    File,
+    Folder,
+    Measured,
+    StreamHash,
+)
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
 from reelbarrow.case_folder import CaseFolder
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
-from reelbarrow.library import ShareLibrary, film_folders
+from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, FilmFolders, Need, PathState, Plan
+from reelbarrow.model import Answer, FilmKey, Need, Plan
 from reelbarrow.needs import (
     Evidence,
     Measurement,
@@ -87,22 +95,37 @@ def load(name: str, fixtures: Path = FIXTURES) -> Case:
 
 @dataclass
 class Library:
-    """A film library: the folders it holds, and the paths present in it."""
+    """A film library: its folders by name, each holding the files given
+    for it, every one empty and of the time given."""
 
-    folders: list[str] = field(default_factory=list)
-    present: dict[str, datetime] = field(default_factory=dict)
+    folders: dict[str, list[str]] = field(default_factory=dict)
+    when: datetime = PLANNED
+
+    @classmethod
+    def with_folders(cls, *names: str) -> "Library":
+        """Folders by these names, each empty."""
+        return cls({name: [] for name in names})
 
     @classmethod
     def holding(cls, *paths: str, when: datetime) -> "Library":
-        return cls(present=dict.fromkeys(paths, when))
+        """The files at `paths`, each in its film folder, `movies/<name>`."""
+        folders: dict[str, list[str]] = {}
+        for path in paths:
+            name = PurePosixPath(path).relative_to("movies").parts[0]
+            folders.setdefault(name, []).append(path)
+        return cls(folders, when)
 
-    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        return film_folders("movies", self.folders, name, tmdb_id)
-
-    def stat(self, path: str) -> PathState:
-        if path in self.present:
-            return PathState(path=path, present=True, mtime=self.present[path])
-        return PathState(path=path, present=False)
+    def entries(self, key: FilmKey) -> list[Folder]:
+        return [
+            Folder(
+                path=f"movies/{name}",
+                mtime=self.when,
+                folders=[],
+                files=[File(path=p, mtime=self.when, size=0) for p in sorted(files)],
+            )
+            for name, files in sorted(self.folders.items())
+            if key.matches(name)
+        ]
 
 
 def _settle(
@@ -173,6 +196,12 @@ def with_(
     if analysis is not None:
         update["analysis"] = analysis
     return case.model_copy(update=update)
+
+
+def streams(digit: str) -> list[StreamHash]:
+    """A video's streams' hashes, its video's made of `digit`, for a test
+    that needs two videos alike, or unlike, by what classify reads."""
+    return [StreamHash(kind="video", sha256=digit * 64)]
 
 
 def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:

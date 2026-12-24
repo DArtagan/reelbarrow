@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Annotated, Any, ClassVar, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SCHEMA = 2
 
@@ -345,23 +345,36 @@ Operation = Annotated[
 ]
 
 
-class PathState(Model):
-    path: str
-    present: bool
-    size: int | None = None
-    mtime: AwareDatetime | None = None
+@dataclass(frozen=True)
+class FilmKey:
+    """A film as the library knows it: its folded name, `Title (Year)`, and
+    its TMDB id. The one place a film's folder is named, and a folder is
+    found to hold the film."""
 
-
-class FilmFolders(Model):
-    """Which of the library's folders hold a film, by its name or by its
-    TMDB id: the library's answer, by which the planner reads it. The
-    library's client matches."""
-
-    name: str = Field(description="The film's name, `Title (Year)`.")
+    name: str
     tmdb_id: int
-    folders: list[str] = Field(
-        description="Each matching folder, as a share path. Usually none."
-    )
+
+    @property
+    def folder_name(self) -> str:
+        """The folder reelbarrow files the film into: its name, and its
+        TMDB id in braces, which Plex and Jellyfin match by."""
+        return f"{self.name} {{tmdb-{self.tmdb_id}}}"
+
+    def folder(self, library: str) -> str:
+        """Its folder in `library`, the film library's folder, as a share
+        path."""
+        return f"{library}/{self.folder_name}"
+
+    def matches(self, folder_name: str) -> bool:
+        """Whether a film library's folder, by its name, holds this film:
+        named for it, with or without an id in braces, or tagged with its
+        TMDB id. A 2024 entry is named for the film alone; reelbarrow's,
+        `folder_name`."""
+        return (
+            folder_name == self.name
+            or folder_name.startswith(f"{self.name} {{")
+            or folder_name.endswith(f"{{tmdb-{self.tmdb_id}}}")
+        )
 
 
 class Plan(Model):

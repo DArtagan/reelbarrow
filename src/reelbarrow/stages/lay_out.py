@@ -3,9 +3,10 @@ order (*Target layout*, in the design): each copy's edit, then the folders
 with `raw/`'s ignore markers, then the renames, the sidecars, and the
 leftovers.
 
-It needs the library's state of every path the operations write, and its
-folders for the film, which the case records with the rest of the
-evidence, and the executor asks again before filing.
+It needs what the library holds of the film (`LibraryEntries`): every
+folder holding it, listed, which says whether each path the operations
+write is taken. The case records it with the rest of the evidence, and
+the executor asks it again before filing.
 """
 
 from pathlib import PurePosixPath
@@ -25,6 +26,7 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
+    FilmKey,
     MakeFolder,
     Operation,
     Rename,
@@ -34,7 +36,7 @@ from reelbarrow.model import (
     Step,
     Write,
 )
-from reelbarrow.needs import Answers, LibraryFolders, LibraryPath
+from reelbarrow.needs import Answers, LibraryEntries
 from reelbarrow.stages import Checks, minutes
 from reelbarrow.stages.join import (
     EXTRACTED,
@@ -74,16 +76,13 @@ def lay_out(
     paired with its disc title and placed; otherwise it is left where it
     is, and the checks that failed say why.
 
-    Needs the state of every library path the operations write, and the
-    library's folders for the film, all at once; None until they are
+    Needs what the library holds of the film; None until it is
     answered."""
-    operations, targets = _operations(job, movie, placed, joined, movies)
-    film = placed.film
-    folders = LibraryFolders(film, movie.id)
-    paths = [LibraryPath(path) for path in targets]
-    missing = answers.missing(frozenset([folders, *paths]))
-    if missing:
-        return Step(None, needs=missing)
+    key = FilmKey(placed.film, movie.id)
+    operations, targets = _operations(job, movie, placed, joined, key.folder(movies))
+    asked = LibraryEntries.of(key)
+    if asked not in answers:
+        return Step(None, needs=frozenset({asked}))
     check = Checks()
     for raw, marked in ignore_markers(operations).items():
         check(
@@ -94,19 +93,19 @@ def lay_out(
             else "something moves in before .ignore is written",
             path=raw,
         )
-    states = [answers[path] for path in paths]
-    there = [state.path for state in states if state.present]
-    answer = answers[folders]
+    entry = answers[asked]
+    there = [path for path in targets if entry.holds(path)]
+    held = [folder.path for folder in entry.folders]
     check(
         Rule.LIBRARY,
-        not there and not answer.folders,
+        not entry.held,
         f"already there: {', '.join(there)}"
         if there
         else (
-            f"the library already holds {film} or TMDB {movie.id}: "
-            + ", ".join(answer.folders)
-            if answer.folders
-            else f"{film} isn't in the library"
+            f"the library already holds {key.name} or TMDB {key.tmdb_id}: "
+            + ", ".join(held)
+            if held
+            else f"{key.name} isn't in the library"
         ),
     )
     return Step(operations, check.checks)
@@ -154,10 +153,10 @@ def _operations(
     movie: Movie,
     placed: Placed,
     joined: Joined,
-    movies: str,
+    folder: str,
 ) -> tuple[list[Operation], list[str]]:
-    """The operations, in the order the executor carries them out, and their
-    target paths.
+    """The operations that file into `folder`, the film's folder, in the
+    order the executor carries them out, and their target paths.
 
     Each copy is edited where ARM left it, before anything moves: an edit
     that fails or is interrupted can leave the file's own metadata damaged,
@@ -166,7 +165,6 @@ def _operations(
     anything moves, so once anything has, the film's folder is there for the
     case, the account of what was done."""
     assert job.disc is not None
-    folder = f"{movies}/{placed.film} {{tmdb-{movie.id}}}"
     placements = placed.placements
     edits: list[Operation] = [
         Edit(

@@ -10,7 +10,8 @@ carrying their questions out, so nothing they run can reach the network.
 
 from typing import Protocol
 
-from reelbarrow.model import FilmFolders, PathState
+from reelbarrow.analyse import Folder
+from reelbarrow.model import FilmKey
 from reelbarrow.thediscdb import Reply
 from reelbarrow.tmdb import Credits, Details, Images
 
@@ -48,10 +49,8 @@ class TheDiscDb(TrimmedReplies, Protocol):
 
 
 class Library(Protocol):
-    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        """Which of the film library's folders hold this film, by its name
-        (`Title (Year)`) or its TMDB id: the planner's one question of the
-        library, answered by the library's client."""
+    def entries(self, key: FilmKey) -> list[Folder]:
+        """Every folder of the film library holding the film, each listed:
+        the planner's one question of the library (`needs.LibraryEntries`),
+        answered by the library's client."""
         ...
-
-    def stat(self, path: str) -> PathState: ...

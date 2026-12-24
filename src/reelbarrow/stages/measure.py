@@ -14,10 +14,10 @@ copy half measured would pass a check it can't. So any failure among them
 makes it `Unmeasured`, saying the first, as the analysis said before the
 measurements were needs. A raw MKV is paired by its probe alone.
 
-A case upgraded from schema 2 can record an MD5 or subtitle counts as not
-taken, where the reelbarrow that planned it didn't take them. `Measured`
-holds them as the analysis did then, None, and the rule that reads each fails its
-check, so an old case replays as it was planned.
+A case upgraded from schema 2 can record subtitle counts as not taken,
+where the reelbarrow that planned it didn't take them. `Measured` holds
+them as the analysis did then, None, and the rule that reads them fails
+its check, so an old case replays as it was planned.
 """
 
 from reelbarrow.analyse import (
@@ -25,7 +25,6 @@ from reelbarrow.analyse import (
     Analysis,
     File,
     Folder,
-    Md5,
     Measured,
     MeasuredFile,
     MeasuredFolder,
@@ -33,6 +32,7 @@ from reelbarrow.analyse import (
     Probed,
     RawFolder,
     Read,
+    Streams,
     Tracks,
     Unmeasured,
     Video,
@@ -41,8 +41,8 @@ from reelbarrow.model import Answer, Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
+    StreamHashes,
     SubtitleTracks,
-    VideoMd5,
     VideoProbe,
     measurements,
 )
@@ -87,7 +87,9 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
     changing `Case.measured`.
 
     A video that couldn't be measured gives every measurement of it the
-    same failure. A transcode's MD5 or subtitles not taken give `None`."""
+    same failure. A transcode's subtitles not taken give `None`; its
+    streams not hashed, as a case from before they were has them, give no
+    answer, so planning it asks them."""
     answers: list[Answer] = []
 
     def listed(folder: MeasuredFolder, *, transcodes: bool) -> Folder:
@@ -99,7 +101,7 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
             if isinstance(video, Unmeasured):
                 answers.append(VideoProbe(*key).made(video, version))
                 if transcodes:
-                    answers.append(VideoMd5(*key).made(video, version))
+                    answers.append(StreamHashes(*key).made(video, version))
                     answers.append(SubtitleTracks(*key).made(video, version))
                 continue
             probed = Probed(
@@ -109,13 +111,14 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
             )
             answers.append(VideoProbe(*key).made(probed, version))
             if transcodes:
-                md5 = None if video.md5 is None else Md5(md5=video.md5)
+                if video.streams is not None:
+                    streams = Streams(streams=video.streams)
+                    answers.append(StreamHashes(*key).made(streams, version))
                 tracks = (
                     None
                     if video.subtitles is None
                     else Tracks(subtitles=video.subtitles)
                 )
-                answers.append(VideoMd5(*key).made(md5, version))
                 answers.append(SubtitleTracks(*key).made(tracks, version))
         return Folder(
             path=folder.path,
@@ -164,7 +167,7 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
         probed = answers[VideoProbe(*key)]
         if transcodes:
             video = _transcode(
-                probed, answers[SubtitleTracks(*key)], answers[VideoMd5(*key)]
+                probed, answers[SubtitleTracks(*key)], answers[StreamHashes(*key)]
             )
         else:
             video = _raw(probed)
@@ -174,25 +177,25 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
 def _transcode(
     probed: Probed | Unmeasured,
     tracks: Tracks | Unmeasured | None,
-    md5: Md5 | Unmeasured | None,
+    streams: Streams | Unmeasured,
 ) -> Video | Unmeasured:
     """A transcode's measurements, or the first that failed, in the order
     they were once taken in one pass: its probe, its subtitles, its video
-    stream's length, and its MD5."""
+    stream's length, and its streams' hashes."""
     if isinstance(probed, Unmeasured):
         return probed
     if isinstance(tracks, Unmeasured):
         return tracks
     if probed.video_unread is not None:
         return Unmeasured(error=probed.video_unread)
-    if isinstance(md5, Unmeasured):
-        return md5
+    if isinstance(streams, Unmeasured):
+        return streams
     return Video(
         duration=probed.duration,
         video_duration=probed.video_duration,
         chapters=probed.chapters,
         subtitles=None if tracks is None else tracks.subtitles,
-        md5=None if md5 is None else md5.md5,
+        streams=streams.streams,
     )
 
 

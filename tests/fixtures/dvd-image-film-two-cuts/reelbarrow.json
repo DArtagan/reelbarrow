@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "88-179332820300",
   "version": "0.12.0+g7bcd937",
@@ -1199,13 +1199,13 @@
         "videos": [
           {
             "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
-            "size": 1729511579,
-            "mtime": "2026-12-15T22:54:56.105360Z"
+            "mtime": "2026-12-15T22:54:56.105360Z",
+            "size": 1729511579
           },
           {
             "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
-            "size": 1919967454,
-            "mtime": "2026-12-15T23:58:56.817244Z"
+            "mtime": "2026-12-15T23:58:56.817244Z",
+            "size": 1919967454
           }
         ],
         "kind": "audio_overlap"
@@ -1223,7 +1223,7 @@
       "need": {
         "name": "Robin Hood (2010)",
         "tmdb_id": 20662,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -1231,83 +1231,135 @@
     },
     {
       "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
+        "size": 22295327,
+        "mtime": "2026-12-15T21:57:50.026503Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "2e5210376e97d1251fe87f01f00082634881fecf06d222e21e12b0a2be99ed0f"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0e2760e19043d763b32f857fb808bdb6237c5a7fad4ebc17a89a11ec794fd0b0"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/Robin Hood (2010).mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
+        "size": 1729511579,
+        "mtime": "2026-12-15T22:54:56.105360Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "5633b836f1ce8ffaef725565825c6493c05c2f36390340587ee6e6b6ea869a4f"
+            },
+            {
+              "kind": "audio",
+              "sha256": "fc76454e7f331b2224e0316551781d4153ff2fb145062426204338b23f9a07a7"
+            },
+            {
+              "kind": "audio",
+              "sha256": "353752f1eecffd83728be9bb2fc680655c7189b76b40d2911b495469e12c7d3a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "065bb467700942b04848ba8292d8d6fd7b7daa488f65085abb35af7db7152172"
+            },
+            {
+              "kind": "audio",
+              "sha256": "6dc69257a8902b142d86db53ef3f92e07a253fae843e8288bd5c2c51a8c18ce5"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "61685330839ba3c8cbab9518eabd8a16386b1076b0090d6c05395ca2c1559340"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "31571ba6cc710cc52f2ccd39ddb129edee8be2bd2f99d5cdb169a45cdf296d9b"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "9def7030695aab94002650e20b416805512325247f0b3b4477855012604d8f2f"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "420bf47c4e4bc7464e2cc08735a3cc58333c2b44f45dbcf6e91e3031b46a7c76"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "90be23670b1be9c02b8fc3bb4953f7e90099d5c40a0b22bf364c10d0257edb84"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearart.png",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
+        "size": 1919967454,
+        "mtime": "2026-12-15T23:58:56.817244Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Robin Hood (2010) {tmdb-20662}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "014eab7767681c0eafe93410d9cb6543bcb38b9c59893b4b5d20e5246661ea93"
+            },
+            {
+              "kind": "audio",
+              "sha256": "1399a005566c33dcedb45f90907c8201fe56179df146b2b8e01e544ed8ed9846"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a130b36c9349144d700a03c7898a823cf1f1828d8a54771eddc4069048680a3f"
+            },
+            {
+              "kind": "audio",
+              "sha256": "fbd8faf5694295e8e87ab0c01391888fbed6647894069e0122b715f1a0c01be5"
+            },
+            {
+              "kind": "audio",
+              "sha256": "3ad8f37026b0adb0fbb550d769c3179decc67f31310d04e7df3eefd42f51f6c3"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "f7d8a715fbf6c03ff9d022572d2cf7450d0ca0de1b0421a4074d8cae73fa82fb"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "4560a1ac2474855964a1b21d7dd4a878cb58df799fe3a6c8684ab4f03f3a765f"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "bff70330089a07558104b4f8e42feeed16513cc047835a3076d70e535d4fa0ed"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "623295efcd493172fd4cfa0ecd99f74fe0620a3c8fc1e3040d3000b079bf9406"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "adfc8c7069ee2af2948f12ecf431542f53792f935d0a1851fab0e9e7d3a4882b"
+            }
+          ]
+        }
       }
     },
     {
@@ -1465,48 +1517,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
-        "size": 22295327,
-        "mtime": "2026-12-15T21:57:50.026503Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "6a540719b2f481c5aec3caccf74665b9"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
-        "size": 1729511579,
-        "mtime": "2026-12-15T22:54:56.105360Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "d5fb884a6421dce2d8dd181e35873048"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
-        "size": 1919967454,
-        "mtime": "2026-12-15T23:58:56.817244Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b35c4a22aea3276988854f915877018b"
-        }
       }
     },
     {

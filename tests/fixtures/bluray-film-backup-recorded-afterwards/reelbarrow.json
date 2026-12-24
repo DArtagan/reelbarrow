@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "25-178850716455",
   "version": "0.10.1+gfee1b67",
@@ -1587,7 +1587,7 @@
       "need": {
         "name": "The Polar Express (2004)",
         "tmdb_id": 5255,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -1595,191 +1595,186 @@
     },
     {
       "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
+        "size": 1349025833,
+        "mtime": "2026-09-04T11:39:36.715077Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "03e68b527e6e8c7be2f8b04f1788901d7036f23d571dc84235504776df306eca"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d79f102aa1030d2fb0f7982496b5d3c63fe9a9ad16a84119aca61cdaf8ab209f"
+            },
+            {
+              "kind": "audio",
+              "sha256": "232ece7a0f9d7ba183081e9aa4cb9076f66dcdcd7c22e3f3fbcb7569dad69b8f"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "61e158fdbaa44da5144bf5efa7aecdcadc8670f0b3a17025eae1006c8243a1e1"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "de7b77192e6ce6ba329f4f0a1e2fa095fe03d32881685c49d51d75be7469183c"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c705a61dc8480551000de3dade0ddbc3788c1a75e835c7a09cca7d9625dce20a"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "9ad55b6b1010b27424e950d994696560809f40689fd2a67ecf25e8257f17f522"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/Other",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
+        "size": 51997225,
+        "mtime": "2026-09-04T11:43:48.679044Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "619602b6c8daa35e16554fc544e0285529e3545978e5a7644fba327f4f149e7a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "da12712d16379a9d682db795354e6c2659495e4c3a92a744a57d8fc1443a84e4"
+            },
+            {
+              "kind": "audio",
+              "sha256": "01857a87283f15c784237ac876b52be88f39a53522bff256fa178c54a92e70bc"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
+        "size": 117714868,
+        "mtime": "2026-09-04T11:53:04.167289Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "dfc626bf93ad9cdb97c1bed6a3c682a8333fdc3ee15d3b01d5a513d11f4c10ea"
+            },
+            {
+              "kind": "audio",
+              "sha256": "207fd2113884f6eebe05e8bb134bb9500b4851f74881a106ab009329764c39cb"
+            },
+            {
+              "kind": "audio",
+              "sha256": "eba79a38168061362838f162f38cfe27e7f38e07a1af4883d9e4e2c549af181a"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
+        "size": 61404235,
+        "mtime": "2026-09-04T11:59:14.704950Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/BDMV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/CERTIFICATE",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/MAKEMKV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "72521fe8aa67d0108276170ec94108ad6f80dfc6e83a55d984a32f25ee782a4a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a4cb853b2056638aff61496a33afe2274007e16c373b499cc7b08449a9ef93bc"
+            },
+            {
+              "kind": "audio",
+              "sha256": "9f7076f6de1a53fa07948e15c21006fba63b33778a1f220a2373238e875132fe"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
       }
     },
     {
@@ -2025,62 +2020,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
-        "size": 1349025833,
-        "mtime": "2026-09-04T11:39:36.715077Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "1017aac371f5392ac205dca859d3b6af"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
-        "size": 51997225,
-        "mtime": "2026-09-04T11:43:48.679044Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "8603becb2b992b5bc0a72c974abfa5be"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
-        "size": 117714868,
-        "mtime": "2026-09-04T11:53:04.167289Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "d66fd4d6521f318a4611f4d10f1034e8"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
-        "size": 61404235,
-        "mtime": "2026-09-04T11:59:14.704950Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "md5": "ad149fa6411be95a3cb86ec84491107e"
-        }
       }
     },
     {

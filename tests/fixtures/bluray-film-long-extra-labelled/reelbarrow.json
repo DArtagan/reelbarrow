@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "125-179739224535",
   "version": "0.12.0+g7bcd937",
@@ -5073,13 +5073,13 @@
         "videos": [
           {
             "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
-            "size": 870119602,
-            "mtime": "2026-12-16T14:48:21.294337Z"
+            "mtime": "2026-12-16T14:48:21.294337Z",
+            "size": 870119602
           },
           {
             "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
-            "size": 2665063683,
-            "mtime": "2026-12-16T13:21:10.825769Z"
+            "mtime": "2026-12-16T13:21:10.825769Z",
+            "size": 2665063683
           }
         ],
         "kind": "audio_overlap"
@@ -5097,7 +5097,7 @@
       "need": {
         "name": "Everything Everywhere All at Once (2022)",
         "tmdb_id": 545611,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -5105,263 +5105,225 @@
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv",
+        "size": 192047515,
+        "mtime": "2026-12-16T08:19:09.066828Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "cacd566a883e0e9e33985757496dfcc03b879a258f5eebb8e999f537eb92f619"
+            },
+            {
+              "kind": "audio",
+              "sha256": "fbf4edcbccf93dd5180d8ab6a01b0983d3997236214b35b01886b96bd19551a9"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Deleted Scenes",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
+        "size": 2665063683,
+        "mtime": "2026-12-16T13:21:10.825769Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "0cafb0c87ce65cde0d0da6e0c13495dff3009afefc5c75f39621a26ad971319a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0f384bc8203752a45fe9f304b03d44fb97501dd796ae49c09ff1eeffd9dd07c2"
+            },
+            {
+              "kind": "audio",
+              "sha256": "ed8eb0f149159df2fc3711d97786fc8d38149e98d13a98e741aaa36801e8a059"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2e899627dcaff46cf8fee2aa3525e456b0f155b92776c3db8405fff3da280154"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "d63fd12553849188b0a63617218c30dcd1db9d40791aadbbab73dff66ca95078"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "67f7f29e749c01df6a48ade3b6bc3440abbf38fc8ab7249308f664edb603f67a"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Deleted Scenes/Deleted Scenes.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
+        "size": 870119602,
+        "mtime": "2026-12-16T14:48:21.294337Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "a9a7413f2a67f0d2f59f70698c7b0123e28b0524bc706f4149ad3e60c004650e"
+            },
+            {
+              "kind": "audio",
+              "sha256": "548bcff2e93e50285c6fac644c5a7475def3d0bf41c251ec90f4535214799b84"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Everything Everywhere All at Once (2022).mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv",
+        "size": 215193927,
+        "mtime": "2026-12-16T15:11:13.801987Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "4f6f01dfb6512a0e678455b4f6b01cc4298052f6f7cdfe4de6a1820feabfae24"
+            },
+            {
+              "kind": "audio",
+              "sha256": "fc06481209ff65f84242b73b9e0cf2ce1eafe8347870ad3bddd69e3944d6ad3b"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv",
+        "size": 250095431,
+        "mtime": "2026-12-16T15:33:44.333996Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "df9e76e5e5f076d8a571bf445ce4e81fe07dea6a8b90e8d6d0a9c3260092a92a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "9ee01806e706e549428f1475232c8ad64cdc89e677a9bf70c3fae984c1df5e47"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Almost Everything You Ever Wanted To Know About Everything Everywhere All At Once.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv",
+        "size": 50564448,
+        "mtime": "2026-12-16T15:38:39.182129Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "c5b88cedd3b9cb0f7f156a14fad6cbedfa7ffc195ca952bdf2b97117dc4136e8"
+            },
+            {
+              "kind": "audio",
+              "sha256": "5036f16479f05c1118e59b1b43cdce1bd94349e6f6f50bb047b8ab9925084e6c"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Alpha Bits.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv",
+        "size": 57845358,
+        "mtime": "2026-12-16T15:44:43.818177Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "e161238258c40402fd19e3d49f9bf0969526fb163144a92b4ed394d2746a8842"
+            },
+            {
+              "kind": "audio",
+              "sha256": "3ddf60e801a54d0436dfa61953b2db57b65c05f613eb7ec5bdfeb13b0ab4bf1b"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Music Visual.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv",
+        "size": 193766644,
+        "mtime": "2026-12-16T16:12:33.386014Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "d70f66ab9353fc1f6c4438cae6e3adc457ab57152fadee925fee7561498ad962"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d3464f6b813fdabc0f6b0c7f59c83cbf59bc73dc9eb56a46e1101c66fc208153"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Outtakes.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv",
+        "size": 379813332,
+        "mtime": "2026-12-16T16:43:38.410664Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Featurettes/Putting Everything On The Bagel - Cooking Up The Multiverse.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Other",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Other/EVERYTHINGEVERYWHEREALLATONCE_playlist_00451.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Trailers",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/Trailers/Theatrical.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/BDMV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/CERTIFICATE",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/MAKEMKV",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "1d80387ec6113d4170b05188265e1d9d52d461ebd6c52feb49d01ea647df3910"
+            },
+            {
+              "kind": "audio",
+              "sha256": "b9056d34d99d5ce3b778f85d4af4bac17c8aa1995ede7e37bd56953640a5ad93"
+            }
+          ]
+        }
       }
     },
     {
@@ -5559,132 +5521,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv",
-        "size": 192047515,
-        "mtime": "2026-12-16T08:19:09.066828Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b58e0764fae6d5fb3a7a4eb0924772bf"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
-        "size": 2665063683,
-        "mtime": "2026-12-16T13:21:10.825769Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "65d0ef5247f147fd2b8d197df5f142b7"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
-        "size": 870119602,
-        "mtime": "2026-12-16T14:48:21.294337Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "0d8d0447ba5346d4d49f1bcf9f256eea"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv",
-        "size": 215193927,
-        "mtime": "2026-12-16T15:11:13.801987Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "19d2e7ec3a9ab91bc51b0b50bb23ab7d"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv",
-        "size": 250095431,
-        "mtime": "2026-12-16T15:33:44.333996Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "1f4d8746cde5b2ca787314b4f06c38fe"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv",
-        "size": 50564448,
-        "mtime": "2026-12-16T15:38:39.182129Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "35cbd3b8fba1b39848930409c5732156"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv",
-        "size": 57845358,
-        "mtime": "2026-12-16T15:44:43.818177Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "53f94a022fadafacbdc1cc588dcbd3b5"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv",
-        "size": 193766644,
-        "mtime": "2026-12-16T16:12:33.386014Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "de2bb5491b0f7535aa2e6eb3dff6d983"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv",
-        "size": 379813332,
-        "mtime": "2026-12-16T16:43:38.410664Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "1cf018fd8d05673c036813addf65bf2c"
-        }
       }
     },
     {

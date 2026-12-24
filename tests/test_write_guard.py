@@ -338,7 +338,10 @@ def test_the_analysis_runs_tools_through_tools_py_and_the_executor_tags():
         ),
         # A file written beside the stdout, by an output or an option.
         (
-            f"from {TOOLS} import run\nrun(['ffmpeg', '-i', p, 'x.mkv', '-f', 'md5', '-'])",
+            (
+                f"from {TOOLS} import run\n"
+                "run(['ffmpeg', '-i', p, 'x.mkv', '-f', 'streamhash', '-'])"
+            ),
             [(f"{TOOLS}.run", "ffmpeg, with x.mkv")],
         ),
         (
@@ -493,7 +496,7 @@ def test_a_module_running_a_tool_that_reads_is_not(tmp_path, ffmpeg):
     made = share_guard.guard(root)
     try:
         probe(film)
-        video.md5(film)
+        video.stream_hashes(film)
     finally:
         assert share_guard.release(made) == []
 

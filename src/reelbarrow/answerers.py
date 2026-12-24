@@ -22,15 +22,14 @@ source gave in the form a case records it.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Protocol
 
 from reelbarrow.analyse import MEASURE_VERSION, measure
 from reelbarrow.case import Case
 from reelbarrow.case_folder import CaseFolder
 from reelbarrow.interfaces import Library, TrimmedReplies
-from reelbarrow.library import holds_film
-from reelbarrow.model import Answer, Need, PathState, ServiceError, Unit
+from reelbarrow.model import Answer, Need, ServiceError, Unit
 from reelbarrow.needs import (
     ASKED_BY_STAGES,
     MEASUREMENTS,
@@ -38,8 +37,7 @@ from reelbarrow.needs import (
     CarriedOut,
     DiscLabels,
     Filing,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
     Measurement,
     ServiceReply,
     TmdbFind,
@@ -120,23 +118,17 @@ class ReplyAnswers:
 
 @dataclass(frozen=True)
 class LibraryAnswers:
-    """The library's paths' states, and its folders for a film, as the
-    share's library answers them."""
+    """What the library holds of a film, as the share's library answers
+    it."""
 
     library: Library
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
         answers: list[Answer] = []
         for need in needs:
-            match need:
-                case LibraryPath(path=path):
-                    answers.append(need.answered(self.library.stat(path)))
-                case LibraryFolders(name=name, tmdb_id=tmdb_id):
-                    answers.append(
-                        need.answered(self.library.film_folders(name, tmdb_id))
-                    )
-                case _:
-                    raise TypeError(f"the library doesn't answer {need!r}")
+            if not isinstance(need, LibraryEntries):
+                raise TypeError(f"the library doesn't answer {need!r}")
+            answers.append(need.answered(self.library.entries(need.key)))
         return answers
 
 
@@ -311,18 +303,13 @@ _NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
 class RecordedAnswers:
     """Every need, answered from a case's answers.
 
-    A need the case holds is answered as it was. A library path it doesn't
-    is answered where the recorded answers imply it (`inferred`): a rule
-    changed since may ask of a path the case never recorded, and these are
-    the only answers the case holds the fact for. Any other need it doesn't
-    hold raises `Unanswerable`, never guessed at.
-
-    `movies` is the film library's folder (`Settings.movies`), whose paths
-    the needs name.
+    A need the case holds is answered as it was. One it doesn't raises
+    `Unanswerable`, never guessed at: what the library holds of a film is
+    one answer, so a rule asking of another path in the film's folder
+    reads it from the listing the case already holds.
     """
 
     answers: Answers
-    movies: str = "movies"
 
     def answer(self, needs: frozenset[Need]) -> Sequence[Answer]:
         return [self._answer(need) for need in needs]
@@ -330,47 +317,7 @@ class RecordedAnswers:
     def _answer(self, need: Need) -> Answer:
         if need in self.answers:
             return self.answers.answer(need)
-        if isinstance(need, LibraryPath):
-            implied = inferred(need.path, self.answers, self.movies)
-            if implied is not None:
-                return need.answered(implied[0])
         raise _gap(need)
-
-    def inferred(self, path: str) -> str | None:
-        """How the answers imply a library path's state the case didn't
-        record, in words; None where it recorded it, or they don't."""
-        if LibraryPath(path) in self.answers:
-            return None
-        implied = inferred(path, self.answers, self.movies)
-        return None if implied is None else implied[1]
-
-
-def inferred(path: str, answers: Answers, movies: str) -> tuple[PathState, str] | None:
-    """A library path's state, and the words for why, where answers about
-    other paths imply it:
-
-    - absent, inside a folder answered absent, since a file can't be inside
-      a folder that isn't there;
-    - absent, in a folder for a film the library answered it holds no
-      folder of.
-
-    None where neither does."""
-    absent = PathState(path=path, present=False)
-    for folder in PurePosixPath(path).parents:
-        holder = LibraryPath(str(folder))
-        if holder in answers and not answers[holder].present:
-            return absent, f"inside {folder}, recorded absent"
-    under, library = PurePosixPath(path), PurePosixPath(movies)
-    if under == library or not under.is_relative_to(library):
-        return None
-    top = under.relative_to(library).parts[0]
-    for answer in answers:
-        if isinstance(answer.need, LibraryFolders):
-            films = answer.value
-            if not films.folders and holds_film(top, films.name, films.tmdb_id):
-                why = f"a folder for {films.name}, of which the library answered none"
-                return absent, why
-    return None
 
 
 def _gap(need: Need) -> Unanswerable:
@@ -389,15 +336,11 @@ def _gap(need: Need) -> Unanswerable:
                 need.recorded_as,
                 f"{named} {need.recorded_as} is not among the case's answers",
             )
-        case LibraryPath(path=path):
-            return Unanswerable(
-                "library", f"state of {path}", f"{path} is not among the case's paths"
-            )
-        case LibraryFolders(name=name, tmdb_id=tmdb_id):
+        case LibraryEntries(name=name, tmdb_id=tmdb_id):
             return Unanswerable(
                 "library",
-                f"film folders for {name}, TMDB {tmdb_id}",
-                f"the library's folders for {name} or TMDB {tmdb_id} are not "
+                f"entries for {name}, TMDB {tmdb_id}",
+                f"the library's entries for {name} or TMDB {tmdb_id} are not "
                 "among the case's answers",
             )
         case Measurement():
@@ -417,11 +360,10 @@ class Recording:
     """
 
     case: Case
-    movies: str = "movies"
 
     @property
     def answers(self) -> RecordedAnswers:
-        return RecordedAnswers(self.case.evidence.answers, self.movies)
+        return RecordedAnswers(self.case.evidence.answers)
 
     def answerer(
         self, library: Library | None = None, cases: Answerer | None = None
@@ -476,8 +418,7 @@ def _routed(
             TmdbFind: tmdb,
             TmdbMovie: tmdb,
             DiscLabels: thediscdb,
-            LibraryPath: library,
-            LibraryFolders: library,
+            LibraryEntries: library,
             CarriedOut: carried_out,
             **dict.fromkeys((*MEASUREMENTS, *ASKED_BY_STAGES), measurements),
         }
