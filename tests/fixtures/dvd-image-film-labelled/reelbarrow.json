@@ -1,0 +1,3331 @@
+{
+  "schema": 3,
+  "source": "arm",
+  "id": "164-179835570399",
+  "version": "0.13.0",
+  "planned": "2026-12-27T10:01:51.357331Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "164-179835570399",
+    "state": "succeeded",
+    "start_time": "2026-12-27T07:15:04.009524Z",
+    "finish_time": "2026-12-27T08:52:17.838820Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "PBRIDESE",
+      "crc64": "8bdf987a1a9ed3e0",
+      "thediscdb_content_hash": "94EDDB33072489939EC479567207637B"
+    },
+    "identity": {
+      "title": {
+        "value": "The-Princess-Bride",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1987",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0093779",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/The-Princess-Bride.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/C1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 2,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D6_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 3,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D9_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D1_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "164-179835570399",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)",
+      "mtime": "2026-12-27T08:52:16.093345Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras",
+          "mtime": "2026-12-27T08:52:16.212345Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+          "mtime": "2026-12-27T08:28:40.458531Z",
+          "size": 1084178079
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+          "mtime": "2026-12-27T08:47:37.706590Z",
+          "size": 309787745
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+          "mtime": "2026-12-27T08:50:27.626590Z",
+          "size": 67654236
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+          "mtime": "2026-12-27T08:52:16.129867Z",
+          "size": 41711641
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride",
+        "mtime": "2026-12-27T07:38:04.620032Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles",
+            "mtime": "2026-12-27T07:39:28.377058Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/The-Princess-Bride.iso",
+            "mtime": "2026-12-27T07:38:05.130431Z",
+            "size": 8453918720
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/C1_t00.mkv",
+            "mtime": "2026-12-27T07:39:22.410369Z",
+            "size": 4429211732
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D1_t03.mkv",
+            "mtime": "2026-12-27T07:39:51.445991Z",
+            "size": 1797193648
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D6_t01.mkv",
+            "mtime": "2026-12-27T07:39:26.122491Z",
+            "size": 253146421
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D9_t02.mkv",
+            "mtime": "2026-12-27T07:39:29.002437Z",
+            "size": 168082692
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "94EDDB33072489939EC479567207637B",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": [
+              {
+                "title": "The Princess Bride",
+                "year": 1987,
+                "externalids": {
+                  "tmdb": "2493",
+                  "imdb": "tt0093779"
+                },
+                "releases": [
+                  {
+                    "slug": "2001-dvd-special-edition",
+                    "discs": [
+                      {
+                        "slug": "dvd",
+                        "contentHash": "94EDDB33072489939EC479567207637B",
+                        "titles": [
+                          {
+                            "sourceFile": "01",
+                            "duration": "1:37:58",
+                            "item": {
+                              "title": "The Princess Bride",
+                              "type": "MainMovie"
+                            }
+                          },
+                          {
+                            "sourceFile": "02",
+                            "duration": "0:03:55",
+                            "item": {
+                              "title": "Cary Elwes Video Diary",
+                              "type": "Extra"
+                            }
+                          },
+                          {
+                            "sourceFile": "03",
+                            "duration": "0:02:31",
+                            "item": {
+                              "title": "The Princess Bride Trailer",
+                              "type": "Trailer"
+                            }
+                          },
+                          {
+                            "sourceFile": "04",
+                            "duration": "0:27:15",
+                            "item": {
+                              "title": "\"As You Wish\" Documentary",
+                              "type": "Featurette"
+                            }
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:10",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:09",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:09",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:08",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:09",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:09",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:05",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:09",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "06",
+                            "duration": "0:00:08",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "08",
+                            "duration": "0:00:08",
+                            "item": null
+                          },
+                          {
+                            "sourceFile": "10",
+                            "duration": "0:00:09",
+                            "item": null
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride",
+        "contents": "802a5c4fda8f0162d376aae7937efb23d7c3ced03cb2e5deb87893f370aef2e5",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "94EDDB33072489939EC479567207637B",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 5901.0952,
+              "chapters": [
+                0.0,
+                134.9348,
+                342.342,
+                444.777333,
+                600.6,
+                804.436633,
+                1147.9468,
+                1505.470967,
+                1769.400633,
+                2096.561467,
+                2432.062633,
+                2731.0283,
+                2889.3865,
+                3025.989967,
+                3129.593467,
+                3286.0828,
+                3445.575133,
+                3632.4288,
+                3824.954133,
+                4020.482466,
+                4207.336133,
+                4472.767299,
+                4671.298632,
+                4862.323466,
+                5075.736666,
+                5131.091966,
+                5245.406166,
+                5619.579966
+              ],
+              "cells": [
+                {
+                  "vts": 8,
+                  "start": 0,
+                  "end": 3606,
+                  "seconds": 9.009
+                },
+                {
+                  "vts": 8,
+                  "start": 3606,
+                  "end": 46848,
+                  "seconds": 125.9258
+                },
+                {
+                  "vts": 8,
+                  "start": 46848,
+                  "end": 121296,
+                  "seconds": 207.4072
+                },
+                {
+                  "vts": 8,
+                  "start": 121296,
+                  "end": 161112,
+                  "seconds": 102.435333
+                },
+                {
+                  "vts": 8,
+                  "start": 161112,
+                  "end": 223089,
+                  "seconds": 155.822667
+                },
+                {
+                  "vts": 8,
+                  "start": 223089,
+                  "end": 305281,
+                  "seconds": 203.836633
+                },
+                {
+                  "vts": 8,
+                  "start": 305281,
+                  "end": 324297,
+                  "seconds": 55.422367
+                },
+                {
+                  "vts": 8,
+                  "start": 324297,
+                  "end": 431344,
+                  "seconds": 288.0878
+                },
+                {
+                  "vts": 8,
+                  "start": 431344,
+                  "end": 483745,
+                  "seconds": 156.022867
+                },
+                {
+                  "vts": 8,
+                  "start": 483745,
+                  "end": 554596,
+                  "seconds": 201.5013
+                },
+                {
+                  "vts": 8,
+                  "start": 554596,
+                  "end": 634035,
+                  "seconds": 209.242033
+                },
+                {
+                  "vts": 8,
+                  "start": 634035,
+                  "end": 654777,
+                  "seconds": 54.687633
+                },
+                {
+                  "vts": 8,
+                  "start": 654777,
+                  "end": 775620,
+                  "seconds": 327.160834
+                },
+                {
+                  "vts": 8,
+                  "start": 775620,
+                  "end": 799294,
+                  "seconds": 64.097033
+                },
+                {
+                  "vts": 8,
+                  "start": 799294,
+                  "end": 905394,
+                  "seconds": 271.404133
+                },
+                {
+                  "vts": 8,
+                  "start": 905394,
+                  "end": 916260,
+                  "seconds": 31.898867
+                },
+                {
+                  "vts": 8,
+                  "start": 916260,
+                  "end": 1019164,
+                  "seconds": 267.0668
+                },
+                {
+                  "vts": 8,
+                  "start": 1019164,
+                  "end": 1086822,
+                  "seconds": 158.3582
+                },
+                {
+                  "vts": 8,
+                  "start": 1086822,
+                  "end": 1136432,
+                  "seconds": 136.603467
+                },
+                {
+                  "vts": 8,
+                  "start": 1136432,
+                  "end": 1161873,
+                  "seconds": 70.603533
+                },
+                {
+                  "vts": 8,
+                  "start": 1161873,
+                  "end": 1172749,
+                  "seconds": 32.999967
+                },
+                {
+                  "vts": 8,
+                  "start": 1172749,
+                  "end": 1236732,
+                  "seconds": 156.489333
+                },
+                {
+                  "vts": 8,
+                  "start": 1236732,
+                  "end": 1291291,
+                  "seconds": 159.492333
+                },
+                {
+                  "vts": 8,
+                  "start": 1291291,
+                  "end": 1318990,
+                  "seconds": 76.743667
+                },
+                {
+                  "vts": 8,
+                  "start": 1318990,
+                  "end": 1358557,
+                  "seconds": 110.11
+                },
+                {
+                  "vts": 8,
+                  "start": 1358557,
+                  "end": 1429955,
+                  "seconds": 192.525333
+                },
+                {
+                  "vts": 8,
+                  "start": 1429955,
+                  "end": 1502100,
+                  "seconds": 195.528333
+                },
+                {
+                  "vts": 8,
+                  "start": 1502100,
+                  "end": 1576637,
+                  "seconds": 186.853667
+                },
+                {
+                  "vts": 8,
+                  "start": 1576637,
+                  "end": 1674121,
+                  "seconds": 265.431166
+                },
+                {
+                  "vts": 8,
+                  "start": 1674121,
+                  "end": 1744234,
+                  "seconds": 198.531333
+                },
+                {
+                  "vts": 8,
+                  "start": 1744234,
+                  "end": 1820328,
+                  "seconds": 191.024834
+                },
+                {
+                  "vts": 8,
+                  "start": 1820328,
+                  "end": 1901772,
+                  "seconds": 213.4132
+                },
+                {
+                  "vts": 8,
+                  "start": 1901772,
+                  "end": 1922054,
+                  "seconds": 55.3553
+                },
+                {
+                  "vts": 8,
+                  "start": 1922054,
+                  "end": 1968791,
+                  "seconds": 114.3142
+                },
+                {
+                  "vts": 8,
+                  "start": 1968791,
+                  "end": 2106640,
+                  "seconds": 374.1738
+                },
+                {
+                  "vts": 8,
+                  "start": 2106640,
+                  "end": 2149898,
+                  "seconds": 97.464367
+                },
+                {
+                  "vts": 8,
+                  "start": 2149898,
+                  "end": 2210296,
+                  "seconds": 177.544367
+                },
+                {
+                  "vts": 8,
+                  "start": 2210296,
+                  "end": 2212111,
+                  "seconds": 6.5065
+                }
+              ]
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 235.5353,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 7,
+                  "start": 0,
+                  "end": 125644,
+                  "seconds": 235.5353
+                }
+              ]
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 153.4533,
+              "chapters": [
+                0.0,
+                61.227166,
+                91.957866,
+                122.555433
+              ],
+              "cells": [
+                {
+                  "vts": 10,
+                  "start": 0,
+                  "end": 33657,
+                  "seconds": 61.227166
+                },
+                {
+                  "vts": 10,
+                  "start": 33657,
+                  "end": 50394,
+                  "seconds": 30.7307
+                },
+                {
+                  "vts": 10,
+                  "start": 50394,
+                  "end": 66855,
+                  "seconds": 30.597567
+                },
+                {
+                  "vts": 10,
+                  "start": 66855,
+                  "end": 83402,
+                  "seconds": 30.897867
+                }
+              ]
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 1637.969333,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 9,
+                  "start": 0,
+                  "end": 233954,
+                  "seconds": 424.8244
+                },
+                {
+                  "vts": 9,
+                  "start": 233954,
+                  "end": 468756,
+                  "seconds": 426.426
+                },
+                {
+                  "vts": 9,
+                  "start": 468756,
+                  "end": 691233,
+                  "seconds": 407.8074
+                },
+                {
+                  "vts": 9,
+                  "start": 691233,
+                  "end": 891862,
+                  "seconds": 378.911533
+                }
+              ]
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 3.5035,
+              "chapters": [
+                0.0,
+                0.5005,
+                1.001,
+                1.5015,
+                2.002,
+                2.5025,
+                3.003
+              ],
+              "cells": [
+                {
+                  "vts": 11,
+                  "start": 0,
+                  "end": 114,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 114,
+                  "end": 228,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 228,
+                  "end": 343,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 343,
+                  "end": 457,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 457,
+                  "end": 571,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 571,
+                  "end": 685,
+                  "seconds": 0.5005
+                },
+                {
+                  "vts": 11,
+                  "start": 685,
+                  "end": 799,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 12,
+                  "start": 0,
+                  "end": 123,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 9.342333,
+              "chapters": [
+                0.0,
+                8.842834
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 1661,
+                  "seconds": 8.842834
+                },
+                {
+                  "vts": 2,
+                  "start": 1661,
+                  "end": 1666,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 9.342333,
+              "chapters": [
+                0.0,
+                8.842834
+              ],
+              "cells": [
+                {
+                  "vts": 3,
+                  "start": 0,
+                  "end": 1753,
+                  "seconds": 8.842834
+                },
+                {
+                  "vts": 3,
+                  "start": 1753,
+                  "end": 1758,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 6,
+                  "start": 0,
+                  "end": 112,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 9.843834,
+              "chapters": [
+                0.0,
+                9.342333
+              ],
+              "cells": [
+                {
+                  "vts": 5,
+                  "start": 0,
+                  "end": 2377,
+                  "seconds": 9.342333
+                },
+                {
+                  "vts": 5,
+                  "start": 2377,
+                  "end": 2382,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 11,
+              "fps": 29.97,
+              "duration": 9.843834,
+              "chapters": [
+                0.0,
+                9.342333
+              ],
+              "cells": [
+                {
+                  "vts": 4,
+                  "start": 0,
+                  "end": 2407,
+                  "seconds": 9.342333
+                },
+                {
+                  "vts": 4,
+                  "start": 2407,
+                  "end": 2412,
+                  "seconds": 0.5005
+                }
+              ]
+            },
+            {
+              "disc_title": 12,
+              "fps": 29.97,
+              "duration": 0.5005,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 5,
+                  "seconds": 0.5005
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0093779",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 2493
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "The Princess Bride (1987)",
+        "tmdb_id": 2493,
+        "kind": "library_folders"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/'As You Wish' Documentary.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/Cary Elwes Video Diary.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/The Princess Bride (1987).mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers/The Princess Bride.mkv",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearart.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearlogo.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/disc.png",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/fanart.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/landscape.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/movie.nfo",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/poster.jpg",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.ignore",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.nomedia",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/The-Princess-Bride.iso",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/disc.json",
+        "kind": "library_path"
+      },
+      "given": {
+        "present": false
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "size": 1084178079,
+        "mtime": "2026-12-27T08:28:40.458531Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1416
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false,
+              "events": 1745
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false,
+              "events": 1330
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false,
+              "events": 1337
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "size": 309787745,
+        "mtime": "2026-12-27T08:47:37.706590Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "size": 67654236,
+        "mtime": "2026-12-27T08:50:27.626590Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "size": 41711641,
+        "mtime": "2026-12-27T08:52:16.129867Z",
+        "kind": "subtitle_tracks"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "subtitles": []
+        }
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 2493,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 2493,
+        "title": "The Princess Bride",
+        "release_date": "1987-09-25",
+        "runtime": 99,
+        "imdb_id": "tt0093779",
+        "original_title": "The Princess Bride",
+        "overview": "In this enchantingly cracked fairy tale, the beautiful Princess Buttercup and the dashing Westley must overcome staggering odds to find happiness amid six-fingered swordsmen, murderous princes, Sicilians and rodents of unusual size. But even death can't stop these true lovebirds from triumphing.",
+        "tagline": "It's as real as the feelings you feel.",
+        "genres": [
+          {
+            "name": "Fantasy"
+          },
+          {
+            "name": "Comedy"
+          },
+          {
+            "name": "Romance"
+          },
+          {
+            "name": "Adventure"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "The Princess Bride"
+          },
+          {
+            "name": "Buttercup Films"
+          },
+          {
+            "name": "Act III Productions"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "size": 1084178079,
+        "mtime": "2026-12-27T08:28:40.458531Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "8ddeadbd7453ee03a994ee5d644593bd"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "size": 309787745,
+        "mtime": "2026-12-27T08:47:37.706590Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "ca8a279b7783fcb655c5f26faee7f0a1"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "size": 67654236,
+        "mtime": "2026-12-27T08:50:27.626590Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "801564d9e0d01032d035390c6dbd61a2"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "size": 41711641,
+        "mtime": "2026-12-27T08:52:16.129867Z",
+        "kind": "video_md5"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "md5": "f75850c158aceff32dfd54bd55367b94"
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/C1_t00.mkv",
+        "size": 4429211732,
+        "mtime": "2026-12-27T07:39:22.410369Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5901.115,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            134.9348,
+            342.342,
+            444.777667,
+            600.6,
+            804.436967,
+            1147.9468,
+            1505.470633,
+            1769.400967,
+            2096.561133,
+            2432.062967,
+            2731.0283,
+            2889.3865,
+            3025.989633,
+            3129.593133,
+            3286.0828,
+            3445.575467,
+            3632.4288,
+            3824.954467,
+            4020.483133,
+            4207.336467,
+            4472.7683,
+            4671.299967,
+            4862.324133,
+            5075.737333,
+            5131.092633,
+            5245.406833,
+            5619.580633
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D6_t01.mkv",
+        "size": 253146421,
+        "mtime": "2026-12-27T07:39:26.122491Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 235.535,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D9_t02.mkv",
+        "size": 168082692,
+        "mtime": "2026-12-27T07:39:29.002437Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 153.453,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.0,
+            61.227833,
+            91.958533,
+            122.555767
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D1_t03.mkv",
+        "size": 1797193648,
+        "mtime": "2026-12-27T07:39:51.445991Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1637.978,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "size": 1084178079,
+        "mtime": "2026-12-27T08:28:40.458531Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 5901.128,
+          "video_duration": 5901.104,
+          "chapters": [
+            0.0,
+            134.944,
+            342.359,
+            444.795,
+            600.617,
+            804.446,
+            1147.956,
+            1505.48,
+            1769.41,
+            2096.695,
+            2432.072,
+            2731.163,
+            2889.404,
+            3025.999,
+            3129.727,
+            3286.092,
+            3445.71,
+            3632.438,
+            3825.089,
+            4020.617,
+            4207.471,
+            4472.903,
+            4671.309,
+            4862.458,
+            5075.88,
+            5131.102,
+            5245.424,
+            5619.59
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "size": 309787745,
+        "mtime": "2026-12-27T08:47:37.706590Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 1637.988,
+          "video_duration": 1637.969,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "size": 67654236,
+        "mtime": "2026-12-27T08:50:27.626590Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 235.568,
+          "video_duration": 235.535,
+          "chapters": []
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "size": 41711641,
+        "mtime": "2026-12-27T08:52:16.129867Z",
+        "kind": "video_probe"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "duration": 153.486,
+          "video_duration": 153.453,
+          "chapters": [
+            0.0,
+            61.228,
+            91.959,
+            122.556
+          ]
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "164-179835570399",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)",
+        "passed": true,
+        "detail": "4 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0093779, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0093779 is TMDB 2493"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'The Princess Bride', 1987, 99 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_1.mkv 98.4 min (-0.7%), title_2.mkv 27.3 min (-72.4%), title_3.mkv 3.9 min (-96.0%), title_4.mkv 2.6 min (-97.4%) within 3% of TMDB's 99 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "the manifest's titles were compared for wholes and parts"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "27.3 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "3.9 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "2.6 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "labels",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB's release records are of TMDB 2493"
+      },
+      {
+        "rule": "labels",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "passed": true,
+        "detail": "the feature: MainMovie 'The Princess Bride' for 01"
+      },
+      {
+        "rule": "labels",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "the extra: Featurette '\"As You Wish\" Documentary' for 04"
+      },
+      {
+        "rule": "labels",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "the extra: Extra 'Cary Elwes Video Diary' for 02"
+      },
+      {
+        "rule": "labels",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "the extra: Trailer 'The Princess Bride Trailer' for 03"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "passed": true,
+        "detail": "4 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 94EDDB33072489939EC479567207637B, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB knows 94EDDB33072489939EC479567207637B as 'The Princess Bride' (1987): 1 release record, 4 entries labelled where they agree"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride",
+        "passed": true,
+        "detail": "The-Princess-Bride.iso, titles: 12 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 1, through C1_t00.mkv: lengths 0.013 s apart, 28 chapters within 0.143 s; the image holds it, as its 38 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 4, through D1_t03.mkv: lengths 0.010 s apart, 1 chapters within 0.000 s; the image holds it, as its 4 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 2, through D6_t01.mkv: lengths 0.033 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 3, through D9_t02.mkv: lengths 0.033 s apart, 4 chapters within 0.000 s; the image holds it, as its 4 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles",
+        "passed": true,
+        "detail": "4 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'The Princess Bride (1987)', from TMDB's 'The Princess Bride'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "passed": true,
+        "detail": "The Princess Bride (1987).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Featurettes/'As You Wish' Documentary.mkv, by TheDiscDB's Featurette '\"As You Wish\" Documentary'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Featurettes/Cary Elwes Video Diary.mkv, by TheDiscDB's Extra 'Cary Elwes Video Diary'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Trailers/The Princess Bride.mkv, by TheDiscDB's Trailer 'The Princess Bride Trailer'"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw",
+        "passed": true,
+        "detail": ".ignore written before anything moves in"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "The Princess Bride (1987) isn't in the library"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "The Princess Bride",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "The Princess Bride",
+              "DATE_RELEASED": "1987-09-25",
+              "IMDB": "tt0093779",
+              "TMDB": "movie/2493"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "\"As You Wish\" Documentary",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Princess Bride",
+              "IMDB": "tt0093779",
+              "TMDB": "movie/2493"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "\"As You Wish\" Documentary",
+              "CONTENT_TYPE": "Featurette"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "Cary Elwes Video Diary",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Princess Bride",
+              "IMDB": "tt0093779",
+              "TMDB": "movie/2493"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "Cary Elwes Video Diary",
+              "CONTENT_TYPE": "Extra"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "The Princess Bride Trailer",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Princess Bride",
+              "IMDB": "tt0093779",
+              "TMDB": "movie/2493"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "The Princess Bride Trailer",
+              "CONTENT_TYPE": "Trailer"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}",
+        "reason": "The Princess Bride's folder, TMDB 2493"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes",
+        "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers",
+        "reason": "extras of one extra type, where Plex and Jellyfin look for them"
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw",
+        "reason": "raw copies, one folder for each disc"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.ignore",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.nomedia",
+        "sidecar": "ignore_marker",
+        "reason": "keeps the raw copies out of players' scans",
+        "content": null
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}",
+        "reason": "disc PBRIDESE, TheDiscDB content hash 94EDDB33072489939EC479567207637B, as ripped and from the raw copy"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "target": "movies/The Princess Bride (1987) {tmdb-2493}/The Princess Bride (1987).mkv",
+        "reason": "the feature: 98.4 min against TMDB's 99 min"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "target": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/'As You Wish' Documentary.mkv",
+        "reason": "an extra, 27.3 min, named by TheDiscDB's Featurette '\"As You Wish\" Documentary'"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "target": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/Cary Elwes Video Diary.mkv",
+        "reason": "an extra, 3.9 min, named by TheDiscDB's Extra 'Cary Elwes Video Diary'"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "target": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers/The Princess Bride.mkv",
+        "reason": "an extra, 2.6 min, named by TheDiscDB's Trailer 'The Princess Bride Trailer'"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Princess-Bride/The-Princess-Bride.iso",
+        "target": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/The-Princess-Bride.iso",
+        "reason": "the disc's image"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 2493,
+          "imdb_id": "tt0093779"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "poster"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "fanart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "clearlogo"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "landscape"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 2493,
+          "kind": "disc"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "164-179835570399",
+            "manifest_sha256": "7e52e45adb51cb85891f0abe66591e4ef9a86e5802ad0e061fdd8795528bcc2c"
+          },
+          "films": [
+            {
+              "tmdb_id": 2493,
+              "imdb_id": "tt0093779"
+            }
+          ],
+          "disc": {
+            "type": "dvd",
+            "label": "PBRIDESE",
+            "crc64": "8bdf987a1a9ed3e0",
+            "thediscdb_content_hash": "94EDDB33072489939EC479567207637B"
+          },
+          "raw": {
+            "form": "dvd-image",
+            "image": {
+              "path": "The-Princess-Bride.iso"
+            },
+            "check": {
+              "sizes": "passed",
+              "hashes": "passed"
+            },
+            "problems": [],
+            "titles_compared": true
+          },
+          "titles": [
+            {
+              "disc_title": 1,
+              "transcode": {
+                "path": "../../The Princess Bride (1987).mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 2,
+              "transcode": {
+                "path": "../../Featurettes/Cary Elwes Video Diary.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 3,
+              "transcode": {
+                "path": "../../Trailers/The Princess Bride.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 4,
+              "transcode": {
+                "path": "../../Featurettes/'As You Wish' Documentary.mkv"
+              },
+              "reason": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/C1_t00.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D1_t03.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D6_t01.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D9_t02.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride/titles",
+        "reason": "the titles MakeMKV extracted, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Princess-Bride",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/2493/credits": {
+        "cast": [
+          {
+            "name": "Cary Elwes",
+            "character": "Westley",
+            "order": 0
+          },
+          {
+            "name": "Robin Wright",
+            "character": "The Princess Bride",
+            "order": 1
+          },
+          {
+            "name": "Mandy Patinkin",
+            "character": "Inigo Montoya",
+            "order": 2
+          },
+          {
+            "name": "Chris Sarandon",
+            "character": "Prince Humperdinck",
+            "order": 3
+          },
+          {
+            "name": "Christopher Guest",
+            "character": "Count Rugen",
+            "order": 4
+          },
+          {
+            "name": "Wallace Shawn",
+            "character": "Vizzini",
+            "order": 5
+          },
+          {
+            "name": "André Roussimoff",
+            "character": "Fezzik",
+            "order": 6
+          },
+          {
+            "name": "Fred Savage",
+            "character": "The Grandson",
+            "order": 7
+          },
+          {
+            "name": "Peter Falk",
+            "character": "The Grandfather",
+            "order": 8
+          },
+          {
+            "name": "Peter Cook",
+            "character": "The Impressive Clergyman",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "William Goldman",
+            "job": "Screenplay"
+          },
+          {
+            "name": "Rob Reiner",
+            "job": "Director"
+          },
+          {
+            "name": "William Goldman",
+            "job": "Novel"
+          }
+        ]
+      },
+      "movie/2493/images": {
+        "posters": [
+          {
+            "file_path": "/2FC9L9MrjBoGHYjYZjdWQdopVYb.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.024,
+            "vote_count": 22
+          },
+          {
+            "file_path": "/kTXxdNv44najTayFcrT487xWuDv.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.818,
+            "vote_count": 11
+          },
+          {
+            "file_path": "/zKyJsVIeu4bTJjF2XCYhPNS4BrZ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.656,
+            "vote_count": 16
+          },
+          {
+            "file_path": "/dvjqlp2sAhUeFjUOfQDgqwpphHj.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.3,
+            "vote_count": 25
+          },
+          {
+            "file_path": "/eOp2XmQpH6QYPfOVSQTSGoYABMc.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.0,
+            "vote_count": 19
+          },
+          {
+            "file_path": "/whF3YddFYSwJNuHEvi5lpsnty2l.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.666,
+            "vote_count": 15
+          },
+          {
+            "file_path": "/vpmbPASm5BMBt1lrhpJrPFQtulA.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/4qovwnbF49JhmlJQNfi4OX1KrZO.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/7A2RfwSswwz8erOQdv9s3jle13H.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/40TnqDLFpLbZ7mwXEiWnylInd4u.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/n0un4uBTRHr5LVKudBnDFXRlI5F.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/nfFHQr43ZoLzuKg25G0hqCUTrio.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.714,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/cMjVJaW0dFn9wVauqlYOLTvIkfX.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.444,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/4DrdwQ5EC4iy0DQwcjerTk4cqX.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/smCVslVVED57Rp6Yes7M3mUVFud.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/cPIxtDJTrUQOLvjnSsTeXdOq2LU.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/3lGZPYVKujEXDCGauWrugTLHU7r.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.13,
+            "vote_count": 8
+          },
+          {
+            "file_path": "/htpyQALW1eOpb45jVrpI9fvM73F.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.972,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/6tB4pIOILwwsCa6XGCYECfYyR7j.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.972,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/dhquo0SR43Ck9fABjSgGwGooY3I.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.972,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/7RZ8R7iMpdqUmTskfCehrXi1I10.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.958,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/1IgZw1voInT6ZdKYjdPPGGsaP7b.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.958,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/A09tSLrBBspWHlc2tOBaZNfdlbF.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.904,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/64EEeLsgucFd0yHoauckqV2u6DQ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.814,
+            "vote_count": 9
+          },
+          {
+            "file_path": "/o397sSdS2s9CBS00SdSm4u1EqUc.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.814,
+            "vote_count": 9
+          },
+          {
+            "file_path": "/136NWLPDIKf193xV9GTmaJ4p6mn.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/kDZmE788nxn877IyJWRkSpg65IJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/2uu7p8jctwSjl40jJBNB5UxAthQ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/2zXX17ELNwwN0rUol0pAKpDeoMN.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/eyUnrNGnA0ImwHtvi523eRyDJmz.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.5,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/lRHzYoOgqfxAbhMf1sr5ZUDShj0.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/jSlCGFuIlzmxVrpPLs7Qn6mRGDh.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/m1IW2tc2TYUzeagOSHGPW5Z1csH.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/giD36aElG4IVFpfEMm7JDCsRCdh.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/v8V6d9aN8GWHVPAxeTBJG96B062.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/bPKIiPHoxPIIr8KqWcjw8mmwS6Q.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/gbGu4hqVl12tDdCOnIJwbDQfo7x.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/4iPXv08aPr5ZHg84ALlogEKH5Qy.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/xIF0NPaIOs81gDoGlhVwMtZAZVF.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/laMSWdXfwUXcsToExfcek0rRI0A.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/qS3HJqYofDnHWBrfDypgP6dedcA.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/f1pK0w60cUgtGYWwvOzBPakt4AX.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gh8dwh1mpaEqmSeu6k4dG9mUZ3l.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9rCGqgvhVfklU72ahVi9vesNq5a.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/3HPIfuTPVnQ8EHA4Kjz1RNxmDPa.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/91YHLJpmshDJwV43pUQMGK7rf4t.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wH0cvTpDuX2ChOZgpDSbEpkRIsO.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4vQJkXQVi5KuvY2qIHuIOSLAy44.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/udfPMOuS33VzFTCCpV0EPDBLhCf.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7LDMxRP9pHQBGZdggPeZM8dYGrY.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/inqUZA01jDMKWFWykWa2oIN6vMj.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/cNwsdRHYpQJM1Rzc9enoLMqakk.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/qqNiX5FiUp4uU8geE7JPCDwTaki.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/hXwhqJ5zIXwXBwQuOqmQe8CWFJ1.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/A2oLCNjay3yfeCQlftHmkmSlxCq.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/455Bp1zbltP27o3ySXhSzrYJ9ed.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/o2fGFtY4YcQNFYIxA6zOEmWGFZV.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/72ZgyYj5cQNtqgU1aaCkL20jmhe.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/a1x3D1pbBkwamid4wQAtQa7da0Y.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/onACwa3TjpeaY7EVHSZZbeNkd2q.jpg",
+            "iso_639_1": null,
+            "vote_average": 7.542,
+            "vote_count": 8
+          },
+          {
+            "file_path": "/2CisgvF2HcIVnbMZbSjASCtSgEb.jpg",
+            "iso_639_1": null,
+            "vote_average": 7.19,
+            "vote_count": 7
+          },
+          {
+            "file_path": "/aQ2ZbNqIaecoQsryNe33UmDtms.jpg",
+            "iso_639_1": null,
+            "vote_average": 6.346,
+            "vote_count": 13
+          },
+          {
+            "file_path": "/kKJD2hpZ8V20VI4mxEXNrrmAPu1.jpg",
+            "iso_639_1": null,
+            "vote_average": 4.818,
+            "vote_count": 11
+          },
+          {
+            "file_path": "/2NYNmp8goqhFr1Toyx063irCSCg.jpg",
+            "iso_639_1": null,
+            "vote_average": 4.3,
+            "vote_count": 10
+          },
+          {
+            "file_path": "/zDjEC91q0XUmqIfap9yuxKKGZRe.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/lwjK6FsjeV57OYj3AxbV5vrZHqk.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/yNRHRthwA6YJh66FLWVbeD9wraS.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/glxthTkHfPsz8m5sZDxADhiPvob.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/bGPnFKm7cq9u50AUtipsOWYR5GY.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/tovV3mQNjvAFQRM5WFBwACBgAzS.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/q1I0p1VaEOe6Szex5CfdKmVQjT3.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/44TehG9GhJdP5mMcE2tdTKPSdHw.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/kooGI3UvWNjpOLwPkMSnhPh9DjB.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/o9h0ZbosSWkStWKlcqxKmBBs274.jpg",
+            "iso_639_1": null,
+            "vote_average": 2.542,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/5UzaVywTpgbnNdVqLFsin1CutY6.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/d7STOQJivOFLmEUDNEGGY5AorQC.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/s1R6EbQXZeN67Mml9LrrCtA1hO.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/zyUVdXkPG8UzWcCtAc3yE78iE98.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 6
+          },
+          {
+            "file_path": "/vME0Z5nDN57EifDu7iT0CFdDieY.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/5FmPSt34vkCiMDhC8WflhlCwIS8.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 4
+          },
+          {
+            "file_path": "/a43mAUJph3rjWI3MswjwB6xoCkx.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/jbEAracUGAHC23XJzX2ctQMSBAu.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/aOe0QpQyqbl2znCXMXOPpSAGYXe.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/bchGsstacOWs9kKiKk5N3Dcs3mJ.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.434,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/b5UuJpi0IuXvtCocSNFY1LhTJcE.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/49FYbfef117xFlzQBXX84M9dKEg.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.222,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/fIwYfrigGSp9gC1eoJEqPBCWhgv.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/bp7P98ShhqVKzWMXSWDkp9sTicu.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/qjFJ0MWdsHJ57cR0T6gvDKlVCgx.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/dhQ85TSqwbM1mB4COeQm8s8SRVR.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/kJbaXRKiCQcBnWxRwLzoJTapf0b.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/71KUVAJNqMG9wLQ0fhgB4COKxQm.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/2bfmCFsDQ4LiuFNYIy5ztPu6M13.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/e8EgzrBnW5HkMC4Tw97gLkK4pVJ.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/ypgWyjXymFPlEPxKVobjgzSiMe7.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6wLO5R2Ye7uO1HwMaQdnBNhcOR9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/b4YfACpkjuclONpzfTFxjESuKoW.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mQjCAyYUSI89C6DgSDqvr6OIdJe.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gx2jtdNpO2rLJPEZDddVxVzQpFr.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mVJkqsFqab20m1Ae2VPc3b39LaS.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/h8qCYXMQgLIjTEwETq7oojWYpwJ.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/C8P1RK6OKdVFdQtRriRzXcDqqh.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1O3UgDDqrDb8mKkketIN99XIFaO.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/dotb2Gn7YPrZZaaP4bil0Rh3Lv0.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gTPBc2QNWl7bCrYXATKgddsjGqI.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mGD3sAVPu88OonaCTkqAaDz4zhC.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/wEhFZ93bn91K7dQ6tR4dE47F4yk.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/9nmMncgn0u5u3z54Vl2k42oGDDo.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/h8Dmf0Au78943cnf4eCFbjoSdi9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/d85y4T4mq2oMM9lFhD4Lyw0FiSX.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ygdT9hvAxEqUbitCeKS2VN8sTwc.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/k1YfZqXA2D9ayL1SoZIyk1ITxsU.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7qpSiBb5uBirdZfV7FwKVWZzwfK.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4cQW15GiBAXCiTZEK4wyuZy65Pq.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/aj4z3MtnCoiqIWeIsvnqqAG1gdN.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lqOrNYuIW72UbjPUgZoXUi3hnD5.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2qGYKhxxgp4V3SrWxNYORKvcxXF.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/m0z4lQN9QMn0CBldNb4celN2u8M.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/1HavUrgHC9509OHrUXbVzIvmEds.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/gAbSmQFwUIoKaKnCiCzEUPg813H.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ggufspATRdMScJyXJY5UybSjIlh.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/6DzXAZ0mO9W9czhKPD15J67y8Sr.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/oGJytw6pysHEx6kT4CWkYzTHAgs.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/AmMI2On2jls9JUTtveleBkkmjV1.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jbDdOXw3XIJ9Q8kLVrcQ0qs9mQl.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2LsFPSJKJSEFDDPxZKATapw4F4F.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7PDRp8AbSwwju2I2cQgPsi6EF38.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/3cpPWpqFIkxjBT7AgE3bGNqcKbV.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/m3FIP4S0JkcQpUIQONajnVMNRkI.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/dKFwqaOborclXUa3ziV4oQIH7xe.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/49Ra7O6X8bySh1zqjtOE3Lpqua.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/mlL3KxBvrPy4bHAKIVe3lqlIFbY.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/afVLfPwrTcbWCVzcq9xC7Y9zj14.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/msRiIJ1pcKOp5eAGdaVZwyHKTmW.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/eTAyl8XsGkrx5ByoWoM93NARzIb.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/yW30Is2lIIIkuyHYnNU9322Cwnj.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kd0T2qr6WHYdIXGhWpqej9pltvm.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/ud9ZEedyJVIHlSCXHY9fhCFEfQ9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/iWvkzVdCfL0VVIG91aPlzagped8.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lAnGr8361xY6auiUrWGV85MLUSa.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/kbyXbvriKSGodRc92jsUJOqJT9L.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fH04oQh8bWaKXXmeX4HibxorYEg.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/2oc7EBnGcEtZX3etuLO0yeFVbaw.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/umuCRBQQFF3iJN7akrOP4JofKZ7.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/4ee9gxhagz6R1xar6KQDHSJzhiv.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/jOoPrbrEfyk99rNG06snxAqDDzf.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/94VI1UaRlJlMwLd3PjvD4jmQbIN.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7yW5kZxpG5NJNxjRDfOSd6R2bsQ.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/yw0ejX16kTq7VucLiOSfoWTWyDK.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/b6Q7DizzjuSme8GiONulbdzNRJa.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/dOxe2Jeyol7u9pUDqd4iVq2KLIV.png",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/pFI4dV0mzXSwbBhwbfqzyi8vq0b.png",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/Ak7Su4XP6CaW3mHsmNhX1I32Qml.png",
+            "iso_639_1": "en",
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/w6LYAIUQe3NiJ1HXIIgW4Iga4kM.png",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/rqnUSxGaMZHCBBdDRxfPbEDcUK2.png",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 2
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/2493": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-54c4d4dc707e4.jpg",
+            "lang": "en",
+            "likes": "14"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-569f979acad33.jpg",
+            "lang": "en",
+            "likes": "14"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-569f988a24749.jpg",
+            "lang": "en",
+            "likes": "14"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-58ea15836d064.jpg",
+            "lang": "00",
+            "likes": "13"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-53efcd05e91e9.jpg",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-54f8cca9b24c2.jpg",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5579df4a040de.jpg",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5579df5a21f1c.jpg",
+            "lang": "00",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5f2532a202000.jpg",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-53efb609cdb87.jpg",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-53efccc152ac4.jpg",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-53efccd5dbb7e.jpg",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5dd5933c1a199.jpg",
+            "lang": "es",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-66d2a9f096c99.jpg",
+            "lang": "zh",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-66d2b7d981d22.jpg",
+            "lang": "zh",
+            "likes": "1"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-54c4d4f772d3c.jpg",
+            "lang": "",
+            "likes": "17"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5f42547ecc218.jpg",
+            "lang": "",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-58ea590a44a64.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5bcd03abbc295.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-6495faf210092.jpg",
+            "lang": "",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5e703f63d1a73.jpg",
+            "lang": "",
+            "likes": "5"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-60db7497c22a8.jpg",
+            "lang": "",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-66025b3a23a17.jpg",
+            "lang": "",
+            "likes": "4"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-517a3b2416825.png",
+            "lang": "en",
+            "likes": "16"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-517a3b0d15cb6.png",
+            "lang": "en",
+            "likes": "10"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-517b37871e4bc.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-595034347bf3d.png",
+            "lang": "es",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5e16a297e9fac.png",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5f134a4d15e37.png",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5f25328081e57.png",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-66027f407a92b.png",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-60209a167145e.png",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-60132c8375da8.png",
+            "lang": "de",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-668970325bbc4.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-66d2a9df117b9.png",
+            "lang": "zh",
+            "likes": "2"
+          }
+        ],
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-54a13abcbeb53.png",
+            "lang": "en",
+            "likes": "11"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5952dda0a72cc.png",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5952b440807d0.png",
+            "lang": "es",
+            "likes": "6"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-54a132f4b6629.jpg",
+            "lang": "en",
+            "likes": "14"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-557ee3db486d9.jpg",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5f5a07f56e836.jpg",
+            "lang": "en",
+            "likes": "7"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5950346c9f368.jpg",
+            "lang": "es",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5dcfa7eee7930.jpg",
+            "lang": "en",
+            "likes": "6"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-60db79466f533.jpg",
+            "lang": "en",
+            "likes": "4"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-595ec9b9483b9.png",
+            "lang": "en",
+            "likes": "12"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-550d377fcdacd.png",
+            "lang": "en",
+            "likes": "9"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-5179e9edee403.png",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-53efd25a9521c.png",
+            "lang": "en",
+            "likes": "8"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-princess-bride-560573686ecdc.png",
+            "lang": "es",
+            "likes": "8"
+          }
+        ]
+      }
+    }
+  }
+}
