@@ -82,9 +82,9 @@ What changed from *What to build*, each decided with Will:
   the manifest and `disc.json`).
 - **MakeMKV's `MINLENGTH` is a minute** since 2026-12-08 in the deployment;
   the design said seven minutes, corrected.
-- **Fingerprints wait** for their own spec, [fingerprints](fingerprints.md),
-  before library-reconciliation (Will: *"I'd like to follow both of your
-  suggestions"*).
+- **Fingerprints wait** for their own spec, fingerprints (retired
+  2026-12-29), before library-reconciliation (Will: *"I'd like to follow
+  both of your suggestions"*).
 
 Found and handed on: *Willy Wonka*'s disc title 8, a play-all ARM kept
 beside its parts (Will: *"Yep, sounds like Willy Wonka needs to be added
