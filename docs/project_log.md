@@ -20,3 +20,4 @@ request(s). It is the registry that stops a retired slug from being reused.
 | going-live | 2026-12-17 | #68, #69 |
 | plan-cache | 2026-12-21 | #73 |
 | dvd-images | 2026-12-29 | #75, #76, #80, #86 |
+| fingerprints | 2026-12-29 | #77, #85 |

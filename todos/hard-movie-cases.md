@@ -51,10 +51,13 @@ Classify sent two cases to review until fingerprints were measured
    another work;
 2. three or more titles whose wholes and parts the manifest doesn't record.
 
-[fingerprints](fingerprints.md) replaced the first, 2026-12-21: such a
+The fingerprints spec (retired 2026-12-29) replaced the first: such a
 title is an extra only where it shares under 5% of its audio with the
-feature and TheDiscDB labels it so; otherwise review. Structure or
-fingerprints decide the second (*Title identity* 4, and the section below).
+feature and TheDiscDB labels it so; otherwise review (*Classify by
+elimination*, in the design). Its measurement, `AudioOverlap`, is of any
+two videos, so this spec's wholes and parts without structure can ask it
+of a part and its whole. Structure or fingerprints decide the second
+(*Title identity* 4, and the section below).
 Will, 2026-12-08: *"Good investigation, keep the rules in."*
 
 What removing them unbuilt would have done, from a pod run
