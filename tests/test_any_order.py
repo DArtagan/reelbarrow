@@ -43,6 +43,7 @@ FILED = {
     "dvd-failed-rip-empty",
     "dvd-image-film-cells-trimmed",
     "bluray-film-long-extra-labelled",
+    "dvd-image-film-labelled",
 }
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
@@ -196,6 +197,7 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "Monte Carlo or Bust! (1969) {tmdb-38792}",
         "The Great Race (1965) {tmdb-11575}",
         "The Polar Express (2004) {tmdb-5255}",
+        "The Princess Bride (1987) {tmdb-2493}",
         "The Shack (2017) {tmdb-345938}",
     ]
     # What stays in import/ is the review cases' folders alone.
