@@ -1,0 +1,149 @@
+arm 164-179835570399: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0093779, by lookup
+  ok   tmdb                tt0093779 is TMDB 2493
+  ok   tmdb record         'The Princess Bride', 1987, 99 min
+  ok   runtime             1 of title_1.mkv 98.4 min (-0.7%), title_2.mkv 27.3 min (-72.4%), title_3.mkv 3.9 min (-96.0%), title_4.mkv 2.6 min (-97.4%) within 3% of TMDB's 99 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   labels              TheDiscDB's release records are of TMDB 2493
+  ok   disc identity       TheDiscDB content hash 94EDDB33072489939EC479567207637B, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB knows 94EDDB33072489939EC479567207637B as 'The Princess Bride' (1987): 1 release record, 4 entries labelled where they agree
+  ok   name                'The Princess Bride (1987)', from TMDB's 'The Princess Bride'
+  ok   library             The Princess Bride (1987) isn't in the library
+  import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)
+    ok   completed folder  4 videos
+  import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv
+    ok   labels            the feature: MainMovie 'The Princess Bride' for 01
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         4 subtitle tracks, none forced
+    ok   pairing           disc title 1, through C1_t00.mkv: lengths 0.013 s apart, 28 chapters within 0.143 s; the image holds it, as its 38 cells
+    ok   name              The Princess Bride (1987).mkv
+  import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv
+    ok   extra             27.3 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Featurette '"As You Wish" Documentary' for 04
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 4, through D1_t03.mkv: lengths 0.010 s apart, 1 chapters within 0.000 s; the image holds it, as its 4 cells
+    ok   name              Featurettes/'As You Wish' Documentary.mkv, by TheDiscDB's Featurette '"As You Wish" Documentary'
+  import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv
+    ok   extra             3.9 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Extra 'Cary Elwes Video Diary' for 02
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 2, through D6_t01.mkv: lengths 0.033 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Featurettes/Cary Elwes Video Diary.mkv, by TheDiscDB's Extra 'Cary Elwes Video Diary'
+  import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv
+    ok   extra             2.6 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   labels            the extra: Trailer 'The Princess Bride Trailer' for 03
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 3, through D9_t02.mkv: lengths 0.033 s apart, 4 chapters within 0.000 s; the image holds it, as its 4 cells
+    ok   name              Trailers/The Princess Bride.mkv, by TheDiscDB's Trailer 'The Princess Bride Trailer'
+  import/automatic-ripping-machine/raw/The-Princess-Bride
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        The-Princess-Bride.iso, titles: 12 titles
+  import/automatic-ripping-machine/raw/The-Princess-Bride/titles
+    ok   pairing           4 MKVs, each held by the image
+  movies/The Princess Bride (1987) {tmdb-2493}/raw
+    ok   ignore markers    .ignore written before anything moves in
+  edit         import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv
+               the feature's identity, inside the file
+               segment title  The Princess Bride
+               50 MOVIE
+                 TITLE          The Princess Bride
+                 DATE_RELEASED  1987-09-25
+                 IMDB           tt0093779
+                 TMDB           movie/2493
+  edit         import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv
+               the extra's identity, inside the file
+               segment title  "As You Wish" Documentary
+               70 COLLECTION
+                 TITLE          The Princess Bride
+                 IMDB           tt0093779
+                 TMDB           movie/2493
+               50 MOVIE
+                 TITLE          "As You Wish" Documentary
+                 CONTENT_TYPE   Featurette
+  edit         import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv
+               the extra's identity, inside the file
+               segment title  Cary Elwes Video Diary
+               70 COLLECTION
+                 TITLE          The Princess Bride
+                 IMDB           tt0093779
+                 TMDB           movie/2493
+               50 MOVIE
+                 TITLE          Cary Elwes Video Diary
+                 CONTENT_TYPE   Extra
+  edit         import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv
+               the extra's identity, inside the file
+               segment title  The Princess Bride Trailer
+               70 COLLECTION
+                 TITLE          The Princess Bride
+                 IMDB           tt0093779
+                 TMDB           movie/2493
+               50 MOVIE
+                 TITLE          The Princess Bride Trailer
+                 CONTENT_TYPE   Trailer
+  make folder  movies/The Princess Bride (1987) {tmdb-2493}
+               The Princess Bride's folder, TMDB 2493
+  make folder  movies/The Princess Bride (1987) {tmdb-2493}/Featurettes
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/The Princess Bride (1987) {tmdb-2493}/Trailers
+               extras of one extra type, where Plex and Jellyfin look for them
+  make folder  movies/The Princess Bride (1987) {tmdb-2493}/raw
+               raw copies, one folder for each disc
+  write        movies/The Princess Bride (1987) {tmdb-2493}/raw/.ignore
+               keeps the raw copies out of players' scans
+  write        movies/The Princess Bride (1987) {tmdb-2493}/raw/.nomedia
+               keeps the raw copies out of players' scans
+  make folder  movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}
+               disc PBRIDESE, TheDiscDB content hash 94EDDB33072489939EC479567207637B, as ripped and from the raw copy
+  rename       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv
+           to  movies/The Princess Bride (1987) {tmdb-2493}/The Princess Bride (1987).mkv
+               the feature: 98.4 min against TMDB's 99 min
+  rename       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv
+           to  movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/'As You Wish' Documentary.mkv
+               an extra, 27.3 min, named by TheDiscDB's Featurette '"As You Wish" Documentary'
+  rename       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv
+           to  movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/Cary Elwes Video Diary.mkv
+               an extra, 3.9 min, named by TheDiscDB's Extra 'Cary Elwes Video Diary'
+  rename       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv
+           to  movies/The Princess Bride (1987) {tmdb-2493}/Trailers/The Princess Bride.mkv
+               an extra, 2.6 min, named by TheDiscDB's Trailer 'The Princess Bride Trailer'
+  rename       import/automatic-ripping-machine/raw/The-Princess-Bride/The-Princess-Bride.iso
+           to  movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/The-Princess-Bride.iso
+               the disc's image
+  write        movies/The Princess Bride (1987) {tmdb-2493}/movie.nfo
+               the identification, for players other than Plex
+  write        movies/The Princess Bride (1987) {tmdb-2493}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride/titles/C1_t00.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D1_t03.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D6_t01.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride/titles/D9_t02.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride/titles
+               the titles MakeMKV extracted, emptied
+  delete       import/automatic-ripping-machine/raw/The-Princess-Bride
+               the job's raw folder, emptied

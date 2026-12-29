@@ -20,6 +20,10 @@ Each fixture is one job's case, planned against an empty library:
   on wholes and parts, its two cuts playing most of the same cells.
 - `dvd-image-series-titles-not-compared`: *Pinky and the Brain* D2 (job
   76), review on its kind, its titles not compared.
+- `dvd-image-film-labelled`: *The Princess Bride*'s 2001 special edition
+  (job 164), automatic, a disc TheDiscDB knows: its extras named and filed
+  by their labels, matched to their disc titles by number and length. The
+  acceptance case, laid out as agreed.
 """
 
 import json
@@ -43,6 +47,7 @@ from reelbarrow.model import (
 )
 
 SHACK = "dvd-image-film-cells-trimmed"
+BRIDE = "dvd-image-film-labelled"
 WONKA = "dvd-image-film-play-all-kept"
 DUEL = "dvd-image-stills"
 FIELD = "dvd-image-film-long-extra"
@@ -108,6 +113,71 @@ def without_play_all(case: Case) -> Case:
 
 def wonka() -> Case:
     return without_play_all(cases.load(WONKA))
+
+
+def test_a_labelled_image_files_as_agreed():
+    """The example agreed before dvd-images was built, the volume label and
+    the image's name the rip's."""
+    case = cases.load(BRIDE)
+    plan = cases.plan(case)
+    assert plan.gate is Gate.AUTOMATIC
+    folder = "movies/The Princess Bride (1987) {tmdb-2493}"
+    disc = f"{folder}/raw/PBRIDESE {{thediscdb-94EDDB33072489939EC479567207637B}}"
+    targets = sorted(op.target for op in plan.operations if isinstance(op, Rename))
+    assert targets == [
+        f"{folder}/Featurettes/'As You Wish' Documentary.mkv",
+        f"{folder}/Featurettes/Cary Elwes Video Diary.mkv",
+        f"{folder}/The Princess Bride (1987).mkv",
+        f"{folder}/Trailers/The Princess Bride.mkv",
+        f"{disc}/The-Princess-Bride.iso",
+    ]
+    written = {op.path for op in plan.operations if isinstance(op, Write)}
+    assert {f"{folder}/raw/.ignore", f"{folder}/raw/.nomedia"} <= written
+    assert f"{disc}/disc.json" in written
+    raw = case.manifest.raw
+    assert raw is not None
+    deleted = [
+        op.path for op in plan.operations if isinstance(op, DeleteFile | DeleteFolder)
+    ]
+    assert deleted[-2:] == [f"{raw.folder.path}/titles", raw.folder.path]
+
+
+def test_a_labelled_images_disc_json_is_as_agreed():
+    record = disc_json(cases.plan(cases.load(BRIDE)))
+    assert record.raw.form.value == "dvd-image"
+    assert record.raw.image is not None
+    assert record.raw.image.path == "The-Princess-Bride.iso"
+    assert record.raw.check is not None
+    assert (record.raw.check.sizes, record.raw.check.hashes) == (
+        CheckState.PASSED,
+        CheckState.PASSED,
+    )
+    assert record.raw.problems == []
+    assert record.raw.titles_compared is True
+    filed = {
+        t.disc_title: t.transcode.path for t in record.titles if t.transcode is not None
+    }
+    assert filed == {
+        1: "../../The Princess Bride (1987).mkv",
+        2: "../../Featurettes/Cary Elwes Video Diary.mkv",
+        3: "../../Trailers/The Princess Bride.mkv",
+        4: "../../Featurettes/'As You Wish' Documentary.mkv",
+    }
+    assert all(t.extracted is None for t in record.titles)
+
+
+def test_a_labelled_images_extras_are_tagged_by_their_labels():
+    plan = cases.plan(cases.load(BRIDE))
+    labels = {
+        c.detail
+        for c in plan.checks
+        if c.rule is Rule.LABELS and c.detail.startswith("the extra")
+    }
+    assert labels == {
+        "the extra: Featurette '\"As You Wish\" Documentary' for 04",
+        "the extra: Extra 'Cary Elwes Video Diary' for 02",
+        "the extra: Trailer 'The Princess Bride Trailer' for 03",
+    }
 
 
 def test_an_image_whose_every_title_is_held_files_itself():
