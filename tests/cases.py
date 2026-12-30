@@ -52,6 +52,7 @@ from reelbarrow.analyse import (
     Folder,
     Measured,
     StreamHash,
+    Streams,
 )
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
@@ -198,10 +199,10 @@ def with_(
     return case.model_copy(update=update)
 
 
-def streams(digit: str) -> list[StreamHash]:
+def streams(digit: str) -> Streams:
     """A video's streams' hashes, its video's made of `digit`, for a test
     that needs two videos alike, or unlike, by what classify reads."""
-    return [StreamHash(kind="video", sha256=digit * 64)]
+    return Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
 
 
 def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:

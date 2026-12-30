@@ -13,6 +13,8 @@ from reelbarrow.analyse import (
     Measured,
     MeasuredFile,
     RawDisc,
+    StreamHash,
+    Streams,
     Unmeasured,
     UnreadDisc,
     Video,
@@ -117,6 +119,33 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert "ffprobe" in broken.error
 
 
+def _hash(kind: str, digit: str) -> StreamHash:
+    return StreamHash.model_validate({"kind": kind, "sha256": digit * 64})
+
+
+def test_a_videos_streams_name_its_video_by_its_kind():
+    """Found by its kind, not its place, and equal in two files only where
+    every stream is."""
+    picture = _hash("video", "1")
+    streams = Streams(streams=[_hash("audio", "2"), picture])
+    assert streams.video == picture
+    same_picture = Streams(streams=[picture, _hash("audio", "3")])
+    assert same_picture.video == streams.video
+    assert same_picture != Streams(streams=[picture, _hash("audio", "2")])
+    assert Streams(streams=[picture, _hash("audio", "2")]) == Streams(
+        streams=[picture, _hash("audio", "2")]
+    )
+
+
+@pytest.mark.parametrize("videos", [0, 2])
+def test_a_videos_streams_hold_one_video_stream(videos):
+    with pytest.raises(ValueError, match="video streams, not one"):
+        Streams(
+            streams=[_hash("video", str(n)) for n in range(videos)]
+            + [_hash("audio", "9")]
+        )
+
+
 def test_a_completed_videos_streams_are_hashed_and_a_raw_copys_arent(share):
     """Classify reads the video's to rule out one title twice; the raw copy
     is never classified, and hashing it would read every byte of a disc's
@@ -129,9 +158,7 @@ def test_a_completed_videos_streams_are_hashed_and_a_raw_copys_arent(share):
     assert isinstance(film.video, Video)
     assert film.video.streams is not None
     expected = video.stream_hashes(share / film.path)
-    assert [(s.kind, s.sha256) for s in film.video.streams] == [
-        (h.kind, h.sha256) for h in expected
-    ]
+    assert [(s.kind, s.sha256) for s in film.video.streams.streams] == expected
     (copy,) = document.raw[0].files
     assert isinstance(copy.video, Video)
     assert copy.video.streams is None

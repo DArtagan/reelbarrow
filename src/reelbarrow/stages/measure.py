@@ -112,8 +112,7 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
             answers.append(VideoProbe(*key).made(probed, version))
             if transcodes:
                 if video.streams is not None:
-                    streams = Streams(streams=video.streams)
-                    answers.append(StreamHashes(*key).made(streams, version))
+                    answers.append(StreamHashes(*key).made(video.streams, version))
                 tracks = (
                     None
                     if video.subtitles is None
@@ -195,7 +194,7 @@ def _transcode(
         video_duration=probed.video_duration,
         chapters=probed.chapters,
         subtitles=None if tracks is None else tracks.subtitles,
-        streams=streams.streams,
+        streams=streams,
     )
 
 

@@ -156,8 +156,8 @@ def _failed_as_unmeasured(measuring) -> BaseModel:
 def _streams(path: Path) -> Streams:
     return Streams(
         streams=[
-            StreamHash(kind=found.kind, sha256=found.sha256)
-            for found in video.stream_hashes(path)
+            StreamHash(kind=kind, sha256=sha256)
+            for kind, sha256 in video.stream_hashes(path)
         ]
     )
 

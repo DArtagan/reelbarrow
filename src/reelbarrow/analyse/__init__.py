@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 3
-MEASURING_SHA256 = "ee3bcf3ff7ff20c5d03bf93f31cbda583e8cf9a9c58684a4f996ddd767bc9cb6"
+MEASURING_SHA256 = "0da1ffa91bce6374b2d25778ba25dc3489d7f162e8378c69aa955d15b95da2fe"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -119,10 +119,29 @@ class StreamHash(Strict):
 
 
 class Streams(Strict):
+    """A video's streams, each hashed. Two files whose `Streams` are equal
+    hold the same picture, sound, and subtitles, every stream in the same
+    order: interchangeable copies, whatever their tags. Two whose `video`
+    is equal hold the same picture."""
+
     streams: list[StreamHash] = Field(
         description="Each video, audio, and subtitle stream, in the file's "
-        "order, the video first: equal in two files, every stream the same."
+        "order: one video stream, then its audio and subtitles."
     )
+
+    @model_validator(mode="after")
+    def _one_video(self) -> Self:
+        # A transcode has one video stream; one with more isn't a copy of
+        # one disc title, and its probe fails for the same reason.
+        videos = [h for h in self.streams if h.kind == "video"]
+        if len(videos) != 1:
+            raise ValueError(f"{len(videos)} video streams, not one")
+        return self
+
+    @property
+    def video(self) -> StreamHash:
+        """The video stream's hash."""
+        return next(h for h in self.streams if h.kind == "video")
 
 
 class Tracks(Strict):
@@ -407,18 +426,11 @@ class Video(Model):
         "counted, as a raw copy's aren't: counting reads the whole file, and "
         "only a transcode's flags are edited.",
     )
-    streams: list[StreamHash] | None = Field(
+    streams: Streams | None = Field(
         default=None,
-        description="Each stream's packets hashed, the video first. Null: not "
-        "measured, as a raw copy's aren't, since only a transcode is "
-        "classified.",
+        description="Each stream's packets hashed. Null: not measured, as a "
+        "raw copy's aren't, since only a transcode is classified.",
     )
-
-    @property
-    def video_sha256(self) -> str | None:
-        """The video stream's hash: equal in two files, the same picture.
-        None where the streams weren't hashed."""
-        return None if self.streams is None else self.streams[0].sha256
 
 
 class MeasuredFile(File):

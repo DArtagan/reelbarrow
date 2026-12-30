@@ -20,7 +20,7 @@ def test_same_video_in_different_files_hashes_equal(ffmpeg):
     (alone,) = video.stream_hashes(plain)
     picture, sound = video.stream_hashes(remuxed)
     assert alone == picture
-    assert (picture.kind, sound.kind) == ("video", "audio")
+    assert (picture[0], sound[0]) == ("video", "audio")
 
 
 def test_every_stream_is_hashed_in_the_files_order(ffmpeg):
@@ -33,9 +33,9 @@ def test_every_stream_is_hashed_in_the_files_order(ffmpeg):
         *("-c:a", "flac"),
     )
     hashes = video.stream_hashes(two)
-    assert [h.kind for h in hashes] == ["video", "audio", "audio"]
-    assert hashes[1].sha256 != hashes[2].sha256
-    assert all(len(h.sha256) == 64 for h in hashes)
+    assert [kind for kind, _ in hashes] == ["video", "audio", "audio"]
+    assert hashes[1][1] != hashes[2][1]
+    assert all(len(sha256) == 64 for _, sha256 in hashes)
 
 
 def test_cover_art_does_not_change_the_hashes(ffmpeg):

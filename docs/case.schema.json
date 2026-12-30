@@ -1754,9 +1754,10 @@
     },
     "Streams": {
       "additionalProperties": false,
+      "description": "A video's streams, each hashed. Two files whose `Streams` are equal\nhold the same picture, sound, and subtitles, every stream in the same\norder: interchangeable copies, whatever their tags. Two whose `video`\nis equal hold the same picture.",
       "properties": {
         "streams": {
-          "description": "Each video, audio, and subtitle stream, in the file's order, the video first: equal in two files, every stream the same.",
+          "description": "Each video, audio, and subtitle stream, in the file's order: one video stream, then its audio and subtitles.",
           "items": {
             "$ref": "#/$defs/StreamHash"
           },

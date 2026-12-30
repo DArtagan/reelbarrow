@@ -1,5 +1,4 @@
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -13,17 +12,11 @@ _LINE = re.compile(r"^(\d+),(v|a|s),SHA256=([0-9a-f]{64})$")
 _KINDS: dict[str, Kind] = {"v": "video", "a": "audio", "s": "subtitle"}
 
 
-@dataclass(frozen=True)
-class StreamHash:
-    """One stream's packets, hashed."""
-
-    kind: Kind
-    sha256: str
-
-
-def stream_hashes(path: Path) -> list[StreamHash]:
+def stream_hashes(path: Path) -> list[tuple[Kind, str]]:
     """The SHA-256 of each video, audio, and subtitle stream's packets, in
-    the file's order, with no decoding. One pass reads the whole file.
+    the file's order, with no decoding: each stream's kind and hash. One
+    pass reads the whole file. The measurement records them
+    (`analyse.StreamHash`); this gives only what ffmpeg printed.
 
     A stream's hash is its own: two files whose video streams hash equal
     hold the same picture, whatever their audio, subtitles, or tags, and two
@@ -63,7 +56,7 @@ def stream_hashes(path: Path) -> list[StreamHash]:
         found = _LINE.match(line)
         if found is None or int(found[1]) != number:
             raise AnalysisError(f"ffmpeg streamhash output not understood: {line!r}")
-        hashes.append(StreamHash(kind=_KINDS[found[2]], sha256=found[3]))
-    if not hashes or hashes[0].kind != "video":
+        hashes.append((_KINDS[found[2]], found[3]))
+    if not hashes or hashes[0][0] != "video":
         raise AnalysisError(f"no video stream in {path.name}")
     return hashes
