@@ -28,8 +28,7 @@ path (`compare_checks`), and operations by what each acts on
 (`compare_operations`). Only the two plans being equal as canonical JSON
 makes a case `same`: matching explains a difference and can't hide one.
 Beside them, what the new plan asked is compared with what the case
-recorded (`compare_answers`): each answer it was given by inference, and
-each recorded answer it no longer asked. Each case is in one class
+recorded (`compare_answers`): each recorded answer it no longer asked. Each case is in one class
 (`Verdict`). The report (`render`) is a view of the document `--json`
 writes whole, and reads nothing else.
 """
@@ -53,7 +52,7 @@ from reelbarrow.answerers import Recording, Unanswerable
 from reelbarrow.case import Case, Recorded
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import Gate, Plan, Rule
-from reelbarrow.needs import Evidence, LibraryPath
+from reelbarrow.needs import Evidence
 
 # A case's file: in the case folder or a film's, by its hash, or a fixture's.
 CASE_FILE = re.compile(r"reelbarrow-(?P<hash>[a-z2-7]{12})\.json")
@@ -75,7 +74,7 @@ def settled(case: Case, movies: str = "movies") -> tuple[Plan, Evidence]:
     Raises `Unanswerable` for a question the case can't answer. Whatever
     else the planner raises is passed on.
     """
-    answerer = Recording(case, movies).answerer()
+    answerer = Recording(case).answerer()
     return Gatherer(answerer, movies).settle(case.evidence)
 
 
@@ -85,21 +84,11 @@ def replan(case: Case, movies: str = "movies") -> Plan:
     return made
 
 
-def compare_answers(case: Case, settled: Evidence, movies: str = "movies") -> dict:
+def compare_answers(case: Case, settled: Evidence) -> dict:
     """What the plan made again asked, against what the case recorded:
-    each answer it was given by inference, the case not holding it, with
-    why; and each answer the case holds that it no longer asked."""
+    each answer the case holds that it no longer asked."""
     recorded = case.evidence.answers
-    implied = Recording(case, movies).answers
     return {
-        "inferred": [
-            {
-                **Recorded.of(answer).model_dump(mode="json"),
-                "why": implied.inferred(answer.need.path),
-            }
-            for answer in settled.answers
-            if answer.need not in recorded and isinstance(answer.need, LibraryPath)
-        ],
         "unused": [
             Recorded.of(answer).model_dump(mode="json")["need"]
             for answer in recorded
@@ -487,7 +476,7 @@ def replay_one(
     return (
         result
         | compared(old, made.to_json())
-        | {"answers": compare_answers(case, evidence, movies)}
+        | {"answers": compare_answers(case, evidence)}
     )
 
 
@@ -1039,14 +1028,10 @@ def _moved_lines(moved: Sequence[dict]) -> list[str]:
 
 def _answers_line(answers: dict) -> str:
     """How what the new plan asked differs from what the case recorded,
-    in one line, from `compare_answers`'s result: `2 inferred, 18 no longer
-    asked`. Empty if it asked what the case recorded."""
-    parts = [
-        f"{len(answers[key])} {words}"
-        for key, words in (("inferred", "inferred"), ("unused", "no longer asked"))
-        if answers[key]
-    ]
-    return ", ".join(parts)
+    in one line, from `compare_answers`'s result: `18 no longer asked`.
+    Empty if it asked what the case recorded."""
+    unused = answers["unused"]
+    return f"{len(unused)} no longer asked" if unused else ""
 
 
 # --- Export ---------------------------------------------------------------

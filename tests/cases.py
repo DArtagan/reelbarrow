@@ -44,15 +44,24 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 from reelbarrow import answerers, fanart
-from reelbarrow.analyse import MEASURE_VERSION, Analysis, Entry, Measured
+from reelbarrow.analyse import (
+    MEASURE_VERSION,
+    Analysis,
+    File,
+    Folder,
+    Measured,
+    Node,
+    StreamHash,
+    Streams,
+)
 from reelbarrow.answerers import Answerers, CaseFolderAnswers, Recording
 from reelbarrow.case import Case, recorded
 from reelbarrow.case_folder import CaseFolder
 from reelbarrow.gather import Gatherer
 from reelbarrow.interfaces import Library as LibraryInterface
-from reelbarrow.library import ShareLibrary, film_folders
+from reelbarrow.library import ShareLibrary
 from reelbarrow.manifest import Manifest
-from reelbarrow.model import Answer, FilmFolders, Need, PathState, Plan
+from reelbarrow.model import Answer, FilmKey, Need, Plan
 from reelbarrow.needs import (
     Evidence,
     Measurement,
@@ -87,22 +96,37 @@ def load(name: str, fixtures: Path = FIXTURES) -> Case:
 
 @dataclass
 class Library:
-    """A film library: the folders it holds, and the paths present in it."""
+    """A film library: its folders by name, each holding the files given
+    for it, every one empty and of the time given."""
 
-    folders: list[str] = field(default_factory=list)
-    present: dict[str, datetime] = field(default_factory=dict)
+    folders: dict[str, list[str]] = field(default_factory=dict)
+    when: datetime = PLANNED
+
+    @classmethod
+    def with_folders(cls, *names: str) -> "Library":
+        """Folders by these names, each empty."""
+        return cls({name: [] for name in names})
 
     @classmethod
     def holding(cls, *paths: str, when: datetime) -> "Library":
-        return cls(present=dict.fromkeys(paths, when))
+        """The files at `paths`, each in its film folder, `movies/<name>`."""
+        folders: dict[str, list[str]] = {}
+        for path in paths:
+            name = PurePosixPath(path).relative_to("movies").parts[0]
+            folders.setdefault(name, []).append(path)
+        return cls(folders, when)
 
-    def film_folders(self, name: str, tmdb_id: int) -> FilmFolders:
-        return film_folders("movies", self.folders, name, tmdb_id)
-
-    def stat(self, path: str) -> PathState:
-        if path in self.present:
-            return PathState(path=path, present=True, mtime=self.present[path])
-        return PathState(path=path, present=False)
+    def entries(self, key: FilmKey) -> list[Folder]:
+        return [
+            Folder(
+                path=f"movies/{name}",
+                mtime=self.when,
+                folders=[],
+                files=[File(path=p, mtime=self.when, size=0) for p in sorted(files)],
+            )
+            for name, files in sorted(self.folders.items())
+            if key.matches(name)
+        ]
 
 
 def _settle(
@@ -173,6 +197,12 @@ def with_(
     if analysis is not None:
         update["analysis"] = analysis
     return case.model_copy(update=update)
+
+
+def streams(digit: str) -> Streams:
+    """A video's streams' hashes, its video's made of `digit`, for a test
+    that needs two videos alike, or unlike, by what classify reads."""
+    return Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
 
 
 def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:
@@ -258,27 +288,27 @@ def sidecars(
 
 def build(case: Case, root: Path) -> None:
     """The job's folders and files under a share's root, as the analysis
-    measured them: each file sparse, at its size, and every entry at its
+    measured them: each file sparse, at its size, and every node at its
     modification time, so the plan's basis matches the tree exactly. The
     files hold no media; nothing here reads them."""
     analysis = case.analysis
     folders = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
-    entries: list[Entry] = []
+    nodes: list[Node] = []
     for folder in folders:
         (root / folder.path).mkdir(parents=True)
-        entries.append(folder)
+        nodes.append(folder)
         for under in folder.folders:
             (root / under.path).mkdir(parents=True, exist_ok=True)
-            entries.append(under)
+            nodes.append(under)
         for file in folder.files:
             with open(root / file.path, "wb") as made:
                 made.truncate(file.size)
-            entries.append(file)
+            nodes.append(file)
     # Deepest first, so a folder's time is set after what is made in it.
-    for entry in sorted(entries, key=lambda e: -len(PurePosixPath(e.path).parts)):
-        ns = _ns(entry.mtime)
-        os.utime(root / entry.path, ns=(ns, ns))
+    for node in sorted(nodes, key=lambda n: -len(PurePosixPath(n.path).parts)):
+        ns = _ns(node.mtime)
+        os.utime(root / node.path, ns=(ns, ns))
 
 
 def _ns(when: datetime) -> int:

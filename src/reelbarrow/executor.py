@@ -65,7 +65,6 @@ from reelbarrow.model import (
     MakeFolder,
     Need,
     Operation,
-    PathState,
     Plan,
     Rename,
     ServiceError,
@@ -75,8 +74,8 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import (
     COUNTED,
-    LibraryFolders,
-    LibraryPath,
+    LibraryEntries,
+    LibraryEntry,
     Measurement,
     ServiceReply,
 )
@@ -445,31 +444,84 @@ def differences(
     asked = answers.needs
     if found:
         asked = frozenset(n for n in asked if not isinstance(n, Measurement))
+    touched = _touched(planned.plan)
     for answer in answerer.answer(asked):
         then = answers[answer.need]
         if answer.value != then:
-            found.append(_changed(answer.need, then, answer.value))
+            found.append(_changed(answer.need, then, answer.value, touched))
     return sorted(found)
 
 
-def _changed(need: Need, then: object, now: object) -> str:
+def _touched(plan: Plan) -> frozenset[str]:
+    """Every path the plan's operations act on or write: an operation's
+    path, and a rename's source and target."""
+    paths: set[str] = set()
+    for op in plan.operations:
+        paths.add(_path(op))
+        if isinstance(op, Rename):
+            paths.add(op.target)
+    return frozenset(paths)
+
+
+def _changed(need: Need, then: object, now: object, touched: frozenset[str]) -> str:
     """A recorded need whose answer today differs from its answer then, in
-    words."""
+    words. `touched` is every path the plan acts on or writes."""
     match need:
-        case LibraryPath(path=path):
-            assert isinstance(then, PathState)
-            assert isinstance(now, PathState)
-            if then.present != now.present:
-                return f"{path} {'appeared' if now.present else 'went'}"
-            return f"{path} changed"
-        case LibraryFolders(name=name):
-            return f"the library's folders for {name}"
+        case LibraryEntries(name=name):
+            assert isinstance(then, LibraryEntry)
+            assert isinstance(now, LibraryEntry)
+            said = _entries_changed(then, now, touched)
+            return f"the library's entries for {name}: {said}"
         case ServiceReply():
             return f"{need.service}'s {need.recorded_as}"
         case Measurement():
             what = need.kind.replace("_", " ")
             return f"{' and '.join(need.paths)}'s {what}, measured again"
     return repr(need)
+
+
+def _entries_changed(
+    then: LibraryEntry, now: LibraryEntry, touched: frozenset[str]
+) -> str:
+    """What of a film's library folders changed, in words: a folder that
+    appeared or went, by itself; within one there both times, each path
+    that appeared, went, or changed.
+
+    Every path the plan acts on or writes is named, since one of them is
+    why the filing stops. The rest are counted, not named: a folder's
+    listing runs to hundreds of paths (a filed Blu-ray backup's), and a
+    change to them alone, such as artwork another tool refreshed, needs
+    saying but not listing."""
+    before = {f.path: f for f in then.folders}
+    after = {f.path: f for f in now.folders}
+    old: dict[str, tuple[int | None, datetime]] = {}
+    new: dict[str, tuple[int | None, datetime]] = {}
+    for path in before.keys() & after.keys():
+        old |= before[path].listing
+        new |= after[path].listing
+    said = []
+    for words, paths in (
+        (
+            "appeared",
+            sorted(after.keys() - before.keys()) + sorted(new.keys() - old.keys()),
+        ),
+        (
+            "went",
+            sorted(before.keys() - after.keys()) + sorted(old.keys() - new.keys()),
+        ),
+        ("changed", sorted(p for p in old.keys() & new.keys() if old[p] != new[p])),
+    ):
+        if not paths:
+            continue
+        named = [p for p in paths if p in touched or p in before or p in after]
+        others = len(paths) - len(named)
+        counted = f"{others} other path{'' if others == 1 else 's'}"
+        if named:
+            more = f" and {counted}" if others else ""
+            said.append(f"{', '.join(named)}{more} {words}")
+        else:
+            said.append(f"{counted} in the folder {words}")
+    return "; ".join(said)
 
 
 def _path(op: Operation) -> str:

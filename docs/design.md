@@ -632,7 +632,7 @@ flowchart TD
   raw -->|none usable| pNone["Nothing to pair:<br/>the transcode is the only copy"]
   pIso -.->|image unreadable| pMkv
   pIso & pMkv & pBd -.->|ambiguous| pFp["Pair by fingerprint;<br/>shared audio goes to review"]
-  roles["Each title's role, Title identity:<br/>MD5 duplicate, whole or part, other cut, other work, extra"]
+  roles["Each title's role, Title identity:<br/>hash duplicate, whole or part, other cut, other work, extra"]
   pIso & pMkv & pBd & pFp & pNone --> roles
   disc{"Which disc? Disc identity"}
   roles --> disc
@@ -725,10 +725,17 @@ best-copy rule reads it.
 
 ### Title identity — four tools, each measured
 
-**1. Exact duplicate: video-stream MD5.** `ffmpeg -map 0:V -c copy -f md5`. All
-six Tweety D2 titles hash identically across jobs 22 and 33 despite different
-numbering; Field of Dreams' two jobs did too. SVT-AV1 under ARM's preset is
-deterministic for identical input, so equal hashes mean interchangeable files.
+**1. Exact duplicate: each stream's packets hashed.** `ffmpeg -map 0:V
+-map 0:a? -map 0:s? -c copy -f streamhash -hash sha256`, one SHA-256 for
+each stream. All six Tweety D2 titles' video streams hash identically
+across jobs 22 and 33 despite different numbering; Field of Dreams' two
+jobs did too (both measured by MD5, E20). SVT-AV1 under ARM's preset is
+deterministic for identical input, so equal video hashes mean the same
+picture, and every stream's equal, interchangeable files. SHA-256 is
+reelbarrow's one hash, as its case names and the manifest's are, though
+MD5 is faster in ffmpeg on the share's node, whose CPU has no SHA
+instructions: 40% over SMB, a cost taken once a file (E72). TheDiscDB's
+content hash is the one MD5, being TheDiscDB's.
 
 **2. Same work, different work, or an edit of it: audio fingerprint alignment.**
 Chromaprint (`fpcalc -raw -length 0`) over each file's first audio track at
@@ -975,9 +982,10 @@ title beside the feature is an extra only where no earlier rule could
 claim it. It goes to review where a rule could claim it but can't yet
 decide. Three conditions decide it:
 
-- **Every copy's video MD5 is measured, and no two are equal.** A
-  completed folder's videos have their MD5 measured. Two equal are one
-  title twice, for choose to decide between once it is built.
+- **Every copy's video stream is hashed, and no two are equal.** A
+  completed folder's videos have each stream hashed. Two whose video
+  streams are equal are one title twice, for choose to decide between
+  once it is built.
 - **The manifest's titles were compared for wholes and parts**
   (`raw.titles_compared`). Or there are fewer than three titles, since a whole
   has two parts or more. Or every title is a Blu-ray playlist and no two
@@ -1026,7 +1034,7 @@ tracks), since ARM's DVD extras forced theirs too.
 ```
 classify, in order:
   not transcoded ─ the manifest's reason ─────────────────────────► NotTranscoded
-  duplicates ───── video MD5 ────────────────────────────────────► Duplicate
+  duplicates ───── video stream hash ────────────────────────────► Duplicate
   wholes, parts ─ the manifest, structure, fingerprints ──────► Whole / Part
   feature ──────── one title within 3% of TMDB's runtime ──────► Feature
   other cuts ───── fingerprint coverage ≥ 90%, monotonic ─────► Edition
@@ -1129,13 +1137,19 @@ alone and precedes `labels`, so counting it would put every extra before
 the feature. The JSON keeps `Rule`'s order.
 
 **The library, as a question.** The planner asks the library one thing:
-which of its folders hold this film, by its name or by its TMDB id. The
-library's client matches (`library.holds_film`) and answers with the
-folders as share paths, usually none. The case keeps the question and the
-answer, so a replay answers as recorded, and the executor asks again
-before it changes anything: a folder of the film appearing under another
-name since planning holds none of the plan's paths, and only the question
-sees it. The planner never sees the whole library's list.
+what it holds of this film (`LibraryEntries`). The film is its folded
+name and its TMDB id (`FilmKey`), which names the folder it is filed into
+and says which folders hold it, by its name or its id. The library's
+client answers with each such folder, listed as a job's folders are: its
+entries' sizes and times, no media read. Usually none. The folder a plan
+files into is among them where it is there, so whether a path the plan
+writes is taken is read from the listing, never asked a path at a time.
+The case keeps the question and the answer, so a replay answers as
+recorded, and the executor asks again before it changes anything: a
+folder of the film appearing under another name since planning holds none
+of the plan's paths, and only the question sees it. The planner never
+sees the whole library's list, nor reads what a file in it says, such as
+`disc.json`: the library is weighed by what it holds.
 
 **A service that doesn't answer is not an answer**, and every service is
 treated alike (Will, 2026-12-04: *"As one would be retried, as exceptions
@@ -1216,6 +1230,7 @@ reelbarrow's own, once resolved:
 | copy | a disc title on one disc, or a file in the library, as the planner weighs them |
 | transcode | ARM's encode of a disc title, in `completed/` |
 | raw copy | what ARM kept of the disc: a backup, an image, or MKVs |
+| node | anything a listing finds on the share, a file or a folder, by its path and time (`analyse.Node`); a folder found under another is a subfolder (`Subfolder`). "Entry", in code, is TheDiscDB's alone |
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
@@ -1513,8 +1528,8 @@ The pipeline, per ARM job (and later per backlog folder):
    on 2026-11-10 this found exactly one folder for jobs 18 and 34 (E38). Only
    a folder's top level is looked at, where a DVD's MKVs were written before
    images; a Blu-ray from before the record is paired by its structure.
-2. **Analyse.** For every output file: duration, streams, chapters, video MD5,
-   audio fingerprint. For raw: Blu-ray nav and listing hashes, a DVD
+2. **Analyse.** For every output file: duration, streams, chapters, each
+   stream's hash, audio fingerprint. For raw: Blu-ray nav and listing hashes, a DVD
    image's titles, what each title plays (*Title identity* 4), per-title
    fingerprints. Verify decoded duration against the container before trusting a
    fingerprint.
@@ -1615,12 +1630,16 @@ The pipeline, per ARM job (and later per backlog folder):
      images, and fanart.tv's art). A reply is the evidence's or the
      outcome's, never both.
 
-   A case of an older `schema` is read through its upgrade, and keeps the
-   name its file has. Schema 2 held its measurements in its analysis. Read
-   as schema 3, they are answers at `measure_version` 0, which no run
-   reuses. Schema 1 kept the services' replies by request and the
-   library's answers in the plan's `basis`. Read as schema 2 first, each
-   becomes the answer to its need.
+   A case of an older `schema` is read through its upgrades, each to the
+   next, and keeps the name its file has. Schema 1 kept the services'
+   replies by request and the library's answers in the plan's `basis`;
+   each becomes the answer to its need. Schema 2 held its measurements in
+   its analysis; they become answers at `measure_version` 0, which no run
+   reuses. Schema 3 asked the library a path at a time and took a video's
+   MD5; its library answers become what the library holds of the film
+   where it held none, and are dropped where it held a folder, and its
+   MD5s are dropped, a SHA-256 not being made from one. So every filing
+   still reads, and a replay names what an upgraded case lacks.
 
    Its hash is SHA-256, as canonical JSON, of the manifest's hash, the
    `analysis`, and the `answers` (`Case.hashed`): everything the planner
@@ -1724,14 +1743,14 @@ renames onto, or deletes, absent ones included. The answers also hold
 the library's answer to which of its folders hold the film (*The
 library, as a question*).
 Its answers also hold every measurement of the files the analysis lists:
-each video's lengths and chapters, a transcode's video MD5 and subtitle
-counts, and a raw folder's disc. Each is a need keyed by its file's path,
+each video's lengths and chapters, a transcode's stream hashes and
+subtitle counts, and a raw folder's disc. Each is a need keyed by its file's path,
 size, and time, so a later run reuses it from an earlier case of the unit
 where the file is unchanged, and measures only what is new.
 
 **Measured once, and every measurement recorded.** A file unchanged since
 an earlier case is not read again: measuring a pass over every manifest
-is most of its time, spent on video MD5s and subtitle counts, which read
+is most of its time, spent on stream hashes and subtitle counts, which read
 every byte of each transcode (E61, E64, E66). So the planner asks every
 measurement of the analysis before it plans, and the gatherer answers
 each from the newest of the manifest's own cases that holds it, where its
@@ -1865,9 +1884,9 @@ read as a test case.
 | this disc is film X | ARM's identification (OMDb hit, CRC64 hit, or confirmed in the manual wait) **and** exactly one title within ±3% of TMDB's runtime for X | review — this is what catches situation 7 |
 | a title is a whole of others: a play-all, or a documentary in parts | a DVD image's title whose transcode's cells hold 95% or more of another transcoded title's is that title's whole, whatever the manifest says: ARM compares the image's titles as the disc plays them, and MakeMKV may then trim one to just the parts kept beside it. *Willy Wonka*'s play-all (job 131) is: its parts 9–11 play 90% of it on the disc, so ARM kept it, and MakeMKV cut its fourth part, which wasn't extracted, so its transcode is 9–11 again. Until which to keep is decided ([hard-movie-cases](../todos/hard-movie-cases.md)), the plan goes to review. On the share's images a kept title sharing sectors with another holds 97.8% or all of it, or under 0.1% (E65). Otherwise, the manifest's titles were compared and give it `parts`, **or** its raw keeps the disc's structure and ≥2 others each ≥95% inside it, overlapping one another by <5%, play ≥99% of it (*Title identity* 4), **or** its length within 0.5% of the sum of ≥2 others **and** each of those others' audio is found inside it | treat as an ordinary title |
 | … which of a whole and its parts is kept | as the deployment's ARM decides (Will, 2026-10-28): a series keeps the parts, and the whole's transcode is a leftover; a movie disc keeps the whole when each part after the first starts within 1 s of one of its chapters and the parts follow one another, and the parts' transcodes are leftovers; parts that interleave are kept, and the whole's transcode is a leftover | keep both |
-| a file is a duplicate | identical video MD5 to a file being kept | not a duplicate |
+| a file is a duplicate | identical video stream hash to a file being kept | not a duplicate |
 | a failed job's folders are leftovers | the manifest's state is `failed` **and** every folder it names, and every raw folder intake found for it, holds no file. Its state is final, so nothing more of the job's will arrive; `rmdir` refuses a folder not empty, and the check of the evidence one changed since planning. The plan deletes and does nothing else, so it needs no identity and writes no case into the library (Will, 2026-12-08). Its case goes to the case folder when `REELBARROW_CASE_DIR` is set, the one way to keep it (Will, 2026-12-11); unset, the report is the account, and its last line says no case was kept. A job still `running` is never one, since ARM makes a job's folders before it fills them; one that succeeded and left nothing put its output where no manifest says | its folders are planned as any job's, for review on its state |
-| best copy | rule 1: identical MD5 → the copies are equal, and the one filed stays. Rule 2: same disc identity, one copy incomplete (failed job, a raw copy whose `sizes` didn't pass or whose `hashes` failed, missing files other than titles with a `reason` for having no transcode, decoded length short of its raw title's) → keep the complete one. Rule 3: same disc identity, both complete, one raw copy's `hashes` `passed` and the other's `not_run` → keep the one checked (Will, 2026-12-11) | ask — never choose by size or bitrate |
+| best copy | rule 1: every stream's hash identical → the copies are equal, and the one filed stays. Rule 2: same disc identity, one copy incomplete (failed job, a raw copy whose `sizes` didn't pass or whose `hashes` failed, missing files other than titles with a `reason` for having no transcode, decoded length short of its raw title's) → keep the complete one. Rule 3: same disc identity, both complete, one raw copy's `hashes` `passed` and the other's `not_run` → keep the one checked (Will, 2026-12-11) | ask — never choose by size or bitrate |
 | a transcode is raw title X | by the raw's form. **DVD image:** the manifest's `titles` pair them, through the title's MKV in `titles/`, **and** the transcode matches that MKV as for DVD MKVs, **and** the MKV is exactly one unbroken run of the image title's cells, in length and in each chapter's start within 0.25 s. The run is found rather than taken to be the whole title: MakeMKV trims the low-rate cells a copy protection pads a title with from its start and end, on a play-all taking whatever follows the first, and drops the frameless cells of a few sectors from the MKV while counting them as kept (E65). The title's TheDiscDB length is counted over the run and the frameless cells beside it, as MakeMKV counts it. A transcode isn't matched with the image's title alone: HandBrake keeps the length of a stub whose chapter mark it drops, so 30 of 149 transcodes missed their whole title (E65). **DVD MKVs:** the MKV, which is the transcode's source, matches it in length and chapters within 0.25 s, one to one, the MKV allowed one final chapter more where it starts within 1.5 s of its end, which HandBrake drops from an MKV as from a playlist (E38). **Blu-ray:** the manifest's `titles` pair them **and** the transcode's video stream's length is within 0.15 s of the one predicted from the playlist (the video's, not the file's, which is its longest stream's: job 25's `title_26.mkv` runs its audio 0.25 s past its video, E59); without a map, that prediction assigned one to one, playlists that differ only by clips of black silence counting as one. The prediction is HandBrake's (1.10 and 1.11): the playlist's length, except that where a chapter mark starts within 1.5 s of the end, the transcode stops at the keyframe at or before that mark, which the clip's `.clpi` lists (E35) | pair by fingerprint; candidates that share their audio, as featurette variants do, → review |
 | a title is an extra of film X | shorter than the feature, not another cut or another work, from a disc identified as X or as X's bonus disc. Shorter than 40 minutes, it is neither. As long, it shares under 5% of its audio with the feature, **and** TheDiscDB labels it, and not as `MainMovie` or `Episode`: audio alone can't tell an extra from a second film, which shares none of it either (*Title identity* 2). The highest coverage of a title not the film is 1.2%, and the lowest of another cut 94.9% (E67) | review |
 | two cuts of one film | fingerprint coverage ≥ 90% with a monotonic offset | edition **names** always need a source — the case photo, or TMDB/IMDb release data naming those exact runtimes |
@@ -2664,6 +2683,7 @@ All read-only against the cluster and the share. Artefacts in
 | E57 | 12-11 | `bluray.Backup.from_folder` over every Blu-ray backup on the share, in the reelbarrow pod as a zipapp checksummed there and after the copy; TheDiscDB's data repository at `9586ddb` against our 47 Blu-rays it knows; job 79's manifest from the branch's exporter over a copy of ARM's `arm.db` (checksummed in the sidecar and after the copy), and the branch's `reelbarrow analyse` of it in the pod, checked against a fresh listing (723 entries) and ffprobe's durations | All 93 backups read whole: every clip a playlist plays has its `.clpi`. Of 98,493 play items, 88,698 play their clip whole. Of 3,337 one-clip playlists, 157 play part of theirs. Of 219 labelled playlist entries, 199 agree in length within a second. The 20 that don't are menu loops labelled for one pass, play-alls labelled for less than they play, and two features: *The Dark Knight Rises*'s is 13 minutes longer than labelled, and *Scott Pilgrim*'s 4K one 6 s shorter. Job 79's re-encode finished on 12-10 with nine transcodes. Its manifest equals the fixture's. Its analysis equals the fixture's in every entry, size, time, duration, and MD5. Its 92 playlists equal the fixture's in every length and play item. TheDiscDB's reply is unchanged. The deployed exporter (0.8.0) refuses the manifest, because `short_and_unlabelled` is only the branch's |
 | E59 | 12-11 | ffprobe of the 113 Blu-ray transcodes 25 manifests pair with a playlist, each stream's length against HandBrake's predicted length, in the reelbarrow pod as a zipapp, the results checksummed there and after the copy; job 25's backup's `00027.mpls` and its five clips copied out (checksummed in the pod and after the copy) and encoded three times on the workstation by ARM's image (`automatic-ripping-machine:2.25.0`, HandBrake 1.11.2) with ARM's preset and arguments; ARM's `notifications` table for jobs 24–26; then the branch's `reelbarrow analyse` of jobs 25 and 79 in the pod, checked against a fresh listing (935 entries) and each video's container and stream lengths | One transcode of 113, job 25's `title_26.mkv`, has a file length more than 0.1 s from its video's: its audio runs 0.249 s past its video, the file 0.201 s past the prediction, its video 0.048 s short of it. Every re-encode did the same, 0.268–0.296 s, each video within 0.06 s of the prediction and all three byte-identical. Jobs 24 and 26 were abandoned by hand in ARM's UI, 24 before its rip and 26 112 s into its backup. Both analyses match the listing in every entry, size, time, and length; job 79's equals its fixture but for the new field |
 | E58 | 12-11 | the branch's `reelbarrow plan --json`, in dry run, over every manifest the branch's exporter wrote from a fresh copy of `arm.db` (checksummed in the sidecar and after the copy); run in the reelbarrow pod as a zipapp, with the manifests and the plans checksummed there and after the copy | 116 manifests: 78 succeeded, 37 failed, and 1 running (116), which isn't planned. 115 plans: 32 automatic and 83 review. Nine automatic plans file a film: jobs 29, 43, 47, 55, 56, 62, 68, 78, and 79. Jobs 29 and 43 file one extra each by the fallback name, job 78 two, and job 79 eight by TheDiscDB's labels. The other 23 automatic plans are failed jobs: 13 delete their empty completed folder, and 10 have nothing to do. Of the review plans, 41 fail on their kind (series and the like), 9 on classify's stand-ins for fingerprints, 8 at TMDB, and 8 on the runtime bar. Every job E56 planned has the same gate and fails the same checks. The three new jobs are 113 (*Spider-Man: Into the Spider-Verse*), review on runtime at −9.9%; 114 (*Cowboy Bebop*), failed, its empty folder deleted; and 115, failed again, review. The run took about 45 minutes, most of it taking video MD5s |
+| E72 | 12-23, 24, 29 | MD5 against SHA-256: in a one-off pod from the CronJob's template (an i7-6800K, no SHA instructions), ffmpeg's `streamhash` over a 0.56 GB file on local disk and a 0.94 GB transcode read over SMB, and Python's `hashlib` over 512 MB in memory; the same on the workstation (a Ryzen 9900X, with them). Then every transcode the fixtures record hashed per stream with SHA-256 by the branch's `analysis.video`, where each is on the share now, copied out checksummed: 83 of 14 fixtures (about 43 GB) on 12-24, and *The Princess Bride*'s 4 on 12-29; and the branch's `reelbarrow plan` over every manifest as a zipapp checksummed there and after the copy, `REELBARROW_CASE_DIR` a copy of the service's `/data/cases` | in ffmpeg on the share's node, SHA-256 2.8 times as slow as MD5 locally (3.1 s against 1.1 s), 1.3 to 1.6 times over SMB (12.6 s against 8.1 to 9.8 s); in Python there, 0.33 GB/s against 0.69; on the workstation, Python's SHA-256 2.2 times as fast as its MD5 (2.50 GB/s against 1.13), ffmpeg's 1.5 times as slow. Each moved transcode's video MD5 matches its fixture's, 43 of 44 (the other, job 34's, never recorded one): filing's edit touches no video. Every fixture re-recorded at case schema 4 plans as its `plan.txt`, byte for byte. The plan run took 56 minutes, measuring every one of 837 videos and 108 discs at `MEASURE_VERSION` 3: every unit the service had planned (115) planned the same gate, failed checks, and operations; nothing left 33 filed and 15 gone, as the service has it |
 | E71 | 12-29 | 0.13.0's runs since its release, against the long-title rule: the logs of the three nightly runs the cluster keeps (12-27 to 12-29); job 125's case, folder, and file on the share, and its extras as Plex lists them; the service's case folder copied out through a one-off pod from the CronJob's template, checksummed there and after the copy (the first copy, cut short over `kubectl exec`, failed the check), and replayed at 0.13.0 | job 125 filed by a run started by hand after the release (2026-12-22), every step done, its 40.8-minute making-of in `Featurettes/` at its 2446.3 s, and in Plex as a featurette. 120 and 60 review on their documentary, 35 and 88 on their other cut, at the coverages E67 measured. A new disc, *KPop Demon Hunters* (167), passes its 49.0-minute featurette at 4.1% and TheDiscDB's label; its plan is review on the library holding the film and its feature's label. No long title passed without its audio and its label. The runs took 2 to 4 minutes, measuring 9 to 28 videos. The folder (368 cases, 167 units): each unit's newest case replays `same`; the 17 `failed` are older cases, 10 long-title cases measured before the comparison and 7 filings older than the need. Of the 109 extras passing in those newest cases, 99 have no TheDiscDB label, running 0.1 to 30.5 minutes |
 | E70 | 12-29 | from a one-off pod from the CronJob's template, the share read-only, and on the fileserver over ssh: 0.13.0's nightly runs of 12-27 to 12-29 and job 119's four cases; TheDiscDB asked for each image's content hash from job 141 on (20); job 164's case from 0.13.0's 12-29 run, checksummed there and after the copy, against a fresh listing, ffprobe of each video, and `lsdvd` of its image, then planned again against an empty library | job 119: 0.13.0 planned it automatic on 12-22 and deleted `Field of Dreams  (1989)` (`delete_folder` done), and from 12-23 it plans nothing left, filed; the folder is on neither the share nor the fileserver. TheDiscDB knows 2 of the 20: *Avatar* (141, a feature alone) and *The Princess Bride* (164). Job 164's case matches the share: its 9 files in size and time, its 8 videos' lengths to the millisecond, and its image's 12 titles and their cells. Live it reviews on `library` alone, the library holding *The Princess Bride (1987)*, a 2013 entry with a 2010 `.ISO` and an `.m4v`. Against an empty library it plans automatic: four transcodes paired through their MKVs, each MKV the run of its title's cells, every title's label matched by `disc_title` and length, the extras filed as `Featurettes/'As You Wish' Documentary.mkv`, `Featurettes/Cary Elwes Video Diary.mkv`, and `Trailers/The Princess Bride.mkv`, the image as `raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/The-Princess-Bride.iso` beside `disc.json`, and `titles/` deleted |
 | E69 | 12-20 | the three DVD images 0.12.0's first run filed (that run's timing and measurements are E66's), read from a one-off pod from the CronJob's template, the share read-only: each film's folder, its `disc.json`, and the jobs' folders; Plex's library through its API; and the run's plans compared, gate by gate, with the 0.11.0 nightly run before it | filed 127, 135, and 143, every step done but artwork neither source has; each film's folder holds its feature, its extras in `Other/`, and `raw/<LABEL> {thediscdb-<hash>}/` with the `.iso` and `disc.json` (form `dvd-image`, both checks passed, its titles by `disc_title`, no `extracted`), and its case; the job's completed and raw folders gone. In Plex each film under its TMDB and IMDb ids at the new path, its extras listed by their fallback names, no scan by hand. Against 0.11.0 only these three gates changed, and five failed jobs (15, 19, 29, 45, 55) plan nothing left, filed, where they had planned review: their folders hold only a later job's files, which #71 reads as filed |

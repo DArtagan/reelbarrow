@@ -29,10 +29,8 @@ from reelbarrow.analyse import (
     DvdCell,
     DvdDisc,
     DvdTitle,
-    Entry,
     File,
     Folder,
-    Md5,
     Overlap,
     PlayItem,
     Playlist,
@@ -40,6 +38,9 @@ from reelbarrow.analyse import (
     RawDisc,
     RawFolder,
     Read,
+    StreamHash,
+    Streams,
+    Subfolder,
     Subtitle,
     Tracks,
     Unmeasured,
@@ -56,8 +57,8 @@ from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
     Measurement,
+    StreamHashes,
     SubtitleTracks,
-    VideoMd5,
     VideoProbe,
 )
 from reelbarrow.run_cache import cached_per_run
@@ -87,11 +88,11 @@ def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
 def folder(video_root: Path, path: str) -> Folder:
     """A folder and everything under it, as the walk finds it."""
     resolved = ShareRef(path=path).resolve(video_root)
-    folders: list[Entry] = []
+    folders: list[Subfolder] = []
     files: list[File] = []
     for share, stat, is_folder in intake.walk(video_root, path):
         if is_folder:
-            folders.append(Entry(path=share, mtime=_time(stat.st_mtime)))
+            folders.append(Subfolder(path=share, mtime=_time(stat.st_mtime)))
         else:
             files.append(
                 File(path=share, mtime=_time(stat.st_mtime), size=stat.st_size)
@@ -112,8 +113,8 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
     match need:
         case VideoProbe():
             return _failed_as_unmeasured(lambda: _probed(target))
-        case VideoMd5():
-            return _failed_as_unmeasured(lambda: Md5(md5=video.md5(target)))
+        case StreamHashes():
+            return _failed_as_unmeasured(lambda: _streams(target))
         case SubtitleTracks():
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
@@ -150,6 +151,15 @@ def _failed_as_unmeasured(measuring) -> BaseModel:
         return measuring()
     except (AnalysisError, ValueError) as error:
         return Unmeasured(error=str(error))
+
+
+def _streams(path: Path) -> Streams:
+    return Streams(
+        streams=[
+            StreamHash(kind=kind, sha256=sha256)
+            for kind, sha256 in video.stream_hashes(path)
+        ]
+    )
 
 
 def _probed(path: Path) -> Probed:
@@ -193,8 +203,8 @@ def _tracks(path: Path) -> Tracks:
 
 def _video_duration(measured: Probe) -> float:
     """The one video stream's own length. Cover art, which ffprobe shows as
-    a video stream, is left out by its disposition, as `video.md5` leaves it
-    out by `0:V`."""
+    a video stream, is left out by its disposition, as `video.stream_hashes`
+    leaves it out by `0:V`."""
     streams = [s for s in measured.of_type("video") if not s.attached_pic]
     if len(streams) != 1:
         raise AnalysisError(f"{len(streams)} video streams, not one")
@@ -298,7 +308,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case VideoProbe() | VideoMd5() | SubtitleTracks() | AudioOverlap():
+        case VideoProbe() | StreamHashes() | SubtitleTracks() | AudioOverlap():
             for path, size, mtime in need.files:
                 try:
                     found = os.stat(

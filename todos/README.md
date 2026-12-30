@@ -38,13 +38,14 @@ so finishing one renumbers nothing.
 | 19 | [superseded-sources](superseded-sources.md) | Sources with no manifest that the library already holds better, deleted | library-source, library-reconciliation |
 | — | [editions](editions.md) | Prove the editions naming in Plex and Jellyfin before using it | — |
 | — | [mutation-testing](mutation-testing.md) | Mutation testing as a standing check (what, how often, how a survivor is resolved), and the first runs' backlog, the planner's gate rules first | — |
+| — | [kinds-declare-behaviour](kinds-declare-behaviour.md) | Each kind says what it does, once: needs their source, measurements one registry with a version each, operations what they touch, share paths a value type; then the raw copy's forms | — |
 | — | [prose-clarity](prose-clarity.md) | `docs/design.md` split into the design, its evidence, and the fixtures table, Will's quotes left in the specs; then the prose brought to *How it is phrased* | — |
 
 hard-movie-cases is worked a row at a time, between the others, whenever
 a row's rule is ready: each row is a hard case, and solving hard cases one
-by one is the work from here on. editions, mutation-testing, and
-prose-clarity need nothing else and can run whenever there is a free
-session.
+by one is the work from here on. editions, mutation-testing,
+kinds-declare-behaviour, and prose-clarity need nothing else and can run
+whenever there is a free session.
 
 ## After these
 

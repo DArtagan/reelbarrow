@@ -49,7 +49,7 @@ CronJob.
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
-| `library` | the library on the share, read only: which folders hold a film, and a path's state |
+| `library` | the library on the share, read only: every folder holding a film (`FilmKey.matches`, in `model`), each listed as a job's folders are |
 | `case` | the case, the one record of a unit of work: `Case`, its steps and outcomes, its name and hash; generates `case.schema.json`. Every part reads or writes it, so it lives apart from each |
 | `executor` | `Writer`, the one place the share is changed and dry run is checked; the `Executor` that carries a plan out, and its `Report` |
 | `sidecars`, `fanart`, `plex` | rendering `movie.nfo` and the artwork; fanart.tv's client; asking Plex to scan |
@@ -122,7 +122,7 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 | need | asked of |
 |---|---|
 | `VideoProbe(path, size, mtime)`: its lengths and chapter starts | every video |
-| `VideoMd5(path, size, mtime)` | the completed folder's videos |
+| `StreamHashes(path, size, mtime)`: each video, audio, and subtitle stream's packets, SHA-256, the video first | the completed folder's videos |
 | `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
 
@@ -149,10 +149,11 @@ whether anything of the job's is on the share. Five stages more need answers:
 nothing left the case folder's, join TheDiscDB's reply for a disc with a
 content hash (`DiscLabels`), identify TMDB's films for the IMDb id and then
 the film's record (`TmdbFind`, `TmdbMovie`), classify each long title's
-audio against the feature's (`AudioOverlap`), and lay out the state of every
-library path it writes and the library's folders for the film, all at once
-(`LibraryPath`, `LibraryFolders`). A stage missing one returns its needs,
-and planning stops there. A film's plan takes five passes, a failed
+audio against the feature's (`AudioOverlap`), and lay out what the library
+holds of the film (`LibraryEntries`): every folder holding it by
+`FilmKey.matches`, each listed as a job's folders are, which says whether
+each path it writes is taken. A stage missing one returns its needs, and
+planning stops there. A film's plan takes five passes, a failed
 job's leftovers two, and nothing left three.
 
 A plan is its decision alone: its gate, checks, and operations. Its case
@@ -186,14 +187,17 @@ cases, else from the measurer, and keeps what it read and why for the
 run's report: *new*, *changed since its last case*, *measured by older
 code*, or *failed last time*.
 
-A case of schema 2, whose analysis held its measurements, is read through
-its upgrade (`case._from_schema_2`): its analysis's measurements become
-answers at `measure_version` 0, which no run reuses, and it keeps the name
-its file has. A case of schema 1, whose replies and library answers were
-kept apart from its needs, is read as schema 2 first
-(`case._from_schema_1`), its replies and its plan's `basis` each made the
-answer to its need. So the case folder's filed units, which nothing left
-reads, still load, *Monte Carlo or Bust!*'s schema-1 filing among them.
+A case of an older schema is read through its upgrades, each to the next,
+and keeps the name its file has (`case._from_schema_1`, `_2`, `_3`).
+Schema 1 kept its replies and library answers apart from its needs;
+schema 2 held its measurements in its analysis, which become answers at
+`measure_version` 0, which no run reuses; schema 3 asked the library a
+path at a time and took a video's MD5. Its library answers become
+`LibraryEntries` where the library held none of the film, and are
+dropped where it held a folder, of which they recorded no listing; its
+MD5s are dropped, as a SHA-256 can't be made from one. So the case
+folder's filed units, which nothing left reads, still load, and a replay
+of a case with a transcode reports the stream hashes it lacks.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the
@@ -205,7 +209,7 @@ Where the code still falls short of the design's target:
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
 | choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
-| classify's rules by fingerprint | two stand-ins: every copy's video MD5 differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
+| classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
 | a check's copies and evidence | a check is its rule, its path, whether it passed, and its sentence |

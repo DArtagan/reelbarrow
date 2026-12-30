@@ -18,7 +18,6 @@ from typing import get_args
 import cases
 import pytest
 
-from reelbarrow.analyse import Measured
 from reelbarrow.case import Case
 from reelbarrow.model import Answer, Need
 from reelbarrow.needs import (
@@ -112,17 +111,20 @@ def test_split_and_measure_are_inverses(name):
     assert analysis == case.analysis
 
 
-def test_a_case_of_schema_2_reads_through_its_upgrade(fixtures):
+def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
     """Its measurements become answers at `measure_version` 0, which no
-    run reuses; it keeps the name its file has; and it plans as it did."""
+    run reuses, but its video MD5s, which a SHA-256 can't be made from; it
+    keeps the name its file has; and replayed, it names the streams'
+    hashes it lacks rather than guess them."""
     from reelbarrow import replay
+    from reelbarrow.answerers import Unanswerable
 
     for path in sorted((fixtures / "case-schema-2").glob("*.json")):
         old = Case.read(path.read_bytes())
         current = cases.load(path.stem)
         assert old.hash != current.hash
         # Named as its file was, by its evidence as it was written.
-        assert old.schema_ == 3
+        assert old.schema_ == 4
         assert old.hash == _schema_2_name(path)
         versions = {
             answer.need.version(answer.given)
@@ -130,39 +132,43 @@ def test_a_case_of_schema_2_reads_through_its_upgrade(fixtures):
             if isinstance(answer.need, Measurement)
         }
         assert versions <= {0}
-        assert replay.replan(old) == old.plan
-        # Measured, it is the analysis it held.
-        assert old.measured == Measured.model_validate(
-            __import__("json").loads(path.read_text())["analysis"]
-        )
+        assert not [a for a in old.answers if a.need.kind == "stream_hashes"]
+        if any(f.is_video for f in old.analysis.completed.files):
+            with pytest.raises(Unanswerable, match="stream hashes"):
+                replay.replan(old)
+        else:
+            # A failed job's: no transcode, nothing to hash.
+            assert replay.replan(old) == old.plan
 
 
 def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
-    """Job 34's filing, the one case of schema 1 still read: through schema
-    2 to schema 3, its replies and its plan's basis become answers to their
-    needs, it keeps the name its file has, its outcome is kept, and it
-    plans as it did."""
+    """The filing of a film from before the case folder kept filings, the
+    one case of schema 1 still read: through each upgrade to today's, its
+    replies and its plan's basis become answers to their needs, it keeps
+    the name its file has, its outcome is kept, and it plans as it did."""
     from reelbarrow import replay
-    from reelbarrow.needs import LibraryFolders, LibraryPath, TmdbFind, TmdbMovie
+    from reelbarrow.answerers import Unanswerable
+    from reelbarrow.needs import LibraryEntries, TmdbFind, TmdbMovie
 
     path = fixtures / "case-schema-1" / "dvd-film-raw-unrecorded-filed.json"
     old = Case.read(path.read_bytes())
-    assert old.schema_ == 3
+    assert old.schema_ == 4
     # Its name in the library: reelbarrow-aiunsasalzap.json.
     assert old.hash == "aiunsasalzap"
     assert old.result == "filed"
     assert old.finished is not None
     kinds = {type(answer.need) for answer in old.evidence.answers}
-    assert {TmdbFind, TmdbMovie, LibraryFolders, LibraryPath} <= kinds
-    # Every library path the filing wrote was absent when it was planned.
-    library = [
-        answer.need.read(answer.given)
+    assert {TmdbFind, TmdbMovie, LibraryEntries} <= kinds
+    # The library held none of the film when it was planned.
+    (entry,) = [
+        answer.value
         for answer in old.evidence.answers
-        if isinstance(answer.need, LibraryPath)
+        if isinstance(answer.need, LibraryEntries)
     ]
-    assert len(library) == 15
-    assert not any(state.present for state in library)
-    assert replay.replan(old) == old.plan
+    assert not entry.held
+    # It took no video MD5 then, and has no streams' hashes now.
+    with pytest.raises(Unanswerable, match="stream hashes"):
+        replay.replan(old)
 
 
 def _schema_2_name(path) -> str:

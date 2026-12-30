@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "139-179772201342",
   "version": "0.11.0+g6c24280",
@@ -742,6 +742,141 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
         "size": 1079457023,
         "mtime": "2026-12-20T00:26:13.194539Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "a8ebe650ea829d5898bfd53cd5c6f29077ddd5a4b17cbcda5f99b077a57b5877"
+            },
+            {
+              "kind": "audio",
+              "sha256": "68c26226b4daa417e17d1b5fad8ee398ec506dfca98a2bd42be8af6d8ede8b4c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "2b33559c16d040988d0ba381d6a699c0f9eeab76cacd20a576c91fad68c20162"
+            },
+            {
+              "kind": "audio",
+              "sha256": "968bf0dcde83170ef2d8e9d2c8a01ebbfd974d03562acbdc51cfe526a6772636"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "1d48679615cda40a650197b03a9a5290d4a0861a4a91074b3d6e6ac6864ea7ff"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b6ca7bf4b97f1828d18d2ab6e934563a8fa0b4dc226c3d78027638c023677b21"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "4358916a4544372163ec1fc848e2da98bbb755e554d143ac3eab135b05347ae4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
+        "size": 428898971,
+        "mtime": "2026-12-20T00:49:53.161504Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "93602de18c4008953c390a4e90af936a1a0ebfff5ddfc2a8d1cb193f7213c6b7"
+            },
+            {
+              "kind": "audio",
+              "sha256": "959c6732903b5f7c9640f57d21dae55686c0edbe899bd259d71c369c30fa7175"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
+        "size": 93955402,
+        "mtime": "2026-12-20T00:55:57.293404Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "f9392016b59b94291907c255e6393ceae0de8ed816508b84027513e11562f7fa"
+            },
+            {
+              "kind": "audio",
+              "sha256": "e62f5069912a3a2422a291b3df163ac601d56c7dabcdf2344820806d33dca25d"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
+        "size": 118385681,
+        "mtime": "2026-12-20T01:02:29.385629Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "1555a75c725188d43e00365be264929ff7bfce27e91f239acc9a451d7259141a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "81bc95cbe1b19a921ec9213d83acc942bdc2e82e7131e799722d6ae5d2dd34c1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
+        "size": 19056992,
+        "mtime": "2026-12-20T01:03:15.734700Z",
+        "kind": "stream_hashes"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "1b21c8e55175b8b3348c206ec81cde40c45569a8c221b6d09f70b4495f1c1973"
+            },
+            {
+              "kind": "audio",
+              "sha256": "e33433dfaf51b0cb4ede9caeca901d3204c45ff365057350eafcf4e328c5f4f6"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
+        "size": 1079457023,
+        "mtime": "2026-12-20T00:26:13.194539Z",
         "kind": "subtitle_tracks"
       },
       "given": {
@@ -864,76 +999,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
-        "size": 1079457023,
-        "mtime": "2026-12-20T00:26:13.194539Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "b6015eceab94266730c7db79b5aa0b29"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
-        "size": 428898971,
-        "mtime": "2026-12-20T00:49:53.161504Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "961e798339910a467b47b7a7c722acd7"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
-        "size": 93955402,
-        "mtime": "2026-12-20T00:55:57.293404Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "540a9d669f9d8a9de47e14fb58c84560"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
-        "size": 118385681,
-        "mtime": "2026-12-20T01:02:29.385629Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "2c88919f48637607a67568e744b8372e"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
-        "size": 19056992,
-        "mtime": "2026-12-20T01:03:15.734700Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "5e8cd2f6ba1004e11843585389902479"
-        }
       }
     },
     {

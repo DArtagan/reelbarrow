@@ -23,6 +23,7 @@ Cases are loaded by `cases.load`; each is named for what it holds:
 
 import json
 import re
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
@@ -58,9 +59,10 @@ from reelbarrow.model import (
     Sidecar,
     Write,
 )
-from reelbarrow.needs import AudioOverlap, DiscLabels, LibraryFolders
+from reelbarrow.needs import AudioOverlap, DiscLabels, LibraryEntries, TmdbMovie
 from reelbarrow.plan import grouped, render
 from reelbarrow.sidecars import MAGIC
+from reelbarrow.stages.join import join
 from reelbarrow.thediscdb import Reply
 
 GREAT_RACE = "dvd-film-extra-raw-unrecorded"
@@ -428,7 +430,9 @@ def test_two_titles_of_one_video_are_reviewed():
     assert upstairs.video is not None
     assert recap.video is not None
     files["title_83.mkv"] = recap.model_copy(
-        update={"video": recap.video.model_copy(update={"md5": upstairs.video.md5})}
+        update={
+            "video": recap.video.model_copy(update={"streams": upstairs.video.streams})
+        }
     )
     made = planned(case, analysis=with_completed(case, *files.values()))
     # Each of the two is the other's duplicate, and fails for it.
@@ -458,21 +462,25 @@ def test_two_titles_of_one_length_but_not_one_video_are_extras():
     assert made.gate is Gate.AUTOMATIC, render(made)
 
 
-def test_a_title_with_no_md5_is_reviewed():
+def test_a_title_whose_video_isnt_hashed_is_reviewed():
+    """Stage by stage, a video whose streams weren't hashed: classify can't
+    rule it out as another's duplicate, nor another as its."""
+    from reelbarrow.stages.classify import classify
+
     case = cases.load(DOWNTON)
-    files = transcodes(case)
-    recap = files["title_83.mkv"]
-    assert recap.video is not None
-    files["title_83.mkv"] = recap.model_copy(
-        update={"video": recap.video.model_copy(update={"md5": None})}
-    )
-    made = planned(case, analysis=with_completed(case, *files.values()))
-    own = check_of(made, "extra", recap.path)
-    assert own.detail == "no video MD5, so a duplicate can't be ruled out"
-    # Every other extra can't rule out being its duplicate either.
-    other = check_of(made, "extra", files["title_76.mkv"].path)
+    evidence = cases.settled(case)
+    joined = join(case.manifest, case.measured, evidence.answers).value
+    recap = next(c for c in joined.copies if c.name == "title_83.mkv")
+    unhashed = replace(recap, video=recap.video.model_copy(update={"streams": None}))
+    copies = [unhashed if c is recap else c for c in joined.copies]
+    movie = evidence.answers[TmdbMovie(535544)]
+    step = classify(copies, movie, joined.titles_compared, evidence.answers)
+    own = next(c for c in step.checks if c.path == recap.transcode.path)
+    assert own.detail == "no video hash, so a duplicate can't be ruled out"
+    upstairs = next(c for c in joined.copies if c.name == "title_76.mkv")
+    other = next(c for c in step.checks if c.path == upstairs.transcode.path)
     assert other.detail == (
-        "no video MD5 for title_83.mkv, so a duplicate can't be ruled out"
+        "no video hash for title_83.mkv, so a duplicate can't be ruled out"
     )
 
 
@@ -485,7 +493,7 @@ def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
         update={
             "path": f"{RACE_COMPLETED}/extras/title_3.mkv",
             "video": extra.video.model_copy(
-                update={"duration": 500.0, "md5": "0" * 32}
+                update={"duration": 500.0, "streams": cases.streams("0")}
             ),
         }
     )
@@ -1120,11 +1128,11 @@ def test_a_case_plans_again_with_the_library_answering_as_it_did():
     keeps that answer, and planning it again fails the check as before."""
     case = cases.load(DOWNTON)
     other = "Downton Abbey (2019) {edition-theatrical}"
-    given = cases.made(case, cases.Library(folders=[other]))
+    given = cases.made(case, cases.Library.with_folders(other))
     made = given.plan
     assert failed(made) == ["library"]
     assert check_of(made, "library").detail.endswith(f"movies/{other}")
     again = replay.replan(given)
     assert again == made
-    recorded = given.evidence.answers[LibraryFolders("Downton Abbey (2019)", 535544)]
-    assert recorded.folders == [f"movies/{other}"]
+    recorded = given.evidence.answers[LibraryEntries("Downton Abbey (2019)", 535544)]
+    assert [f.path for f in recorded.folders] == [f"movies/{other}"]
