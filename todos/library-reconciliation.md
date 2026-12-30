@@ -188,6 +188,9 @@ Agreed with Will, 2026-12-30, on job 52's example (*"That seems fine."*), with:
   them asked of every video (`AudioTracks`); choose asks `VideoEncoding`
   instead. Asked up front, every case from before it would be unanswerable in
   replay until measured again.
+- **Frames of another size or rate don't send a pair to review**: *"Remove
+  the review rule for copies differing on frame size or frame rate."* Rule 6
+  passes such a pair on, and the encoder and date decide.
 - **The draft's rule was wrong for *The Shack***. Rule 4 decides its feature,
   not rule 5: job 52's copy folds the Spanish 5.1 to stereo. Rule 8 alone
   decides 7 of the 8 extras.

@@ -310,7 +310,7 @@ def test_a_transcode_better_than_the_librarys_stays_and_so_does_every_other():
 def test_a_transcode_not_told_from_the_librarys_stays():
     ours = answer_to(VideoEncoding, f"{COMPLETED}/extras/title_1.mkv")
     assert isinstance(ours.value, Encoding)
-    plan = bettered(remade(ours, width=640))
+    plan = bettered(remade(ours, application=None))
     assert "not told from it" in refused(plan)
 
 

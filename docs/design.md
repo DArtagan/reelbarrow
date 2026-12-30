@@ -1918,7 +1918,8 @@ those before it found the two alike:
    is told from a commentary by order: HandBrake writes tracks in the
    source's order, so a stereo track ahead of the 5.1 is the 5.1's.
 5. **Default audio**: the source's own default track at its full channels.
-6. **Picture**: more bits a sample.
+6. **Picture**: more bits a sample, where the two are of one frame size and
+   rate. Where they aren't, the next rule decides.
 7. **Encoder**: the newer HandBrake.
 8. **Date**: the newer encode, last.
 
@@ -1927,7 +1928,6 @@ presets are a deployment's own. The two go to review where:
 
 - each keeps something the other lacks;
 - either has a track its disc title doesn't;
-- their pictures differ in size or frame rate;
 - either was written by something other than HandBrake, or doesn't say when.
 
 **A rip deleted for a better one.** A job that ripped its DVD to MKVs alone is

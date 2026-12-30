@@ -13,8 +13,8 @@ where the ones before it found the two alike:
 4. The source's tracks kept, each at its channels. A downmix of a track
    isn't another track. Each keeping something the other lacks: undecided.
 5. The default audio: the source's own default track, at its full channels.
-6. More bits a sample. Two whose frames differ in size or rate aren't
-   comparable, by this or by what follows: undecided.
+6. More bits a sample, where their frames are of one size and rate. Where
+   they aren't, this doesn't decide, and the next rule does.
 7. The newer HandBrake. Anything else having written either: undecided.
 8. The newer encode.
 
@@ -249,17 +249,17 @@ def _full_default(encoding: Encoding, source: Encoding) -> bool:
     )
 
 
-def _picture(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
-    def frames(encoding: Encoding) -> str:
-        return f"{encoding.width}x{encoding.height} at {encoding.frame_rate}"
+def _same_picture(filed: Encoding, job: Encoding) -> bool:
+    """Whether their frames are of one size, at one rate."""
+    return (filed.width, filed.height, filed.frame_rate) == (
+        job.width,
+        job.height,
+        job.frame_rate,
+    )
 
-    if frames(filed) != frames(job):
-        return Verdict(
-            Better.UNDECIDED,
-            f"the library's picture is {frames(filed)}, the job's {frames(job)} "
-            "(rule 6)",
-        )
-    if filed.bits == job.bits:
+
+def _picture(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
+    if filed.bits == job.bits or not _same_picture(filed, job):
         return None
     return Verdict(
         _winner(filed=filed.bits > job.bits),
@@ -302,9 +302,14 @@ def _date(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
         return Verdict(Better.UNDECIDED, "one doesn't say when it was encoded (rule 8)")
     if filed.encoded == job.encoded:
         return None
+    alike = (
+        "alike in tracks, picture, and HandBrake"
+        if _same_picture(filed, job)
+        else "alike in tracks and HandBrake"
+    )
     # One form, in UTC, so the later sorts after.
     return Verdict(
         _winner(filed=filed.encoded > job.encoded),
-        f"alike in tracks, picture, and HandBrake; encoded {filed.encoded[:10]} in "
+        f"{alike}; encoded {filed.encoded[:10]} in "
         f"the library's, {job.encoded[:10]} in the job's (rule 8)",
     )

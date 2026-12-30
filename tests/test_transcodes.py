@@ -167,13 +167,14 @@ def test_more_bits_a_sample_wins():
 @pytest.mark.parametrize(
     "other", [{"width": 480}, {"height": 360}, {"frame_rate": "30000/1001"}]
 )
-def test_pictures_of_another_size_or_rate_are_undecided(other):
-    """The newer isn't taken over one whose picture differs: which crop or
-    rate is right, no rule says."""
-    found, why = weigh(
-        encoding("eng6*"), encoding("eng6*", **OLDER, **other), encoding("eng6*")
-    )
-    assert (found, "rule 6" in why) == (Better.UNDECIDED, True)
+def test_pictures_of_another_size_or_rate_are_left_to_the_next_rules(other):
+    """Bits a sample aren't compared between them, and nor does their
+    differing send the two to review: HandBrake's version and the date
+    decide, as between any two."""
+    filed, source = encoding("eng6*"), encoding("eng6*")
+    found, why = weigh(filed, encoding("eng6*", bits=12, **OLDER, **other), source)
+    assert found is Better.FILED
+    assert why.startswith("alike in tracks and HandBrake; encoded")
 
 
 def test_the_newer_handbrake_wins_by_its_number():
