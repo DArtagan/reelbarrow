@@ -14,11 +14,11 @@ nor the job's unless every one is the same.
 import cases
 import pytest
 
-from reelbarrow.analyse import Sha256, StreamHash, Streams
+from reelbarrow.analyse import FileBytes, StreamHash, Streams
 from reelbarrow.answerers import Recording
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import DeleteFile, DeleteFolder, Gate, Plan, Rule
-from reelbarrow.needs import Evidence, FileSha256, LibraryEntries, StreamHashes
+from reelbarrow.needs import Evidence, FileHash, LibraryEntries, StreamHashes
 
 VON_RYAN = "dvd-image-film-rerip-identical"
 FILM = "movies/Von Ryan's Express (1965) {tmdb-21876}"
@@ -30,7 +30,9 @@ IMAGE = (
 
 
 def planned(
-    replaced: dict[str, Streams | Sha256] | None = None, *, without: str | None = None
+    replaced: dict[str, Streams | FileBytes] | None = None,
+    *,
+    without: str | None = None,
 ) -> Plan:
     """The re-rip's plan from its own recorded answers, the measurement of
     each path named in `replaced` given otherwise, and the library's file
@@ -40,7 +42,7 @@ def planned(
     answers = []
     for answer in case.evidence.answers:
         need = answer.need
-        if isinstance(need, StreamHashes | FileSha256) and need.path in replaced:
+        if isinstance(need, StreamHashes | FileHash) and need.path in replaced:
             answers.append(need.made(replaced[need.path]))
         elif isinstance(need, LibraryEntries) and without is not None:
             folders = [
@@ -111,9 +113,9 @@ def test_an_image_whose_bytes_differ_keeps_the_plan_in_review():
     (ours,) = [
         a.need
         for a in case.evidence.answers
-        if isinstance(a.need, FileSha256) and not a.need.path.startswith("movies/")
+        if isinstance(a.need, FileHash) and not a.need.path.startswith("movies/")
     ]
-    plan = planned({ours.path: Sha256(sha256="0" * 64)})
+    plan = planned({ours.path: FileBytes(sha256="0" * 64)})
     assert plan.gate is Gate.REVIEW
 
 

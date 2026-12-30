@@ -149,7 +149,7 @@ questions: yes, your approach looks right."*):
   library's where every stream's packets are (`StreamHashes`): a preset
   changing only the audio would leave the video's hash as it was.
   Filing's edit writes tags and flags, never packets.
-- **An image by its bytes** (`FileSha256`), several gigabytes read once a
+- **An image by its bytes** (`FileHash`), several gigabytes read once a
   file.
 - **The library is listed and measured** (`LibraryEntries`), never read
   for what a file in it says.

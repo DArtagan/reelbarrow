@@ -30,6 +30,7 @@ from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     File,
+    FileBytes,
     Folder,
     Overlap,
     PlayItem,
@@ -38,7 +39,6 @@ from reelbarrow.analyse import (
     RawDisc,
     RawFolder,
     Read,
-    Sha256,
     StreamHash,
     Streams,
     Subfolder,
@@ -57,7 +57,7 @@ from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
-    FileSha256,
+    FileHash,
     Measurement,
     StreamHashes,
     SubtitleTracks,
@@ -117,8 +117,10 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _probed(target))
         case StreamHashes():
             return _failed_as_unmeasured(lambda: _streams(target))
-        case FileSha256():
-            return _failed_as_unmeasured(lambda: Sha256(sha256=whole.sha256(target)))
+        case FileHash():
+            return _failed_as_unmeasured(
+                lambda: FileBytes(sha256=whole.file_hash(target))
+            )
         case SubtitleTracks():
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
@@ -317,7 +319,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
             | StreamHashes()
             | SubtitleTracks()
             | AudioOverlap()
-            | FileSha256()
+            | FileHash()
         ):
             for path, size, mtime in need.files:
                 try:

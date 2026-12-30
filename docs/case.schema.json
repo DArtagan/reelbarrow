@@ -404,8 +404,8 @@
       "title": "File",
       "type": "object"
     },
-    "FileSha256": {
-      "description": "A file's bytes, hashed whole (`analysis.whole.sha256`): equal in two\nfiles, the same file. Choose asks it of a job's raw file and the\nlibrary's file at its place, to find the two the same copy; a video is\ncompared by its streams instead (`StreamHashes`), since filing edits a\ntranscode's tags.\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file, an image's several gigabytes.",
+    "FileHash": {
+      "description": "A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two\nfiles, the same file. Choose asks it of a job's raw file and the\nlibrary's file at its place, to find the two the same copy; a video is\ncompared by its streams instead (`StreamHashes`), since filing edits a\ntranscode's tags.\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file, an image's several gigabytes.",
       "properties": {
         "path": {
           "title": "Path",
@@ -421,8 +421,8 @@
           "type": "string"
         },
         "kind": {
-          "const": "file_sha256",
-          "default": "file_sha256",
+          "const": "file_hash",
+          "default": "file_hash",
           "title": "Kind",
           "type": "string"
         }
@@ -432,7 +432,7 @@
         "size",
         "mtime"
       ],
-      "title": "FileSha256",
+      "title": "FileHash",
       "type": "object"
     },
     "Folder": {
@@ -950,7 +950,7 @@
           "$ref": "#/$defs/AudioOverlapAnswer"
         },
         {
-          "$ref": "#/$defs/FileSha256Answer"
+          "$ref": "#/$defs/FileHashAnswer"
         }
       ]
     },
@@ -2352,7 +2352,7 @@
       "title": "AudioOverlapAnswer",
       "type": "object"
     },
-    "Sha256": {
+    "FileBytes": {
       "additionalProperties": false,
       "properties": {
         "sha256": {
@@ -2365,10 +2365,10 @@
       "required": [
         "sha256"
       ],
-      "title": "Sha256",
+      "title": "FileBytes",
       "type": "object"
     },
-    "Sha256Given": {
+    "FileBytesGiven": {
       "additionalProperties": false,
       "description": "A file's bytes hashed, or why they couldn't be.",
       "properties": {
@@ -2380,7 +2380,7 @@
         "measured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Sha256"
+              "$ref": "#/$defs/FileBytes"
             },
             {
               "$ref": "#/$defs/Unmeasured"
@@ -2393,24 +2393,24 @@
         "measure_version",
         "measured"
       ],
-      "title": "Sha256Given",
+      "title": "FileBytesGiven",
       "type": "object"
     },
-    "FileSha256Answer": {
+    "FileHashAnswer": {
       "additionalProperties": false,
       "properties": {
         "need": {
-          "$ref": "#/$defs/FileSha256"
+          "$ref": "#/$defs/FileHash"
         },
         "given": {
-          "$ref": "#/$defs/Sha256Given"
+          "$ref": "#/$defs/FileBytesGiven"
         }
       },
       "required": [
         "need",
         "given"
       ],
-      "title": "FileSha256Answer",
+      "title": "FileHashAnswer",
       "type": "object"
     }
   },

@@ -14,7 +14,7 @@ Two files are the same by what they hold, never by name or size:
   audio differs isn't taken for one whose video alone matches. Filing's
   edit writes tags and flags, never packets, so a filed copy hashes as it
   did before it was filed;
-- any other file, a raw image among them, by its bytes (`FileSha256`).
+- any other file, a raw image among them, by its bytes (`FileHash`).
 
 The library is read for what it holds of the film (`LibraryEntry`, the
 answer lay out already has) and its files' measurements alone, never for
@@ -27,9 +27,9 @@ plan as lay out made it, for the rules of the tiers after this one.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from reelbarrow.analyse import File, Sha256, Streams
+from reelbarrow.analyse import File, FileBytes, Streams
 from reelbarrow.model import DeleteFile, DeleteFolder, Operation, Rename, Rule, Step
-from reelbarrow.needs import Answers, FileSha256, LibraryEntry, StreamHashes
+from reelbarrow.needs import Answers, FileHash, LibraryEntry, StreamHashes
 from reelbarrow.stages import Checks
 from reelbarrow.stages.join import Joined
 
@@ -93,13 +93,13 @@ def choose(
     return Step(Identical(_deleted(operations, pairs)), check.checks)
 
 
-def _needs(pair: tuple[File, File]) -> tuple[StreamHashes | FileSha256, ...]:
+def _needs(pair: tuple[File, File]) -> tuple[StreamHashes | FileHash, ...]:
     """What says whether the two are the same: a video's streams, whose
     tags filing edits, else the bytes."""
     ours, theirs = pair
     if ours.is_video and theirs.is_video:
         return StreamHashes(*_key(ours)), StreamHashes(*_key(theirs))
-    return FileSha256.of(ours), FileSha256.of(theirs)
+    return FileHash.of(ours), FileHash.of(theirs)
 
 
 def _key(file: File) -> tuple:
@@ -110,7 +110,7 @@ def _same(one: object, other: object) -> bool:
     """Both measured, and the same."""
     if isinstance(one, Streams) and isinstance(other, Streams):
         return one == other
-    if isinstance(one, Sha256) and isinstance(other, Sha256):
+    if isinstance(one, FileBytes) and isinstance(other, FileBytes):
         return one == other
     return False
 

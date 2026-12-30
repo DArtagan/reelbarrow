@@ -837,7 +837,7 @@
         "path": "movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso",
         "size": 7277398016,
         "mtime": "2026-12-20T22:13:30.057969Z",
-        "kind": "file_sha256"
+        "kind": "file_hash"
       },
       "given": {
         "measure_version": 3,
@@ -851,7 +851,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso",
         "size": 7277398016,
         "mtime": "2026-12-23T02:10:33.066985Z",
-        "kind": "file_sha256"
+        "kind": "file_hash"
       },
       "given": {
         "measure_version": 3,

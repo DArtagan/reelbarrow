@@ -68,12 +68,12 @@ from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
     File,
+    FileBytes,
     Folder,
     Overlap,
     Probed,
     RawDisc,
     Read,
-    Sha256,
     Streams,
     Tracks,
     Unmeasured,
@@ -343,7 +343,7 @@ class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
     """A video's streams' hashes, or why they couldn't be taken."""
 
 
-class Sha256Given(MeasuredGiven[Sha256 | Unmeasured]):
+class FileBytesGiven(MeasuredGiven[FileBytes | Unmeasured]):
     """A file's bytes hashed, or why they couldn't be."""
 
 
@@ -661,8 +661,8 @@ def _listed(file: File) -> File:
 
 
 @dataclass(frozen=True)
-class FileSha256(Measurement[Sha256 | Unmeasured]):
-    """A file's bytes, hashed whole (`analysis.whole.sha256`): equal in two
+class FileHash(Measurement[FileBytes | Unmeasured]):
+    """A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two
     files, the same file. Choose asks it of a job's raw file and the
     library's file at its place, to find the two the same copy; a video is
     compared by its streams instead (`StreamHashes`), since filing edits a
@@ -673,11 +673,11 @@ class FileSha256(Measurement[Sha256 | Unmeasured]):
     whole file, an image's several gigabytes."""
 
     counted_as: ClassVar[Counted] = "disc"
-    given_form: ClassVar[Any] = Sha256Given
+    given_form: ClassVar[Any] = FileBytesGiven
     path: str
     size: int
     mtime: AwareDatetime
-    kind: Literal["file_sha256"] = _tag("file_sha256")
+    kind: Literal["file_hash"] = _tag("file_hash")
 
     @property
     def at(self) -> str:
@@ -688,10 +688,10 @@ class FileSha256(Measurement[Sha256 | Unmeasured]):
         return ((self.path, self.size, self.mtime),)
 
     @classmethod
-    def of(cls, file: File) -> "FileSha256":
+    def of(cls, file: File) -> "FileHash":
         return cls(file.path, file.size, file.mtime)
 
-    def failed(self, value: Sha256 | Unmeasured) -> bool:
+    def failed(self, value: FileBytes | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
 
 
@@ -706,7 +706,7 @@ MEASUREMENTS: tuple[type[Measurement], ...] = (
 # The kinds a stage asks as it plans, of what it has found, rather than
 # of the listing. A kind of measurement in `AnyNeed` and in neither fails
 # `tests/test_measurements.py`.
-ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap, FileSha256)
+ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap, FileHash)
 
 
 def measurements(analysis: Analysis) -> frozenset[Measurement]:
@@ -727,7 +727,7 @@ AnyNeed = Annotated[
     | SubtitleTracks
     | DiscStructure
     | AudioOverlap
-    | FileSha256,
+    | FileHash,
     Field(discriminator="kind"),
 ]
 

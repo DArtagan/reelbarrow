@@ -91,7 +91,7 @@ say why:
   nothing is filed. Choose reads what lay out found the library holding of
   the film (`LibraryEntry`), then asks each pair's measurement: a video's
   and the library file's every stream (`StreamHashes`), and any other
-  file's and the library's bytes (`FileSha256`). The library is weighed by
+  file's and the library's bytes (`FileHash`). The library is weighed by
   its listing and its files' measurements alone, never by what a file in
   it says, such as `disc.json`. Its case is the case folder's, as a failed
   job's is;
@@ -154,8 +154,8 @@ earlier cases while neither file has changed, as every measurement is.
 The cost is a library path's: an old case replayed under a rule that
 compares a pair it never compared is `unanswerable`.
 
-The other is `FileSha256(path, size, mtime)`, a file's bytes hashed whole
-(`analysis.whole.sha256`), which choose asks of a job's raw file and the
+The other is `FileHash(path, size, mtime)`, a file's bytes hashed whole
+(`analysis.whole.file_hash`), which choose asks of a job's raw file and the
 library's file at its place. Choose asks `StreamHashes` of the library's
 videos too, which are in no job's listing. A video's stream alone isn't
 enough to call two copies the same: a preset changing only the audio

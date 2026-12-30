@@ -16,7 +16,7 @@ from reelbarrow.analysis.tools import AnalysisError
 CHUNK = 8 << 20
 
 
-def sha256(path: Path) -> str:
+def file_hash(path: Path) -> str:
     """The SHA-256 of `path`'s bytes. Reads the whole file. A read that
     fails part way is the file's, an `AnalysisError`, so its unit goes to
     review rather than the run stopping."""
