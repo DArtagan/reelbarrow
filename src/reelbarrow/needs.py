@@ -68,8 +68,8 @@ from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
     File,
-    FileBytes,
     Folder,
+    Hash,
     Overlap,
     Probed,
     RawDisc,
@@ -343,7 +343,7 @@ class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
     """A video's streams' hashes, or why they couldn't be taken."""
 
 
-class FileBytesGiven(MeasuredGiven[FileBytes | Unmeasured]):
+class HashGiven(MeasuredGiven[Hash | Unmeasured]):
     """A file's bytes hashed, or why they couldn't be."""
 
 
@@ -661,7 +661,7 @@ def _listed(file: File) -> File:
 
 
 @dataclass(frozen=True)
-class FileHash(Measurement[FileBytes | Unmeasured]):
+class FileHash(Measurement[Hash | Unmeasured]):
     """A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two
     files, the same file. Choose asks it of a job's raw file and the
     library's file at its place, to find the two the same copy; a video is
@@ -673,7 +673,7 @@ class FileHash(Measurement[FileBytes | Unmeasured]):
     whole file, an image's several gigabytes."""
 
     counted_as: ClassVar[Counted] = "disc"
-    given_form: ClassVar[Any] = FileBytesGiven
+    given_form: ClassVar[Any] = HashGiven
     path: str
     size: int
     mtime: AwareDatetime
@@ -691,7 +691,7 @@ class FileHash(Measurement[FileBytes | Unmeasured]):
     def of(cls, file: File) -> "FileHash":
         return cls(file.path, file.size, file.mtime)
 
-    def failed(self, value: FileBytes | Unmeasured) -> bool:
+    def failed(self, value: Hash | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
 
 

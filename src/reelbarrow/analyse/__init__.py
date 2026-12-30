@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 3
-MEASURING_SHA256 = "5ca03bde587dea0837c7c694bdad3b2110765b7735ee8f860043e215fc6a402a"
+MEASURING_SHA256 = "ef38c1751c467387a75e588effbc1724d319ec4ebac25bfce65c08af9c190549"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -118,7 +118,7 @@ class StreamHash(Strict):
     )
 
 
-class FileBytes(Strict):
+class Hash(Strict):
     sha256: Sha256Digest = Field(
         description="SHA-256 of the file's bytes, whole: equal in two files, "
         "the same file."

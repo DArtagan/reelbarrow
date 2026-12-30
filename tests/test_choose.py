@@ -14,7 +14,7 @@ nor the job's unless every one is the same.
 import cases
 import pytest
 
-from reelbarrow.analyse import FileBytes, StreamHash, Streams
+from reelbarrow.analyse import Hash, StreamHash, Streams
 from reelbarrow.answerers import Recording
 from reelbarrow.gather import Gatherer
 from reelbarrow.model import DeleteFile, DeleteFolder, Gate, Plan, Rule
@@ -30,7 +30,7 @@ IMAGE = (
 
 
 def planned(
-    replaced: dict[str, Streams | FileBytes] | None = None,
+    replaced: dict[str, Streams | Hash] | None = None,
     *,
     without: str | None = None,
 ) -> Plan:
@@ -115,7 +115,7 @@ def test_an_image_whose_bytes_differ_keeps_the_plan_in_review():
         for a in case.evidence.answers
         if isinstance(a.need, FileHash) and not a.need.path.startswith("movies/")
     ]
-    plan = planned({ours.path: FileBytes(sha256="0" * 64)})
+    plan = planned({ours.path: Hash(sha256="0" * 64)})
     assert plan.gate is Gate.REVIEW
 
 

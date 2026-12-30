@@ -2352,7 +2352,7 @@
       "title": "AudioOverlapAnswer",
       "type": "object"
     },
-    "FileBytes": {
+    "Hash": {
       "additionalProperties": false,
       "properties": {
         "sha256": {
@@ -2365,10 +2365,10 @@
       "required": [
         "sha256"
       ],
-      "title": "FileBytes",
+      "title": "Hash",
       "type": "object"
     },
-    "FileBytesGiven": {
+    "HashGiven": {
       "additionalProperties": false,
       "description": "A file's bytes hashed, or why they couldn't be.",
       "properties": {
@@ -2380,7 +2380,7 @@
         "measured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/FileBytes"
+              "$ref": "#/$defs/Hash"
             },
             {
               "$ref": "#/$defs/Unmeasured"
@@ -2393,7 +2393,7 @@
         "measure_version",
         "measured"
       ],
-      "title": "FileBytesGiven",
+      "title": "HashGiven",
       "type": "object"
     },
     "FileHashAnswer": {
@@ -2403,7 +2403,7 @@
           "$ref": "#/$defs/FileHash"
         },
         "given": {
-          "$ref": "#/$defs/FileBytesGiven"
+          "$ref": "#/$defs/HashGiven"
         }
       },
       "required": [

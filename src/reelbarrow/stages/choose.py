@@ -27,7 +27,7 @@ plan as lay out made it, for the rules of the tiers after this one.
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from reelbarrow.analyse import File, FileBytes, Streams
+from reelbarrow.analyse import File, Hash, Streams
 from reelbarrow.model import DeleteFile, DeleteFolder, Operation, Rename, Rule, Step
 from reelbarrow.needs import Answers, FileHash, LibraryEntry, StreamHashes
 from reelbarrow.stages import Checks
@@ -110,7 +110,7 @@ def _same(one: object, other: object) -> bool:
     """Both measured, and the same."""
     if isinstance(one, Streams) and isinstance(other, Streams):
         return one == other
-    if isinstance(one, FileBytes) and isinstance(other, FileBytes):
+    if isinstance(one, Hash) and isinstance(other, Hash):
         return one == other
     return False
 

@@ -30,8 +30,8 @@ from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     File,
-    FileBytes,
     Folder,
+    Hash,
     Overlap,
     PlayItem,
     Playlist,
@@ -118,9 +118,7 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
         case StreamHashes():
             return _failed_as_unmeasured(lambda: _streams(target))
         case FileHash():
-            return _failed_as_unmeasured(
-                lambda: FileBytes(sha256=whole.file_hash(target))
-            )
+            return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
         case SubtitleTracks():
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
