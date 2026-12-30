@@ -24,6 +24,7 @@ import httpx
 import pytest
 
 from reelbarrow import replay
+from reelbarrow.analyse import File, Folder, Subfolder
 from reelbarrow.case import (
     CASE_SCHEMA_FILE,
     Case,
@@ -38,11 +39,13 @@ from reelbarrow.executor import (
     Refused,
     Writer,
     WriterError,
+    _entries_changed,
     film_folder,
     render_report,
 )
 from reelbarrow.library import ShareLibrary
 from reelbarrow.model import (
+    FilmKey,
     Gate,
     MakeFolder,
     Plan,
@@ -51,7 +54,7 @@ from reelbarrow.model import (
     SubtitleFlags,
     TargetTags,
 )
-from reelbarrow.needs import TmdbMovie
+from reelbarrow.needs import LibraryEntry, TmdbMovie
 from reelbarrow.plex import Plex
 from reelbarrow.sidecars import MAGIC, Sources
 from reelbarrow.stages.lay_out import ARTWORK
@@ -515,6 +518,44 @@ def test_a_target_that_appeared_since_planning_does_nothing(root, case):
     report = executor(root, case, dry_run=False).carry_out(made)
     assert report.result is Result.BASIS_CHANGED
     assert f"{FOLDER} appeared" in report.steps[0].detail
+
+
+def _held(*files: str, folders: tuple[str, ...] = ()) -> LibraryEntry:
+    """What the library holds of the film: its folder, holding `files`
+    and `folders`, each at NOW."""
+    return LibraryEntry(
+        FilmKey("Monte Carlo or Bust! (1969)", 38792),
+        (
+            Folder(
+                path=FOLDER,
+                mtime=NOW,
+                folders=[Subfolder(path=f, mtime=NOW) for f in folders],
+                files=[File(path=f, mtime=NOW, size=1) for f in files],
+            ),
+        ),
+    )
+
+
+def test_a_library_changed_since_planning_names_the_plans_paths_and_counts_the_rest():
+    """Every path the plan acts on or writes is named, since one of them
+    stopped the filing; the others in the folder, however many, are
+    counted."""
+    poster = f"{FOLDER}/poster.jpg"
+    artwork = [f"{FOLDER}/extrafanart/{n}.jpg" for n in range(200)]
+    before = _held()
+    after = _held(poster, *artwork, folders=(f"{FOLDER}/extrafanart",))
+    said = _entries_changed(before, after, frozenset({poster, FILM}))
+    assert said == f"{poster} and 201 other paths appeared"
+    # Nothing of the plan's among them: counted alone.
+    said = _entries_changed(before, after, frozenset({FILM}))
+    assert said == "202 other paths in the folder appeared"
+
+
+def test_a_film_folder_that_appeared_or_went_is_named_whole():
+    folder = _held()
+    empty = LibraryEntry(folder.key, ())
+    assert _entries_changed(empty, folder, frozenset()) == f"{FOLDER} appeared"
+    assert _entries_changed(folder, empty, frozenset()) == f"{FOLDER} went"
 
 
 def test_a_folder_of_the_film_under_another_name_since_planning_does_nothing(

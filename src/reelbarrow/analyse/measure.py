@@ -29,7 +29,6 @@ from reelbarrow.analyse import (
     DvdCell,
     DvdDisc,
     DvdTitle,
-    Entry,
     File,
     Folder,
     Overlap,
@@ -41,6 +40,7 @@ from reelbarrow.analyse import (
     Read,
     StreamHash,
     Streams,
+    Subfolder,
     Subtitle,
     Tracks,
     Unmeasured,
@@ -88,11 +88,11 @@ def listing(job: Manifest, video_root: Path, raw_index: RawIndex) -> Analysis:
 def folder(video_root: Path, path: str) -> Folder:
     """A folder and everything under it, as the walk finds it."""
     resolved = ShareRef(path=path).resolve(video_root)
-    folders: list[Entry] = []
+    folders: list[Subfolder] = []
     files: list[File] = []
     for share, stat, is_folder in intake.walk(video_root, path):
         if is_folder:
-            folders.append(Entry(path=share, mtime=_time(stat.st_mtime)))
+            folders.append(Subfolder(path=share, mtime=_time(stat.st_mtime)))
         else:
             files.append(
                 File(path=share, mtime=_time(stat.st_mtime), size=stat.st_size)

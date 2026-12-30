@@ -47,10 +47,10 @@ from reelbarrow import answerers, fanart
 from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
-    Entry,
     File,
     Folder,
     Measured,
+    Node,
     StreamHash,
     Streams,
 )
@@ -288,27 +288,27 @@ def sidecars(
 
 def build(case: Case, root: Path) -> None:
     """The job's folders and files under a share's root, as the analysis
-    measured them: each file sparse, at its size, and every entry at its
+    measured them: each file sparse, at its size, and every node at its
     modification time, so the plan's basis matches the tree exactly. The
     files hold no media; nothing here reads them."""
     analysis = case.analysis
     folders = [analysis.completed] if analysis.completed else []
     folders += analysis.raw
-    entries: list[Entry] = []
+    nodes: list[Node] = []
     for folder in folders:
         (root / folder.path).mkdir(parents=True)
-        entries.append(folder)
+        nodes.append(folder)
         for under in folder.folders:
             (root / under.path).mkdir(parents=True, exist_ok=True)
-            entries.append(under)
+            nodes.append(under)
         for file in folder.files:
             with open(root / file.path, "wb") as made:
                 made.truncate(file.size)
-            entries.append(file)
+            nodes.append(file)
     # Deepest first, so a folder's time is set after what is made in it.
-    for entry in sorted(entries, key=lambda e: -len(PurePosixPath(e.path).parts)):
-        ns = _ns(entry.mtime)
-        os.utime(root / entry.path, ns=(ns, ns))
+    for node in sorted(nodes, key=lambda n: -len(PurePosixPath(n.path).parts)):
+        ns = _ns(node.mtime)
+        os.utime(root / node.path, ns=(ns, ns))
 
 
 def _ns(when: datetime) -> int:

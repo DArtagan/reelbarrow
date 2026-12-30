@@ -19,6 +19,7 @@ from pathlib import Path
 import cases
 import pytest
 
+from reelbarrow.analyse import Subfolder
 from reelbarrow.case import Outcome, Result
 from reelbarrow.executor import Executor, Writer, film_folder
 from reelbarrow.library import ShareLibrary
@@ -78,7 +79,7 @@ def test_the_plan_reads_for_a_person():
 def test_a_folder_under_an_empty_one_goes_first():
     case = cases.load(EMPTY)
     completed = case.analysis.completed
-    extras = completed.model_copy(update={"path": f"{COMPLETED}/extras"})
+    extras = Subfolder(path=f"{COMPLETED}/extras", mtime=completed.mtime)
     analysis = case.analysis.model_copy(
         update={"completed": completed.model_copy(update={"folders": [extras]})}
     )

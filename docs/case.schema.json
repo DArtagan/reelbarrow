@@ -379,26 +379,6 @@
       "title": "Edit",
       "type": "object"
     },
-    "Entry": {
-      "properties": {
-        "path": {
-          "description": "From the share's root, as a manifest's.",
-          "title": "Path",
-          "type": "string"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "mtime"
-      ],
-      "title": "Entry",
-      "type": "object"
-    },
     "File": {
       "properties": {
         "path": {
@@ -425,7 +405,7 @@
       "type": "object"
     },
     "Folder": {
-      "description": "A folder and everything under it, flat: each entry's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
+      "description": "A folder and everything under it, flat: each node's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
         "path": {
           "description": "From the share's root, as a manifest's.",
@@ -440,7 +420,7 @@
         "folders": {
           "description": "Every folder under it, at any depth.",
           "items": {
-            "$ref": "#/$defs/Entry"
+            "$ref": "#/$defs/Subfolder"
           },
           "title": "Folders",
           "type": "array"
@@ -869,7 +849,7 @@
         "folders": {
           "description": "Every folder under it, at any depth.",
           "items": {
-            "$ref": "#/$defs/Entry"
+            "$ref": "#/$defs/Subfolder"
           },
           "title": "Folders",
           "type": "array"
@@ -1124,6 +1104,27 @@
         "mtime"
       ],
       "title": "StreamHashes",
+      "type": "object"
+    },
+    "Subfolder": {
+      "description": "A folder found under another (`Folder.folders`): its path and time\nalone, since its files are listed in the folder above it.",
+      "properties": {
+        "path": {
+          "description": "From the share's root, as a manifest's.",
+          "title": "Path",
+          "type": "string"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "mtime"
+      ],
+      "title": "Subfolder",
       "type": "object"
     },
     "SubtitleFlags": {

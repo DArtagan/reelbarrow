@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 3
-MEASURING_SHA256 = "0da1ffa91bce6374b2d25778ba25dc3489d7f162e8378c69aa955d15b95da2fe"
+MEASURING_SHA256 = "3e718de63b05913b5482e491c9e756f8ce076f743c043a87e2e320edf8be9e00"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -293,12 +293,20 @@ class Read(Strict):
 # --- The analysis, which a case records ---------------------------------------
 
 
-class Entry(Model):
+class Node(Model):
+    """Anything a listing finds on the share: a file or a folder, by its
+    path and modification time."""
+
     path: str = Field(description="From the share's root, as a manifest's.")
     mtime: AwareDatetime
 
 
-class File(Entry):
+class Subfolder(Node):
+    """A folder found under another (`Folder.folders`): its path and time
+    alone, since its files are listed in the folder above it."""
+
+
+class File(Node):
     size: int
 
     @property
@@ -310,11 +318,11 @@ class File(Entry):
         return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
 
 
-class Folder(Entry):
-    """A folder and everything under it, flat: each entry's path says where
+class Folder(Node):
+    """A folder and everything under it, flat: each node's path says where
     it is, so a reader wanting every file or every path needn't walk a tree."""
 
-    folders: list[Entry] = Field(description="Every folder under it, at any depth.")
+    folders: list[Subfolder] = Field(description="Every folder under it, at any depth.")
     # A Sequence, not a list, so a measured folder can hold measured files
     # and still be a folder (`MeasuredFolder`): a list's items can't be
     # narrowed by a subclass.
@@ -336,25 +344,25 @@ class Folder(Entry):
 
     @property
     def listing(self) -> dict[str, tuple[int | None, datetime]]:
-        """Every entry by path, this folder's own among them: a file's size
+        """Every node by path, this folder's own among them: a file's size
         and a folder's None, and each one's time. Two listings equal, the
         folder holds what it did."""
         found: dict[str, tuple[int | None, datetime]] = {self.path: (None, self.mtime)}
-        found |= {entry.path: (None, entry.mtime) for entry in self.folders}
+        found |= {sub.path: (None, sub.mtime) for sub in self.folders}
         found |= {file.path: (file.size, file.mtime) for file in self.files}
         return found
 
     @property
     def contents(self) -> str:
         """A hash of every path under it, with each file's size and each
-        entry's time: equal, the folder holds what it did. A disc's
+        node's time: equal, the folder holds what it did. A disc's
         structure is keyed by it (`needs.DiscStructure`), so a folder whose
         contents changed is read again."""
-        entries = sorted(
-            [(e.path, None, e.mtime.isoformat()) for e in self.folders]
+        nodes = sorted(
+            [(s.path, None, s.mtime.isoformat()) for s in self.folders]
             + [(f.path, f.size, f.mtime.isoformat()) for f in self.files]
         )
-        canonical = json.dumps(entries, separators=(",", ":"), ensure_ascii=False)
+        canonical = json.dumps(nodes, separators=(",", ":"), ensure_ascii=False)
         return hashlib.sha256(canonical.encode()).hexdigest()
 
 

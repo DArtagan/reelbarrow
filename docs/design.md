@@ -1230,6 +1230,7 @@ reelbarrow's own, once resolved:
 | copy | a disc title on one disc, or a file in the library, as the planner weighs them |
 | transcode | ARM's encode of a disc title, in `completed/` |
 | raw copy | what ARM kept of the disc: a backup, an image, or MKVs |
+| node | anything a listing finds on the share, a file or a folder, by its path and time (`analyse.Node`); a folder found under another is a subfolder (`Subfolder`). "Entry", in code, is TheDiscDB's alone |
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |
 | extra type | the category an extra is filed under, its folder: from its TheDiscDB type, or `Other` for the fallback. The folders are the ones Plex and Jellyfin read: `Featurettes/`, `Trailers/`, `Other/`, … |
