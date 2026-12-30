@@ -15,9 +15,14 @@ re-rip the raw folder name the first filing had freed, so its files reach
 the share only once the first job's folders are gone (`LATER`): it is
 laid out then, in whatever order the run comes to it. Whichever order the
 two are planned in, the library ends holding the first filing alone, and
-the re-rip's copies are deleted (library-reconciliation's T1).
+the re-rip's copies are deleted.
 
-Apart from that pair the cases share no folder, so it catches a plan that
+Another was ripped before the job that filed it, to MKVs and an older preset
+(`dvd-film-rerip-bettered`, of `dvd-image-film-cells-trimmed`'s disc). It is on
+the share from the start, and waits in review until the better rip has filed:
+planned first, it deletes itself in the next run.
+
+Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
 """
@@ -35,7 +40,7 @@ from reelbarrow.analyse import Analysis, Folder
 from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
-from reelbarrow.model import Answer, Gate, Need
+from reelbarrow.model import Answer, Gate, Need, Rename
 from reelbarrow.needs import Measurement
 from reelbarrow.sidecars import MAGIC
 
@@ -58,6 +63,9 @@ FILED = {
 # reach the share only once that one's are gone: each with the case whose
 # filing frees them. Each deletes itself in a later run.
 LATER = {"dvd-image-film-rerip-identical": "dvd-image-film-filed-first"}
+# A rip on the share from the start, each with the case whose filing betters
+# its every copy. Each deletes itself once that one has filed.
+BETTERED = {"dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed"}
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
 ORDERS = range(6)
@@ -243,7 +251,7 @@ def reference(tmp_path_factory) -> dict[str, str | None]:
     # Everything that files does so in the first run, and the re-rip
     # deletes itself in the run it is first planned in.
     assert set(runs[0]) >= FILED
-    assert set().union(*runs) == FILED | set(LATER)
+    assert set().union(*runs) == FILED | set(LATER) | set(BETTERED)
     return snapshot(root)
 
 
@@ -298,11 +306,20 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
     ]
 
 
-def test_the_rerip_leaves_nothing_of_its_own(reference):
+@pytest.mark.parametrize("name", [*LATER, *BETTERED])
+def test_a_rerip_leaves_nothing_of_its_own(name, reference):
     """The re-rip's copies deleted, the library's staying, whichever order:
     nothing of its folders is left on the share."""
-    rerip = cases.load("dvd-image-film-rerip-identical")
+    rerip = cases.load(name)
     for folder in _folders(rerip):
         assert not [p for p in reference if p == folder or p.startswith(f"{folder}/")]
-    film = "movies/Von Ryan's Express (1965) {tmdb-21876}"
-    assert f"{film}/Von Ryan's Express (1965).mkv" in reference
+
+
+@pytest.mark.parametrize("name", [*LATER.values(), *BETTERED.values()])
+def test_the_filing_a_rerip_lost_to_is_whole(name, reference):
+    """Every file its plan moved in is still there."""
+    moved = [
+        op.target for op in cases.load(name).plan.operations if isinstance(op, Rename)
+    ]
+    assert moved
+    assert set(moved) <= set(reference)

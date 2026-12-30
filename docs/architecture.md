@@ -41,12 +41,13 @@ CronJob.
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
 | `intake` | where a manifest's unit is on the share: the paths it records, checked, and for a job with no recorded raw copy, the MKVs written into `raw/` while it ran |
 | `analyse` | the types of the analysis (`Analysis`), the job's folders listed; its measurements; and the analysis measured, which the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
-| `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash` and `udf` (TheDiscDB's content hash), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint, and how much audio two videos share), `tools` (the one place a reading tool is started) |
+| `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash`, `crc64`, and `udf` (a disc's ids, from what is kept of it), `matroska` (what wrote a file, and when), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint, and how much audio two videos share), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
+| `transcodes` | which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: every folder holding a film (`FilmKey.matches`, in `model`), each listed as a job's folders are |
@@ -85,16 +86,22 @@ say why:
 - **a film** whose copies are its feature and its extras, its raw copy
   MKVs written while the job ran, or a whole Blu-ray backup or DVD image
   its manifest records;
-- **a copy the library already holds**: a film whose every copy is in the
-  library at the place it would be filed at, the same file (`stages.choose`,
-  library-reconciliation's first tier). The job's copies are deleted and
-  nothing is filed. Choose reads what lay out found the library holding of
-  the film (`LibraryEntry`), then asks each pair's measurement: a video's
-  and the library file's every stream (`StreamHashes`), and any other
-  file's and the library's bytes (`FileHash`). The library is weighed by
-  its listing and its files' measurements alone, never by what a file in
-  it says, such as `disc.json`. Its case is the case folder's, as a failed
-  job's is;
+- **a copy the library already holds**: a film whose every copy the library
+  has, the same or better (`stages.choose`, library-reconciliation's first two
+  tiers). The job's copies are deleted and nothing is filed. Choose reads what
+  lay out found the library holding of the film (`LibraryEntry`), and weighs it
+  by its listing and its files' measurements alone, never by what a file in it
+  says, such as `disc.json`. Its case is the case folder's, as a failed job's
+  is. There are two ways to have nothing to add:
+  - **every copy the same**, at the place it would be filed at: a video by its
+    every stream (`StreamHashes`), and any other file by its bytes
+    (`FileHash`);
+  - **every copy bettered**, for a DVD ripped to MKVs alone. A whole image in
+    the library has the job's CRC64 (`ImageDirectory`) and holds each of its
+    MKVs. One of the library's transcodes is of each title the job
+    transcoded, and is the better by `transcodes.better`
+    (`VideoEncoding`). Where one of these fails, a `choose` check says which,
+    and the plan goes to review;
 - **nothing to file**: a failed job that left no file, whose named folders
   are deleted (`stages.join.nothing_to_file`);
 - **nothing left**: no file of the job's on the share, filed or gone, with
@@ -136,7 +143,7 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 | `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
 
-Two kinds of measurement are asked by a stage as it plans, not up front
+Four kinds of measurement are asked by a stage as it plans, not up front
 (`needs.ASKED_BY_STAGES`). One is `AudioOverlap(videos)`, how much audio two
 videos share, by their Chromaprint fingerprints (`analysis.fingerprint`
 and `analysis.alignment`). Its two videos are each keyed by path, size,
@@ -154,7 +161,9 @@ earlier cases while neither file has changed, as every measurement is.
 The cost is a library path's: an old case replayed under a rule that
 compares a pair it never compared is `unanswerable`.
 
-The other is `FileHash(path, size, mtime)`, a file's bytes hashed whole
+Choose asks the other three, only where the library holds the film, so a film
+new to the library costs none of them and its case doesn't have them. One is
+`FileHash(path, size, mtime)`, a file's bytes hashed whole
 (`analysis.whole.file_hash`), which choose asks of a job's raw file and the
 library's file at its place. Choose asks `StreamHashes` of the library's
 videos too, which are in no job's listing. A video's stream alone isn't
@@ -163,6 +172,19 @@ leaves the video's packets as they were. Filing's edit writes tags and
 flags, never packets, so a filed copy hashes as it did before. Each reads
 its whole file, an image several gigabytes, and is answered from earlier
 cases while its file is unchanged.
+
+The second is `VideoEncoding(path, size, mtime)`: a video's picture, its
+audio and subtitle tracks, and what wrote it and when, which is what says
+which of two transcodes is the better. It is asked of the job's transcode, of
+the library's, and of the raw MKV whose tracks say what the title holds. It
+reads the container alone, by ffprobe and `mkvmerge -J`, since ffprobe doesn't
+give the writing application. The third is `ImageDirectory(path, size,
+mtime)`, a DVD image's own directory: the disc's CRC64 recomputed
+(`analysis.crc64`), where its files end, and where its title sets lie. Choose
+also asks `VideoProbe` of the library's videos, and `DiscStructure` of the
+folder holding its image. Only `StreamHashes` and `FileHash` read whole files, so
+choose finds the image and the library's transcodes before it asks for a
+video's streams.
 
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:
@@ -229,7 +251,7 @@ Where the code still falls short of the design's target:
 | the design | as built |
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
-| choose, and related copies | its first tier: a job whose every copy the library holds, the same file, deletes its own. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
+| choose, and related copies | its first two tiers: a job whose every copy the library holds, the same or better, deletes its own. Better is weighed only for a DVD ripped to MKVs alone, against the disc's image. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
 | classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
@@ -263,7 +285,8 @@ Where the code still falls short of the design's target:
   the design). One disc is filed by another's manifest, *Von Ryan's
   Express*'s re-rip, whose folders reach the share once the first filing
   has freed their names: whichever is planned first, the library ends
-  holding the first filing alone. It catches, too, a plan that depends on
+  holding the first filing alone. Another, *The Shack*'s, was ripped before
+  the job that files it, and deletes itself once that one has. It catches, too, a plan that depends on
   an unrelated one's outcome.
 - `test_plan.py`, `test_plan_extras.py`, `test_leftovers.py`: the fixtures
   table's rows through the whole planner; `test_stages.py`, each stage

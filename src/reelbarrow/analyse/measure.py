@@ -16,6 +16,7 @@ It writes nothing. A change to what any of it records, or how, raises
 """
 
 import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
@@ -25,13 +26,16 @@ from reelbarrow import intake
 from reelbarrow.analyse import (
     SCHEMA,
     Analysis,
+    AudioTrack,
     BlurayDisc,
     DvdCell,
     DvdDisc,
     DvdTitle,
+    Encoding,
     File,
     Folder,
     Hash,
+    ImageFiles,
     Overlap,
     PlayItem,
     Playlist,
@@ -43,14 +47,25 @@ from reelbarrow.analyse import (
     Streams,
     Subfolder,
     Subtitle,
+    SubtitleTrack,
+    TitleSet,
     Tracks,
     Unmeasured,
     UnreadDisc,
 )
-from reelbarrow.analysis import bluray, content_hash, dvd, video, whole
+from reelbarrow.analysis import (
+    bluray,
+    content_hash,
+    crc64,
+    dvd,
+    matroska,
+    udf,
+    video,
+    whole,
+)
 from reelbarrow.analysis.alignment import align
 from reelbarrow.analysis.fingerprint import Fingerprint, fingerprint
-from reelbarrow.analysis.probe import Probe, probe, subtitle_events
+from reelbarrow.analysis.probe import Probe, Stream, probe, subtitle_events
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
@@ -58,9 +73,11 @@ from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
     FileHash,
+    ImageDirectory,
     Measurement,
     StreamHashes,
     SubtitleTracks,
+    VideoEncoding,
     VideoProbe,
 )
 from reelbarrow.run_cache import cached_per_run
@@ -119,6 +136,10 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _streams(target))
         case FileHash():
             return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
+        case VideoEncoding():
+            return _failed_as_unmeasured(lambda: _encoding(target))
+        case ImageDirectory():
+            return _failed_as_unmeasured(lambda: _image_files(target))
         case SubtitleTracks():
             return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
@@ -205,14 +226,83 @@ def _tracks(path: Path) -> Tracks:
     )
 
 
-def _video_duration(measured: Probe) -> float:
-    """The one video stream's own length. Cover art, which ffprobe shows as
-    a video stream, is left out by its disposition, as `video.stream_hashes`
-    leaves it out by `0:V`."""
+# A pixel format's depth, where it names one: `yuv420p10le`. One that
+# doesn't, such as `yuv420p`, has eight bits a sample.
+_DEPTH = re.compile(r"p(\d+)(?:le|be)$")
+
+
+def _encoding(path: Path) -> Encoding:
+    """How a video is encoded, read from its container alone."""
+    measured = probe(path)
+    picture = _picture(measured)
+    if picture.width is None or picture.height is None:
+        raise AnalysisError("ffprobe gives the video stream no size")
+    if picture.pixel_format is None or picture.frame_rate is None:
+        raise AnalysisError("ffprobe gives no pixel format or frame rate")
+    audio = []
+    for track in measured.of_type("audio"):
+        if track.channels is None:
+            raise AnalysisError(f"ffprobe gives stream {track.index} no channels")
+        audio.append(
+            AudioTrack(
+                codec=track.codec_name,
+                language=track.language,
+                channels=track.channels,
+                default=track.default,
+            )
+        )
+    is_matroska = "matroska" in measured.format_name.split(",")
+    written = matroska.written(path) if is_matroska else matroska.Written(None, None)
+    depth = _DEPTH.search(picture.pixel_format)
+    return Encoding(
+        matroska=is_matroska,
+        width=picture.width,
+        height=picture.height,
+        frame_rate=picture.frame_rate,
+        bits=int(depth[1]) if depth else 8,
+        audio=audio,
+        subtitles=[
+            SubtitleTrack(codec=track.codec_name, language=track.language)
+            for track in measured.of_type("subtitle")
+        ],
+        application=written.application,
+        encoded=written.date,
+    )
+
+
+def _image_files(path: Path) -> ImageFiles:
+    """What a DVD image's directory says of its files. Reads its directory
+    and its first two IFOs."""
+    files = udf.video_ts_files(path)
+    return ImageFiles(
+        crc64=crc64.image(path, files),
+        end=max((end for f in files for _, end in f.extents), default=0) * udf.SECTOR,
+        title_sets=[
+            TitleSet(vts=int(found[1]), start=f.extents[0][0])
+            for f in sorted(files, key=lambda f: f.name.upper())
+            if (found := _TITLES.match(f.name.upper())) and f.extents
+        ],
+    )
+
+
+# The first of the files a title set's titles are in, which its cells'
+# sectors are counted from; `VTS_nn_0.VOB` holds its menus.
+_TITLES = re.compile(r"^VTS_(\d\d)_1\.VOB$")
+
+
+def _picture(measured: Probe) -> Stream:
+    """The one video stream. Cover art, which ffprobe shows as a video
+    stream, is left out by its disposition, as `video.stream_hashes` leaves
+    it out by `0:V`."""
     streams = [s for s in measured.of_type("video") if not s.attached_pic]
     if len(streams) != 1:
         raise AnalysisError(f"{len(streams)} video streams, not one")
-    (stream,) = streams
+    return streams[0]
+
+
+def _video_duration(measured: Probe) -> float:
+    """The one video stream's own length."""
+    stream = _picture(measured)
     if stream.duration is None:
         raise AnalysisError("ffprobe gives the video stream no duration")
     return stream.duration
@@ -318,6 +408,8 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
             | SubtitleTracks()
             | AudioOverlap()
             | FileHash()
+            | VideoEncoding()
+            | ImageDirectory()
         ):
             for path, size, mtime in need.files:
                 try:

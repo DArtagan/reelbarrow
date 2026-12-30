@@ -222,7 +222,7 @@ def _operations(
     completed = joined.completed
     moved = {p.copy.transcode.path for p in placements}
     if completed is not None and {f.path for f in completed.files} == moved:
-        leftovers += _emptied(completed, "the job's completed folder")
+        leftovers += emptied(completed, "the job's completed folder")
 
     identity = joined.identity
     raw = joined.raw
@@ -454,7 +454,7 @@ def _deepest_first_under(folder: Folder, top: str) -> list[str]:
     return [*under, top]
 
 
-def _emptied(folder: Folder, what: str) -> list[DeleteFolder]:
+def emptied(folder: Folder, what: str) -> list[DeleteFolder]:
     """A folder the plan empties, and those under it, deepest first."""
     return [
         DeleteFolder(

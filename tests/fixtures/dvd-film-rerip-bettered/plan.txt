@@ -1,0 +1,66 @@
+arm 52-179178484550: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt2872518, by lookup
+  ok   tmdb                tt2872518 is TMDB 345938
+  ok   tmdb record         'The Shack', 2017, 132 min
+  ok   runtime             1 of The-Shack (2017).mkv 132.3 min (+0.3%), title_1.mkv 10.1 min (-92.4%), title_2.mkv 9.0 min (-93.2%), title_3.mkv 13.1 min (-90.1%), title_4.mkv 18.1 min (-86.3%) within 3% of TMDB's 132 min
+  ok   wholes and parts    nothing is filed, so there is no whole or part to keep
+  ok   disc identity       a DVD with no content hash, CRC64 0d78cf8a3efbe30f
+  ok   name                'The Shack (2017)', from TMDB's 'The Shack'
+  ok   library             movies/The Shack (2017) {tmdb-345938} holds this disc already, and a copy as good or better of every title: nothing is filed, and the library is unchanged
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)
+    ok   completed folder  5 videos
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)/The-Shack (2017).mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         s1 eng dvd_subtitle, 1,489 events, 11.3 a minute: a full track, forced
+    ok   pairing           E1_t00.mkv is its source: lengths 0.000 s apart, 16 chapters within 0.125 s
+    ok   name              The Shack (2017).mkv
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv is the better: audio 2 (spa 5.1): 5.1 in the library's, stereo in the job's (rule 4)
+  import/automatic-ripping-machine/raw/The-Shack
+    ok   raw copy          written while the job ran
+    ok   raw folder        5 MKVs
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso is this disc, CRC64 0d78cf8a3efbe30f, whole, and holds each of the 5 MKVs
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_1.mkv
+    ok   extra             10.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           C3_t01.mkv is its source: lengths 0.008 s apart, 1 chapters within 0.000 s
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv is the better: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_2.mkv
+    ok   extra             9.0 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           C4_t02.mkv is its source: lengths 0.009 s apart, 1 chapters within 0.000 s
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv is the better: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_3.mkv
+    ok   extra             13.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           C6_t03.mkv is its source: lengths 0.000 s apart, 1 chapters within 0.000 s
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv is the better: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_4.mkv
+    ok   extra             18.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   pairing           D1_t04.mkv is its source: lengths 0.015 s apart, 1 chapters within 0.000 s
+    ok   choose            movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv is the better: the job's default audio is eng stereo, the library's the disc title's own eng 5.1 (rule 5)
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/The-Shack (2017).mkv
+               movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv, the better, stays: audio 2 (spa 5.1): 5.1 in the library's, stereo in the job's (rule 4)
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_1.mkv
+               movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv, the better, stays: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_2.mkv
+               movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv, the better, stays: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_3.mkv
+               movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv, the better, stays: alike in tracks, picture, and HandBrake; encoded 2026-12-17 in the library's, 2026-10-12 in the job's (rule 8)
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_4.mkv
+               movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv, the better, stays: the job's default audio is eng stereo, the library's the disc title's own eng 5.1 (rule 5)
+  delete       import/automatic-ripping-machine/raw/The-Shack/C3_t01.mkv
+               held by movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso, as disc title 7's cells 1 to 1
+  delete       import/automatic-ripping-machine/raw/The-Shack/C4_t02.mkv
+               held by movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso, as disc title 8's cells 1 to 1
+  delete       import/automatic-ripping-machine/raw/The-Shack/C6_t03.mkv
+               held by movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso, as disc title 10's cells 1 to 1
+  delete       import/automatic-ripping-machine/raw/The-Shack/D1_t04.mkv
+               held by movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso, as disc title 21's cells 1 to 1
+  delete       import/automatic-ripping-machine/raw/The-Shack/E1_t00.mkv
+               held by movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso, as disc title 1's cells 2 to 18
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The-Shack
+               the job's raw folder, emptied

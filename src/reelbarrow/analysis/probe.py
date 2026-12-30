@@ -21,6 +21,12 @@ class Stream:
     forced: bool
     # Cover art, which ffprobe shows as a video stream.
     attached_pic: bool = False
+    # A video stream's picture. None for any other stream.
+    width: int | None = None
+    height: int | None = None
+    pixel_format: str | None = None
+    # As ffprobe gives it, a fraction: `24000/1001`.
+    frame_rate: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +119,7 @@ def parse_probe(raw: dict[str, Any]) -> Probe:
 def _stream(raw: dict[str, Any]) -> Stream:
     tags = raw.get("tags", {})
     disposition = raw.get("disposition", {})
+    is_video = raw.get("codec_type") == "video"
     duration = _seconds(raw.get("duration"))
     if duration is None:
         # Matroska carries per-stream durations only as a tag, written by the
@@ -130,6 +137,10 @@ def _stream(raw: dict[str, Any]) -> Stream:
         default=bool(disposition.get("default")),
         forced=bool(disposition.get("forced")),
         attached_pic=bool(disposition.get("attached_pic")),
+        width=raw.get("width") if is_video else None,
+        height=raw.get("height") if is_video else None,
+        pixel_format=raw.get("pix_fmt") if is_video else None,
+        frame_rate=raw.get("r_frame_rate") if is_video else None,
     )
 
 

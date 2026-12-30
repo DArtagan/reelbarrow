@@ -14,8 +14,10 @@ A Blu-ray image's UDF 2.50 keeps its directory in a metadata partition,
 which isn't read here.
 """
 
+import calendar
 import struct
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
@@ -25,6 +27,8 @@ SECTOR = 2048
 # ECMA-167's descriptor tags.
 _ANCHOR, _PARTITION, _LOGICAL_VOLUME, _TERMINATOR = 2, 5, 6, 8
 _FILE_SET, _FILE_ID, _FILE_ENTRY, _EXTENDED_FILE_ENTRY = 256, 257, 261, 266
+# A file entry whose data is in the entry itself.
+_EMBEDDED = 3
 # A file identifier's characteristics.
 _DIRECTORY, _DELETED, _PARENT = 0x02, 0x04, 0x08
 
@@ -50,7 +54,106 @@ def _tag(data: bytes) -> int:
     return struct.unpack_from("<H", data, 0)[0] if len(data) >= 16 else -1
 
 
+@dataclass(frozen=True, slots=True)
+class DvdFile:
+    """One file of an image's `VIDEO_TS/`, as its UDF records it."""
+
+    # As the disc spells it.
+    name: str
+    size: int
+    # When its attributes last changed, in Unix seconds: what Linux gives as
+    # the file's ctime with the disc mounted, which pydvdid hashes.
+    changed: int
+    # Where it lies in the image, in sectors, each run by its first and the
+    # one after its last, in the file's order.
+    extents: tuple[tuple[int, int], ...]
+
+
+def video_ts_files(path: Path) -> list[DvdFile]:
+    """Each file in the image's `VIDEO_TS/`, by its UDF alone, which is what
+    the disc's own mount reads. Only directory sectors are read."""
+    with open(path, "rb") as image:
+        try:
+            found = _video_ts(image)
+            if found is None:
+                raise AnalysisError("no UDF")
+            block, partition, icbs = found
+            return [
+                _dvd_file(name, block(icb), icb, partition)
+                for name, icb in icbs.items()
+            ]
+        except (AnalysisError, struct.error, IndexError, ValueError) as error:
+            raise AnalysisError(f"{path.name}'s UDF not read: {error}") from error
+
+
+def read_start(path: Path, file: DvdFile, count: int) -> bytes:
+    """The first `count` bytes of one of the image's files, or all of a
+    shorter one."""
+    data = b""
+    with open(path, "rb") as image:
+        for start, end in file.extents:
+            if len(data) >= count:
+                break
+            wanted = min(end - start, (count - len(data) + SECTOR - 1) // SECTOR)
+            data += _sector(image, start, wanted)
+    wanted = min(count, file.size)
+    if len(data) < wanted:
+        raise AnalysisError(f"{path.name} ends inside {file.name}")
+    return data[:wanted]
+
+
+def _dvd_file(name: str, entry: bytes, lbn: int, partition: int) -> DvdFile:
+    size = _size(entry, lbn)
+    kind, ads = _descriptors(entry, lbn)
+    # Data in the entry itself, as an empty file's can be, lies nowhere else.
+    runs = () if kind == _EMBEDDED else _runs(kind, ads)
+    # The attribute time, after a file entry's access and modification times,
+    # and an extended one's creation time too.
+    changed = 96 if _tag(entry) == _FILE_ENTRY else 116
+    return DvdFile(
+        name=name,
+        size=size,
+        changed=_unix(entry[changed : changed + 12]),
+        extents=tuple(
+            (
+                partition + position,
+                partition + position + (length + SECTOR - 1) // SECTOR,
+            )
+            for length, position in runs
+        ),
+    )
+
+
+def _unix(stamp: bytes) -> int:
+    """A UDF timestamp in Unix seconds, as Linux reads one: local time, with
+    its offset from UTC in minutes, or -2047 for none given."""
+    zone, year, month, day, hour, minute, second = struct.unpack_from(
+        "<HhBBBBB", stamp, 0
+    )
+    offset = 0
+    if zone >> 12 == 1:
+        offset = zone & 0xFFF
+        if offset & 0x800:
+            offset -= 0x1000
+        if offset == -2047:
+            offset = 0
+    return calendar.timegm((year, month, day, hour, minute, second)) - offset * 60
+
+
 def _udf(image: BinaryIO) -> dict[str, int] | None:
+    found = _video_ts(image)
+    if found is None:
+        return None
+    block, _, icbs = found
+    return {name.upper(): _size(block(icb), icb) for name, icb in icbs.items()}
+
+
+def _video_ts(
+    image: BinaryIO,
+) -> tuple[Callable[[int], bytes], int, dict[str, int]] | None:
+    """The image's UDF as far as its `VIDEO_TS/`: how to read a block of its
+    partition, the partition's first sector, and the block of each file's
+    entry by the file's name. None where the image has no UDF."""
     anchor = _sector(image, 256)
     if _tag(anchor) != _ANCHOR:
         return None
@@ -82,11 +185,15 @@ def _udf(image: BinaryIO) -> dict[str, int] | None:
     (root,) = struct.unpack_from("<I", fsd, 404)
     for name, icb, is_directory in _entries(block, root):
         if is_directory and name.upper() == "VIDEO_TS":
-            return {
-                entry.upper(): _size(block(child), child)
-                for entry, child, child_is_directory in _entries(block, icb)
-                if not child_is_directory
-            }
+            return (
+                block,
+                partition_start,
+                {
+                    entry: child
+                    for entry, child, child_is_directory in _entries(block, icb)
+                    if not child_is_directory
+                },
+            )
     raise AnalysisError("no VIDEO_TS")
 
 
@@ -101,6 +208,20 @@ def _size(entry: bytes, lbn: int) -> int:
 def _entry(block: Callable[[int], bytes], lbn: int) -> tuple[int, bytes]:
     """A directory's file entry: its length and the data it describes."""
     entry = block(lbn)
+    size = _size(entry, lbn)
+    kind, ads = _descriptors(entry, lbn)
+    if kind == _EMBEDDED:
+        return size, ads[:size]
+    data = b""
+    for extent, position in _runs(kind, ads):
+        count = (extent + SECTOR - 1) // SECTOR
+        data += b"".join(block(position + i) for i in range(count))[:extent]
+    return size, data
+
+
+def _descriptors(entry: bytes, lbn: int) -> tuple[int, bytes]:
+    """A file entry's allocation descriptors, and which kind they are: where
+    its data lies, or the data itself (`_EMBEDDED`)."""
     tag = _tag(entry)
     if tag == _FILE_ENTRY:
         ea_at, base = 168, 176
@@ -109,24 +230,23 @@ def _entry(block: Callable[[int], bytes], lbn: int) -> tuple[int, bytes]:
     else:
         raise AnalysisError(f"file entry expected at block {lbn}, tag {tag}")
     (flags,) = struct.unpack_from("<H", entry, 34)
-    size = _size(entry, lbn)
     ea_length, ad_length = struct.unpack_from("<II", entry, ea_at)
     ads = entry[base + ea_length : base + ea_length + ad_length]
-    kind = flags & 0x7
-    if kind == 3:  # embedded in the entry
-        return size, ads[:size]
+    return flags & 0x7, ads
+
+
+def _runs(kind: int, ads: bytes) -> Iterator[tuple[int, int]]:
+    """Each run of blocks the descriptors give: its length in bytes, and its
+    first block."""
     step = {0: 8, 1: 16}.get(kind)
     if step is None:
         raise AnalysisError(f"allocation descriptors of type {kind}")
-    data = b""
     for at in range(0, len(ads) - step + 1, step):
         extent, position = struct.unpack_from("<II", ads, at)
         extent &= 0x3FFFFFFF
         if extent == 0:
             break
-        count = (extent + SECTOR - 1) // SECTOR
-        data += b"".join(block(position + i) for i in range(count))[:extent]
-    return size, data
+        yield extent, position
 
 
 def _entries(block: Callable[[int], bytes], lbn: int):

@@ -11,8 +11,8 @@ Neither sees a tool's own writes, which are its process's, so both judge a
 tool by its command. Only the executor runs one that writes, such as
 mkvpropedit. Only it and `analysis/tools.py` start a process at all, and every
 command the analysis gives `tools.py` is written out where it is given,
-naming one of `share_guard.READING_TOOLS`, and for ffmpeg, words
-`share_guard.ffmpeg_writes` finds write only to its stdout.
+naming one of `share_guard.READING_TOOLS`, with words that
+`share_guard.writing` finds write no file.
 """
 
 import ast
@@ -224,8 +224,8 @@ def _program(node: ast.expr) -> str:
     program, *args = [_word(element) for element in node.elts]
     if program is None:
         return "?"
-    if program == "ffmpeg" and (why := share_guard.ffmpeg_writes(args)):
-        return f"ffmpeg, {why}"
+    if why := share_guard.writing(program, args):
+        return f"{program}, {why}"
     return program
 
 
@@ -304,7 +304,7 @@ def test_the_analysis_runs_tools_through_tools_py_and_the_executor_tags():
         for call, program in processes(path.read_text())
         if call in WRAPPERS
     }
-    assert run == {"ffprobe", "ffmpeg", "fpcalc", "lsdvd"}
+    assert run == {"ffprobe", "ffmpeg", "fpcalc", "lsdvd", "mkvmerge"}
     executor = (SOURCE / "executor.py").read_text()
     assert ("subprocess.run", "mkvpropedit") in processes(executor)
 
@@ -359,6 +359,14 @@ def test_the_analysis_runs_tools_through_tools_py_and_the_executor_tags():
         (
             f"from {TOOLS} import run\nrun(['ffmpeg', '-i', p, *more, '-'])",
             [(f"{TOOLS}.run", "ffmpeg, with a word not written out")],
+        ),
+        (
+            f"from {TOOLS} import run\nrun(['mkvmerge', '-J', p])",
+            [(f"{TOOLS}.run", "mkvmerge")],
+        ),
+        (
+            f"from {TOOLS} import run\nrun(['mkvmerge', '-o', out, p])",
+            [(f"{TOOLS}.run", "mkvmerge, other than to identify a file")],
         ),
         (f"from {TOOLS} import run\nrun(command)", [(f"{TOOLS}.run", "?")]),
         # Not a process: a name that only looks like one.

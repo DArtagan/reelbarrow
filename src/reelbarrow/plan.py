@@ -149,8 +149,8 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     checks += laid.checks
 
     # Where the library already holds the film, its copies are weighed
-    # against the job's: every one already there and the same, the job's
-    # are deleted and nothing is filed.
+    # against the job's: every one already there, the same or better, the
+    # job's are deleted and nothing is filed.
     entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
     if entry.held:
         chosen = choose(operations, found, entry, answers)
@@ -160,14 +160,28 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
             # What the plan would have filed, it doesn't: lay out's checks of
             # the library it writes into give way to choose's account of why
             # nothing is filed.
-            kept = [c for c in checks if c.rule not in _FILING_RULES]
+            kept = [_nothing_filed(c) for c in checks if c.rule not in _FILING_RULES]
             return assemble(job, kept + chosen.checks, chosen.value.operations)
+        checks += chosen.checks
     return assemble(job, checks, operations)
 
 
 # The checks lay out makes of what filing writes into the library, which a
 # plan that files nothing doesn't do.
 _FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
+
+
+def _nothing_filed(check: Check) -> Check:
+    """A check as it stands for a plan that files nothing: which of a whole
+    and its parts to file is no question where none is."""
+    if check.rule is not Rule.WHOLES_AND_PARTS or check.passed:
+        return check
+    return Check(
+        rule=check.rule,
+        path=check.path,
+        passed=True,
+        detail="nothing is filed, so there is no whole or part to keep",
+    )
 
 
 def assemble(job: Manifest, checks: list[Check], operations: list[Operation]) -> Plan:

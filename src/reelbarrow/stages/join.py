@@ -121,7 +121,7 @@ class Copy:
     # The disc title it is a transcode of; None until paired.
     title: DiscTitle | None = None
     # Its raw MKV, where the raw copy is MKVs.
-    source: File | None = None
+    source: MeasuredFile | None = None
     # TheDiscDB's label for its disc title, and the entry that gave it.
     label: Label | None = None
     label_entry: str | None = None
@@ -531,7 +531,7 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
     chapters, one to one."""
     check = Checks()
     files = raw.files
-    candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
+    candidates: dict[str, list[tuple[MeasuredFile, tuple[bool, str]]]] = {}
     for copy in copies:
         candidates[copy.name] = [
             (mkv, pairing(mkv.video, copy.video))
@@ -885,7 +885,7 @@ def _holds(
             f"recorded as stills, and its MKV runs {video.duration:.2f} s for "
             f"{len(cells)} cells",
         )
-    runs = _runs(on_image, video)
+    runs = cell_runs(on_image, video)
     if len(runs) != 1:
         return _Held(
             False,
@@ -911,7 +911,7 @@ def _holds(
     )
 
 
-def _runs(on_image: ImageTitle, video: Video) -> list[tuple[int, int]]:
+def cell_runs(on_image: ImageTitle, video: Video) -> list[tuple[int, int]]:
     """Each unbroken run of the title's cells, by its first and the one
     after its last, that plays as long as `video` within the pairing's
     tolerance and has its chapters at the same starts: the title's

@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 3
-MEASURING_SHA256 = "ef38c1751c467387a75e588effbc1724d319ec4ebac25bfce65c08af9c190549"
+MEASURING_SHA256 = "7cf1ef3853bfac70918f775fd3e4f97c3458f081caa9649f769c2d5b1402253e"
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -168,6 +168,70 @@ class Overlap(Strict):
     coverage: float = Field(
         description="The share of the shorter's audio found in the longer, "
         "0 to 1: its matched windows' frames over all of its frames."
+    )
+
+
+class AudioTrack(Strict):
+    codec: str | None
+    language: str | None
+    channels: int
+    default: bool
+
+
+class SubtitleTrack(Strict):
+    codec: str | None
+    language: str | None
+
+
+class Encoding(Strict):
+    """How a video is encoded, by its container alone: what says which of
+    two transcodes of one disc title is the better (`transcodes.better`),
+    beside the tracks of the raw title they were made from."""
+
+    matroska: bool = Field(
+        description="Matroska, which can carry the identity and subtitle "
+        "flags reelbarrow writes."
+    )
+    width: int
+    height: int
+    frame_rate: str = Field(description="As ffprobe gives it: `24000/1001`.")
+    bits: int = Field(description="Bits a sample of the picture.")
+    audio: list[AudioTrack] = Field(description="Each audio track, in order.")
+    subtitles: list[SubtitleTrack] = Field(description="Each subtitle track, in order.")
+    application: str | None = Field(
+        description="What wrote the file, a Matroska file's writing "
+        "application: `HandBrake 1.11.2 2026070600`. Null: it doesn't say."
+    )
+    encoded: (
+        Annotated[str, Field(pattern=r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")] | None
+    ) = Field(
+        description="When it was written, in UTC, by a Matroska file's date, "
+        "which an edit of its tags leaves as it was. Null: it doesn't say."
+    )
+
+
+class TitleSet(Strict):
+    vts: int = Field(description="Its number.")
+    start: int = Field(description="The image's sector its titles start at.")
+
+
+class ImageFiles(Strict):
+    """What a DVD image's own directory says of its files."""
+
+    crc64: str = Field(
+        pattern=r"^[0-9a-f]{16}$",
+        description="pydvdid's CRC64, as ARM takes it of the disc: equal, the "
+        "image is of that disc. An image re-stamped when it was made has "
+        "another.",
+    )
+    end: int = Field(
+        description="The byte after the last of its files: an image no shorter "
+        "holds every one whole."
+    )
+    title_sets: list[TitleSet] = Field(
+        description="Where each title set's titles lie, which its cells' "
+        "sectors count from: two sets can lie in the same place, so a title "
+        "of each plays the same bytes."
     )
 
 

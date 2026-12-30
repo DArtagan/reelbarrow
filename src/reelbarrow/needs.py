@@ -67,9 +67,11 @@ from reelbarrow import thediscdb
 from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
+    Encoding,
     File,
     Folder,
     Hash,
+    ImageFiles,
     Overlap,
     Probed,
     RawDisc,
@@ -345,6 +347,14 @@ class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
 
 class HashGiven(MeasuredGiven[Hash | Unmeasured]):
     """A file's bytes hashed, or why they couldn't be."""
+
+
+class EncodingGiven(MeasuredGiven[Encoding | Unmeasured]):
+    """How a video is encoded, or why it couldn't be read."""
+
+
+class ImageFilesGiven(MeasuredGiven[ImageFiles | Unmeasured]):
+    """A DVD image's directory, or why it couldn't be read."""
 
 
 class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
@@ -695,6 +705,70 @@ class FileHash(Measurement[Hash | Unmeasured]):
         return isinstance(value, Unmeasured)
 
 
+@dataclass(frozen=True)
+class VideoEncoding(Measurement[Encoding | Unmeasured]):
+    """How a video is encoded: its picture, its tracks, and what wrote it and
+    when. Choose asks it of a job's transcode, of the library's of the same
+    disc title, and of the raw MKV that says what the title holds, to find
+    which transcode is the better (`transcodes.better`).
+
+    Asked by a stage, only where the library holds the film: nothing else
+    reads it, and asked of every video it would leave every case from before
+    it without an answer. Reads the container alone."""
+
+    counted_as: ClassVar[Counted] = "video"
+    given_form: ClassVar[Any] = EncodingGiven
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["video_encoding"] = _tag("video_encoding")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
+
+    @classmethod
+    def of(cls, file: File) -> "VideoEncoding":
+        return cls(file.path, file.size, file.mtime)
+
+    def failed(self, value: Encoding | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+@dataclass(frozen=True)
+class ImageDirectory(Measurement[ImageFiles | Unmeasured]):
+    """A DVD image's own directory: the disc's CRC64, where its files end,
+    and where its title sets lie. Choose asks it of the library's images,
+    to find one of the disc a job ripped to MKVs alone, which is known by
+    its CRC64 and nothing else. Reads the image's directory and two IFOs."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = ImageFilesGiven
+    path: str
+    size: int
+    mtime: AwareDatetime
+    kind: Literal["image_directory"] = _tag("image_directory")
+
+    @property
+    def at(self) -> str:
+        return self.path
+
+    @property
+    def files(self) -> tuple[tuple[str, int, datetime], ...]:
+        return ((self.path, self.size, self.mtime),)
+
+    @classmethod
+    def of(cls, file: File) -> "ImageDirectory":
+        return cls(file.path, file.size, file.mtime)
+
+    def failed(self, value: ImageFiles | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
@@ -706,7 +780,12 @@ MEASUREMENTS: tuple[type[Measurement], ...] = (
 # The kinds a stage asks as it plans, of what it has found, rather than
 # of the listing. A kind of measurement in `AnyNeed` and in neither fails
 # `tests/test_measurements.py`.
-ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap, FileHash)
+ASKED_BY_STAGES: tuple[type[Measurement], ...] = (
+    AudioOverlap,
+    FileHash,
+    VideoEncoding,
+    ImageDirectory,
+)
 
 
 def measurements(analysis: Analysis) -> frozenset[Measurement]:
@@ -727,7 +806,9 @@ AnyNeed = Annotated[
     | SubtitleTracks
     | DiscStructure
     | AudioOverlap
-    | FileHash,
+    | FileHash
+    | VideoEncoding
+    | ImageDirectory,
     Field(discriminator="kind"),
 ]
 

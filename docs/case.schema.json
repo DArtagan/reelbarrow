@@ -527,6 +527,37 @@
       "title": "IdentityReason",
       "type": "string"
     },
+    "ImageDirectory": {
+      "description": "A DVD image's own directory: the disc's CRC64, where its files end,\nand where its title sets lie. Choose asks it of the library's images,\nto find one of the disc a job ripped to MKVs alone, which is known by\nits CRC64 and nothing else. Reads the image's directory and two IFOs.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "image_directory",
+          "default": "image_directory",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "ImageDirectory",
+      "type": "object"
+    },
     "JsonValue": {},
     "KindClaim": {
       "properties": {
@@ -951,6 +982,12 @@
         },
         {
           "$ref": "#/$defs/FileHashAnswer"
+        },
+        {
+          "$ref": "#/$defs/VideoEncodingAnswer"
+        },
+        {
+          "$ref": "#/$defs/ImageDirectoryAnswer"
         }
       ]
     },
@@ -1008,6 +1045,7 @@
         "name",
         "ignore markers",
         "identical",
+        "choose",
         "library",
         "leftovers",
         "nothing left"
@@ -1375,6 +1413,37 @@
         "tmdb_id"
       ],
       "title": "TmdbMovie",
+      "type": "object"
+    },
+    "VideoEncoding": {
+      "description": "How a video is encoded: its picture, its tracks, and what wrote it and\nwhen. Choose asks it of a job's transcode, of the library's of the same\ndisc title, and of the raw MKV that says what the title holds, to find\nwhich transcode is the better (`transcodes.better`).\n\nAsked by a stage, only where the library holds the film: nothing else\nreads it, and asked of every video it would leave every case from before\nit without an answer. Reads the container alone.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "video_encoding",
+          "default": "video_encoding",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "VideoEncoding",
       "type": "object"
     },
     "VideoProbe": {
@@ -2411,6 +2480,308 @@
         "given"
       ],
       "title": "FileHashAnswer",
+      "type": "object"
+    },
+    "AudioTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Codec"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "channels": {
+          "title": "Channels",
+          "type": "integer"
+        },
+        "default": {
+          "type": "boolean",
+          "title": "Default"
+        }
+      },
+      "required": [
+        "codec",
+        "language",
+        "channels",
+        "default"
+      ],
+      "title": "AudioTrack",
+      "type": "object"
+    },
+    "Encoding": {
+      "additionalProperties": false,
+      "description": "How a video is encoded, by its container alone: what says which of\ntwo transcodes of one disc title is the better (`transcodes.better`),\nbeside the tracks of the raw title they were made from.",
+      "properties": {
+        "matroska": {
+          "description": "Matroska, which can carry the identity and subtitle flags reelbarrow writes.",
+          "title": "Matroska",
+          "type": "boolean"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "frame_rate": {
+          "description": "As ffprobe gives it: `24000/1001`.",
+          "title": "Frame Rate",
+          "type": "string"
+        },
+        "bits": {
+          "description": "Bits a sample of the picture.",
+          "title": "Bits",
+          "type": "integer"
+        },
+        "audio": {
+          "description": "Each audio track, in order.",
+          "items": {
+            "$ref": "#/$defs/AudioTrack"
+          },
+          "title": "Audio",
+          "type": "array"
+        },
+        "subtitles": {
+          "description": "Each subtitle track, in order.",
+          "items": {
+            "$ref": "#/$defs/SubtitleTrack"
+          },
+          "title": "Subtitles",
+          "type": "array"
+        },
+        "application": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What wrote the file, a Matroska file's writing application: `HandBrake 1.11.2 2026070600`. Null: it doesn't say.",
+          "title": "Application"
+        },
+        "encoded": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When it was written, in UTC, by a Matroska file's date, which an edit of its tags leaves as it was. Null: it doesn't say.",
+          "title": "Encoded"
+        }
+      },
+      "required": [
+        "matroska",
+        "width",
+        "height",
+        "frame_rate",
+        "bits",
+        "audio",
+        "subtitles",
+        "application",
+        "encoded"
+      ],
+      "title": "Encoding",
+      "type": "object"
+    },
+    "EncodingGiven": {
+      "additionalProperties": false,
+      "description": "How a video is encoded, or why it couldn't be read.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Encoding"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "EncodingGiven",
+      "type": "object"
+    },
+    "SubtitleTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Codec"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        }
+      },
+      "required": [
+        "codec",
+        "language"
+      ],
+      "title": "SubtitleTrack",
+      "type": "object"
+    },
+    "VideoEncodingAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/VideoEncoding"
+        },
+        "given": {
+          "$ref": "#/$defs/EncodingGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "VideoEncodingAnswer",
+      "type": "object"
+    },
+    "ImageFiles": {
+      "additionalProperties": false,
+      "description": "What a DVD image's own directory says of its files.",
+      "properties": {
+        "crc64": {
+          "description": "pydvdid's CRC64, as ARM takes it of the disc: equal, the image is of that disc. An image re-stamped when it was made has another.",
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Crc64",
+          "type": "string"
+        },
+        "end": {
+          "description": "The byte after the last of its files: an image no shorter holds every one whole.",
+          "title": "End",
+          "type": "integer"
+        },
+        "title_sets": {
+          "description": "Where each title set's titles lie, which its cells' sectors count from: two sets can lie in the same place, so a title of each plays the same bytes.",
+          "items": {
+            "$ref": "#/$defs/TitleSet"
+          },
+          "title": "Title Sets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "crc64",
+        "end",
+        "title_sets"
+      ],
+      "title": "ImageFiles",
+      "type": "object"
+    },
+    "ImageFilesGiven": {
+      "additionalProperties": false,
+      "description": "A DVD image's directory, or why it couldn't be read.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageFiles"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "ImageFilesGiven",
+      "type": "object"
+    },
+    "TitleSet": {
+      "additionalProperties": false,
+      "properties": {
+        "vts": {
+          "description": "Its number.",
+          "title": "Vts",
+          "type": "integer"
+        },
+        "start": {
+          "description": "The image's sector its titles start at.",
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vts",
+        "start"
+      ],
+      "title": "TitleSet",
+      "type": "object"
+    },
+    "ImageDirectoryAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/ImageDirectory"
+        },
+        "given": {
+          "$ref": "#/$defs/ImageFilesGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "ImageDirectoryAnswer",
       "type": "object"
     }
   },
