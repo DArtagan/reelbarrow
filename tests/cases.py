@@ -168,6 +168,13 @@ def made(
     return Case.made(*_settle(case, library, case_folder), PLANNED)
 
 
+def made_by(case: Case, answerer: Answerers) -> Case:
+    """`case` planned afresh from `answerer`'s answers alone, planned at
+    `PLANNED`: for a test that answers as a command does (`checked`)."""
+    settled = Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
+    return Case.made(*settled, PLANNED)
+
+
 def with_(
     case: Case,
     *,
@@ -241,18 +248,22 @@ def tmdb(case: Case) -> RecordedTmdb:
     return RecordedTmdb(tmdb_replies(case))
 
 
-def checked(case: Case, root: Path) -> Answerers:
-    """What the executor asks again before filing `case`'s plan, as the
-    command line gives it: the services and the measurements as the case
-    recorded them, since a test's share holds no media to measure, and
-    the library as the share under `root` stands."""
+def checked(
+    case: Case, root: Path, measurements: answerers.Answerer | None = None
+) -> Answerers:
+    """Every need `case` has, answered as the command line routes them: the
+    services as the case recorded them, the library as the share under
+    `root` stands, and the measurements by `measurements`, by default the
+    case's own, since a test's share holds no media to measure. What the
+    executor asks again before filing, and what `reelbarrow file` plans
+    from."""
     services = RecordedReplies(case)
     return answerers.live(
         services,
         services,
         ShareLibrary(root, "movies"),
         None,
-        Recording(case).answers,
+        measurements or Recording(case).answers,
     )
 
 

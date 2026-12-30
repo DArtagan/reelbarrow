@@ -7,10 +7,12 @@ mechanical: each kind of measurement says which entries it is asked of
 (`Measurement.asked_of`). These tests hold the two together: a stage that
 read a measurement no kind asks would plan from something no case records.
 
-The one exception is a kind a stage asks of what it has found
-(`ASKED_BY_STAGES`): how much audio a long title shares with the feature,
-which exists only once classify has found the feature. It is asked of
-nothing up front.
+The exceptions are what a stage asks of what it has found. A kind asked
+by stages alone (`ASKED_BY_STAGES`) is asked of nothing up front: how much
+audio a long title shares with the feature, which exists only once
+classify has found the feature, and a file's bytes hashed whole. And
+choose asks the listing's own kinds of the library's files, which are in
+no job's listing, to weigh the job's copies against them.
 """
 
 from typing import get_args
@@ -64,12 +66,19 @@ def test_every_measurement_read_is_asked_up_front(name):
 @pytest.mark.parametrize("name", cases.names())
 def test_every_case_holds_every_measurement_of_its_listing(name):
     case = cases.load(name)
+    analysis = case.analysis
+    listed = [f.path for f in [analysis.completed, *analysis.raw] if f is not None]
     recorded = {
         a.need
         for a in case.answers
-        if isinstance(a.need, Measurement) and not isinstance(a.need, ASKED_BY_STAGES)
+        if isinstance(a.need, Measurement)
+        and not isinstance(a.need, ASKED_BY_STAGES)
+        and any(
+            a.need.at == folder or a.need.at.startswith(f"{folder}/")
+            for folder in listed
+        )
     }
-    assert recorded == measurements(case.analysis)
+    assert recorded == measurements(analysis)
 
 
 def test_every_kind_of_measurement_is_asked():

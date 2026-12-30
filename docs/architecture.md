@@ -78,13 +78,23 @@ schema, and every corpus in `captures/` where a checkout has one.
 
 `plan.plan(evidence, movies)` plans one manifest from its evidence alone,
 and returns its `Plan`, or the needs its evidence doesn't answer
-(`Needed`). `gather.Gatherer` answers them and plans again. It plans three
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans four
 kinds of unit, and sends everything else to review with the checks that
 say why:
 
 - **a film** whose copies are its feature and its extras, its raw copy
   MKVs written while the job ran, or a whole Blu-ray backup or DVD image
   its manifest records;
+- **a copy the library already holds**: a film whose every copy is in the
+  library at the place it would be filed at, the same file (`stages.choose`,
+  library-reconciliation's first tier). The job's copies are deleted and
+  nothing is filed. Choose reads what lay out found the library holding of
+  the film (`LibraryEntry`), then asks each pair's measurement: a video's
+  and the library file's every stream (`StreamHashes`), and any other
+  file's and the library's bytes (`FileHash`). The library is weighed by
+  its listing and its files' measurements alone, never by what a file in
+  it says, such as `disc.json`. Its case is the case folder's, as a failed
+  job's is;
 - **nothing to file**: a failed job that left no file, whose named folders
   are deleted (`stages.join.nothing_to_file`);
 - **nothing left**: no file of the job's on the share, filed or gone, with
@@ -126,8 +136,8 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 | `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
 
-One kind of measurement is asked by a stage as it plans, not up front
-(`needs.ASKED_BY_STAGES`): `AudioOverlap(videos)`, how much audio two
+Two kinds of measurement are asked by a stage as it plans, not up front
+(`needs.ASKED_BY_STAGES`). One is `AudioOverlap(videos)`, how much audio two
 videos share, by their Chromaprint fingerprints (`analysis.fingerprint`
 and `analysis.alignment`). Its two videos are each keyed by path, size,
 and time, and kept in path order: the comparison has no direction, so a
@@ -144,6 +154,16 @@ earlier cases while neither file has changed, as every measurement is.
 The cost is a library path's: an old case replayed under a rule that
 compares a pair it never compared is `unanswerable`.
 
+The other is `FileHash(path, size, mtime)`, a file's bytes hashed whole
+(`analysis.whole.file_hash`), which choose asks of a job's raw file and the
+library's file at its place. Choose asks `StreamHashes` of the library's
+videos too, which are in no job's listing. A video's stream alone isn't
+enough to call two copies the same: a preset changing only the audio
+leaves the video's packets as they were. Filing's edit writes tags and
+flags, never packets, so a filed copy hashes as it did before. Each reads
+its whole file, an image several gigabytes, and is answered from earlier
+cases while its file is unchanged.
+
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:
 nothing left the case folder's, join TheDiscDB's reply for a disc with a
@@ -152,8 +172,9 @@ the film's record (`TmdbFind`, `TmdbMovie`), classify each long title's
 audio against the feature's (`AudioOverlap`), and lay out what the library
 holds of the film (`LibraryEntries`): every folder holding it by
 `FilmKey.matches`, each listed as a job's folders are, which says whether
-each path it writes is taken. A stage missing one returns its needs, and
-planning stops there. A film's plan takes five passes, a failed
+each path it writes is taken. Where lay out finds the library holding
+the film, choose asks its pairs' measurements. A stage missing one
+returns its needs, and planning stops there. A film's plan takes five passes, a failed
 job's leftovers two, and nothing left three.
 
 A plan is its decision alone: its gate, checks, and operations. Its case
@@ -208,7 +229,7 @@ Where the code still falls short of the design's target:
 | the design | as built |
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
-| choose, and related copies | not built. A plan reads one manifest and the library. The first group of manifests sharing a disc, one of which files, brings it ([hard-movie-cases](../todos/hard-movie-cases.md)) |
+| choose, and related copies | its first tier: a job whose every copy the library holds, the same file, deletes its own. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
 | classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
@@ -239,9 +260,11 @@ Where the code still falls short of the design's target:
 - `test_any_order.py`: every fixture's manifest laid out on one synthetic
   share and filed as `file` would, in six shuffled orders, each repeated
   until a run changes nothing, ends in the same library (*Any order*, in
-  the design). No fixture's disc is filed by another yet, so it holds the
-  property as related copies arrive, and catches a plan that depends on an
-  unrelated one's outcome.
+  the design). One disc is filed by another's manifest, *Von Ryan's
+  Express*'s re-rip, whose folders reach the share once the first filing
+  has freed their names: whichever is planned first, the library ends
+  holding the first filing alone. It catches, too, a plan that depends on
+  an unrelated one's outcome.
 - `test_plan.py`, `test_plan_extras.py`, `test_leftovers.py`: the fixtures
   table's rows through the whole planner; `test_stages.py`, each stage
   given only what it reads.
