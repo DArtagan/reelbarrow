@@ -404,6 +404,37 @@
       "title": "File",
       "type": "object"
     },
+    "FileSha256": {
+      "description": "A file's bytes, hashed whole (`analysis.whole.sha256`): equal in two\nfiles, the same file. Choose asks it of a job's raw file and the\nlibrary's file at its place, to find the two the same copy; a video is\ncompared by its streams instead (`StreamHashes`), since filing edits a\ntranscode's tags.\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file, an image's several gigabytes.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "file_sha256",
+          "default": "file_sha256",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "FileSha256",
+      "type": "object"
+    },
     "Folder": {
       "description": "A folder and everything under it, flat: each node's path says where\nit is, so a reader wanting every file or every path needn't walk a tree.",
       "properties": {
@@ -917,6 +948,9 @@
         },
         {
           "$ref": "#/$defs/AudioOverlapAnswer"
+        },
+        {
+          "$ref": "#/$defs/FileSha256Answer"
         }
       ]
     },
@@ -973,6 +1007,7 @@
         "pairing",
         "name",
         "ignore markers",
+        "identical",
         "library",
         "leftovers",
         "nothing left"
@@ -2315,6 +2350,67 @@
         "given"
       ],
       "title": "AudioOverlapAnswer",
+      "type": "object"
+    },
+    "Sha256": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "description": "SHA-256 of the file's bytes, whole: equal in two files, the same file.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "title": "Sha256",
+      "type": "object"
+    },
+    "Sha256Given": {
+      "additionalProperties": false,
+      "description": "A file's bytes hashed, or why they couldn't be.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sha256"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "Sha256Given",
+      "type": "object"
+    },
+    "FileSha256Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/FileSha256"
+        },
+        "given": {
+          "$ref": "#/$defs/Sha256Given"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "FileSha256Answer",
       "type": "object"
     }
   },

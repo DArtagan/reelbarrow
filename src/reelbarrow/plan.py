@@ -33,6 +33,7 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
+    FilmKey,
     MakeFolder,
     Need,
     Operation,
@@ -41,7 +42,8 @@ from reelbarrow.model import (
     Rule,
     Write,
 )
-from reelbarrow.needs import Evidence
+from reelbarrow.needs import Evidence, LibraryEntries
+from reelbarrow.stages.choose import choose
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -145,7 +147,27 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     operations = laid.value
     assert operations is not None
     checks += laid.checks
+
+    # Where the library already holds the film, its copies are weighed
+    # against the job's: every one already there and the same, the job's
+    # are deleted and nothing is filed.
+    entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
+    if entry.held:
+        chosen = choose(operations, found, entry, answers)
+        if chosen.needs:
+            return Needed(chosen.needs)
+        if chosen.value is not None:
+            # What the plan would have filed, it doesn't: lay out's checks of
+            # the library it writes into give way to choose's account of why
+            # nothing is filed.
+            kept = [c for c in checks if c.rule not in _FILING_RULES]
+            return assemble(job, kept + chosen.checks, chosen.value.operations)
     return assemble(job, checks, operations)
+
+
+# The checks lay out makes of what filing writes into the library, which a
+# plan that files nothing doesn't do.
+_FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
 
 
 def assemble(job: Manifest, checks: list[Check], operations: list[Operation]) -> Plan:

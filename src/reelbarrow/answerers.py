@@ -369,17 +369,21 @@ class Recording:
         return RecordedAnswers(self.case.evidence.answers)
 
     def answerer(
-        self, library: Library | None = None, cases: Answerer | None = None
+        self,
+        library: Library | None = None,
+        cases: Answerer | None = None,
+        measurements: Answerer | None = None,
     ) -> Answerers:
         """The case's answers, routed as live ones are. `library` puts a
-        library in the case's place, and `cases` a case folder."""
+        library in the case's place, `cases` a case folder, and
+        `measurements` a measurer."""
         recorded = self.answers
         return _routed(
             tmdb=recorded,
             thediscdb=recorded,
             library=recorded if library is None else LibraryAnswers(library),
             carried_out=recorded if cases is None else cases,
-            measurements=recorded,
+            measurements=recorded if measurements is None else measurements,
         )
 
 
