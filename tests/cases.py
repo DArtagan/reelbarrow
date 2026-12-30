@@ -133,15 +133,14 @@ def _settle(
     case: Case,
     library: LibraryInterface | None,
     case_folder: CaseFolder | None = None,
-    measurements: answerers.Answerer | None = None,
 ) -> tuple[Plan, Evidence]:
     """`case` planned afresh as `reelbarrow plan` plans one: from its
     manifest and analysis alone, every need asked again, of its recording
-    for the services, of `library` (by default, an empty one), of
+    for the services, of `library` (by default, an empty one), and of
     `case_folder` (by default, none set, which records nothing carried
-    out), and of `measurements` (by default, the case's recording)."""
+    out)."""
     answerer = Recording(case).answerer(
-        library or Library(), CaseFolderAnswers(case_folder), measurements
+        library or Library(), CaseFolderAnswers(case_folder)
     )
     return Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
 
@@ -163,11 +162,17 @@ def made(
     case: Case,
     library: LibraryInterface | None = None,
     case_folder: CaseFolder | None = None,
-    measurements: answerers.Answerer | None = None,
 ) -> Case:
     """`case` planned afresh, as the case `reelbarrow plan` would record:
     what the executor carries out, planned at `PLANNED`."""
-    return Case.made(*_settle(case, library, case_folder, measurements), PLANNED)
+    return Case.made(*_settle(case, library, case_folder), PLANNED)
+
+
+def made_by(case: Case, answerer: Answerers) -> Case:
+    """`case` planned afresh from `answerer`'s answers alone, planned at
+    `PLANNED`: for a test that answers as a command does (`checked`)."""
+    settled = Gatherer(answerer).settle(Evidence(case.manifest, case.analysis))
+    return Case.made(*settled, PLANNED)
 
 
 def with_(
@@ -246,10 +251,12 @@ def tmdb(case: Case) -> RecordedTmdb:
 def checked(
     case: Case, root: Path, measurements: answerers.Answerer | None = None
 ) -> Answerers:
-    """What the executor asks again before filing `case`'s plan, as the
-    command line gives it: the services and the measurements as the case
-    recorded them (or `measurements`), since a test's share holds no media
-    to measure, and the library as the share under `root` stands."""
+    """Every need `case` has, answered as the command line routes them: the
+    services as the case recorded them, the library as the share under
+    `root` stands, and the measurements by `measurements`, by default the
+    case's own, since a test's share holds no media to measure. What the
+    executor asks again before filing, and what `reelbarrow file` plans
+    from."""
     services = RecordedReplies(case)
     return answerers.live(
         services,

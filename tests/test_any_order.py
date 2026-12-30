@@ -35,7 +35,6 @@ from reelbarrow.analyse import Analysis, Folder
 from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
-from reelbarrow.library import ShareLibrary
 from reelbarrow.model import Answer, Gate, Need
 from reelbarrow.needs import Measurement
 from reelbarrow.sidecars import MAGIC
@@ -174,8 +173,9 @@ def run(
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
     folder plans automatic with nothing to do, every run. A later case not
-    yet on the share isn't planned: ARM hasn't written it."""
-    library = ShareLibrary(root, "movies")
+    yet on the share isn't planned: ARM hasn't written it. Each plan is
+    made from what the executor asks again, as `reelbarrow file` routes
+    both."""
     filed = []
     for name in order:
         arrived(root, loaded, laid)
@@ -183,15 +183,15 @@ def run(
             continue
         case = loaded[name]
         now = cases.with_(case, analysis=seen(root, case.analysis))
-        measured = AsOnTheShare(loaded)
-        given = cases.made(now, library, measurements=measured)
+        answerer = cases.checked(case, root, AsOnTheShare(loaded))
+        given = cases.made_by(now, answerer)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
         executor = Executor(
             writer=Writer(root, dry_run=False),
             libraries=["movies"],
             plex=None,
-            answerer=cases.checked(case, root, measured),
+            answerer=answerer,
             clock=lambda: NOW,
         )
         report = executor.carry_out(given, cases.sidecars(case, Images()))
