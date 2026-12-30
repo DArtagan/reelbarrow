@@ -1,5 +1,5 @@
 {
-  "schema": 3,
+  "schema": 4,
   "source": "arm",
   "id": "164-179835570399",
   "version": "0.13.0",
@@ -883,7 +883,7 @@
       "need": {
         "name": "The Princess Bride (1987)",
         "tmdb_id": 2493,
-        "kind": "library_folders"
+        "kind": "library_entries"
       },
       "given": {
         "folders": []
@@ -891,182 +891,122 @@
     },
     {
       "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
+        "size": 1084178079,
+        "mtime": "2026-12-27T08:28:40.458531Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "71cdcc95fd0fc3697a799074c2fb09565602cd91ee2c3ebd8ad1d9f0f98ac799"
+            },
+            {
+              "kind": "audio",
+              "sha256": "b368e3d6c1b200da0b77e25a10251f2664f23db04dbc78da609d0ef716b86674"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7484dca27ae0739a53ff4945b88632195c754e642c5f5d5038664d6d394d3fc7"
+            },
+            {
+              "kind": "audio",
+              "sha256": "c2ac83626423599553384c41a3d5791b3d4f5572847afc95e8ebf42645937c27"
+            },
+            {
+              "kind": "audio",
+              "sha256": "8cbabbf591e8dcc246b22ad2beddb004b7e1d708625983925ffae066288918df"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "92160a060eb34fdf96d5d1c4bcc2cd1d55f2d05ed8469327dba366646e808110"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "710dfcdb1ee189976734899a10b80f90cc67707bb25ce6962ae3eb5a1c53fe3b"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "f6edcb3267899c4c89384f977ff3c0963fa818a410e864aff0b3d2b416977011"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "baaec85a056f66a5a13a8c3379c8d4c7754919e7418f710326738440f8617be0"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
+        "size": 309787745,
+        "mtime": "2026-12-27T08:47:37.706590Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "fbc4fa7a90ca0185bf9bd995f376e3159c9cc0ef5eda141dd4dc5607233eb294"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a844b65161aafa271ea0d7337c079b1daa1b70e077a74435598ebdf2e964f07b"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/'As You Wish' Documentary.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
+        "size": 67654236,
+        "mtime": "2026-12-27T08:50:27.626590Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "654df15bd4f3e597ca30692f5c150c3929c0578a7651356c79b511cfce93d27c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "5f2a600eac498e88c3daf75c0f7cb19ef35ae1488cade485c38fd355253cbe2f"
+            }
+          ]
+        }
       }
     },
     {
       "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Featurettes/Cary Elwes Video Diary.mkv",
-        "kind": "library_path"
+        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
+        "size": 41711641,
+        "mtime": "2026-12-27T08:52:16.129867Z",
+        "kind": "stream_hashes"
       },
       "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/The Princess Bride (1987).mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/Trailers/The Princess Bride.mkv",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearart.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/clearlogo.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/disc.png",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/fanart.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/landscape.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/movie.nfo",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/poster.jpg",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.ignore",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/.nomedia",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/The-Princess-Bride.iso",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Princess Bride (1987) {tmdb-2493}/raw/PBRIDESE {thediscdb-94EDDB33072489939EC479567207637B}/disc.json",
-        "kind": "library_path"
-      },
-      "given": {
-        "present": false
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "117a558db94ca31de8e4b9ff88f2c4435448c63b5062760c9f11ec014b932967"
+            },
+            {
+              "kind": "audio",
+              "sha256": "99fe4582be08d148e4015e9652ff32b6fa5f1beebb029f7595b1f684ad795d83"
+            }
+          ]
+        }
       }
     },
     {
@@ -1198,62 +1138,6 @@
             "name": "United States"
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
-        "size": 1084178079,
-        "mtime": "2026-12-27T08:28:40.458531Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "8ddeadbd7453ee03a994ee5d644593bd"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
-        "size": 309787745,
-        "mtime": "2026-12-27T08:47:37.706590Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "ca8a279b7783fcb655c5f26faee7f0a1"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
-        "size": 67654236,
-        "mtime": "2026-12-27T08:50:27.626590Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "801564d9e0d01032d035390c6dbd61a2"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
-        "size": 41711641,
-        "mtime": "2026-12-27T08:52:16.129867Z",
-        "kind": "video_md5"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "md5": "f75850c158aceff32dfd54bd55367b94"
-        }
       }
     },
     {

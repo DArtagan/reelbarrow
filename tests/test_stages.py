@@ -214,8 +214,8 @@ def test_every_fixtures_plan_makes_each_rule_and_path_once(name):
 
 
 def test_lay_out_asks_the_library_once_what_it_holds_of_the_film(case):
-    """One question for everything lay out writes, rather than a path at
-    a time."""
+    """Lay out asks the library one question, what it holds of the film,
+    and reads every path it writes from that answer."""
     library = {
         answer.need
         for answer in answered(case)

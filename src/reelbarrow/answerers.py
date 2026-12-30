@@ -301,12 +301,15 @@ _NAMED = {"tmdb": "TMDB", "thediscdb": "TheDiscDB"}
 
 @dataclass(frozen=True)
 class RecordedAnswers:
-    """Every need, answered from a case's answers.
+    """A case's recorded answers, as an answerer: each need answered as
+    the case recorded it, for planning the case again with nothing asked
+    of a service, the library, or the share.
 
-    A need the case holds is answered as it was. One it doesn't raises
-    `Unanswerable`, never guessed at: what the library holds of a film is
-    one answer, so a rule asking of another path in the film's folder
-    reads it from the listing the case already holds.
+    `Recording` builds one from a case, and routes the needs to it as live
+    answerers are routed; replay plans through it, and so do the tests.
+    A need the case holds no answer to raises `Unanswerable`, naming what
+    was asked, which replay reports as the case failing. It never guesses:
+    a rule that asks something no case recorded shows up there.
     """
 
     answers: Answers
