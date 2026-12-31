@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 4
-MEASURING_SHA256 = "b9e52aa90e42826d8681532d223266ab61c093c3843202a07ffb24eed602c9be"
+MEASURING_SHA256 = "0a3b2d116345911c3b3c38736064645b5cd4144cf309b19410ec6b7eaccfc970"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -575,12 +575,6 @@ class Folder(Node):
             (f.path for f in self.folders), key=lambda p: p.count("/"), reverse=True
         )
         return [*under, self.path]
-
-    @property
-    def sizes(self) -> dict[str, int]:
-        """Each file's size, by its path from this folder: unequal in two
-        folders, they can't hold the same files."""
-        return {f.path.removeprefix(f"{self.path}/"): f.size for f in self.files}
 
     def holds(self, path: str) -> bool:
         """Whether anything is at `path`: this folder, a folder under it,

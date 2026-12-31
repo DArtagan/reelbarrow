@@ -472,7 +472,10 @@ def test_two_images_of_a_disc_that_differ_are_a_persons_to_decide():
 
 
 def test_a_film_the_library_lacks_its_feature_of_gains_it():
-    """A folder of its extras and its disc alone, the feature gone from it."""
+    """The folder holds the film's extras and its disc, and no feature: a
+    replacement stopped between the old feature's deletion and the new one's
+    move (`test_replacing` carries one out), or a person deleted it. Nothing
+    there is lost by the job's being added."""
     feature = f"{RYAN}/Von Ryan's Express (1965).mkv"
     plan = von_ryan(library(name=VON_RYAN, without=feature))
     assert plan.gate is Gate.AUTOMATIC
@@ -481,6 +484,10 @@ def test_a_film_the_library_lacks_its_feature_of_gains_it():
 
 
 def test_a_disc_whose_image_is_gone_is_a_persons_to_decide():
+    """The disc's folder is there without its image: a filing makes every
+    folder before it moves the image in, so one stopped between leaves this for
+    another rip of the disc to find; or a person deleted the image. The first's
+    may still be in `import/`, which a plan doesn't look in."""
     image = (
         f"{RYAN}/raw/VONRYANSEXPRESS_1 {{thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}}"
         "/VONRYANSEXPRESS_1.iso"

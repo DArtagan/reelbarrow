@@ -137,6 +137,31 @@ def test_a_library_file_changed_as_it_goes_isnt_deleted(share, monkeypatch):
     assert (share.root / FEATURE).stat().st_mtime == 1
 
 
+def test_a_filing_stopped_with_the_old_feature_gone_is_finished_by_the_next_run(
+    share, monkeypatch
+):
+    """Stopped between the filed feature's deletion and its replacement's move,
+    as where the share goes away. The library has no feature, and the job still
+    has its own in `import/`, so the next run adds it, with no person needed."""
+    rename = Writer.rename
+
+    def failing(self, source, target):
+        if target == FEATURE:
+            raise OSError("Host is down")
+        rename(self, source, target)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(Writer, "rename", failing)
+        assert share.carry_out(share.plan()).result is Result.INCOMPLETE
+    assert not (share.root / FEATURE).exists()
+
+    report = share.carry_out(share.plan())
+    assert report.result is Result.FILED
+    assert (share.root / FEATURE).stat().st_size == 1813062338
+    for folder in share.loaded[BETTER].analysis.raw:
+        assert not (share.root / folder.path).exists()
+
+
 def test_artwork_no_provider_has_any_more_stays(share):
     made = share.plan()
     before = share.tree()

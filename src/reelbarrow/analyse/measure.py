@@ -138,7 +138,10 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
         case FolderHash():
-            names = folder(video_root, need.path).sizes
+            names = [
+                str(PurePosixPath(f.path).relative_to(need.path))
+                for f in folder(video_root, need.path).files
+            ]
             return _failed_as_unmeasured(
                 lambda: Hash(sha256=whole.folder_hash(target, names))
             )

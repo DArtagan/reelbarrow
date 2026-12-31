@@ -1237,6 +1237,7 @@ reelbarrow's own, once resolved:
 | copy | a disc title on one disc, or a file in the library, as the planner weighs them |
 | transcode | ARM's encode of a disc title, in `completed/` |
 | raw copy | what ARM kept of the disc: a backup, an image, or MKVs |
+| set | one rip's copies of one disc, its transcodes and its raw copy together: what choose weighs against the library's of the same disc (`stages.choose.sets`). Not a DVD's *title set*, its own division of its files, nor discs sold together |
 | node | anything a listing finds on the share, a file or a folder, by its path and time (`analyse.Node`); a folder found under another is a subfolder (`Subfolder`). "Entry", in code, is TheDiscDB's alone |
 | film name | the folded name a film is filed under, from its TMDB name |
 | extra name | the name an extra is filed under: its TheDiscDB label's, where an entry matches its disc title, or else the fallback |

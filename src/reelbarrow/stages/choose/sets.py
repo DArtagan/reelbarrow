@@ -444,8 +444,20 @@ def _backups(
     job: Manifest, raw: RawCopy, disc: Folder, identity: object, answers: Answers
 ) -> Step[tuple[_Raw, str]]:
     assert job.raw is not None
-    ours = {n: s for n, s in raw.folder.sizes.items() if n != STAMP}
-    theirs = {n: s for n, s in disc.sizes.items() if n != disc_record.FILENAME}
+    # Each file's size, by its path from its own folder: unequal, the two can't
+    # hold the same files, and neither is read.
+    ours, theirs = (
+        {
+            name: file.size
+            for file in folder.files
+            if (name := str(PurePosixPath(file.path).relative_to(folder.path)))
+            != record
+        }
+        for folder, record in (
+            (raw.folder, STAMP),
+            (disc, disc_record.FILENAME),
+        )
+    )
     same = (
         _Raw.SAME,
         f"{disc.path}'s {len(theirs)} files, the same byte for byte, stay",
