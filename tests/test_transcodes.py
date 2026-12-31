@@ -1,5 +1,5 @@
 """Which of two transcodes of one disc title is the better, rule by rule
-(`reelbarrow.transcodes`). The planner's `test_choose` holds what a plan
+(`stages.choose.transcodes`). The planner's `test_choose` holds what a plan
 does with it."""
 
 from typing import Any
@@ -16,7 +16,7 @@ from reelbarrow.analyse import (
     SubtitleTrack,
     Video,
 )
-from reelbarrow.transcodes import Better, _in_order, better
+from reelbarrow.stages.choose.transcodes import Better, _in_order, better
 
 
 def audio(*tracks: str) -> list[AudioTrack]:

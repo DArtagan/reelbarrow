@@ -47,7 +47,7 @@ CronJob.
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
-| `transcodes` | which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
+| `stages.choose` | a package: whether the library holds a job's every copy, the same or better, and in `transcodes`, which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: every folder holding a film (`FilmKey.matches`, in `model`), each listed as a job's folders are |
@@ -99,7 +99,7 @@ say why:
   - **every copy bettered**, for a DVD ripped to MKVs alone. A whole image in
     the library has the job's CRC64 (`DvdDisc.crc64`) and holds each of its
     MKVs. One of the library's transcodes is of each title the job
-    transcoded, and is the better by `transcodes.better`,
+    transcoded, and is the better by `choose.transcodes`,
     each by its probe. Where one of these fails, a `choose` check says which,
     and the plan goes to review;
 - **nothing to file**: a failed job that left no file, whose named folders

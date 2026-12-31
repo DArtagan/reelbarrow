@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 4
-MEASURING_SHA256 = "377276efc7c6336dacdf0797e5a2f4adc96b0a6c467988a5feebf002f61dc1b6"
+MEASURING_SHA256 = "4985e3bb7488a476c976fde49eab07044660286a2d91d56d173ec7c0e160f6cf"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -101,7 +101,8 @@ class SubtitleTrack(Strict):
 
 class Encoding(Strict):
     """How a video is encoded: with its subtitle tracks, what says which of
-    two transcodes of one disc title is the better (`transcodes.better`)."""
+    two transcodes of one disc title is the better
+    (`stages.choose.transcodes`)."""
 
     matroska: bool = Field(
         description="Matroska, which can carry the identity and subtitle "

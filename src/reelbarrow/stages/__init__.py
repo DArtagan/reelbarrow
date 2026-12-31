@@ -1,6 +1,7 @@
 """The planner's stages (*The planner's structure*, in the design), each a
-module of its own: join, identify, classify, corroborate, name, lay out, and
-gate.
+module of its own: join, identify, classify, corroborate, name, lay out,
+choose, and gate. Choose is a package, its rules for comparing two copies in
+a module beside it.
 
 Each takes what it reads and returns a `model.Step`: its value, the checks
 it made, and the needs it has no answer to (`reelbarrow.needs`). None asks

@@ -1904,7 +1904,7 @@ read as a test case.
 | … which raw survives | a decrypted full-disc image (ISO, `VIDEO_TS`, `BDMV`) of the same disc (its content hash, or `crc_id` against MKVs with no hash, or for an image without either its volume label) holding, for each per-title MKV, a title whose chapters start within 0.25 s of the MKV's (by ffprobe; an MKV with none has one, at 0) and whose length is within 0.25 s of the MKV's, the title allowed one final chapter of ≤ 1 s more than the MKV, the stub MakeMKV drops, and its length then taken without it, is a superset of them → keep the image, drop the MKVs. Structure can't tell two pressings with the same edit apart, a widescreen and a full-screen one, which is why disc identity comes first (*Situation 9*). A DVD image whose `sizes` and `hashes` both passed, and whose every file in `titles/` is an `extracted` of the manifest's `titles` that the image holds as a run of that title's cells, or as stills (below), → keep the image, drop `titles/`. Two raws of different discs (a DVD and a Blu-ray of one film) are both kept, each in its own `raw/<disc>/` | review |
 
 **Which transcode is better.** Two transcodes of one title of one disc are
-compared by rules in order (`reelbarrow.transcodes`). Each decides only where
+compared by rules in order (`stages.choose.transcodes`). Each decides only where
 those before it found the two alike:
 
 1. **Every stream equal**: the same copy, and the one filed stays.

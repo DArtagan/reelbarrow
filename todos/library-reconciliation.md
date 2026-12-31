@@ -172,7 +172,7 @@ two in every order to the same library.
 
 Built. A job that ripped its DVD to MKVs alone, whose every copy the library
 already has better, deletes its files and changes nothing in the library
-(`stages.choose`, `transcodes`). Jobs 52, 59, and 69: old-preset transcodes and
+(`stages.choose`). Jobs 52, 59, and 69: old-preset transcodes and
 raw MKVs, against a filed image of the same disc that ARM transcoded since.
 The library also holds 7, 8, and 2 extras the jobs lack. The rules are in the
 design's *Confidence* (*Which transcode is better*, *A rip deleted for a

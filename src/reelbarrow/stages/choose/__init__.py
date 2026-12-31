@@ -23,7 +23,7 @@ has nothing to add, in order:
     of an image's own (`DvdTitle.runs_of`).
   - Each transcode has one of the library's, of the same disc title by its
     length and chapters, and no two have the same one. Which of the two is
-    better is `transcodes.better`'s.
+    better is `transcodes.better`'s, the module beside this one.
 
 The library is read for what it holds of the film (`LibraryEntry`, the
 answer lay out already has) and its files' measurements alone, never for
@@ -60,13 +60,13 @@ from reelbarrow.needs import (
     VideoProbe,
 )
 from reelbarrow.stages import Checks, emptied
+from reelbarrow.stages.choose.transcodes import Better, better
 from reelbarrow.stages.join import (
     Copy,
     DiscIdentity,
     Joined,
     RawCopy,
 )
-from reelbarrow.transcodes import Better, better
 
 
 @dataclass(frozen=True)

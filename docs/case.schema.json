@@ -1696,7 +1696,7 @@
     },
     "Encoding": {
       "additionalProperties": false,
-      "description": "How a video is encoded: with its subtitle tracks, what says which of\ntwo transcodes of one disc title is the better (`transcodes.better`).",
+      "description": "How a video is encoded: with its subtitle tracks, what says which of\ntwo transcodes of one disc title is the better\n(`stages.choose.transcodes`).",
       "properties": {
         "matroska": {
           "description": "Matroska, which can carry the identity and subtitle flags reelbarrow writes.",
