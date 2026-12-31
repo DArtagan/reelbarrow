@@ -952,7 +952,10 @@ asking again.
 **Stages take what they read.** Each declares its inputs, rather than
 taking all the evidence, so its signature says what it depends on and its
 test builds only that. Each returns a `Step`: its value, its checks, and its
-needs.
+needs. Choose's rules return an `Outcome`, one type for each way a rule can end:
+it found something, it isn't about this job, it refuses and says why, or it has
+needs. The second and third both have no value and send a plan different ways, so
+a `None` for both would leave a reader to tell them apart by the checks.
 
 ```python
 join(sources, related, measurements)  -> Step[list[Copy]]

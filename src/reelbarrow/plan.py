@@ -26,6 +26,7 @@ the services did.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import assert_never
 
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import (
@@ -44,7 +45,13 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import Evidence, LibraryEntries
 from reelbarrow.stages.choose import choose
-from reelbarrow.stages.choose.outcome import NothingToAdd
+from reelbarrow.stages.choose.outcome import (
+    Found,
+    NotApplicable,
+    NothingToAdd,
+    Refused,
+    Unanswered,
+)
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -155,17 +162,23 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     # them.
     entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
     if entry.held:
-        chosen = choose(job, operations, found, entry, answers)
-        if chosen.needs:
-            return Needed(chosen.needs)
-        if chosen.value is not None:
-            # Lay out's checks are of filing into a library without the film,
-            # which this plan doesn't: they give way to choose's account.
-            kept = [c for c in checks if c.rule not in _FILING_RULES]
-            if isinstance(chosen.value, NothingToAdd):
-                kept = [_nothing_filed(c) for c in kept]
-            return assemble(job, kept + chosen.checks, chosen.value.operations)
-        checks += chosen.checks
+        match choose(job, operations, found, entry, answers):
+            case Unanswered(needs):
+                return Needed(needs)
+            case Found(value, why):
+                # Lay out's checks are of filing into a library without the film,
+                # which this plan doesn't: they give way to choose's account.
+                kept = [c for c in checks if c.rule not in _FILING_RULES]
+                if isinstance(value, NothingToAdd):
+                    kept = [_nothing_filed(c) for c in kept]
+                return assemble(job, kept + why, value.operations)
+            case Refused(why):
+                checks += why
+            case NotApplicable():
+                # Lay out's own check of the library sends it to review.
+                pass
+            case outcome:
+                assert_never(outcome)
     return assemble(job, checks, operations)
 
 

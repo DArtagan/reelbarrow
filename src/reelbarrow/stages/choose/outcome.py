@@ -1,12 +1,76 @@
-"""What choose decides, and what its ways of deciding share: the deletion of
-the job's own copies, and a disc title's tracks."""
+"""What choose decides, and what its ways of deciding share: the outcome of a
+rule, the deletion of the job's own copies, and a disc title's tracks.
+
+A rule of choose's ends one of four ways (`Outcome`), each a type of its own.
+A rule with no value has three reasons to have none, which send the plan
+different ways, so a `None` would leave a reader to tell them apart by what
+else came with it. Only `Found` holds a value, so a rule hands on another's
+outcome as it is unless it found something:
+
+    found = a_rule(...)
+    if not isinstance(found, Found):
+        return found
+"""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from reelbarrow.analyse import Folder, Tracks, Unmeasured, Video
-from reelbarrow.model import DeleteFile, DeleteFolder, Operation, Rename
+from reelbarrow.model import (
+    Check,
+    DeleteFile,
+    DeleteFolder,
+    Need,
+    Operation,
+    Rename,
+    Rule,
+)
 from reelbarrow.stages.join import Copy, Joined
+
+
+@dataclass(frozen=True)
+class Found[T]:
+    """The rule holds: what it found, and the checks saying why."""
+
+    value: T
+    checks: list[Check] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class NotApplicable:
+    """The rule isn't about this job and library: another's to decide, or a
+    later tier's. It has nothing to say, so it makes no check."""
+
+
+@dataclass(frozen=True)
+class Refused:
+    """The rule is about this job and library, and something it requires
+    doesn't hold: the plan goes to review, and each check says why."""
+
+    checks: list[Check]
+
+    def __post_init__(self) -> None:
+        if not self.checks or any(check.passed for check in self.checks):
+            raise ValueError("refused, and not every check a failed one")
+
+
+@dataclass(frozen=True)
+class Unanswered:
+    """The rule can't tell yet: the needs the evidence doesn't answer."""
+
+    needs: frozenset[Need]
+
+    def __post_init__(self) -> None:
+        if not self.needs:
+            raise ValueError("unanswered, and no need named")
+
+
+type Outcome[T] = Found[T] | NotApplicable | Refused | Unanswered
+
+
+def refused(why: str, path: str | None = None) -> Refused:
+    """Refused for one reason, about `path` or the plan as a whole."""
+    return Refused([Check(rule=Rule.CHOOSE, path=path, passed=False, detail=why)])
 
 
 @dataclass(frozen=True)

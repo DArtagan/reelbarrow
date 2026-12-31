@@ -47,7 +47,7 @@ CronJob.
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
-| `stages.choose` | a package: whether the library holds a job's every copy, the same or better; in `sets`, which of two sets of one disc's copies is kept, and the operations that replace the library's; in `outcome`, what they decide; and in `transcodes`, which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
+| `stages.choose` | a package: whether the library holds a job's every copy, the same or better; in `sets`, which of two sets of one disc's copies is kept, and the operations that replace the library's; in `outcome`, the four ways a rule of choose's can end, and what they decide; in `same`, whether two files or folders are the same by what they hold; and in `transcodes`, which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: every folder holding a film (`FilmKey.matches`, in `model`), each listed as a job's folders are |
@@ -137,6 +137,7 @@ classify(copies, movie, titles_compared, answers) -> Step[list[Classified]]
 corroborate(classified, movie, records)     -> Step[list[Classified]]
 name(classified, movie, volume_label)       -> Step[Placed | None]
 lay_out(job, movie, placed, joined, sha256, answers, movies) -> Step[Layout | None]
+choose(job, operations, joined, entry, answers) -> Outcome[NothingToAdd | Replaces]
 gate(checks)                                -> Gate
 ```
 

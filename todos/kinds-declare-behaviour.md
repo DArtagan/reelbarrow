@@ -129,7 +129,8 @@ each saying how its titles pair, what is filed, what is a leftover, and
 what `disc.json` records, in place of `RawForm` branches in join and lay
 out. Built only when a fourth form or [kept-cells](kept-cells.md) calls
 for it: it is the planner's hardest code, and the branches are
-contained today.
+contained today. The library's raw copy, which choose reads, is
+[library-reconciliation](library-reconciliation.md)'s, with its fifth tier.
 
 ## What stays as it is
 
