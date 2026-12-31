@@ -122,7 +122,7 @@ entry.
 | T1 | a copy identical to the library's: the library's stays, the job's is deleted | 153 (filed by 145), a re-rip made for it; job 34's case read |
 | T2 | a re-rip that loses outright: deletions in `import/` only | 52 (filed by 127), 59 (143), 69 (135) |
 | T3 | a whole set that wins: the library's transcodes and raw copy replaced | 134 (filed by 25) |
-| T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56) |
+| T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56); 133 (34) and 162, found as it was built |
 | T5 | incomplete copies, in `import/` or the library | 122 once 125 files; 7, 8, 23; 31, 119 |
 | T6 | a job with no disc identity | 58 (filed by 145) |
 | T7 | a library entry from before reelbarrow | 141, then 105 (with 28 and 44) |
@@ -250,6 +250,8 @@ Agreed with Will, 2026-12-31, on job 126's example, with:
 - **The MKVs go last**, after the image and its `disc.json` are in place, and an
   extra filed under its MakeMKV name gives way to its disc title's
   (`THE_GREAT_RACE_B2_t01.mkv` to `…_disc_title_4.mkv`).
+- **Two more jobs plan so**: 133, *Monte Carlo or Bust!*, over job 34's filing,
+  and 162, *Meat Loaf: Three Bats Live*, ripped after the corpus.
 - **T2 keeps its CRC64.** It weighs a job's MKVs against an image already filed,
   whose extracted MKVs were deleted as it filed, so there is nothing to compare
   packets with.
@@ -364,7 +366,7 @@ what they filed or deleted is listed there and in Plex:
 - T3: *The Polar Express* holds job 134's ten transcodes and the backup filed
   first, listed before and after, and nothing of job 134 is left in `import/`; in
   Plex it keeps its watched state and plays the new transcode.
-- T4: each of the six holds its image and the new transcodes, its old MKVs
+- T4: each of the eight holds its image and the new transcodes, its old MKVs
   gone, its extras renamed and added; each plays in Plex.
 - T5: each incomplete copy whose complete twin is kept is gone.
 - T6: job 58 files or reviews on one named check, and this spec says what
