@@ -208,15 +208,14 @@ def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
     judged, its check naming it."""
     check = Checks()
     path = copy.transcode.path
-    video = copy.video
-    if video.subtitles is None or video.subtitle_events is None:
+    counted = copy.video.subtitle_events
+    if counted is None:
         check(Rule.SUBTITLES, False, "its subtitles weren't counted", path=path)
         return Step([], check.checks)
-    length = video.duration / 60
+    length = copy.video.duration / 60
     flags: list[SubtitleFlags] = []
     judged: list[str] = []
     unsure = False
-    counted = zip(video.subtitles, video.subtitle_events, strict=True)
     for number, (track, events) in enumerate(counted, 1):
         if not track.forced:
             continue
@@ -240,7 +239,7 @@ def _subtitles(copy: Copy) -> Step[list[SubtitleFlags]]:
                 f"{what}: neither {FULL_SUBTITLES:g} a minute or more, as a full"
                 f" track has, nor {FORCED_ONLY_SUBTITLES:g} or fewer"
             )
-    count = len(video.subtitles)
+    count = len(counted)
     check(
         Rule.SUBTITLES,
         not unsure,

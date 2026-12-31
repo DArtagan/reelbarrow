@@ -138,7 +138,7 @@
         "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_178986306879/A1_t00.mkv",
         "size": 4125135211,
         "mtime": "2026-09-20T01:25:48.439317Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 0,

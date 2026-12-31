@@ -29,7 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from reelbarrow.analyse import AudioTrack, Encoding, Probed, SubtitleTrack, Video
+from reelbarrow.analyse import AudioTrack, Encoding, Properties, SubtitleTrack, Video
 
 
 class Better(Enum):
@@ -56,17 +56,21 @@ class _Compared:
     subtitles: list[SubtitleTrack]
 
     @classmethod
-    def of(cls, video: Probed) -> "_Compared | None":
+    def of(cls, video: Properties) -> "_Compared | None":
         """None: measured before these were read, or they couldn't be."""
         if video.encoding is None or video.subtitles is None:
             return None
         return cls(video.encoding, video.subtitles)
 
 
-def better(filed: Video, job: Video, source: Probed) -> Verdict:
+def better(filed: Video, job: Video, source: Properties) -> Verdict:
     """Which of the library's transcode and the job's is the better, both
     made from the disc title `source` is of."""
-    if filed.streams is not None and filed.streams == job.streams:
+    if (
+        filed.packets is not None
+        and job.packets is not None
+        and filed.packets.same_as(job.packets)
+    ):
         return Verdict(Better.SAME, "every stream's packets the same (rule 1)")
     theirs, ours, title = map(_Compared.of, (filed, job, source))
     if theirs is None or ours is None or title is None:

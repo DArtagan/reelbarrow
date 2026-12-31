@@ -9,7 +9,7 @@ has nothing to add, in order:
 - **Every copy the same** (`_identical`). Each place a copy would be filed
   at is its place in the library, so a copy competes with the library's
   file at its target. Two files are the same by what they hold, never by
-  name or size: a video by every stream's packets (`StreamHashes`), so a
+  name or size: a video by every stream's packets (`VideoPackets`), so a
   copy whose audio differs isn't taken for one whose video alone matches,
   and any other file, a raw image among them, by its bytes (`FileHash`).
   Filing's edit writes tags and flags, never packets.
@@ -43,8 +43,8 @@ from reelbarrow.analyse import (
     DvdTitle,
     File,
     Hash,
-    Probed,
-    Streams,
+    Packets,
+    Properties,
     Unmeasured,
     UnreadDisc,
     Video,
@@ -56,8 +56,8 @@ from reelbarrow.needs import (
     DiscStructure,
     FileHash,
     LibraryEntry,
-    StreamHashes,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
 )
 from reelbarrow.stages import Checks, emptied
 from reelbarrow.stages.choose.transcodes import Better, better
@@ -138,7 +138,7 @@ def _identical(
             f"{theirs.path}: "
             + (
                 "every stream's packets the same"
-                if isinstance(one, StreamHashes)
+                if isinstance(one, VideoPackets)
                 else "byte for byte"
             ),
             path=ours.path,
@@ -146,19 +146,19 @@ def _identical(
     return Step(NothingToAdd(_deleted(operations, pairs)), check.checks)
 
 
-def _needs(pair: tuple[File, File]) -> tuple[StreamHashes | FileHash, ...]:
-    """What says whether the two are the same: a video's streams, whose
-    tags filing edits, else the bytes."""
+def _needs(pair: tuple[File, File]) -> tuple[VideoPackets | FileHash, ...]:
+    """What says whether the two are the same: a video's packets, since
+    filing edits its tags, else the bytes."""
     ours, theirs = pair
     if ours.is_video and theirs.is_video:
-        return StreamHashes.of(ours), StreamHashes.of(theirs)
+        return VideoPackets.of(ours), VideoPackets.of(theirs)
     return FileHash.of(ours), FileHash.of(theirs)
 
 
 def _same(one: object, other: object) -> bool:
     """Both measured, and the same."""
-    if isinstance(one, Streams) and isinstance(other, Streams):
-        return one == other
+    if isinstance(one, Packets) and isinstance(other, Packets):
+        return one.same_as(other)
     if isinstance(one, Hash) and isinstance(other, Hash):
         return one == other
     return False
@@ -358,21 +358,21 @@ def _weighed(
     paired = _paired(copies, entry, answers)
     if paired.needs or paired.value is None:
         return Step(None, paired.checks, paired.needs)
-    hashes = [StreamHashes.of(filed) for filed, _ in paired.value]
-    missing = answers.missing(frozenset(hashes))
+    asked = [VideoPackets.of(filed) for filed, _ in paired.value]
+    missing = answers.missing(frozenset(asked))
     if missing:
         return Step(None, needs=missing)
     reasons = []
-    for copy, (filed, probed), hashed in zip(copies, paired.value, hashes, strict=True):
-        streams = answers[hashed]
+    for copy, (filed, properties), need in zip(
+        copies, paired.value, asked, strict=True
+    ):
+        packets = answers[need]
         path = copy.transcode.path
-        if isinstance(streams, Unmeasured):
-            why = f"{filed.path} not measured: {streams.error}"
+        if isinstance(packets, Unmeasured):
+            why = f"{filed.path} not measured: {packets.error}"
             check(Rule.CHOOSE, False, why, path=path)
             continue
-        verdict = better(
-            Video.of(probed, streams=streams), copy.video, _source_of(copy)
-        )
+        verdict = better(Video.of(properties, packets), copy.video, _source_of(copy))
         passed = verdict.better in (Better.FILED, Better.SAME)
         said = {
             Better.FILED: "the better",
@@ -398,26 +398,26 @@ def _source_of(copy: Copy) -> Video:
 
 def _paired(
     copies: Sequence[Copy], entry: LibraryEntry, answers: Answers
-) -> Step[list[tuple[File, Probed]] | None]:
-    """The library's transcode of each copy's disc title, and its probe, in
-    the copies' order: the one video whose length and chapters are the
+) -> Step[list[tuple[File, Properties]] | None]:
+    """The library's transcode of each copy's disc title, and its properties,
+    in the copies' order: the one video whose length and chapters are the
     title's MKV's, as the copy's are, and no other copy's. None where one has
     none, or more than one."""
     check = Checks()
-    probes = {file.path: VideoProbe.of(file) for file in entry.transcodes}
-    missing = answers.missing(frozenset(probes.values()))
+    asked = {file.path: VideoProperties.of(file) for file in entry.transcodes}
+    missing = answers.missing(frozenset(asked.values()))
     if missing:
         return Step(None, needs=missing)
     videos = [
-        (file.listed, probed)
+        (file.listed, properties)
         for file in entry.transcodes
-        if isinstance(probed := answers[probes[file.path]], Probed)
+        if isinstance(properties := answers[asked[file.path]], Properties)
     ]
     fits = [
         [
-            (file, probed)
-            for file, probed in videos
-            if _source_of(copy).is_source_of(probed)[0]
+            (file, properties)
+            for file, properties in videos
+            if _source_of(copy).is_source_of(properties)[0]
         ]
         for copy in copies
     ]

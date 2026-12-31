@@ -5,8 +5,8 @@ The gatherer's: it runs the analysis tools, so the planner never imports it
 
 - **`listing`** walks the job's folders, reading no media, into the
   analysis a case records: every folder and file, its size and time.
-- **`measure`** makes one measurement need's measurement: a video's probe,
-  its MD5, its subtitle counts, a raw folder's disc, or how much audio two
+- **`measure`** makes one measurement need's measurement: a video's
+  properties, its packets, a file's bytes hashed, a raw folder's disc, or how much audio two
   videos share. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
   file or disc sends its unit to review and the rest are measured.
@@ -33,19 +33,18 @@ from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     Encoding,
-    Events,
     File,
     Folder,
     Hash,
     Overlap,
+    Packets,
     PlayItem,
     Playlist,
-    Probed,
+    Properties,
     RawDisc,
     RawFolder,
     Read,
-    StreamHash,
-    Streams,
+    StreamPackets,
     Subfolder,
     SubtitleTrack,
     Unmeasured,
@@ -63,7 +62,7 @@ from reelbarrow.analysis import (
 )
 from reelbarrow.analysis.alignment import align
 from reelbarrow.analysis.fingerprint import Fingerprint, fingerprint
-from reelbarrow.analysis.probe import Probe, Stream, probe, subtitle_events
+from reelbarrow.analysis.probe import Probe, Stream, probe
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
@@ -73,9 +72,8 @@ from reelbarrow.needs import (
     FileHash,
     FileMeasurement,
     Measurement,
-    StreamHashes,
-    SubtitleEvents,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
 )
 from reelbarrow.run_cache import cached_per_run
 
@@ -127,14 +125,12 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
     an `UnreadDisc`, saying why."""
     target = ShareRef(path=need.at).resolve(video_root)
     match need:
-        case VideoProbe():
-            return _failed_as_unmeasured(lambda: _probed(target))
-        case StreamHashes():
-            return _failed_as_unmeasured(lambda: _streams(target))
+        case VideoProperties():
+            return _failed_as_unmeasured(lambda: _properties(target))
+        case VideoPackets():
+            return _failed_as_unmeasured(lambda: _packets(target))
         case FileHash():
             return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
-        case SubtitleEvents():
-            return _failed_as_unmeasured(lambda: Events(events=subtitle_events(target)))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
         case AudioOverlap():
@@ -171,16 +167,16 @@ def _failed_as_unmeasured(measuring) -> BaseModel:
         return Unmeasured(error=str(error))
 
 
-def _streams(path: Path) -> Streams:
-    return Streams(
+def _packets(path: Path) -> Packets:
+    return Packets(
         streams=[
-            StreamHash(kind=kind, sha256=sha256)
-            for kind, sha256 in video.stream_hashes(path)
+            StreamPackets(kind=kind, sha256=sha256, count=count)
+            for kind, sha256, count in video.stream_packets(path)
         ]
     )
 
 
-def _probed(path: Path) -> Probed:
+def _properties(path: Path) -> Properties:
     measured = probe(path)
     if measured.duration is None:
         raise AnalysisError("ffprobe gives no duration")
@@ -192,7 +188,7 @@ def _probed(path: Path) -> Probed:
         encoding, encoding_unread = _encoding(path, measured), None
     except AnalysisError as error:
         encoding, encoding_unread = None, str(error)
-    return Probed(
+    return Properties(
         duration=measured.duration,
         video_duration=video_duration,
         video_unread=unread,
@@ -252,7 +248,7 @@ def _encoding(path: Path, measured: Probe) -> Encoding:
 
 def _picture(measured: Probe) -> Stream:
     """The one video stream. Cover art, which ffprobe shows as a video
-    stream, is left out by its disposition, as `video.stream_hashes` leaves
+    stream, is left out by its disposition, as `video.stream_packets` leaves
     it out by `0:V`."""
     streams = [s for s in measured.of_type("video") if not s.attached_pic]
     if len(streams) != 1:

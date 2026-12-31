@@ -844,294 +844,6 @@
     },
     {
       "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
-        "size": 17954727,
-        "mtime": "2026-12-20T22:16:50.537987Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "f5fe2c792b8806e18048654a661b15477a8b437edb71c5e6a8173cae2d9aa54a"
-            },
-            {
-              "kind": "audio",
-              "sha256": "f070398af3d8e1b3d6d661cb2384a9e57babccd17b7b4745037bfad770c2aedb"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
-        "size": 942654854,
-        "mtime": "2026-12-20T23:02:26.730284Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "d1b67e8514b9b60840a2e4b95441e3efdf64f699feb1a75cc6f9b22489ab86c1"
-            },
-            {
-              "kind": "audio",
-              "sha256": "670359821904646d92638b950a4f9c7a1eea26c722ca01dbb3c4215c121e0fea"
-            },
-            {
-              "kind": "audio",
-              "sha256": "0b9dd8e63320c713e929e152233dbfdf1384aae8803638146b5dc0c5e5058b32"
-            },
-            {
-              "kind": "audio",
-              "sha256": "7c9296736eeaf0a7a9b7d4610cc1e033a6ed2be6ca57befd47327005716de7c5"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "86354af2b4dbcae8d4dc21f7362311dd13a82e6e7f030c2a9aca65bd68a6b026"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "88fe1b78f15f796f0b2f39fed3efd0bdda2810758b05e044b78db86ff6450523"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "5ec40e76d69d6e3319afdc50df9fb3f00bcc3b034e790824976714178b3d0c3e"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "34583dab5b42d0d3e774763cb331a48e3c8ffb3825d449a7b25bc56fd22aff9b"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
-        "size": 30772326,
-        "mtime": "2026-12-20T23:03:52.394310Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "73cc2ee8cbdc55115cd4ae490a7f7f691a7baafa9ce04a0861a794cd57fa2b21"
-            },
-            {
-              "kind": "audio",
-              "sha256": "3506af27cf28f35447371c51db47acc5cf2af72aa37ced1f09114d0359e0ad84"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
-        "size": 17543719,
-        "mtime": "2026-12-20T23:04:45.258233Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "bcfb01b6e8c7dc233dfbd0bdbf88a44185661f6caff81dafded30a251fafbe44"
-            },
-            {
-              "kind": "audio",
-              "sha256": "d0d6b7030635c969d7a0d85a2cc88a9698927140f81b834a3877e0a92608b4cb"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
-        "size": 17469007,
-        "mtime": "2026-12-20T23:05:33.390270Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "fcc3a7990297c965191b8257c96f35a0fdd02859a3eb7696439d7219a19f40ce"
-            },
-            {
-              "kind": "audio",
-              "sha256": "d21fa156ac0dfb5fe39f1abcbacca7a0e33a341380585c80cae01b7789a9742f"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
-        "size": 27017560,
-        "mtime": "2026-12-20T23:06:56.686288Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "19be8bd409883d12c02bcc5536ad13e6fe420d12574523d1a790d8c926d3cbad"
-            },
-            {
-              "kind": "audio",
-              "sha256": "1714283ec5ae0d6f5dcd8ca3be97dc93fc7f55cb888bfdb15a02daff0f66bb51"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
-        "size": 26473320,
-        "mtime": "2026-12-20T23:08:08.305116Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "f040be046f3d92ccc78432bd3a66a192e47643ff0f20ed574f7be5aa11e11c1b"
-            },
-            {
-              "kind": "audio",
-              "sha256": "2c9cfb6ab5d735669d38d250a4893cae0965cad02f5c5c122fe285f8222a2a91"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
-        "size": 17954727,
-        "mtime": "2026-12-20T22:16:50.537987Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
-        "size": 942654854,
-        "mtime": "2026-12-20T23:02:26.730284Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": [
-            925,
-            919,
-            702,
-            74
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
-        "size": 30772326,
-        "mtime": "2026-12-20T23:03:52.394310Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
-        "size": 17543719,
-        "mtime": "2026-12-20T23:04:45.258233Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
-        "size": 17469007,
-        "mtime": "2026-12-20T23:05:33.390270Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
-        "size": 27017560,
-        "mtime": "2026-12-20T23:06:56.686288Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
-        "size": 26473320,
-        "mtime": "2026-12-20T23:08:08.305116Z",
-        "kind": "subtitle_events"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "events": []
-        }
-      }
-    },
-    {
-      "need": {
         "tmdb_id": 21876,
         "kind": "tmdb_movie"
       },
@@ -1175,10 +887,199 @@
     },
     {
       "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
+        "size": 17954727,
+        "mtime": "2026-12-20T22:16:50.537987Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "f5fe2c792b8806e18048654a661b15477a8b437edb71c5e6a8173cae2d9aa54a"
+            },
+            {
+              "kind": "audio",
+              "sha256": "f070398af3d8e1b3d6d661cb2384a9e57babccd17b7b4745037bfad770c2aedb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
+        "size": 942654854,
+        "mtime": "2026-12-20T23:02:26.730284Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "d1b67e8514b9b60840a2e4b95441e3efdf64f699feb1a75cc6f9b22489ab86c1"
+            },
+            {
+              "kind": "audio",
+              "sha256": "670359821904646d92638b950a4f9c7a1eea26c722ca01dbb3c4215c121e0fea"
+            },
+            {
+              "kind": "audio",
+              "sha256": "0b9dd8e63320c713e929e152233dbfdf1384aae8803638146b5dc0c5e5058b32"
+            },
+            {
+              "kind": "audio",
+              "sha256": "7c9296736eeaf0a7a9b7d4610cc1e033a6ed2be6ca57befd47327005716de7c5"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "86354af2b4dbcae8d4dc21f7362311dd13a82e6e7f030c2a9aca65bd68a6b026",
+              "count": 925
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "88fe1b78f15f796f0b2f39fed3efd0bdda2810758b05e044b78db86ff6450523",
+              "count": 919
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5ec40e76d69d6e3319afdc50df9fb3f00bcc3b034e790824976714178b3d0c3e",
+              "count": 702
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "34583dab5b42d0d3e774763cb331a48e3c8ffb3825d449a7b25bc56fd22aff9b",
+              "count": 74
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
+        "size": 30772326,
+        "mtime": "2026-12-20T23:03:52.394310Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "73cc2ee8cbdc55115cd4ae490a7f7f691a7baafa9ce04a0861a794cd57fa2b21"
+            },
+            {
+              "kind": "audio",
+              "sha256": "3506af27cf28f35447371c51db47acc5cf2af72aa37ced1f09114d0359e0ad84"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
+        "size": 17543719,
+        "mtime": "2026-12-20T23:04:45.258233Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "bcfb01b6e8c7dc233dfbd0bdbf88a44185661f6caff81dafded30a251fafbe44"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d0d6b7030635c969d7a0d85a2cc88a9698927140f81b834a3877e0a92608b4cb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
+        "size": 17469007,
+        "mtime": "2026-12-20T23:05:33.390270Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "fcc3a7990297c965191b8257c96f35a0fdd02859a3eb7696439d7219a19f40ce"
+            },
+            {
+              "kind": "audio",
+              "sha256": "d21fa156ac0dfb5fe39f1abcbacca7a0e33a341380585c80cae01b7789a9742f"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
+        "size": 27017560,
+        "mtime": "2026-12-20T23:06:56.686288Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "19be8bd409883d12c02bcc5536ad13e6fe420d12574523d1a790d8c926d3cbad"
+            },
+            {
+              "kind": "audio",
+              "sha256": "1714283ec5ae0d6f5dcd8ca3be97dc93fc7f55cb888bfdb15a02daff0f66bb51"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
+        "size": 26473320,
+        "mtime": "2026-12-20T23:08:08.305116Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 3,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "f040be046f3d92ccc78432bd3a66a192e47643ff0f20ed574f7be5aa11e11c1b"
+            },
+            {
+              "kind": "audio",
+              "sha256": "2c9cfb6ab5d735669d38d250a4893cae0965cad02f5c5c122fe285f8222a2a91"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/C1_t00.mkv",
         "size": 6221744740,
         "mtime": "2026-12-20T22:15:19.050119Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1226,7 +1127,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E1_t01.mkv",
         "size": 102988187,
         "mtime": "2026-12-20T22:15:21.418014Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1243,7 +1144,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E3_t02.mkv",
         "size": 193472895,
         "mtime": "2026-12-20T22:15:25.322119Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1260,7 +1161,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/A6_t03.mkv",
         "size": 103132326,
         "mtime": "2026-12-20T22:15:28.234264Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1277,7 +1178,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E2_t04.mkv",
         "size": 101605508,
         "mtime": "2026-12-20T22:15:30.318135Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1294,7 +1195,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/D1_t05.mkv",
         "size": 188527910,
         "mtime": "2026-12-20T22:15:34.250028Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1311,7 +1212,7 @@
         "path": "import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles/E4_t06.mkv",
         "size": 160748355,
         "mtime": "2026-12-20T22:15:36.425967Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1328,7 +1229,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_1.mkv",
         "size": 17954727,
         "mtime": "2026-12-20T22:16:50.537987Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1345,7 +1246,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/title_2.mkv",
         "size": 942654854,
         "mtime": "2026-12-20T23:02:26.730284Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1418,7 +1319,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_3.mkv",
         "size": 30772326,
         "mtime": "2026-12-20T23:03:52.394310Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1435,7 +1336,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_4.mkv",
         "size": 17543719,
         "mtime": "2026-12-20T23:04:45.258233Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1452,7 +1353,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_5.mkv",
         "size": 17469007,
         "mtime": "2026-12-20T23:05:33.390270Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1469,7 +1370,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_6.mkv",
         "size": 27017560,
         "mtime": "2026-12-20T23:06:56.686288Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -1486,7 +1387,7 @@
         "path": "import/automatic-ripping-machine/completed/unidentified/VONRYANSEXPRESS_1/extras/title_7.mkv",
         "size": 26473320,
         "mtime": "2026-12-20T23:08:08.305116Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,

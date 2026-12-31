@@ -28,10 +28,9 @@ from reelbarrow.analyse import (
     File,
     Folder,
     Hash,
-    Probed,
+    Packets,
+    Properties,
     Read,
-    StreamHash,
-    Streams,
     Unmeasured,
     UnreadDisc,
 )
@@ -45,8 +44,8 @@ from reelbarrow.needs import (
     FileHash,
     LibraryEntries,
     Measurement,
-    StreamHashes,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
 )
 
 VON_RYAN = "dvd-image-film-rerip-identical"
@@ -59,7 +58,7 @@ IMAGE = (
 
 
 def planned(
-    replaced: dict[str, Streams | Hash] | None = None,
+    replaced: dict[str, Packets | Hash] | None = None,
     *,
     without: str | None = None,
 ) -> Plan:
@@ -71,7 +70,7 @@ def planned(
     answers = []
     for answer in case.evidence.answers:
         need = answer.need
-        if isinstance(need, StreamHashes | FileHash) and need.path in replaced:
+        if isinstance(need, VideoPackets | FileHash) and need.path in replaced:
             answers.append(need.made(replaced[need.path]))
         elif isinstance(need, LibraryEntries) and without is not None:
             folders = [
@@ -86,10 +85,6 @@ def planned(
         Evidence(varied.manifest, varied.analysis)
     )
     return made
-
-
-def _streams(digit: str) -> Streams:
-    return Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
 
 
 def test_a_rerip_whose_every_copy_is_filed_deletes_its_own_and_files_nothing():
@@ -127,9 +122,9 @@ def test_a_transcode_whose_streams_differ_keeps_the_plan_in_review():
     (ours,) = [
         a.need
         for a in case.evidence.answers
-        if isinstance(a.need, StreamHashes) and a.need.path.endswith("/title_2.mkv")
+        if isinstance(a.need, VideoPackets) and a.need.path.endswith("/title_2.mkv")
     ]
-    plan = planned({ours.path: _streams("0")})
+    plan = planned({ours.path: cases.packets("0")})
     assert plan.gate is Gate.REVIEW
     assert Rule.CHOOSE not in {c.rule for c in plan.checks}
     assert not any(
@@ -294,17 +289,17 @@ def test_an_images_titles_unread_hold_nothing():
 
 
 def test_a_transcode_the_library_lacks_stays():
-    probe = answer_to(VideoProbe, SHACK_FEATURE)
-    plan = bettered(remade(probe, duration=probe.value.duration - 1))
+    filed = answer_to(VideoProperties, SHACK_FEATURE)
+    plan = bettered(remade(filed, duration=filed.value.duration - 1))
     assert refused(plan) == "the library has no transcode of its length and chapters"
 
 
 def test_a_library_video_that_could_be_two_of_the_jobs_is_neithers():
     """Two titles of one length: the library's one transcode is of one of
     them, and the other's would be lost."""
-    extra = answer_to(VideoProbe, f"{SHACK_FILM}/Other/_THE_SHACK__disc_title_8.")
-    other = answer_to(VideoProbe, f"{SHACK_FILM}/Other/_THE_SHACK__disc_title_7.")
-    assert isinstance(other.value, Probed)
+    extra = answer_to(VideoProperties, f"{SHACK_FILM}/Other/_THE_SHACK__disc_title_8.")
+    other = answer_to(VideoProperties, f"{SHACK_FILM}/Other/_THE_SHACK__disc_title_7.")
+    assert isinstance(other.value, Properties)
     plan = bettered(remade(extra, duration=other.value.duration))
     assert plan.gate is Gate.REVIEW
     assert not [op for op in plan.operations if isinstance(op, DeleteFile)]
@@ -313,8 +308,8 @@ def test_a_library_video_that_could_be_two_of_the_jobs_is_neithers():
 
 
 def encoded_otherwise(**changed) -> Answer:
-    """The probe of one of the job's extras, how it is encoded changed."""
-    ours = answer_to(VideoProbe, f"{COMPLETED}/extras/title_1.mkv")
+    """One of the job's extras' properties, how it is encoded changed."""
+    ours = answer_to(VideoProperties, f"{COMPLETED}/extras/title_1.mkv")
     encoding = ours.value.encoding
     assert isinstance(encoding, Encoding)
     return remade(ours, encoding=encoding.model_copy(update=changed))
@@ -333,13 +328,13 @@ def test_a_transcode_not_told_from_the_librarys_stays():
 
 
 def test_a_library_transcode_not_measured_betters_nothing():
-    theirs = answer_to(StreamHashes, SHACK_FEATURE)
+    theirs = answer_to(VideoPackets, SHACK_FEATURE)
     unread = theirs.need.made(Unmeasured(error="ffmpeg failed"))
     assert "not measured: ffmpeg failed" in refused(bettered(unread))
 
 
 def test_a_library_transcode_whose_encoding_isnt_read_betters_nothing():
-    theirs = answer_to(VideoProbe, SHACK_FEATURE)
+    theirs = answer_to(VideoProperties, SHACK_FEATURE)
     unread = remade(theirs, encoding=None, encoding_unread="no channels")
     assert "the library's: no channels" in refused(bettered(unread))
 

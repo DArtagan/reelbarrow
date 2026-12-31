@@ -38,7 +38,7 @@ Three helpers, each named for what it gives, all through one
 
 import json
 import os
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -47,17 +47,16 @@ from reelbarrow import answerers, fanart
 from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
-    Events,
     File,
     Folder,
     Measured,
     MeasuredFolder,
     Node,
-    Probed,
+    Packets,
+    Properties,
     RawFolder,
     Read,
-    StreamHash,
-    Streams,
+    StreamPackets,
     Unmeasured,
 )
 from reelbarrow.analyse import SCHEMA as ANALYSIS_SCHEMA
@@ -74,11 +73,10 @@ from reelbarrow.needs import (
     Evidence,
     Measurement,
     ServiceReply,
-    StreamHashes,
-    SubtitleEvents,
     TmdbFind,
     TmdbMovie,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
 )
 from reelbarrow.replay import FIXTURE_FILE
 from reelbarrow.sidecars import ImageFetcher, Sources
@@ -224,9 +222,8 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
     How a test varies a case's measurements: by changing `Case.measured`.
 
     A video that couldn't be measured gives every measurement of it the
-    same failure. A transcode's subtitles not taken give `None`; its
-    streams not hashed, as a case from before they were has them, give no
-    answer, so planning it asks them."""
+    same failure. A transcode's packets not read, as in a case from before
+    they were, give no answer, so planning it asks for them."""
     answers: list[Answer] = []
 
     def listed(folder: MeasuredFolder, *, transcodes: bool) -> Folder:
@@ -236,19 +233,14 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
             key = (file.path, file.size, file.mtime)
             video = file.video
             if isinstance(video, Unmeasured):
-                answers.append(VideoProbe(*key).made(video, version))
+                answers.append(VideoProperties(*key).made(video, version))
                 if transcodes:
-                    answers.append(StreamHashes(*key).made(video, version))
-                    answers.append(SubtitleEvents(*key).made(video, version))
+                    answers.append(VideoPackets(*key).made(video, version))
                 continue
-            fields = {name: getattr(video, name) for name in Probed.model_fields}
-            answers.append(VideoProbe(*key).made(Probed(**fields), version))
-            if transcodes:
-                if video.streams is not None:
-                    answers.append(StreamHashes(*key).made(video.streams, version))
-                events = video.subtitle_events
-                counted = None if events is None else Events(events=events)
-                answers.append(SubtitleEvents(*key).made(counted, version))
+            fields = {name: getattr(video, name) for name in Properties.model_fields}
+            answers.append(VideoProperties(*key).made(Properties(**fields), version))
+            if transcodes and video.packets is not None:
+                answers.append(VideoPackets(*key).made(video.packets, version))
         return Folder(
             path=folder.path,
             mtime=folder.mtime,
@@ -280,10 +272,20 @@ def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
     return analysis, answers
 
 
-def streams(digit: str) -> Streams:
-    """A video's streams' hashes, its video's made of `digit`, for a test
-    that needs two videos alike, or unlike, by what classify reads."""
-    return Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
+def packets(digit: str, subtitles: Sequence[int | None] = ()) -> Packets:
+    """A video's packets, its video stream's hash made of `digit`, for a test
+    that needs two videos alike, or unlike, by what classify reads; and a
+    subtitle stream for each of `subtitles`, of that many packets, or None,
+    not counted."""
+    return Packets(
+        streams=[
+            StreamPackets(kind="video", sha256=digit * 64),
+            *(
+                StreamPackets(kind="subtitle", sha256=f"{place:064x}", count=count)
+                for place, count in enumerate(subtitles)
+            ),
+        ]
+    )
 
 
 def tmdb_answers(replies: dict[str, dict]) -> list[Answer]:

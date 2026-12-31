@@ -68,31 +68,6 @@ def probe(path: Path) -> Probe:
     return parse_probe(json.loads(output))
 
 
-def subtitle_events(path: Path) -> list[int]:
-    """Each subtitle track's events, in the file's order: a line of text or a
-    picture put on screen. Reads the whole file."""
-    output = run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-select_streams",
-            "s",
-            "-count_packets",
-            "-show_entries",
-            "stream=nb_read_packets",
-            "-of",
-            "json",
-            str(path),
-        ]
-    )
-    # A track with no packets at all has no count: ffprobe leaves it out of
-    # JSON, as it does on three of The Polar Express's extras.
-    return [
-        int(s.get("nb_read_packets", 0)) for s in json.loads(output).get("streams", ())
-    ]
-
-
 def parse_probe(raw: dict[str, Any]) -> Probe:
     """Read ffprobe's JSON, as produced by probe() or loaded from a fixture."""
     if "format" not in raw:

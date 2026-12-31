@@ -19,7 +19,7 @@ and keeps the hash its file is named by. Schema 1 kept its answers apart
 from its needs (`_from_schema_1`); schema 2 held its measurements in its
 analysis (`_from_schema_2`); schema 3 asked the library a path at a time
 and measured a video's MD5 (`_from_schema_3`); schema 4 held a video's
-subtitle tracks apart from its probe (`_from_schema_4`). An answer an
+subtitle tracks apart from its other properties (`_from_schema_4`). An answer an
 upgrade can't carry is dropped. A measurement it carries is of an older
 `measure_version`, or 0 where none was recorded, so no later run reuses
 it.
@@ -658,14 +658,21 @@ def _schema_3_library(answers: list[dict]) -> list[dict]:
     ]
 
 
+# Schema 4's measurements of a video that schema 5 still has, by its names.
+_SCHEMA_4_VIDEO = {"video_probe": "video_properties", "stream_hashes": "video_packets"}
+
+
 def _from_schema_4(document: dict, named: str | None = None) -> Case:
     """A case of schema 4 as this schema holds it, keeping the name its
     file has; `named` is an older schema's, upgraded through this.
 
-    Schema 4 measured a transcode's subtitle tracks as one answer
-    (`subtitle_tracks`), each with its events. Schema 5 has the tracks from
-    the video's probe, and the events as an answer of their own
-    (`subtitle_events`), so each old answer is taken apart into the two.
+    Schema 4 measured a video three ways: its container (`video_probe`), its
+    streams' hashes (`stream_hashes`), and its subtitle tracks, each with its
+    events (`subtitle_tracks`). Schema 5 has two: what the video says of
+    itself (`video_properties`), its subtitle tracks among it, and what its
+    streams hold (`video_packets`), hashed and counted, a subtitle stream's
+    events being its packets. A case with no streams' hashes has nowhere to
+    keep the events, and couldn't be planned again without the hashes anyway.
 
     A plan's `identical` checks, each a copy the library holds the same,
     are `choose`'s, which says the same or better.
@@ -683,24 +690,42 @@ def _from_schema_4(document: dict, named: str | None = None) -> Case:
         for a in document["answers"]
         if a["need"]["kind"] == "subtitle_tracks"
     }
+
+    def with_tracks(kind: str, measured: dict, tracks: dict) -> dict:
+        """A video's properties, or its packets, with what `tracks` said of
+        its subtitles; or why they couldn't be counted, as its packets'."""
+        if "error" in measured:
+            return measured
+        if "error" in tracks:
+            return tracks if kind == "stream_hashes" else measured
+        if kind == "video_probe":
+            listed = [
+                {k: v for k, v in track.items() if k != "events"}
+                for track in tracks["subtitles"]
+            ]
+            return {**measured, "subtitles": listed}
+        events = iter([track["events"] for track in tracks["subtitles"]])
+        return {
+            "streams": [
+                {**stream, "count": next(events, None)}
+                if stream["kind"] == "subtitle"
+                else stream
+                for stream in measured["streams"]
+            ]
+        }
+
     answers = []
     for old in document["answers"]:
         need, given = old["need"], old["given"]
-        if need["kind"] == "subtitle_tracks":
-            need = {**need, "kind": "subtitle_events"}
-            tracks = (given["measured"] or {}).get("subtitles")
+        kind = need["kind"]
+        if kind == "subtitle_tracks":
+            continue
+        if kind in _SCHEMA_4_VIDEO:
+            need = {**need, "kind": _SCHEMA_4_VIDEO[kind]}
+            tracks = counted.get(key(need))
             if tracks is not None:
-                events = {"events": [track["events"] for track in tracks]}
-                given = {**given, "measured": events}
-        elif need["kind"] == "video_probe":
-            tracks = (counted.get(key(need)) or {}).get("subtitles")
-            if tracks is not None and "error" not in given["measured"]:
-                listed = [
-                    {k: v for k, v in track.items() if k != "events"}
-                    for track in tracks
-                ]
-                probed = {**given["measured"], "subtitles": listed}
-                given = {**given, "measured": probed}
+                measured = with_tracks(kind, given["measured"], tracks)
+                given = {**given, "measured": measured}
         answers.append({"need": need, "given": given})
     every = sorted(map(Recorded.model_validate, answers), key=_order)
     upgraded = {

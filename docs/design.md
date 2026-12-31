@@ -1750,14 +1750,13 @@ renames onto, or deletes, absent ones included. The answers also hold
 the library's answer to which of its folders hold the film (*The
 library, as a question*).
 Its answers also hold every measurement of the files the analysis lists:
-each video's lengths and chapters, a transcode's stream hashes and
-subtitle counts, and a raw folder's disc. Each is a need keyed by its file's path,
+each video's properties, a transcode's packets, and a raw folder's disc. Each is a need keyed by its file's path,
 size, and time, so a later run reuses it from an earlier case of the unit
 where the file is unchanged, and measures only what is new.
 
 **Measured once, and every measurement recorded.** A file unchanged since
 an earlier case is not read again: measuring a pass over every manifest
-is most of its time, spent on stream hashes and subtitle counts, which read
+is most of its time, spent on hashing and counting packets, which reads
 every byte of each transcode (E61, E64, E66). So the planner asks every
 measurement of the analysis before it plans, and the gatherer answers
 each from the newest of the manifest's own cases that holds it, where its

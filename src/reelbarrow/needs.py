@@ -68,15 +68,14 @@ from reelbarrow import thediscdb
 from reelbarrow.analyse import (
     MEASURE_VERSION,
     Analysis,
-    Events,
     File,
     Folder,
     Hash,
     Overlap,
-    Probed,
+    Packets,
+    Properties,
     RawDisc,
     Read,
-    Streams,
     Unmeasured,
     UnreadDisc,
 )
@@ -375,22 +374,16 @@ class MeasuredGiven[T](_Given):
 # Each measurement's answer, named as the case's schema names it.
 
 
-class ProbeGiven(MeasuredGiven[Probed | Unmeasured]):
-    """A video's probe, or why it couldn't be read."""
+class PropertiesGiven(MeasuredGiven[Properties | Unmeasured]):
+    """A video's properties, or why they couldn't be read."""
 
 
-class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
-    """A video's streams' hashes, or why they couldn't be taken."""
+class PacketsGiven(MeasuredGiven[Packets | Unmeasured]):
+    """A video's streams' packets, or why they couldn't be read."""
 
 
 class HashGiven(MeasuredGiven[Hash | Unmeasured]):
     """A file's bytes hashed, or why they couldn't be."""
-
-
-class EventsGiven(MeasuredGiven[Events | Unmeasured | None]):
-    """A transcode's subtitle events, or why they couldn't be counted.
-    Null: not taken, which only a case upgraded from schema 2 records, of a
-    file the reelbarrow that planned it didn't measure so."""
 
 
 class OverlapGiven(MeasuredGiven[Overlap | Unmeasured]):
@@ -529,16 +522,16 @@ class FileMeasurement[T](Measurement[T | Unmeasured], ABC):
 
 
 @dataclass(frozen=True)
-class VideoProbe(FileMeasurement[Probed]):
-    """What a video's container says: its lengths and chapters, its tracks,
-    how it is encoded, and what wrote it and when, by ffprobe and mkvmerge.
-    Asked of every video, a transcode's and a raw MKV's, since pairing reads
+class VideoProperties(FileMeasurement[Properties]):
+    """What a video says of itself, without reading it whole: its lengths and
+    chapters, its tracks, how it is encoded, and what wrote it and when, by
+    ffprobe and mkvmerge. The video's properties, never the film's. Asked of every video, a transcode's and a raw MKV's, since pairing reads
     both; and by choose of the library's, to find each one's title and
     which transcode of it is the better."""
 
     counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = ProbeGiven
-    kind: Literal["video_probe"] = _tag("video_probe")
+    given_form: ClassVar[Any] = PropertiesGiven
+    kind: Literal["video_properties"] = _tag("video_properties")
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
@@ -546,38 +539,22 @@ class VideoProbe(FileMeasurement[Probed]):
 
 
 @dataclass(frozen=True)
-class StreamHashes(FileMeasurement[Streams]):
-    """Each of a video's streams, its packets hashed (`analysis.video.
-    stream_hashes`): classify reads the video stream's for duplicates, and
-    a file's every stream equal to another's makes the two the same copy.
-    Asked of the completed folder's videos. Reads the whole file."""
+class VideoPackets(FileMeasurement[Packets]):
+    """What a video's streams hold: each one's packets, hashed and counted
+    (`analysis.video.stream_packets`). Classify reads the video stream's hash
+    for duplicates; a file's every stream equal to another's makes the two
+    the same copy; and name reads a subtitle stream's count, its events, to
+    judge a forced flag. Asked of the completed folder's videos, and by
+    choose of the library's. It reads the whole file, so it is apart from
+    `VideoProperties`, which is cheap to ask of any video."""
 
     counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = StreamsGiven
-    kind: Literal["stream_hashes"] = _tag("stream_hashes")
+    given_form: ClassVar[Any] = PacketsGiven
+    kind: Literal["video_packets"] = _tag("video_packets")
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
         return [cls.of(f) for f in _videos(analysis, transcodes=True)]
-
-
-@dataclass(frozen=True)
-class SubtitleEvents(FileMeasurement[Events | None]):
-    """How many events each of a transcode's subtitle tracks has, which name
-    reads to judge the forced flag. Asked apart from its probe, which lists
-    the tracks, since counting reads the whole file. None: not taken, as an
-    upgraded case can record."""
-
-    counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = EventsGiven
-    kind: Literal["subtitle_events"] = _tag("subtitle_events")
-
-    @classmethod
-    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
-        return [cls.of(f) for f in _videos(analysis, transcodes=True)]
-
-    def failed(self, value: Events | Unmeasured | None) -> bool:
-        return not isinstance(value, Events)
 
 
 @dataclass(frozen=True)
@@ -684,7 +661,7 @@ class FileHash(FileMeasurement[Hash]):
     """A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two
     files, the same file. Choose asks it of a job's raw file and the
     library's file at its place, to find the two the same copy; a video is
-    compared by its streams instead (`StreamHashes`), since filing edits a
+    compared by its packets instead (`VideoPackets`), since filing edits a
     transcode's tags.
 
     Asked by a stage, of a library file as well as a job's, so never of the
@@ -699,9 +676,8 @@ class FileHash(FileMeasurement[Hash]):
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
-    VideoProbe,
-    StreamHashes,
-    SubtitleEvents,
+    VideoProperties,
+    VideoPackets,
     DiscStructure,
 )
 # The kinds a stage asks as it plans, of what it has found, rather than
@@ -726,9 +702,8 @@ AnyNeed = Annotated[
     | DiscLabels
     | LibraryEntries
     | CarriedOut
-    | VideoProbe
-    | StreamHashes
-    | SubtitleEvents
+    | VideoProperties
+    | VideoPackets
     | DiscStructure
     | AudioOverlap
     | FileHash,

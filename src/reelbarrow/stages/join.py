@@ -715,7 +715,7 @@ def _pair_image(
 ) -> Step[tuple[list[Copy], bool]]:
     """Each transcode with the disc title the manifest's titles give it,
     through that title's MKV in `titles/`: the transcode equals the MKV, as
-    any DVD's MKV and its transcode (`Probed.is_source_of`), and the MKV is one unbroken
+    any DVD's MKV and its transcode (`Properties.is_source_of`), and the MKV is one unbroken
     run of the image title's cells. MakeMKV trims a title's ends (the cells
     a copy protection pads it with, and on a play-all whatever follows them)
     and the MKV holds what is left, so the run is found, not assumed to be

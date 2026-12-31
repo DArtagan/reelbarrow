@@ -146,7 +146,7 @@ Agreed with Will, 2026-12-23, on job 153's example (*"For all three of your
 questions: yes, your approach looks right."*):
 
 - **Same by every stream, not the video alone.** A transcode is the
-  library's where every stream's packets are (`StreamHashes`): a preset
+  library's where every stream's packets are (`VideoPackets`): a preset
   changing only the audio would leave the video's hash as it was.
   Filing's edit writes tags and flags, never packets.
 - **An image by its bytes** (`FileHash`), several gigabytes read once a
@@ -183,7 +183,7 @@ Agreed with Will, 2026-12-30, on job 52's example (*"That seems fine."*), with:
 - **The disc's CRC64 is required** before a raw MKV is deleted for an image:
   *"Yes, matching CRC64 should be required."* It is recomputed from the image,
   so no record in the library is read for it.
-- **Audio tracks are part of a video's one probe**, so every video has them.
+- **Audio tracks are among a video's properties**, so every video has them.
   Will first preferred them measured *"when necessary"*, then, 2026-12-30, on
   a video having three overlapping measurements and an image two: *"Let us
   combine those overlaps now - I accept new measurements being taken."*
@@ -271,9 +271,9 @@ folder renamed with Plex scanning both paths (E48); the trailer to
 The planner's one question of the library grows from which folders hold
 the film to what they hold. The library's answerer lists the film's
 folder (each path, size, and time), as intake lists a job's, and the
-planner asks the same measurements of it as of a job's files (`VideoProbe`,
-`StreamHashes`, `DiscStructure`), each answered from earlier cases where its
-file is unchanged. A library file is placed by measurement alone:
+planner asks the same measurements of it as of a job's files
+(`VideoProperties`, `VideoPackets`, `DiscStructure`), each answered from
+earlier cases where its file is unchanged. A library file is placed by measurement alone:
 
 - a transcode, by its length and chapters against the job's transcode of
   the same disc title, within 0.25 s, as join pairs a transcode with its

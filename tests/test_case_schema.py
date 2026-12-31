@@ -63,9 +63,8 @@ def test_every_kind_of_need_declares_its_answers_form():
 @pytest.mark.parametrize(
     ("kind", "wrong"),
     [
-        ("subtitle_events", {"measure_version": 1, "measured": {"events": ["1"]}}),
-        ("video_probe", {"measure_version": "1", "measured": {"error": "x"}}),
-        ("stream_hashes", {"measured": {"streams": []}}),
+        ("video_properties", {"measure_version": "1", "measured": {"error": "x"}}),
+        ("video_packets", {"measured": {"streams": []}}),
         ("disc_structure", {"measure_version": 1, "measured": {"kind": "vhs"}}),
         ("library_entries", {"folders": [{"path": 1}]}),
         ("carried_out", [{"hash": "a"}]),

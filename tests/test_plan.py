@@ -222,12 +222,10 @@ def with_subtitles(case: Case, *tracks: Counted | None) -> Measured:
     completed = measured.completed
     (feature,) = completed.files
     given = [one for one in tracks if one is not None]
-    counted = None if tracks == (None,) else [events for _, events in given]
+    events = [None] if tracks == (None,) else [events for _, events in given]
+    listed = [track for track, _ in given] or [subtitle(0)[0]] * len(events)
     video = feature.video.model_copy(
-        update={
-            "subtitles": [track for track, _ in given],
-            "subtitle_events": counted,
-        }
+        update={"subtitles": listed, "packets": cases.packets("0", events)}
     )
     feature = feature.model_copy(update={"video": video})
     return measured.model_copy(
@@ -477,13 +475,15 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     by its disc title, which its raw MKV gives it. With no MKV its source,
     it has no disc title and so no name, and the whole plan goes to review:
     one failed check holds every operation, the completed folder's deletion
-    too. Each title is given its streams' hashes, which classify reads."""
+    too. Each title is given its packets, which classify reads."""
     measured = case.measured
     feature = measured.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
         update={
-            "video": feature.video.model_copy(update={"streams": cases.streams("0")})
+            "video": feature.video.model_copy(
+                update={"subtitles": [], "packets": cases.packets("0")}
+            )
         }
     )
     extra = feature.model_copy(
@@ -493,8 +493,7 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
                 duration=600.0,
                 chapters=[],
                 subtitles=[],
-                subtitle_events=[],
-                streams=cases.streams("1"),
+                packets=cases.packets("1"),
             ),
         }
     )

@@ -9,28 +9,25 @@ is unchanged, and measures the rest.
 Its value is the analysis measured (`analyse.Measured`), the form every
 later stage reads: each video with its measurements joined, each raw folder with
 its disc. A transcode is a copy only where every measurement of it was
-made, since classify, pairing, and the subtitle flags each read one, and a
-copy half measured would pass a check it can't. So any failure among them
+made, since classify and the subtitle flags read one, and pairing the other,
+and a copy half measured would pass a check it can't. So any failure among them
 makes it `Unmeasured`, saying the first, as the analysis said before the
-measurements were needs. A raw MKV is paired by its probe alone.
+measurements were needs. A raw MKV is paired by its properties alone.
 
-A case upgraded from schema 2 can record subtitle counts as not taken,
-where the reelbarrow that planned it didn't take them. `Measured` holds
-them as the analysis did then, None, and the rule that reads them fails
-its check, so an old case replays as it was planned.
+A case upgraded from an older schema can lack a part: subtitle events not
+counted, or how a video is encoded. The rule that reads it fails its check.
 """
 
 from reelbarrow.analyse import (
     Analysis,
-    Events,
     File,
     Folder,
     Measured,
     MeasuredFile,
     MeasuredFolder,
     MeasuredRawFolder,
-    Probed,
-    Streams,
+    Packets,
+    Properties,
     Unmeasured,
     Video,
 )
@@ -38,9 +35,8 @@ from reelbarrow.model import Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    StreamHashes,
-    SubtitleEvents,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
     measurements,
 )
 
@@ -87,43 +83,34 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
     video = None
     if file.is_video:
         key = (file.path, file.size, file.mtime)
-        probed = answers[VideoProbe(*key)]
+        properties = answers[VideoProperties(*key)]
         if transcodes:
-            video = _transcode(
-                probed, answers[SubtitleEvents(*key)], answers[StreamHashes(*key)]
-            )
+            video = _transcode(properties, answers[VideoPackets(*key)])
         else:
-            video = _raw(probed)
+            video = _raw(properties)
     return MeasuredFile(path=file.path, mtime=file.mtime, size=file.size, video=video)
 
 
 def _transcode(
-    probed: Probed | Unmeasured,
-    events: Events | Unmeasured | None,
-    streams: Streams | Unmeasured,
+    properties: Properties | Unmeasured, packets: Packets | Unmeasured
 ) -> Video | Unmeasured:
-    """A transcode's measurements, or the first that failed, in the order
-    they were once taken in one pass: its probe, its subtitles, its video
-    stream's length, and its streams' hashes."""
-    if isinstance(probed, Unmeasured):
-        return probed
-    if isinstance(events, Unmeasured):
-        return events
-    counted = None if events is None else events.events
-    listed = None if probed.subtitles is None else len(probed.subtitles)
-    if counted is not None and len(counted) != listed:
-        return Unmeasured(
-            error=f"{listed} subtitle tracks, but events counted for {len(counted)}"
-        )
-    if probed.video_unread is not None:
-        return Unmeasured(error=probed.video_unread)
-    if isinstance(streams, Unmeasured):
-        return streams
-    return Video.of(probed, subtitle_events=counted, streams=streams)
+    """A transcode's measurements, or the first that failed: its properties,
+    its video stream's length among them, and its packets."""
+    if isinstance(properties, Unmeasured):
+        return properties
+    if properties.video_unread is not None:
+        return Unmeasured(error=properties.video_unread)
+    if isinstance(packets, Unmeasured):
+        return packets
+    try:
+        return Video.of(properties, packets)
+    except ValueError as error:
+        # The two list different subtitle tracks.
+        return Unmeasured(error=str(error))
 
 
-def _raw(probed: Probed | Unmeasured) -> Video | Unmeasured:
-    """A raw MKV's measurements: its probe alone, which pairing reads. Its
+def _raw(properties: Properties | Unmeasured) -> Video | Unmeasured:
+    """A raw MKV's measurements: its properties alone, which pairing reads. Its
     video stream's length isn't read by any rule, so not being able to read
     it doesn't fail it."""
-    return probed if isinstance(probed, Unmeasured) else Video.of(probed)
+    return properties if isinstance(properties, Unmeasured) else Video.of(properties)

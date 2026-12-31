@@ -504,7 +504,7 @@ def test_a_module_running_a_tool_that_reads_is_not(tmp_path, ffmpeg):
     made = share_guard.guard(root)
     try:
         probe(film)
-        video.stream_hashes(film)
+        video.stream_packets(film)
     finally:
         assert share_guard.release(made) == []
 

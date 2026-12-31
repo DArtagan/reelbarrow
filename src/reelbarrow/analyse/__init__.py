@@ -8,9 +8,9 @@ Two documents, each holding what a different part reads:
   before filing.
 - **The measurements** are needs (`reelbarrow.needs`), each keyed by the
   file it measures, answered by the measurer or from an earlier case of
-  the same manifest where the file is unchanged: a video's probe
-  (`Probed`), its streams' hashes (`Streams`), its subtitle events (`Events`), and
-  a raw folder's disc (`Read`). Each kind of need says which entries of
+  the same manifest where the file is unchanged: a video's properties
+  (`Properties`), its streams' packets (`Packets`), and a raw folder's disc
+  (`Read`). Each kind of need says which entries of
   the analysis it is asked of, so every file is measured. One kind is
   asked by a stage instead: how much audio a long title shares with the
   feature (`Overlap`), which classify asks once it has found the
@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 4
-MEASURING_SHA256 = "3f082e1e86635e2ec61eb4eb749cc4e8051a6764f73309c31239e765e785ff33"
+MEASURING_SHA256 = "5881a1248c65a5df5d3a68db876baf00ac40fbc805885d6e12e0ba970bac6241"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -58,7 +58,7 @@ PAIRING_TOLERANCE = 0.25
 # MKV as from a Blu-ray playlist (E35): job 34's MKV has one at 1.03 s before
 # its end, and its transcode, of equal length, doesn't.
 HANDBRAKE_LAST_CHAPTER = 1.5
-# Probed for length and chapters; nothing else on the share is a video ARM
+# Read for their properties; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
 
@@ -139,9 +139,10 @@ class Encoding(Strict):
         )
 
 
-class Probed(Strict):
-    """What a video's container says of it, read without decoding or
-    reading it whole."""
+class Properties(Strict):
+    """What a video says of itself and of each of its streams, read without
+    reading it whole: its length, chapters, tracks, and encoding. What its
+    streams hold is `Packets`."""
 
     duration: float = Field(description="Seconds, the container's.")
     video_duration: float | None = Field(
@@ -183,7 +184,7 @@ class Probed(Strict):
         starts at 0."""
         return self.chapters or [0.0]
 
-    def is_source_of(self, transcode: "Probed") -> tuple[bool, str]:
+    def is_source_of(self, transcode: "Properties") -> tuple[bool, str]:
         """Whether this, a DVD title's MKV, is a transcode's source, and by
         what: equal in length and in every chapter's start."""
         length = abs(self.duration - transcode.duration)
@@ -209,11 +210,19 @@ class Probed(Strict):
 Sha256Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
-class StreamHash(Strict):
+class StreamPackets(Strict):
+    """One stream's packets: the pieces a file stores it in."""
+
     kind: Literal["video", "audio", "subtitle"]
     sha256: Sha256Digest = Field(
-        description="SHA-256 of the stream's packets, undecoded: equal in two "
-        "files, the same stream."
+        description="SHA-256 of them, undecoded: equal in two files, the same stream."
+    )
+    count: int | None = Field(
+        default=None,
+        exclude_if=lambda count: count is None,
+        description="How many. A subtitle stream has one for each line of text "
+        "or picture put on screen. Left out: not counted, which only a case "
+        "upgraded from an older schema records.",
     )
 
 
@@ -224,13 +233,12 @@ class Hash(Strict):
     )
 
 
-class Streams(Strict):
-    """A video's streams, each hashed. Two files whose `Streams` are equal
-    hold the same picture, sound, and subtitles, every stream in the same
-    order: interchangeable copies, whatever their tags. Two whose `video`
-    is equal hold the same picture."""
+class Packets(Strict):
+    """What a video's streams hold, found by reading it whole. What it says of
+    the same streams, their codecs, languages, and flags, is `Properties`,
+    which filing edits; it never edits a packet."""
 
-    streams: list[StreamHash] = Field(
+    streams: list[StreamPackets] = Field(
         description="Each video, audio, and subtitle stream, in the file's "
         "order: one video stream, then its audio and subtitles."
     )
@@ -238,26 +246,25 @@ class Streams(Strict):
     @model_validator(mode="after")
     def _one_video(self) -> Self:
         # A transcode has one video stream; one with more isn't a copy of
-        # one disc title, and its probe fails for the same reason.
-        videos = [h for h in self.streams if h.kind == "video"]
+        # one disc title, and its properties say so too.
+        videos = [s for s in self.streams if s.kind == "video"]
         if len(videos) != 1:
             raise ValueError(f"{len(videos)} video streams, not one")
         return self
 
     @property
-    def video(self) -> StreamHash:
-        """The video stream's hash."""
-        return next(h for h in self.streams if h.kind == "video")
+    def video(self) -> StreamPackets:
+        """The video stream's."""
+        return next(s for s in self.streams if s.kind == "video")
 
-
-class Events(Strict):
-    """A video's subtitle events counted, which takes reading it whole: the
-    tracks themselves are its probe's (`Probed.subtitles`)."""
-
-    events: list[int] = Field(
-        description="Each subtitle track's, in the file's order: lines of text "
-        "or pictures put on screen."
-    )
+    def same_as(self, other: "Packets") -> bool:
+        """Whether the two files hold the same picture, sound, and subtitles,
+        every stream in the same order: interchangeable copies, whatever
+        their tags. By the hashes alone, since the same packets are as many,
+        counted or not."""
+        return [(s.kind, s.sha256) for s in self.streams] == [
+            (s.kind, s.sha256) for s in other.streams
+        ]
 
 
 class Overlap(Strict):
@@ -367,7 +374,7 @@ class DvdTitle(Model):
         counts it (`makemkv_seconds`): given the cells MakeMKV kept."""
         return makemkv_seconds(self.fps, (cell.seconds for cell in cells))
 
-    def runs_of(self, video: Probed) -> list[tuple[int, int]]:
+    def runs_of(self, video: Properties) -> list[tuple[int, int]]:
         """Each unbroken run of its cells that an MKV of it could be, by its
         first and the one after its last: one that plays as long as `video`
         within the pairing's tolerance and has its chapters at the same
@@ -622,32 +629,49 @@ class Analysis(Model):
 # `contents` and every other property the analysis's type has.
 
 
-class Video(Probed):
-    """A video's measurements, joined: its probe, and for a transcode what
-    reading it whole gives."""
+class Video(Properties):
+    """A video's measurements, joined: its properties, and for a transcode
+    its packets."""
 
-    subtitle_events: list[int] | None = Field(
+    packets: Packets | None = Field(
         default=None,
-        description="Each subtitle track's events, in the tracks' order. Null: "
-        "not counted, as a raw copy's aren't: only a transcode's flags are "
+        description="Its streams' packets. Null: not measured, as a raw copy's "
+        "aren't, since only a transcode is classified, and only its flags are "
         "edited.",
-    )
-    streams: Streams | None = Field(
-        default=None,
-        description="Each stream's packets hashed. Null: not measured, as a "
-        "raw copy's aren't, since only a transcode is classified.",
     )
 
     @classmethod
-    def of(
-        cls,
-        probed: Probed,
-        *,
-        subtitle_events: list[int] | None = None,
-        streams: Streams | None = None,
-    ) -> Self:
-        """A video by its probe, with what else was measured of it."""
-        return cls(**dict(probed), subtitle_events=subtitle_events, streams=streams)
+    def of(cls, properties: Properties, packets: Packets | None = None) -> Self:
+        """A video by its properties, with its packets where they were read."""
+        return cls(**dict(properties), packets=packets)
+
+    @model_validator(mode="after")
+    def _alike(self) -> Self:
+        """The properties and the packets are of the same subtitle tracks,
+        which are matched by their order."""
+        if self.subtitles is not None and self.packets is not None:
+            read = sum(s.kind == "subtitle" for s in self.packets.streams)
+            if read != len(self.subtitles):
+                raise ValueError(
+                    f"{len(self.subtitles)} subtitle tracks, but {read} read"
+                )
+        return self
+
+    @property
+    def subtitle_events(self) -> list[tuple[SubtitleTrack, int]] | None:
+        """Each subtitle track with its events, the lines of text or pictures
+        it puts on screen: a packet each. None: not listed, or not
+        counted."""
+        if self.subtitles is None or self.packets is None:
+            return None
+        events = [
+            s.count
+            for s in self.packets.streams
+            if s.kind == "subtitle" and s.count is not None
+        ]
+        if len(events) != len(self.subtitles):
+            return None
+        return list(zip(self.subtitles, events, strict=True))
 
 
 class MeasuredFile(File):

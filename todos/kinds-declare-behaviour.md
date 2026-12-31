@@ -47,7 +47,7 @@ is a small frozen class, its behaviour its methods, and one registry, a
 tuple written out by hand, replaces the lists:
 
 ```python
-MEASURES: tuple[type[Measure], ...] = (VideoProbe, StreamHashes, SubtitleEvents, DiscStructure, AudioOverlap, FileHash)
+MEASURES: tuple[type[Measure], ...] = (VideoProperties, VideoPackets, DiscStructure, AudioOverlap, FileHash)
 ```
 
 Everything else is derived from it: what is asked up front, the
@@ -97,8 +97,8 @@ methods. A measurement is a need whose source is the share.
 - **One failure type**, `Failed(error)`, generic, in place of each kind's
   union with `Unmeasured`; never reused from an earlier case, as one rule.
 - **Typed views in place of `Measured`'s optional fields.** A stage reads
-  a `Transcode`, its probe, subtitle events, and stream hashes required, or a
-  `RawMkv`, its probe alone, so `None` stops meaning both "not measured"
+  a `Transcode`, its properties and packets required, or a
+  `RawMkv`, its properties alone, so `None` stops meaning both "not measured"
   and "a raw copy". Stages' signatures change type and
   stay explicit.
 

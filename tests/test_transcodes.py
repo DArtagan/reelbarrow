@@ -4,6 +4,7 @@ does with it."""
 
 from typing import Any
 
+import cases
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -11,8 +12,6 @@ from hypothesis import strategies as st
 from reelbarrow.analyse import (
     AudioTrack,
     Encoding,
-    StreamHash,
-    Streams,
     SubtitleTrack,
     Video,
 )
@@ -55,8 +54,7 @@ def encoding(*tracks: str, subtitles: tuple[str, ...] = ("eng",), **given) -> Vi
 
 
 def hashed(video: Video, digit: str) -> Video:
-    streams = Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
-    return video.model_copy(update={"streams": streams})
+    return video.model_copy(update={"packets": cases.packets(digit)})
 
 
 OLDER: dict[str, Any] = {"encoded": "2026-10-12T07:05:56Z"}

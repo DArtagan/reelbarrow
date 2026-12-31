@@ -41,7 +41,7 @@ CronJob.
 | `exporter` | ARM's database to manifests, run beside ARM ([exporter.md](exporter.md)) |
 | `intake` | where a manifest's unit is on the share: the paths it records, checked, and for a job with no recorded raw copy, the MKVs written into `raw/` while it ran |
 | `analyse` | the types of the analysis (`Analysis`), the job's folders listed; its measurements; and the analysis measured, which the stages read (`Measured`), which the planner imports; `analyse.measure` lists the share and makes each measurement, and only the gatherer runs it. `MEASURE_VERSION` is raised by any change to measuring, which `test_measure_version.py` holds |
-| `analysis.*` | the measurements: `probe` and `video` (ffprobe, MD5), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash`, `crc64`, and `udf` (a disc's ids, from what is kept of it), `matroska` (what wrote a file, and when), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint, and how much audio two videos share), `tools` (the one place a reading tool is started) |
+| `analysis.*` | the measurements: `probe` (ffprobe), `video` (its streams' packets, hashed and counted), `bluray` (playlists, clips, HandBrake's predicted length), `dvd` (lsdvd), `content_hash`, `crc64`, and `udf` (a disc's ids, from what is kept of it), `matroska` (what wrote a file, and when), `segments` (what titles share), `fingerprint` and `alignment` (Chromaprint, and how much audio two videos share), `tools` (the one place a reading tool is started) |
 | `model` | reelbarrow's own types: `Plan`, `Check`, `Rule`, `Gate`, the operations, `Step`, the copies and disc titles, tags. It imports nothing of reelbarrow's |
 | `tmdb`, `thediscdb` | each source's types in the package, its HTTP client in `.client`, which records its replies trimmed; `python -m reelbarrow.tmdb.client <imdb id>` and `python -m reelbarrow.thediscdb.client <hash>` print a recording |
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
@@ -94,13 +94,13 @@ say why:
   says, such as `disc.json`. Its case is the case folder's, as a failed job's
   is. There are two ways to have nothing to add:
   - **every copy the same**, at the place it would be filed at: a video by its
-    every stream (`StreamHashes`), and any other file by its bytes
+    every stream's packets (`VideoPackets`), and any other file by its bytes
     (`FileHash`);
   - **every copy bettered**, for a DVD ripped to MKVs alone. A whole image in
     the library has the job's CRC64 (`DvdDisc.crc64`) and holds each of its
     MKVs. One of the library's transcodes is of each title the job
     transcoded, and is the better by `choose.transcodes`,
-    each by its probe. Where one of these fails, a `choose` check says which,
+    each by its properties. Where one of these fails, a `choose` check says which,
     and the plan goes to review;
 - **nothing to file**: a failed job that left no file, whose named folders
   are deleted (`stages.join.nothing_to_file`);
@@ -138,14 +138,16 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 
 | need | asked of |
 |---|---|
-| `VideoProbe(path, size, mtime)`: all its container says, by one ffprobe and one `mkvmerge -J`: its lengths, chapter starts, subtitle tracks, and how it is encoded (`Encoding`: its picture, its audio tracks, what wrote it, and when) | every video |
-| `StreamHashes(path, size, mtime)`: each video, audio, and subtitle stream's packets, SHA-256, the video first | the completed folder's videos |
-| `SubtitleEvents(path, size, mtime)`: each subtitle track's events, counted, which reads the whole file | the completed folder's videos |
+| `VideoProperties(path, size, mtime)`: what the video says of itself, by one ffprobe and one `mkvmerge -J`: its lengths, chapter starts, subtitle tracks, and how it is encoded (`Encoding`: its picture, its audio tracks, what wrote it, and when) | every video |
+| `VideoPackets(path, size, mtime)`: what its streams hold, the whole file read: each video, audio, and subtitle stream's packets, hashed with SHA-256 and counted, the video first | the completed folder's videos |
 | `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells; of an image, also its CRC64, how far it is short of whole, and where each title lies | every raw folder, keyed by the hash of every path under it with its size and time |
 
 A file or a disc is one measurement for each way of reading it, not for each
-rule that asks: `VideoProbe` reads a container, and `StreamHashes` and
-`SubtitleEvents` the whole file. A part that can't be read says why in a field
+rule that asks. `VideoProperties` is what a video says of itself and its
+streams, read in under a second. `VideoPackets` is what those streams hold,
+and reads the whole file. So a raw MKV, or each of a film's videos in the
+library, is paired without reading gigabytes. Filing edits a video's
+properties and never its packets. A part that can't be read says why in a field
 of its own (`encoding_unread`, `directory_unread`), so it fails only the rule
 that reads it. The measurements of a single file share one base,
 `FileMeasurement`.
@@ -170,7 +172,7 @@ compares a pair it never compared is `unanswerable`.
 
 The other is `FileHash(path, size, mtime)`, a file's bytes hashed whole
 (`analysis.whole.file_hash`), which choose asks of a job's raw file and the
-library's file at its place. Choose asks `StreamHashes` of the library's
+library's file at its place. Choose asks `VideoPackets` of the library's
 videos too, which are in no job's listing. A video's stream alone isn't
 enough to call two copies the same: a preset changing only the audio
 leaves the video's packets as they were. Filing's edit writes tags and
@@ -178,10 +180,10 @@ flags, never packets, so a filed copy hashes as it did before. Each reads
 its whole file, an image several gigabytes, and is answered from earlier
 cases while its file is unchanged.
 
-Of the library's files, choose also asks `VideoProbe` of its transcodes and
-`DiscStructure` of the folder holding its image. It asks for a video's streams
-last, once both have been found, since only `StreamHashes` and `FileHash` read
-whole files.
+Of the library's files, choose also asks `VideoProperties` of its transcodes
+and `DiscStructure` of the folder holding its image. It asks for a video's
+packets last, once both have been found, since only `VideoPackets` and
+`FileHash` read whole files.
 
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:
@@ -235,12 +237,13 @@ schema 2 held its measurements in its analysis, which become answers at
 path at a time and took a video's MD5. Its library answers become
 `LibraryEntries` where the library held none of the film, and are
 dropped where it held a folder, of which they recorded no listing; its
-MD5s are dropped, as a SHA-256 can't be made from one. Schema 4 held a
-transcode's subtitle tracks, each with its events, as one answer, which is
-taken apart into the probe's tracks and the events. The upgrades read JSON in
-each schema's own form, never through today's models. So the case
+MD5s are dropped, as a SHA-256 can't be made from one. Schema 4
+measured a video as its probe, its streams' hashes, and its subtitle tracks
+with their events: the tracks go to its properties, and the events to its
+packets, as their count. The upgrades read JSON in each schema's own form,
+never through today's models. So the case
 folder's filed units, which nothing left reads, still load, and a replay
-of a case with a transcode reports the stream hashes it lacks.
+of a case with a transcode reports the packets it lacks.
 
 Planning stops at the first stage with nothing to hand on, and the plan is
 the checks made so far with no operations. `plan.assemble` sorts the

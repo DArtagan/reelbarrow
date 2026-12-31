@@ -143,9 +143,9 @@ def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
             if isinstance(answer.need, Measurement)
         }
         assert versions <= {0}
-        assert not [a for a in old.answers if a.need.kind == "stream_hashes"]
+        assert not [a for a in old.answers if a.need.kind == "video_packets"]
         if any(f.is_video for f in old.analysis.completed.files):
-            with pytest.raises(Unanswerable, match="stream hashes"):
+            with pytest.raises(Unanswerable, match="video packets"):
                 replay.replan(old)
         else:
             # A failed job's: no transcode, nothing to hash.
@@ -153,8 +153,8 @@ def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
 
 
 def test_a_case_of_schema_4_reads_through_its_upgrade(fixtures):
-    """Its subtitle tracks are taken apart into the probe's tracks and the
-    events counted, at the version they were measured; it keeps the name its
+    """Its subtitle tracks go to the video's properties, and each one's
+    events to its packets, at the version they were measured; it keeps the name its
     file has, and replays the same. What wasn't measured then stays unsaid."""
     from reelbarrow import replay
     from reelbarrow.analyse import MEASURE_VERSION
@@ -188,10 +188,9 @@ def test_a_case_of_schema_4_reads_through_its_upgrade(fixtures):
         for at, listed in tracks.items():
             video = videos[at]
             assert isinstance(video, Video)
-            events = video.subtitle_events or []
             assert [
                 {**track.model_dump(), "events": count}
-                for track, count in zip(video.subtitles or [], events, strict=True)
+                for track, count in video.subtitle_events or []
             ] == listed
             assert video.encoding is None
 
@@ -221,8 +220,8 @@ def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
         if isinstance(answer.need, LibraryEntries)
     ]
     assert not entry.held
-    # It took no video MD5 then, and has no streams' hashes now.
-    with pytest.raises(Unanswerable, match="stream hashes"):
+    # It took no video MD5 then, and has no packets now.
+    with pytest.raises(Unanswerable, match="video packets"):
         replay.replan(old)
 
 

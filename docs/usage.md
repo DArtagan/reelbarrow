@@ -37,9 +37,8 @@ Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (arm 1, arm 4, …).
 carried the manifest out, so without the case folder every finished unit
 is gone.
 
-Each plan measures its job's files first: every video's length and
-chapters, a transcode's stream hashes and subtitle counts, and a raw folder's
-disc. Once the feature is found, a title of 40 minutes or more beside it
+Each plan measures its job's files first: every video's properties, a
+transcode's packets, and a raw folder's disc. Once the feature is found, a title of 40 minutes or more beside it
 has its audio compared with the feature's, which decodes both files' audio.
 The report counts the files read, so a title read for its comparison is
 one more video. A measurement is taken from the manifest's earlier cases in
@@ -141,7 +140,7 @@ modification time, and every measurement made afresh, reusing no case:
 
 - what each video's container says: its lengths, chapter starts, tracks, how it
   is encoded, and what wrote it and when;
-- a transcode's subtitle events, and each stream's SHA-256;
+- each of a transcode's streams' packets, hashed and counted;
 - for a disc's structure, its content hash, a Blu-ray's playlists or a DVD's
   titles, and of a DVD image, its CRC64 and whether it is whole.
 
