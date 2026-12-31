@@ -340,12 +340,12 @@ def _directory(path: Path) -> tuple[dict[str, Any], dict[int, int]]:
     """What an image's own directory says of the disc, as `DvdDisc`'s fields,
     and the sector each title set's titles start at. A `VIDEO_TS` folder has
     none of it. One that can't be read says why, and leaves the disc its
-    hash and titles, which are read apart."""
+    hash and titles, which are read apart; one read that gives no CRC64 says
+    why, and the rest."""
     if path.is_dir():
         return {}, {}
     try:
         files = udf.video_ts_files(path)
-        crc = crc64.image(path, files)
     except AnalysisError as error:
         return {"directory_unread": str(error)}, {}
     end = max((end for f in files for _, end in f.extents), default=0) * udf.SECTOR
@@ -354,8 +354,12 @@ def _directory(path: Path) -> tuple[dict[str, Any], dict[int, int]]:
         for f in files
         if (found := _TITLES.match(f.name.upper())) and f.extents
     }
-    missing = max(0, end - path.stat().st_size)
-    return {"crc64": crc, "bytes_missing": missing}, starts
+    known: dict[str, Any] = {"bytes_missing": max(0, end - path.stat().st_size)}
+    try:
+        known["crc64"] = crc64.image(path, files)
+    except AnalysisError as error:
+        known["directory_unread"] = str(error)
+    return known, starts
 
 
 def _bluray(root: Path) -> BlurayDisc:

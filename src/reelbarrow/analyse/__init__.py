@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 4
-MEASURING_SHA256 = "4985e3bb7488a476c976fde49eab07044660286a2d91d56d173ec7c0e160f6cf"
+MEASURING_SHA256 = "3f082e1e86635e2ec61eb4eb749cc4e8051a6764f73309c31239e765e785ff33"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -430,17 +430,18 @@ class DvdDisc(Model):
         description="pydvdid's CRC64, as ARM takes it of the disc, from an "
         "image's own directory: equal, the image is of that disc. An image "
         "re-stamped when it was made has another. Null: not of an image, "
-        "or not read, `directory_unread` saying why.",
+        "or none could be had, `directory_unread` saying why.",
     )
     bytes_missing: int | None = Field(
         default=None,
         description="How far an image ends short of the last of its files, by "
-        "its own directory: 0 is whole. Null: as for `crc64`.",
+        "its own directory: 0 is whole. Null: not of an image, or its "
+        "directory not read.",
     )
     directory_unread: str | None = Field(
         default=None,
         exclude_if=lambda why: why is None,
-        description="Why the image's directory couldn't be read.",
+        description="Why the image's directory, or a CRC64 from it, couldn't be read.",
     )
 
 

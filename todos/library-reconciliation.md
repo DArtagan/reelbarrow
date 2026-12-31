@@ -251,8 +251,9 @@ and Field of Dreams 31 and 119 against 60 and 120. Series' (Cowboy Bebop
 ### T6: no disc identity
 
 Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to
-job 145's filed image by TMDB id alone. Structure can't tell two pressings
-apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
+job 145's filed image by TMDB id alone. The disc can have no CRC64: its files
+are dated in the year 21, which pydvdid refuses, so none can be recomputed
+from the image either. Structure can't tell two pressings apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
 dive on trying to identify some heuristics when we get there."*).
 
 ### T7: an entry from before reelbarrow

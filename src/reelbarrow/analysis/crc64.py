@@ -12,6 +12,10 @@ It is the CRC of Windows' `IDvdInfo2::GetDiscID`: of every `VIDEO_TS/` file
 in name order, its time as a FILETIME in whole seconds, its size in 32 bits,
 and its name ending in a NUL; then the first 64 KiB of `VIDEO_TS.IFO` and of
 `VTS_01_0.IFO`.
+
+A disc whose files are dated before 1601 has none, since a FILETIME can't
+say so: pydvdid refuses it, and ARM records null. *Von Ryan's Express*'s are
+dated in the year 21.
 """
 
 import struct
@@ -46,6 +50,10 @@ def image(path: Path, files: Sequence[DvdFile]) -> str:
     `files`: 16 lowercase hex digits, as ARM records it."""
     crc = _INITIAL
     for file in sorted(files, key=lambda file: file.name):
+        if file.changed < -_FILETIME_EPOCH:
+            raise AnalysisError(
+                f"{file.name} is dated before 1601, so the disc has no CRC64"
+            )
         when = (file.changed + _FILETIME_EPOCH) * _FILETIME_SECOND
         crc = _update(crc, struct.pack("<QI", when, file.size & 0xFFFFFFFF))
         crc = _update(crc, file.name.encode() + b"\0")

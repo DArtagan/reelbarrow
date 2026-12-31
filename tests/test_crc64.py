@@ -63,6 +63,25 @@ def test_a_directory_not_read_says_why(tmp_path):
     assert starts == {}
 
 
+def test_a_disc_dated_before_1601_has_no_crc64(image, monkeypatch):
+    """*Von Ryan's Express*'s files are dated in the year 21, which the
+    FILETIME it hashes can't say: pydvdid refuses it, so ARM has none. The
+    rest of what its directory says is kept, and nothing stops the run."""
+    files = udf.video_ts_files(image)
+    year_21 = -61_499_602_111
+    old = [udf.DvdFile(f.name, f.size, year_21, f.extents) for f in files]
+    monkeypatch.setattr(udf, "video_ts_files", lambda _: old)
+    found, _ = _directory(image)
+    assert found == {
+        "bytes_missing": 0,
+        "directory_unread": "VIDEO_TS.BUP is dated before 1601, so the disc has "
+        "no CRC64",
+    }
+    # 1601 itself is a FILETIME of 0.
+    first = [udf.DvdFile(f.name, f.size, -11_644_473_600, f.extents) for f in files]
+    assert len(crc64.image(image, first)) == 16
+
+
 def test_a_disc_restamped_is_another(image):
     """The 2009 images' case: one timestamp changed, another CRC64."""
     files = udf.video_ts_files(image)

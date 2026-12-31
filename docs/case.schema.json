@@ -2285,7 +2285,7 @@
             }
           ],
           "default": null,
-          "description": "pydvdid's CRC64, as ARM takes it of the disc, from an image's own directory: equal, the image is of that disc. An image re-stamped when it was made has another. Null: not of an image, or not read, `directory_unread` saying why.",
+          "description": "pydvdid's CRC64, as ARM takes it of the disc, from an image's own directory: equal, the image is of that disc. An image re-stamped when it was made has another. Null: not of an image, or none could be had, `directory_unread` saying why.",
           "title": "Crc64"
         },
         "bytes_missing": {
@@ -2298,7 +2298,7 @@
             }
           ],
           "default": null,
-          "description": "How far an image ends short of the last of its files, by its own directory: 0 is whole. Null: as for `crc64`.",
+          "description": "How far an image ends short of the last of its files, by its own directory: 0 is whole. Null: not of an image, or its directory not read.",
           "title": "Bytes Missing"
         },
         "directory_unread": {
@@ -2311,7 +2311,7 @@
             }
           ],
           "default": null,
-          "description": "Why the image's directory couldn't be read.",
+          "description": "Why the image's directory, or a CRC64 from it, couldn't be read.",
           "title": "Directory Unread"
         }
       },
