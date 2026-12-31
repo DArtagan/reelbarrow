@@ -173,7 +173,12 @@ _FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
 
 def _nothing_filed(check: Check) -> Check:
     """A check as it stands for a plan that files nothing: which of a whole
-    and its parts to file is no question where none is."""
+    and its parts to file is no question where none is.
+
+    Classify makes the check before choose knows whether anything is filed,
+    and a job from before titles were compared always fails it. Left failed,
+    it would hold every such job in review over a question its deletion
+    doesn't raise. No other failed check is changed."""
     if check.rule is not Rule.WHOLES_AND_PARTS or check.passed:
         return check
     return Check(

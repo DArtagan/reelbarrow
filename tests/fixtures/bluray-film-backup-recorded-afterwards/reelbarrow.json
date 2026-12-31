@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "25-178850716455",
   "version": "0.10.1+gfee1b67",
@@ -1782,40 +1782,16 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/The-Polar-Express (2004).mkv",
         "size": 1349025833,
         "mtime": "2026-09-04T11:39:36.715077Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1610
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1872
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1406
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1560
-            }
+          "events": [
+            1610,
+            1872,
+            1406,
+            1560
           ]
         }
       }
@@ -1825,47 +1801,17 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_18.mkv",
         "size": 51997225,
         "mtime": "2026-09-04T11:43:48.679044Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "ass",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 0
-            }
+          "events": [
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         }
       }
@@ -1875,47 +1821,17 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_25.mkv",
         "size": 117714868,
         "mtime": "2026-09-04T11:53:04.167289Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "ass",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 0
-            }
+          "events": [
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         }
       }
@@ -1925,47 +1841,17 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Polar-Express (2004)/extras/title_26.mkv",
         "size": 61404235,
         "mtime": "2026-09-04T11:59:14.704950Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "ass",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 0
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 0
-            }
+          "events": [
+            0,
+            0,
+            0,
+            0,
+            0
           ]
         }
       }
@@ -2059,6 +1945,32 @@
             4911.407,
             5230.058,
             5481.142
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -2075,7 +1987,39 @@
         "measured": {
           "duration": 424.023,
           "video_duration": 424.023,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "ass",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -2098,6 +2042,38 @@
             386.566,
             530.21,
             633.913
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "ass",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -2120,6 +2096,38 @@
             189.708,
             361.313,
             444.996
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "ass",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }

@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "164-179835570399",
   "version": "0.13.0",
@@ -1014,40 +1014,16 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/title_1.mkv",
         "size": 1084178079,
         "mtime": "2026-12-27T08:28:40.458531Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1416
-            },
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1745
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1330
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1337
-            }
+          "events": [
+            1416,
+            1745,
+            1330,
+            1337
           ]
         }
       }
@@ -1057,12 +1033,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_2.mkv",
         "size": 309787745,
         "mtime": "2026-12-27T08:47:37.706590Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -1071,12 +1047,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_3.mkv",
         "size": 67654236,
         "mtime": "2026-12-27T08:50:27.626590Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -1085,12 +1061,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Princess-Bride (1987)/extras/title_4.mkv",
         "size": 41711641,
         "mtime": "2026-12-27T08:52:16.129867Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -1283,6 +1259,32 @@
             5131.102,
             5245.424,
             5619.59
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -1299,7 +1301,8 @@
         "measured": {
           "duration": 1637.988,
           "video_duration": 1637.969,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1315,7 +1318,8 @@
         "measured": {
           "duration": 235.568,
           "video_duration": 235.535,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1336,7 +1340,8 @@
             61.228,
             91.959,
             122.556
-          ]
+          ],
+          "subtitles": []
         }
       }
     }

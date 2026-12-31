@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "120-179710138949",
   "version": "0.12.0+g7bcd937",
@@ -5651,26 +5651,14 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
         "size": 1133301441,
         "mtime": "2026-12-12T20:00:55.306949Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1703
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1165
-            }
+          "events": [
+            1703,
+            1165
           ]
         }
       }
@@ -5680,12 +5668,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv",
         "size": 15975960,
         "mtime": "2026-12-12T20:01:56.714869Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5694,33 +5682,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
         "size": 920195316,
         "mtime": "2026-12-12T21:00:56.007564Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1498
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1520
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1516
-            }
+          "events": [
+            1498,
+            1520,
+            1516
           ]
         }
       }
@@ -5929,6 +5899,20 @@
             5403.902,
             5658.991,
             5853.393
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -5945,7 +5929,8 @@
         "measured": {
           "duration": 147.182,
           "video_duration": 147.154,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5992,6 +5977,26 @@
             4644.773,
             4784.546,
             5082.044
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }

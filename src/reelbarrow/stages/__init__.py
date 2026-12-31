@@ -14,7 +14,8 @@ another's checks to add to.
 
 from collections.abc import Iterable
 
-from reelbarrow.model import Check, Rule, Step
+from reelbarrow.analyse import Folder
+from reelbarrow.model import Check, DeleteFolder, Rule, Step
 
 
 class Checks:
@@ -44,6 +45,20 @@ class Checks:
     def extend(self, checks: Iterable[Check]) -> None:
         """A helper's checks, where it has no value."""
         self.checks += checks
+
+
+def emptied(folder: Folder, what: str) -> list[DeleteFolder]:
+    """The deletion of a folder the plan empties, `what` it is, and of those
+    under it, deepest first."""
+    return [
+        DeleteFolder(
+            path=path,
+            reason=f"{what}, emptied"
+            if path == folder.path
+            else f"inside {what}, emptied",
+        )
+        for path in folder.deepest_first
+    ]
 
 
 def minutes(seconds: float) -> str:

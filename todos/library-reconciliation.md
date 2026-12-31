@@ -183,11 +183,10 @@ Agreed with Will, 2026-12-30, on job 52's example (*"That seems fine."*), with:
 - **The disc's CRC64 is required** before a raw MKV is deleted for an image:
   *"Yes, matching CRC64 should be required."* It is recomputed from the image,
   so no record in the library is read for it.
-- **Audio tracks are measured only where the library holds the film**: *"It
-  seems preferable to only do measurements when necessary."* This spec had
-  them asked of every video (`AudioTracks`); choose asks `VideoEncoding`
-  instead. Asked up front, every case from before it would be unanswerable in
-  replay until measured again.
+- **Audio tracks are part of a video's one probe**, so every video has them.
+  Will first preferred them measured *"when necessary"*, then, 2026-12-30, on
+  a video having three overlapping measurements and an image two: *"Let us
+  combine those overlaps now - I accept new measurements being taken."*
 - **Frames of another size or rate don't send a pair to review**: *"Remove
   the review rule for copies differing on frame size or frame rate."* Rule 6
   passes such a pair on, and the encoder and date decide.
@@ -272,13 +271,12 @@ The planner's one question of the library grows from which folders hold
 the film to what they hold. The library's answerer lists the film's
 folder (each path, size, and time), as intake lists a job's, and the
 planner asks the same measurements of it as of a job's files (`VideoProbe`,
-`VideoMd5`, `SubtitleTracks`, `VideoEncoding`, `DiscStructure`), each
-answered from earlier cases where its file is unchanged. A library file is
-placed by measurement alone:
+`StreamHashes`, `DiscStructure`), each answered from earlier cases where its
+file is unchanged. A library file is placed by measurement alone:
 
 - a transcode, by its length and chapters against the job's transcode of
   the same disc title, within 0.25 s, as join pairs a transcode with its
-  raw title; equal by video MD5;
+  raw title; equal by every stream's hash;
 - a raw image or backup, by its content hash (`DiscStructure`);
 - a filed raw MKV, as held by the job's image title (T4), or by its length
   and chapters against the job's MKV;
@@ -290,9 +288,6 @@ changed since planning stops the plan. A case grows by the entry's
 listing and its videos' measurements: about 5 to 10 KB for a DVD entry
 (today's DVD cases are 35 to 70 KB), and about 35 KB for a Blu-ray
 backup's listing (Polar Express's case, 135 KB today).
-
-A transcode's picture, tracks, writer, and date are `VideoEncoding`, asked by
-choose alone, only where the library holds the film.
 
 ## Transcodes compared
 

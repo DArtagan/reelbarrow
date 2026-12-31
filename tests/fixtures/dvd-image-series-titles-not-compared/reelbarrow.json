@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "76-179261218992",
   "version": "0.11.0+g6c24280",
@@ -1129,19 +1129,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_1.mkv",
         "size": 1278226870,
         "mtime": "2026-10-21T21:54:30.707448Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 3174
-            }
+          "events": [
+            3174
           ]
         }
       }
@@ -1151,19 +1145,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_2.mkv",
         "size": 194119649,
         "mtime": "2026-10-21T22:10:53.815578Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 550
-            }
+          "events": [
+            550
           ]
         }
       }
@@ -1173,19 +1161,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_3.mkv",
         "size": 229561026,
         "mtime": "2026-10-21T22:27:55.763788Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 531
-            }
+          "events": [
+            531
           ]
         }
       }
@@ -1195,19 +1177,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_4.mkv",
         "size": 200135883,
         "mtime": "2026-10-21T22:43:32.726972Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 499
-            }
+          "events": [
+            499
           ]
         }
       }
@@ -1217,19 +1193,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_5.mkv",
         "size": 226321824,
         "mtime": "2026-10-21T23:01:25.811154Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 547
-            }
+          "events": [
+            547
           ]
         }
       }
@@ -1239,19 +1209,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_6.mkv",
         "size": 213057117,
         "mtime": "2026-10-21T23:18:15.255381Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 527
-            }
+          "events": [
+            527
           ]
         }
       }
@@ -1261,19 +1225,13 @@
         "path": "import/automatic-ripping-machine/completed/tv/Pinky-and-the-Brain (1995-1998)_179261218992/title_7.mkv",
         "size": 215594751,
         "mtime": "2026-10-21T23:34:48.558800Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 520
-            }
+          "events": [
+            520
           ]
         }
       }
@@ -1511,6 +1469,14 @@
             6889.85,
             7283.243,
             7640.833
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1533,6 +1499,14 @@
             521.354,
             948.648,
             1267.9
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1555,6 +1529,14 @@
             665.632,
             991.791,
             1247.947
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1577,6 +1559,14 @@
             491.658,
             864.03,
             1231.897
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1599,6 +1589,14 @@
             516.85,
             924.557,
             1247.179
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1621,6 +1619,14 @@
             455.689,
             966.833,
             1252.384
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }
@@ -1643,6 +1649,14 @@
             487.354,
             880.747,
             1238.237
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }

@@ -21,8 +21,8 @@ its check, so an old case replays as it was planned.
 """
 
 from reelbarrow.analyse import (
-    SCHEMA,
     Analysis,
+    Events,
     File,
     Folder,
     Measured,
@@ -30,19 +30,16 @@ from reelbarrow.analyse import (
     MeasuredFolder,
     MeasuredRawFolder,
     Probed,
-    RawFolder,
-    Read,
     Streams,
-    Tracks,
     Unmeasured,
     Video,
 )
-from reelbarrow.model import Answer, Step
+from reelbarrow.model import Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
     StreamHashes,
-    SubtitleTracks,
+    SubtitleEvents,
     VideoProbe,
     measurements,
 )
@@ -77,79 +74,6 @@ def measure(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
     )
 
 
-def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
-    """The analysis `measured` was joined from, and an answer to each
-    measurement of it, made at `version`: the inverse of `measure`, so
-    `measure(*split(measured))` is `measured` again.
-
-    A case of schema 2 recorded its analysis in this form, so its upgrade
-    reads it so (`case`); and a test varies a case's measurements by
-    changing `Case.measured`.
-
-    A video that couldn't be measured gives every measurement of it the
-    same failure. A transcode's subtitles not taken give `None`; its
-    streams not hashed, as a case from before they were has them, give no
-    answer, so planning it asks them."""
-    answers: list[Answer] = []
-
-    def listed(folder: MeasuredFolder, *, transcodes: bool) -> Folder:
-        for file in folder.files:
-            if file.video is None:
-                continue
-            key = (file.path, file.size, file.mtime)
-            video = file.video
-            if isinstance(video, Unmeasured):
-                answers.append(VideoProbe(*key).made(video, version))
-                if transcodes:
-                    answers.append(StreamHashes(*key).made(video, version))
-                    answers.append(SubtitleTracks(*key).made(video, version))
-                continue
-            probed = Probed(
-                duration=video.duration,
-                video_duration=video.video_duration,
-                chapters=video.chapters,
-            )
-            answers.append(VideoProbe(*key).made(probed, version))
-            if transcodes:
-                if video.streams is not None:
-                    answers.append(StreamHashes(*key).made(video.streams, version))
-                tracks = (
-                    None
-                    if video.subtitles is None
-                    else Tracks(subtitles=video.subtitles)
-                )
-                answers.append(SubtitleTracks(*key).made(tracks, version))
-        return Folder(
-            path=folder.path,
-            mtime=folder.mtime,
-            folders=folder.folders,
-            files=[File(path=f.path, mtime=f.mtime, size=f.size) for f in folder.files],
-        )
-
-    completed = None
-    if measured.completed is not None:
-        completed = listed(measured.completed, transcodes=True)
-    raw = []
-    for folder in measured.raw:
-        found = RawFolder(**dict(listed(folder, transcodes=False)), found=folder.found)
-        answers.append(
-            DiscStructure(found.path, found.contents).made(
-                Read(disc=folder.disc), version
-            )
-        )
-        raw.append(found)
-    analysis = Analysis(
-        schema=SCHEMA,
-        source=measured.source,
-        id=measured.id,
-        completed=completed,
-        raw=raw,
-        missing=measured.missing,
-        unreadable=measured.unreadable,
-    )
-    return analysis, answers
-
-
 def _folder(folder: Folder, answers: Answers, *, transcodes: bool) -> MeasuredFolder:
     return MeasuredFolder(
         path=folder.path,
@@ -166,7 +90,7 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
         probed = answers[VideoProbe(*key)]
         if transcodes:
             video = _transcode(
-                probed, answers[SubtitleTracks(*key)], answers[StreamHashes(*key)]
+                probed, answers[SubtitleEvents(*key)], answers[StreamHashes(*key)]
             )
         else:
             video = _raw(probed)
@@ -175,7 +99,7 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
 
 def _transcode(
     probed: Probed | Unmeasured,
-    tracks: Tracks | Unmeasured | None,
+    events: Events | Unmeasured | None,
     streams: Streams | Unmeasured,
 ) -> Video | Unmeasured:
     """A transcode's measurements, or the first that failed, in the order
@@ -183,25 +107,23 @@ def _transcode(
     stream's length, and its streams' hashes."""
     if isinstance(probed, Unmeasured):
         return probed
-    if isinstance(tracks, Unmeasured):
-        return tracks
+    if isinstance(events, Unmeasured):
+        return events
+    counted = None if events is None else events.events
+    listed = None if probed.subtitles is None else len(probed.subtitles)
+    if counted is not None and len(counted) != listed:
+        return Unmeasured(
+            error=f"{listed} subtitle tracks, but events counted for {len(counted)}"
+        )
     if probed.video_unread is not None:
         return Unmeasured(error=probed.video_unread)
     if isinstance(streams, Unmeasured):
         return streams
-    return Video(
-        duration=probed.duration,
-        video_duration=probed.video_duration,
-        chapters=probed.chapters,
-        subtitles=None if tracks is None else tracks.subtitles,
-        streams=streams,
-    )
+    return Video.of(probed, subtitle_events=counted, streams=streams)
 
 
 def _raw(probed: Probed | Unmeasured) -> Video | Unmeasured:
     """A raw MKV's measurements: its probe alone, which pairing reads. Its
-    video stream's length isn't read, so not being able to doesn't fail
-    it."""
-    if isinstance(probed, Unmeasured):
-        return probed
-    return Video(duration=probed.duration, chapters=probed.chapters)
+    video stream's length isn't read by any rule, so not being able to read
+    it doesn't fail it."""
+    return probed if isinstance(probed, Unmeasured) else Video.of(probed)

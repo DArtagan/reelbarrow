@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "29-178977980949",
   "version": "0.10.1+gfee1b67",
@@ -247,75 +247,21 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/The-Great-Race (1965).mkv",
         "size": 1700229040,
         "mtime": "2026-09-19T06:25:21.691384Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 1190
-            },
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 2344
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1100
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1087
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "por",
-              "default": false,
-              "forced": false,
-              "events": 1188
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "jpn",
-              "default": false,
-              "forced": false,
-              "events": 1196
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "chi",
-              "default": false,
-              "forced": false,
-              "events": 1454
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "tha",
-              "default": false,
-              "forced": false,
-              "events": 1378
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "kor",
-              "default": false,
-              "forced": false,
-              "events": 1411
-            }
+          "events": [
+            1190,
+            2344,
+            1100,
+            1087,
+            1188,
+            1196,
+            1454,
+            1378,
+            1411
           ]
         }
       }
@@ -325,54 +271,18 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
         "size": 175944527,
         "mtime": "2026-09-19T06:36:14.005507Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 193
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "por",
-              "default": false,
-              "forced": false,
-              "events": 180
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "jpn",
-              "default": false,
-              "forced": false,
-              "events": 152
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "chi",
-              "default": false,
-              "forced": false,
-              "events": 203
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "tha",
-              "default": false,
-              "forced": false,
-              "events": 252
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "kor",
-              "default": false,
-              "forced": false,
-              "events": 146
-            }
+          "events": [
+            193,
+            180,
+            152,
+            203,
+            252,
+            146
           ]
         }
       }
@@ -554,6 +464,62 @@
             9210.076,
             9364.689,
             9487.353
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -570,7 +536,45 @@
         "measured": {
           "duration": 927.335,
           "video_duration": 927.335,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     }

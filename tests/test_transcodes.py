@@ -14,8 +14,9 @@ from reelbarrow.analyse import (
     StreamHash,
     Streams,
     SubtitleTrack,
+    Video,
 )
-from reelbarrow.transcodes import Better, Transcode, _in_order, better
+from reelbarrow.transcodes import Better, _in_order, better
 
 
 def audio(*tracks: str) -> list[AudioTrack]:
@@ -31,7 +32,8 @@ def audio(*tracks: str) -> list[AudioTrack]:
     ]
 
 
-def encoding(*tracks: str, subtitles: tuple[str, ...] = ("eng",), **given) -> Encoding:
+def encoding(*tracks: str, subtitles: tuple[str, ...] = ("eng",), **given) -> Video:
+    """A video of these tracks, alike in everything else but as `given`."""
     fields: dict[str, Any] = {
         "matroska": True,
         "width": 720,
@@ -41,25 +43,30 @@ def encoding(*tracks: str, subtitles: tuple[str, ...] = ("eng",), **given) -> En
         "application": "HandBrake 1.11.2 2026070600",
         "encoded": "2026-12-17T05:43:23Z",
     }
-    return Encoding(
-        audio=audio(*tracks),
-        subtitles=[SubtitleTrack(codec="dvd_subtitle", language=s) for s in subtitles],
-        **fields | given,
+    return Video(
+        duration=7939.965,
+        chapters=[],
+        subtitles=[
+            SubtitleTrack(codec="dvd_subtitle", language=s, default=False, forced=False)
+            for s in subtitles
+        ],
+        encoding=Encoding(audio=audio(*tracks), **fields | given),
     )
+
+
+def hashed(video: Video, digit: str) -> Video:
+    streams = Streams(streams=[StreamHash(kind="video", sha256=digit * 64)])
+    return video.model_copy(update={"streams": streams})
 
 
 OLDER: dict[str, Any] = {"encoded": "2026-10-12T07:05:56Z"}
 
 
-def weigh(filed: Encoding, job: Encoding, source: Encoding) -> tuple[Better, str]:
+def weigh(filed: Video, job: Video, source: Video) -> tuple[Better, str]:
     """The verdict, both ways round: which file is the library's changes who
     wins, never which."""
 
-    def transcode(encoding: Encoding, digit: str) -> Transcode:
-        hashes = [StreamHash(kind="video", sha256=digit * 64)]
-        return Transcode(encoding, Streams(streams=hashes))
-
-    one, other = transcode(filed, "a"), transcode(job, "b")
+    one, other = hashed(filed, "a"), hashed(job, "b")
     verdict, turned = better(one, other, source), better(other, one, source)
     swapped = {Better.FILED: Better.JOB, Better.JOB: Better.FILED}
     assert turned.better is swapped.get(verdict.better, verdict.better)
@@ -67,9 +74,8 @@ def weigh(filed: Encoding, job: Encoding, source: Encoding) -> tuple[Better, str
 
 
 def test_the_same_streams_are_the_same_copy_whatever_else():
-    streams = Streams(streams=[StreamHash(kind="video", sha256="a" * 64)])
-    filed = Transcode(encoding("eng6*", **OLDER), streams)
-    job = Transcode(encoding("eng6*"), streams)
+    filed = hashed(encoding("eng6*", **OLDER), "a")
+    job = hashed(encoding("eng6*"), "a")
     assert better(filed, job, encoding("eng6*")).better is Better.SAME
 
 
@@ -195,6 +201,20 @@ def test_another_writer_than_handbrake_is_undecided(application):
 def test_no_date_or_the_same_one_is_undecided(encoded):
     other = encoding("eng6*", encoded=encoded)
     assert weigh(encoding("eng6*"), other, encoding("eng6*"))[0] is Better.UNDECIDED
+
+
+@pytest.mark.parametrize("unread", ["encoding", "subtitles"])
+def test_one_not_read_is_undecided(unread):
+    """A case from before they were measured says so, and picks neither."""
+    video = encoding("eng6*")
+    other = video.model_copy(update={unread: None})
+    found, why = weigh(video, other, video)
+    assert (found, why.startswith("not read")) == (Better.UNDECIDED, True)
+
+
+def test_two_not_hashed_arent_the_same_copy():
+    video = encoding("eng6*")
+    assert better(video, video, video).better is Better.UNDECIDED
 
 
 CHANNELS = st.lists(st.sampled_from([1, 2, 6, 8]), max_size=5)

@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "79-179276153586",
   "version": "0.10.1+gfee1b67",
@@ -20781,40 +20781,16 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/title_57.mkv",
         "size": 2274002790,
         "mtime": "2026-12-10T20:32:42.890090Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 3980
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 4410
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 3848
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 18
-            }
+          "events": [
+            3980,
+            4410,
+            3848,
+            18
           ]
         }
       }
@@ -20824,33 +20800,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_76.mkv",
         "size": 103703904,
         "mtime": "2026-12-10T20:48:31.498406Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 308
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 292
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 292
-            }
+          "events": [
+            308,
+            292,
+            292
           ]
         }
       }
@@ -20860,33 +20818,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_77.mkv",
         "size": 132620085,
         "mtime": "2026-12-10T21:08:35.598581Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 382
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 364
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 364
-            }
+          "events": [
+            382,
+            364,
+            364
           ]
         }
       }
@@ -20896,33 +20836,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_78.mkv",
         "size": 69146518,
         "mtime": "2026-12-10T21:15:43.050337Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 138
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 150
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 152
-            }
+          "events": [
+            138,
+            150,
+            152
           ]
         }
       }
@@ -20932,33 +20854,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_79.mkv",
         "size": 44565711,
         "mtime": "2026-12-10T21:20:45.194323Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 76
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 84
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 86
-            }
+          "events": [
+            76,
+            84,
+            86
           ]
         }
       }
@@ -20968,33 +20872,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_80.mkv",
         "size": 59376392,
         "mtime": "2026-12-10T21:29:23.818249Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 200
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 187
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 187
-            }
+          "events": [
+            200,
+            187,
+            187
           ]
         }
       }
@@ -21004,33 +20890,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_81.mkv",
         "size": 48953287,
         "mtime": "2026-12-10T21:35:26.026405Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 94
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 110
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 112
-            }
+          "events": [
+            94,
+            110,
+            112
           ]
         }
       }
@@ -21040,33 +20908,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_82.mkv",
         "size": 31686600,
         "mtime": "2026-12-10T21:39:53.706356Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 72
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 82
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 84
-            }
+          "events": [
+            72,
+            82,
+            84
           ]
         }
       }
@@ -21076,33 +20926,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Downton-Abbey (2019)/extras/title_83.mkv",
         "size": 248478258,
         "mtime": "2026-12-10T22:03:52.938627Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 389
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 410
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 407
-            }
+          "events": [
+            389,
+            410,
+            407
           ]
         }
       }
@@ -21186,6 +21018,32 @@
             6209.787,
             6712.08,
             7019.012
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -21202,7 +21060,27 @@
         "measured": {
           "duration": 446.058,
           "video_duration": 446.058,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21218,7 +21096,27 @@
         "measured": {
           "duration": 565.834,
           "video_duration": 565.834,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21234,7 +21132,27 @@
         "measured": {
           "duration": 195.195,
           "video_duration": 195.195,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21250,7 +21168,27 @@
         "measured": {
           "duration": 134.843,
           "video_duration": 134.843,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21275,6 +21213,26 @@
             243.243,
             260.26,
             277.277
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -21291,7 +21249,27 @@
         "measured": {
           "duration": 166.625,
           "video_duration": 166.625,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21307,7 +21285,27 @@
         "measured": {
           "duration": 133.55,
           "video_duration": 133.55,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     },
@@ -21323,7 +21321,27 @@
         "measured": {
           "duration": 608.483,
           "video_duration": 608.483,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
+          ]
         }
       }
     }

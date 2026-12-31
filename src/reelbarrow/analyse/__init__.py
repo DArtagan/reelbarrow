@@ -9,7 +9,7 @@ Two documents, each holding what a different part reads:
 - **The measurements** are needs (`reelbarrow.needs`), each keyed by the
   file it measures, answered by the measurer or from an earlier case of
   the same manifest where the file is unchanged: a video's probe
-  (`Probed`), its streams' hashes (`Streams`), its subtitle tracks (`Tracks`), and
+  (`Probed`), its streams' hashes (`Streams`), its subtitle events (`Events`), and
   a raw folder's disc (`Read`). Each kind of need says which entries of
   the analysis it is asked of, so every file is measured. One kind is
   asked by a stage instead: how much audio a long title shares with the
@@ -48,8 +48,16 @@ SCHEMA = 2
 # file is measured afresh. `tests/test_measure_version.py` holds it: any
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
-MEASURE_VERSION = 3
-MEASURING_SHA256 = "7cf1ef3853bfac70918f775fd3e4f97c3458f081caa9649f769c2d5b1402253e"
+MEASURE_VERSION = 4
+MEASURING_SHA256 = "377276efc7c6336dacdf0797e5a2f4adc96b0a6c467988a5feebf002f61dc1b6"
+# A DVD title's MKV and its transcode, in length and at each chapter's start
+# (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
+# source, and a transcode's length equals its MKV's to the millisecond (E33).
+PAIRING_TOLERANCE = 0.25
+# HandBrake drops a chapter that starts this close to a title's end, from an
+# MKV as from a Blu-ray playlist (E35): job 34's MKV has one at 1.03 s before
+# its end, and its transcode, of equal length, doesn't.
+HANDBRAKE_LAST_CHAPTER = 1.5
 # Probed for length and chapters; nothing else on the share is a video ARM
 # makes or keeps.
 VIDEO_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v"})
@@ -71,30 +79,77 @@ class Strict(BaseModel):
 # --- The measurements, as answers give them ----------------------------------
 
 
-class Subtitle(Strict):
-    codec: str | None
-    language: str | None
-    default: bool
-    forced: bool
-    events: int = Field(description="Lines of text or pictures put on screen.")
-
-
 class Unmeasured(Strict):
     """A video that couldn't be measured, and why."""
 
     error: str
 
 
+class AudioTrack(Strict):
+    codec: str | None
+    language: str | None
+    channels: int
+    default: bool
+
+
+class SubtitleTrack(Strict):
+    codec: str | None
+    language: str | None
+    default: bool
+    forced: bool
+
+
+class Encoding(Strict):
+    """How a video is encoded: with its subtitle tracks, what says which of
+    two transcodes of one disc title is the better (`transcodes.better`)."""
+
+    matroska: bool = Field(
+        description="Matroska, which can carry the identity and subtitle "
+        "flags reelbarrow writes."
+    )
+    width: int
+    height: int
+    frame_rate: str = Field(description="As ffprobe gives it: `24000/1001`.")
+    bits: int = Field(description="Bits a sample of the picture.")
+    audio: list[AudioTrack] = Field(description="Each audio track, in order.")
+    application: str | None = Field(
+        description="What wrote the file, a Matroska file's writing "
+        "application: `HandBrake 1.11.2 2026070600`. Null: it doesn't say."
+    )
+    encoded: (
+        Annotated[str, Field(pattern=r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")] | None
+    ) = Field(
+        description="When it was written, in UTC, by a Matroska file's date, "
+        "which an edit of its tags leaves as it was. Null: it doesn't say."
+    )
+
+    @property
+    def default_audio(self) -> AudioTrack | None:
+        """The track a player starts with: the first flagged default, or the
+        first of all. None: it has no audio."""
+        return next((t for t in self.audio if t.default), next(iter(self.audio), None))
+
+    def same_picture(self, other: "Encoding") -> bool:
+        """Whether their frames are of one size, at one rate."""
+        return (self.width, self.height, self.frame_rate) == (
+            other.width,
+            other.height,
+            other.frame_rate,
+        )
+
+
 class Probed(Strict):
-    """A video's lengths and chapters, as ffprobe reads its container."""
+    """What a video's container says of it, read without decoding or
+    reading it whole."""
 
     duration: float = Field(description="Seconds, the container's.")
     video_duration: float | None = Field(
+        default=None,
         description="Seconds, the video stream's own, which the container's "
         "is longer than where audio runs past it. A Blu-ray transcode is "
         "paired by it, as HandBrake's predicted length is where its video "
         "stops. Null: not read, `video_unread` saying why, or measured "
-        "before it was taken of every video."
+        "before it was taken of every video.",
     )
     video_unread: str | None = Field(
         default=None,
@@ -105,6 +160,49 @@ class Probed(Strict):
     chapters: list[float] = Field(
         description="Each chapter's start, in seconds. Empty: none listed."
     )
+    subtitles: list[SubtitleTrack] | None = Field(
+        default=None,
+        description="Each subtitle track, in order. Null: measured before "
+        "they were taken of every video.",
+    )
+    encoding: Encoding | None = Field(
+        default=None,
+        description="Null: not read, `encoding_unread` saying why, or measured "
+        "before it was taken.",
+    )
+    encoding_unread: str | None = Field(
+        default=None,
+        exclude_if=lambda why: why is None,
+        description="Why how it is encoded couldn't be read.",
+    )
+
+    @property
+    def chapter_starts(self) -> list[float]:
+        """Each chapter's start. An MKV with one chapter lists none, and it
+        starts at 0."""
+        return self.chapters or [0.0]
+
+    def is_source_of(self, transcode: "Probed") -> tuple[bool, str]:
+        """Whether this, a DVD title's MKV, is a transcode's source, and by
+        what: equal in length and in every chapter's start."""
+        length = abs(self.duration - transcode.duration)
+        ours, theirs = self.chapter_starts, transcode.chapter_starts
+        stub = ""
+        if (
+            len(ours) == len(theirs) + 1
+            and self.duration - ours[-1] < HANDBRAKE_LAST_CHAPTER
+        ):
+            stub = f", and the source's last, {self.duration - ours[-1]:.2f} s from"
+            stub += " its end, which HandBrake drops"
+            ours = ours[:-1]
+        if len(ours) != len(theirs):
+            return False, f"{len(ours)} chapters against {len(theirs)}"
+        worst = max(abs(a - b) for a, b in zip(ours, theirs, strict=True))
+        detail = (
+            f"lengths {length:.3f} s apart, {len(ours)} chapters within {worst:.3f} s"
+            + stub
+        )
+        return length <= PAIRING_TOLERANCE and worst <= PAIRING_TOLERANCE, detail
 
 
 Sha256Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -151,10 +249,13 @@ class Streams(Strict):
         return next(h for h in self.streams if h.kind == "video")
 
 
-class Tracks(Strict):
-    subtitles: list[Subtitle] = Field(
-        description="Each subtitle track, in the file's order: its codec, "
-        "language, flags, and events."
+class Events(Strict):
+    """A video's subtitle events counted, which takes reading it whole: the
+    tracks themselves are its probe's (`Probed.subtitles`)."""
+
+    events: list[int] = Field(
+        description="Each subtitle track's, in the file's order: lines of text "
+        "or pictures put on screen."
     )
 
 
@@ -168,70 +269,6 @@ class Overlap(Strict):
     coverage: float = Field(
         description="The share of the shorter's audio found in the longer, "
         "0 to 1: its matched windows' frames over all of its frames."
-    )
-
-
-class AudioTrack(Strict):
-    codec: str | None
-    language: str | None
-    channels: int
-    default: bool
-
-
-class SubtitleTrack(Strict):
-    codec: str | None
-    language: str | None
-
-
-class Encoding(Strict):
-    """How a video is encoded, by its container alone: what says which of
-    two transcodes of one disc title is the better (`transcodes.better`),
-    beside the tracks of the raw title they were made from."""
-
-    matroska: bool = Field(
-        description="Matroska, which can carry the identity and subtitle "
-        "flags reelbarrow writes."
-    )
-    width: int
-    height: int
-    frame_rate: str = Field(description="As ffprobe gives it: `24000/1001`.")
-    bits: int = Field(description="Bits a sample of the picture.")
-    audio: list[AudioTrack] = Field(description="Each audio track, in order.")
-    subtitles: list[SubtitleTrack] = Field(description="Each subtitle track, in order.")
-    application: str | None = Field(
-        description="What wrote the file, a Matroska file's writing "
-        "application: `HandBrake 1.11.2 2026070600`. Null: it doesn't say."
-    )
-    encoded: (
-        Annotated[str, Field(pattern=r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")] | None
-    ) = Field(
-        description="When it was written, in UTC, by a Matroska file's date, "
-        "which an edit of its tags leaves as it was. Null: it doesn't say."
-    )
-
-
-class TitleSet(Strict):
-    vts: int = Field(description="Its number.")
-    start: int = Field(description="The image's sector its titles start at.")
-
-
-class ImageFiles(Strict):
-    """What a DVD image's own directory says of its files."""
-
-    crc64: str = Field(
-        pattern=r"^[0-9a-f]{16}$",
-        description="pydvdid's CRC64, as ARM takes it of the disc: equal, the "
-        "image is of that disc. An image re-stamped when it was made has "
-        "another.",
-    )
-    end: int = Field(
-        description="The byte after the last of its files: an image no shorter "
-        "holds every one whole."
-    )
-    title_sets: list[TitleSet] = Field(
-        description="Where each title set's titles lie, which its cells' "
-        "sectors count from: two sets can lie in the same place, so a title "
-        "of each plays the same bytes."
     )
 
 
@@ -318,11 +355,58 @@ class DvdTitle(Model):
     duration: float = Field(description="Seconds of playback.")
     chapters: list[float] = Field(description="Each chapter's start, in seconds.")
     cells: list[DvdCell] = Field(description="What it plays, cell by cell.")
+    start: int | None = Field(
+        default=None,
+        description="The image's sector its cells' sectors count from, where its "
+        "title set's titles lie. Null: not of an image, or not read.",
+    )
 
     def makemkv_seconds(self, cells: Sequence[DvdCell]) -> int:
         """The length of `cells` of this title as MakeMKV, and so TheDiscDB,
         counts it (`makemkv_seconds`): given the cells MakeMKV kept."""
         return makemkv_seconds(self.fps, (cell.seconds for cell in cells))
+
+    def runs_of(self, video: Probed) -> list[tuple[int, int]]:
+        """Each unbroken run of its cells that an MKV of it could be, by its
+        first and the one after its last: one that plays as long as `video`
+        within the pairing's tolerance and has its chapters at the same
+        starts. They are the title's chapters that fall within the run, from
+        its start, with one at 0."""
+        bounds = [0.0]
+        for cell in self.cells:
+            bounds.append(bounds[-1] + cell.seconds)
+        theirs = video.chapter_starts
+        found = []
+        for first in range(len(self.cells)):
+            for last in range(first + 1, len(self.cells) + 1):
+                start, end = bounds[first], bounds[last]
+                if abs(end - start - video.duration) > PAIRING_TOLERANCE:
+                    continue
+                # A chapter at a cell's start, to within the rounding of lengths.
+                ours = [
+                    s - start for s in self.chapters if start - 0.01 <= s < end - 0.01
+                ]
+                if not ours or ours[0] > 0.01:
+                    ours = [0.0, *ours]
+                if len(ours) == len(theirs) and all(
+                    abs(a - b) <= PAIRING_TOLERANCE
+                    for a, b in zip(ours, theirs, strict=True)
+                ):
+                    found.append((first, last))
+        return found
+
+    def place(self, first: int, last: int) -> tuple[tuple[int, int, int], ...]:
+        """The sectors of the image that a run of its cells plays, from
+        `first` to the one before `last`: each its title set, first sector,
+        and the one after its last. Two title sets can lie in one place, and
+        titles of each then give the same, as title set 0; where a set lies
+        isn't always known, and then its number tells it apart."""
+        return tuple(
+            (cell.vts, cell.start, cell.end)
+            if self.start is None
+            else (0, self.start + cell.start, self.start + cell.end)
+            for cell in self.cells[first:last]
+        )
 
 
 class DvdDisc(Model):
@@ -339,6 +423,23 @@ class DvdDisc(Model):
         default=None,
         exclude_if=lambda why: why is None,
         description="Why lsdvd couldn't read its titles.",
+    )
+    crc64: Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")] | None = Field(
+        default=None,
+        description="pydvdid's CRC64, as ARM takes it of the disc, from an "
+        "image's own directory: equal, the image is of that disc. An image "
+        "re-stamped when it was made has another. Null: not of an image, "
+        "or not read, `directory_unread` saying why.",
+    )
+    bytes_missing: int | None = Field(
+        default=None,
+        description="How far an image ends short of the last of its files, by "
+        "its own directory: 0 is whole. Null: as for `crc64`.",
+    )
+    directory_unread: str | None = Field(
+        default=None,
+        exclude_if=lambda why: why is None,
+        description="Why the image's directory couldn't be read.",
     )
 
 
@@ -388,6 +489,12 @@ class File(Node):
     def is_video(self) -> bool:
         return PurePosixPath(self.path).suffix.lower() in VIDEO_SUFFIXES
 
+    @property
+    def listed(self) -> "File":
+        """This file as a listing found it: its path, size, and time alone,
+        whatever was measured of it."""
+        return File(path=self.path, mtime=self.mtime, size=self.size)
+
 
 class Folder(Node):
     """A folder and everything under it, flat: each node's path says where
@@ -403,6 +510,31 @@ class Folder(Node):
         """The file at `path`, under this folder; None where it holds none
         there."""
         return next((f for f in self.files if f.path == path), None)
+
+    def folder(self, path: str) -> "Folder | None":
+        """The folder at `path`, listed: this one, or one under it; None
+        where neither is."""
+        if path == self.path:
+            return self
+        found = next((f for f in self.folders if f.path == path), None)
+        if found is None:
+            return None
+        under = f"{path}/"
+        return Folder(
+            path=path,
+            mtime=found.mtime,
+            folders=[f for f in self.folders if f.path.startswith(under)],
+            files=[f for f in self.files if f.path.startswith(under)],
+        )
+
+    @property
+    def deepest_first(self) -> list[str]:
+        """Its path and those of the folders under it, deepest first, the
+        order they can be removed in."""
+        under = sorted(
+            (f.path for f in self.folders), key=lambda p: p.count("/"), reverse=True
+        )
+        return [*under, self.path]
 
     def holds(self, path: str) -> bool:
         """Whether anything is at `path`: this folder, a folder under it,
@@ -488,28 +620,32 @@ class Analysis(Model):
 # `contents` and every other property the analysis's type has.
 
 
-class Video(Model):
-    """A video's measurements, joined: what the stages read of it."""
+class Video(Probed):
+    """A video's measurements, joined: its probe, and for a transcode what
+    reading it whole gives."""
 
-    duration: float = Field(description="Seconds, the container's.")
-    video_duration: float | None = Field(
+    subtitle_events: list[int] | None = Field(
         default=None,
-        description="Seconds, the video stream's own. Null: not read.",
-    )
-    chapters: list[float] = Field(
-        description="Each chapter's start, in seconds. Empty: none listed."
-    )
-    subtitles: list[Subtitle] | None = Field(
-        default=None,
-        description="Each subtitle track, in the file's order. Null: not "
-        "counted, as a raw copy's aren't: counting reads the whole file, and "
-        "only a transcode's flags are edited.",
+        description="Each subtitle track's events, in the tracks' order. Null: "
+        "not counted, as a raw copy's aren't: only a transcode's flags are "
+        "edited.",
     )
     streams: Streams | None = Field(
         default=None,
         description="Each stream's packets hashed. Null: not measured, as a "
         "raw copy's aren't, since only a transcode is classified.",
     )
+
+    @classmethod
+    def of(
+        cls,
+        probed: Probed,
+        *,
+        subtitle_events: list[int] | None = None,
+        streams: Streams | None = None,
+    ) -> Self:
+        """A video by its probe, with what else was measured of it."""
+        return cls(**dict(probed), subtitle_events=subtitle_events, streams=streams)
 
 
 class MeasuredFile(File):

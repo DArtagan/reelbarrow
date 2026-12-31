@@ -27,7 +27,7 @@ from reelbarrow.needs import (
     Answers,
     DiscStructure,
     StreamHashes,
-    SubtitleTracks,
+    SubtitleEvents,
     VideoProbe,
     measurements,
 )
@@ -107,7 +107,7 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert isinstance(film, Video)
     assert film.duration == pytest.approx(10, abs=0.1)
     assert film.chapters == [0.0, 4.0]
-    assert film.subtitles == []
+    assert film.subtitle_events == []
     assert (
         files["Film (1969).mkv"].size
         == (share / COMPLETED / "Film (1969).mkv").stat().st_size
@@ -175,7 +175,7 @@ def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
     assert isinstance(copy.video, Video)
     assert copy.video.chapters == [0.0, 4.0]
     # A raw copy is never edited, so its subtitles aren't counted.
-    assert copy.video.subtitles is None
+    assert copy.video.subtitle_events is None
     # MKVs alone hold no disc structure, so no disc is identified.
     assert raw.disc is None
 
@@ -245,7 +245,10 @@ def test_a_raw_image_lsdvd_cant_read_keeps_its_identity(share, fixtures, monkeyp
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
     assert raw.disc == DvdDisc(
-        content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D", titles_unread="lsdvd exited 1"
+        content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D",
+        titles_unread="lsdvd exited 1",
+        crc64="a4471ead70c9465d",
+        bytes_missing=0,
     )
 
 
@@ -308,17 +311,22 @@ def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, f
 def test_a_raw_copys_video_length_is_probed_and_not_read(share):
     """Every video's probe is one need, whoever reads it, so a raw MKV's
     video stream's length is taken as a transcode's is. Pairing an MKV
-    reads its length and chapters alone, so the view leaves it out."""
+    reads its length and chapters alone, so one that can't be read doesn't
+    fail it."""
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     (copy,) = listed.raw[0].files
     (probed,) = Measurer(share).answer(
         frozenset({VideoProbe(copy.path, copy.size, copy.mtime)})
     )
     assert probed.value.video_duration == pytest.approx(10, abs=0.11)
+    assert Video.of(probed.value).model_dump() == {
+        **probed.value.model_dump(),
+        "subtitle_events": None,
+        "streams": None,
+    }
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw[0].files
-    assert isinstance(raw.video, Video)
-    assert raw.video.video_duration is None
+    assert raw.video == Video.of(probed.value)
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
@@ -347,16 +355,15 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
             "language": "eng",
             "default": True,
             "forced": True,
-            "events": 9,
         },
         {
             "codec": "subrip",
             "language": "eng",
             "default": False,
             "forced": True,
-            "events": 1,
         },
     ]
+    assert film.video.subtitle_events == [9, 1]
 
 
 def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
@@ -376,7 +383,7 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
 
     (film,) = document.completed.files
     assert isinstance(film.video, Video)
-    assert [s.events for s in film.video.subtitles or []] == [0]
+    assert film.video.subtitle_events == [0]
 
 
 def test_the_listing_reads_back_as_written(share):
@@ -421,7 +428,7 @@ def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
     assert asked == {
         *(
             (kind, path)
-            for kind in ("VideoProbe", "StreamHashes", "SubtitleTracks")
+            for kind in ("VideoProbe", "StreamHashes", "SubtitleEvents")
             for path in (film, broken)
         ),
         ("VideoProbe", f"{raw}/B1_t00.mkv"),
@@ -496,11 +503,11 @@ def test_a_measurement_records_how_it_was_measured(share):
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
     (counted,) = Measurer(share).answer(
-        frozenset({SubtitleTracks(film.path, film.size, film.mtime)})
+        frozenset({SubtitleEvents(film.path, film.size, film.mtime)})
     )
     from reelbarrow.analyse import MEASURE_VERSION
 
     assert counted.given == {
         "measure_version": MEASURE_VERSION,
-        "measured": {"subtitles": []},
+        "measured": {"events": []},
     }

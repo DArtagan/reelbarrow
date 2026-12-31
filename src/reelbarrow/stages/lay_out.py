@@ -12,7 +12,6 @@ the executor asks it again before filing.
 from pathlib import PurePosixPath
 
 from reelbarrow import disc_record, names
-from reelbarrow.analyse import Folder
 from reelbarrow.disc_record import (
     DiscRecord,
     FiledFrom,
@@ -37,7 +36,7 @@ from reelbarrow.model import (
     Write,
 )
 from reelbarrow.needs import Answers, LibraryEntries
-from reelbarrow.stages import Checks, minutes
+from reelbarrow.stages import Checks, emptied, minutes
 from reelbarrow.stages.join import (
     EXTRACTED,
     STAMP,
@@ -123,7 +122,7 @@ def lay_out_leftovers(leftovers: Leftovers) -> list[Operation]:
             else "inside the failed job's folder, empty",
         )
         for folder in leftovers.folders
-        for path in _deepest_first(folder)
+        for path in folder.deepest_first
     ]
 
 
@@ -398,6 +397,7 @@ def _image(
         Rename(source=image, target=f"{disc}/{name}", reason="the disc's image")
     ]
     extracted = f"{raw.folder.path}/{EXTRACTED}"
+    titles_folder = raw.folder.folder(extracted)
     leftovers: list[Operation] = [
         DeleteFile(
             path=f.path,
@@ -413,7 +413,7 @@ def _image(
             if path == extracted
             else "inside the titles MakeMKV extracted, emptied",
         )
-        for path in _deepest_first_under(raw.folder, extracted)
+        for path in (titles_folder.deepest_first if titles_folder else [])
     ]
     leftovers += [
         DeleteFile(
@@ -442,38 +442,6 @@ def _image(
         | {"image": {"path": name}}
     )
     return moves, titles, filed_raw, leftovers
-
-
-def _deepest_first_under(folder: Folder, top: str) -> list[str]:
-    """`top`, a folder inside `folder`, and the folders under it, deepest
-    first; none where `folder` holds no `top`."""
-    if top not in {f.path for f in folder.folders}:
-        return []
-    under = [f.path for f in folder.folders if f.path.startswith(f"{top}/")]
-    under.sort(key=lambda p: p.count("/"), reverse=True)
-    return [*under, top]
-
-
-def emptied(folder: Folder, what: str) -> list[DeleteFolder]:
-    """A folder the plan empties, and those under it, deepest first."""
-    return [
-        DeleteFolder(
-            path=path,
-            reason=f"{what}, emptied"
-            if path == folder.path
-            else f"inside {what}, emptied",
-        )
-        for path in _deepest_first(folder)
-    ]
-
-
-def _deepest_first(folder: Folder) -> list[str]:
-    """A folder's path and those of the folders under it, deepest first, the
-    order they can be removed in."""
-    under = sorted(
-        (f.path for f in folder.folders), key=lambda p: p.count("/"), reverse=True
-    )
-    return [*under, folder.path]
 
 
 def _disc(job: Manifest, identity: DiscIdentity) -> Disc:

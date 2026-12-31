@@ -18,9 +18,15 @@ A case of an older schema is read through its upgrades, each to the next,
 and keeps the hash its file is named by. Schema 1 kept its answers apart
 from its needs (`_from_schema_1`); schema 2 held its measurements in its
 analysis (`_from_schema_2`); schema 3 asked the library a path at a time
-and measured a video's MD5 (`_from_schema_3`). An answer an upgrade can't
-carry is dropped, and a measurement it carries is recorded at
-`measure_version` 0, so no later run reuses it.
+and measured a video's MD5 (`_from_schema_3`); schema 4 held a video's
+subtitle tracks apart from its probe (`_from_schema_4`). An answer an
+upgrade can't carry is dropped. A measurement it carries is of an older
+`measure_version`, or 0 where none was recorded, so no later run reuses
+it.
+
+Each upgrade reads and writes JSON alone, in the form its schema had,
+never through today's models: they change, and what an old file says
+doesn't.
 
 `python -m reelbarrow.case` writes its schema, `docs/case.schema.json`.
 """
@@ -49,7 +55,7 @@ from pydantic import (
 )
 
 from reelbarrow import provenance
-from reelbarrow.analyse import Analysis, Measured
+from reelbarrow.analyse import Analysis, Folder, Measured
 from reelbarrow.manifest import Manifest
 from reelbarrow.model import Answer, NothingLeft, Plan, Unit
 from reelbarrow.needs import (
@@ -60,7 +66,7 @@ from reelbarrow.needs import (
     Evidence,
     ServiceReply,
 )
-from reelbarrow.stages.measure import measure, split
+from reelbarrow.stages.measure import measure
 
 
 class Outcome(StrEnum):
@@ -172,7 +178,7 @@ class Case(Model):
         title="reelbarrow case",
     )
 
-    schema_: Literal[4] = Field(alias="schema", default=4)
+    schema_: Literal[5] = Field(alias="schema", default=5)
     source: str
     id: str
     version: str = Field(
@@ -364,11 +370,15 @@ class Case(Model):
         document = json.loads(data)
         schema = document.get("schema") if isinstance(document, dict) else None
         if schema == 1:
-            return _from_schema_3(*_from_schema_2(*_from_schema_1(document)))
+            return _from_schema_4(
+                *_from_schema_3(*_from_schema_2(*_from_schema_1(document)))
+            )
         if schema == 2:
-            return _from_schema_3(*_from_schema_2(document))
+            return _from_schema_4(*_from_schema_3(*_from_schema_2(document)))
         if schema == 3:
-            return _from_schema_3(document)
+            return _from_schema_4(*_from_schema_3(document))
+        if schema == 4:
+            return _from_schema_4(document)
         return cls.model_validate(document, extra="ignore")
 
     def to_bytes(self) -> bytes:
@@ -508,7 +518,7 @@ def _listed(analysis: dict) -> set[str]:
 
 
 def _written_name(document: dict) -> str:
-    """The name a case of schema 2 or 3 was written under: the hash of its
+    """The name a case of schema 2, 3, or 4 was written under: the hash of its
     manifest's, its analysis, and its answers, as written."""
     return _hashed(
         {
@@ -526,26 +536,74 @@ def _from_schema_2(document: dict, named: str | None = None) -> tuple[dict, str]
     `UPGRADED_MEASURE_VERSION`, so replay reads it as recorded and no run
     reuses it. `named` is a schema 1 case's, upgraded through this."""
     named = named or _written_name(document)
-    # Schema 2's analysis held its measurements joined, as `Measured` does,
-    # which `split` takes apart. Its video MD5s aren't read, as schema 3's
-    # upgrade drops them.
-    measured = Measured.model_validate(document["analysis"])
-    analysis, measurements = split(measured, UPGRADED_MEASURE_VERSION)
+    analysis = document["analysis"]
+    answers: list[dict] = []
+
+    def answer(need: dict, measured: dict | None) -> None:
+        given = {"measure_version": UPGRADED_MEASURE_VERSION, "measured": measured}
+        answers.append({"need": need, "given": given})
+
+    def listed(folder: dict, *, transcodes: bool) -> dict:
+        for file in folder["files"]:
+            if (video := file.get("video")) is None:
+                continue
+            key = {part: file[part] for part in ("path", "size", "mtime")}
+            if "error" in video:
+                # A video that couldn't be measured failed every one alike,
+                # its streams' hashes, which schema 4 asks, among them.
+                kinds = ["video_probe"]
+                if transcodes:
+                    kinds += ["subtitle_tracks", "stream_hashes"]
+                for kind in kinds:
+                    answer({"kind": kind, **key}, {"error": video["error"]})
+                continue
+            probed = {
+                "duration": video["duration"],
+                "video_duration": video.get("video_duration"),
+                "chapters": video["chapters"],
+            }
+            answer({"kind": "video_probe", **key}, probed)
+            if transcodes:
+                tracks = video.get("subtitles")
+                counted = None if tracks is None else {"subtitles": tracks}
+                answer({"kind": "subtitle_tracks", **key}, counted)
+        # As a listing: what was measured of a file is an answer.
+        return {
+            **folder,
+            "files": [
+                {k: v for k, v in file.items() if k != "video"}
+                for file in folder["files"]
+            ],
+        }
+
+    completed = analysis.get("completed")
+    if completed is not None:
+        completed = listed(completed, transcodes=True)
+    raw = []
+    for folder in analysis["raw"]:
+        found = {
+            k: v for k, v in listed(folder, transcodes=False).items() if k != "disc"
+        }
+        contents = Folder.model_validate(found).contents
+        need = {
+            "kind": "disc_structure",
+            "path": found["path"],
+            "contents": contents,
+        }
+        answer(need, folder.get("disc"))
+        raw.append(found)
     upgraded = {
         **document,
         "schema": 3,
-        "analysis": analysis.to_json(),
-        "answers": [
-            *document["answers"],
-            *(Recorded.of(m).model_dump(mode="json") for m in measurements),
-        ],
+        "analysis": {**analysis, "schema": 2, "completed": completed, "raw": raw},
+        "answers": [*document["answers"], *answers],
     }
     return upgraded, named
 
 
-def _from_schema_3(document: dict, named: str | None = None) -> Case:
-    """A case of schema 3 as this schema holds it, keeping the name its
-    file has; `named` is an older schema's, upgraded through this.
+def _from_schema_3(document: dict, named: str | None = None) -> tuple[dict, str]:
+    """A case of schema 3 as schema 4 holds it, and the name its file
+    has; `named` is an older schema's, upgraded through this.
 
     Schema 3 asked the library a path at a time (`library_path`) and which
     folders held the film (`library_folders`), and measured a transcode's
@@ -569,13 +627,7 @@ def _from_schema_3(document: dict, named: str | None = None) -> Case:
         a for a in answers if a["need"]["kind"] not in _SCHEMA_3_LIBRARY | {"video_md5"}
     ]
     kept += _schema_3_library(library)
-    every = sorted(map(Recorded.model_validate, kept), key=_order)
-    upgraded = {
-        **document,
-        "schema": 4,
-        "answers": [a.model_dump(mode="json") for a in every],
-    }
-    return Case.model_validate(upgraded, extra="ignore", context={"named": named})
+    return {**document, "schema": 4, "answers": kept}, named
 
 
 _SCHEMA_3_LIBRARY = frozenset({"library_path", "library_folders"})
@@ -604,6 +656,66 @@ def _schema_3_library(answers: list[dict]) -> list[dict]:
             "given": {"folders": []},
         }
     ]
+
+
+def _from_schema_4(document: dict, named: str | None = None) -> Case:
+    """A case of schema 4 as this schema holds it, keeping the name its
+    file has; `named` is an older schema's, upgraded through this.
+
+    Schema 4 measured a transcode's subtitle tracks as one answer
+    (`subtitle_tracks`), each with its events. Schema 5 has the tracks from
+    the video's probe, and the events as an answer of their own
+    (`subtitle_events`), so each old answer is taken apart into the two.
+
+    A plan's `identical` checks, each a copy the library holds the same,
+    are `choose`'s, which says the same or better.
+
+    What schema 5 measures besides, how a video is encoded and a DVD image's
+    CRC64, wasn't measured, and is left out: a rule that reads one says it
+    wasn't, and the next run measures it."""
+    named = named or _written_name(document)
+
+    def key(need: dict) -> tuple:
+        return need["path"], need["size"], need["mtime"]
+
+    counted = {
+        key(a["need"]): a["given"]["measured"]
+        for a in document["answers"]
+        if a["need"]["kind"] == "subtitle_tracks"
+    }
+    answers = []
+    for old in document["answers"]:
+        need, given = old["need"], old["given"]
+        if need["kind"] == "subtitle_tracks":
+            need = {**need, "kind": "subtitle_events"}
+            tracks = (given["measured"] or {}).get("subtitles")
+            if tracks is not None:
+                events = {"events": [track["events"] for track in tracks]}
+                given = {**given, "measured": events}
+        elif need["kind"] == "video_probe":
+            tracks = (counted.get(key(need)) or {}).get("subtitles")
+            if tracks is not None and "error" not in given["measured"]:
+                listed = [
+                    {k: v for k, v in track.items() if k != "events"}
+                    for track in tracks
+                ]
+                probed = {**given["measured"], "subtitles": listed}
+                given = {**given, "measured": probed}
+        answers.append({"need": need, "given": given})
+    every = sorted(map(Recorded.model_validate, answers), key=_order)
+    upgraded = {
+        **document,
+        "schema": 5,
+        "answers": [a.model_dump(mode="json") for a in every],
+        "plan": {
+            **document["plan"],
+            "checks": [
+                {**check, "rule": "choose"} if check["rule"] == "identical" else check
+                for check in document["plan"]["checks"]
+            ],
+        },
+    }
+    return Case.model_validate(upgraded, extra="ignore", context={"named": named})
 
 
 def case_name(hash: str) -> str:

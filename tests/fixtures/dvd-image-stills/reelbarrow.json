@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "139-179772201342",
   "version": "0.11.0+g6c24280",
@@ -877,33 +877,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/title_1.mkv",
         "size": 1079457023,
         "mtime": "2026-12-20T00:26:13.194539Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 577
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 454
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 449
-            }
+          "events": [
+            577,
+            454,
+            449
           ]
         }
       }
@@ -913,12 +895,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_2.mkv",
         "size": 428898971,
         "mtime": "2026-12-20T00:49:53.161504Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -927,12 +909,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_3.mkv",
         "size": 93955402,
         "mtime": "2026-12-20T00:55:57.293404Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -941,12 +923,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_4.mkv",
         "size": 118385681,
         "mtime": "2026-12-20T01:02:29.385629Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -955,12 +937,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Duel (1971)_179772201342/extras/title_6.mkv",
         "size": 19056992,
         "mtime": "2026-12-20T01:03:15.734700Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -1179,6 +1161,26 @@
             4839.325,
             5052.579,
             5177.507
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -1195,7 +1197,8 @@
         "measured": {
           "duration": 2143.341,
           "video_duration": 2143.341,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1211,7 +1214,8 @@
         "measured": {
           "duration": 568.401,
           "video_duration": 568.401,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1227,7 +1231,8 @@
         "measured": {
           "duration": 564.43,
           "video_duration": 564.43,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1243,7 +1248,8 @@
         "measured": {
           "duration": 60.069,
           "video_duration": 60.069,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     }

@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "34-178993082181",
   "version": "0.10.1+gfee1b67",
@@ -145,19 +145,13 @@
         "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
         "size": 1821842964,
         "mtime": "2026-09-20T21:48:45.082030Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 0,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 1790
-            }
+          "events": [
+            1790
           ]
         }
       }
@@ -273,6 +267,14 @@
             6560.087,
             7066.526,
             7394.053
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }

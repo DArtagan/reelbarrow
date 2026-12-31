@@ -19,6 +19,7 @@ import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -32,10 +33,10 @@ from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     Encoding,
+    Events,
     File,
     Folder,
     Hash,
-    ImageFiles,
     Overlap,
     PlayItem,
     Playlist,
@@ -46,10 +47,7 @@ from reelbarrow.analyse import (
     StreamHash,
     Streams,
     Subfolder,
-    Subtitle,
     SubtitleTrack,
-    TitleSet,
-    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -73,11 +71,10 @@ from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
     FileHash,
-    ImageDirectory,
+    FileMeasurement,
     Measurement,
     StreamHashes,
-    SubtitleTracks,
-    VideoEncoding,
+    SubtitleEvents,
     VideoProbe,
 )
 from reelbarrow.run_cache import cached_per_run
@@ -136,12 +133,8 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: _streams(target))
         case FileHash():
             return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
-        case VideoEncoding():
-            return _failed_as_unmeasured(lambda: _encoding(target))
-        case ImageDirectory():
-            return _failed_as_unmeasured(lambda: _image_files(target))
-        case SubtitleTracks():
-            return _failed_as_unmeasured(lambda: _tracks(target))
+        case SubtitleEvents():
+            return _failed_as_unmeasured(lambda: Events(events=subtitle_events(target)))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
         case AudioOverlap():
@@ -195,34 +188,26 @@ def _probed(path: Path) -> Probed:
         video_duration, unread = _video_duration(measured), None
     except AnalysisError as error:
         video_duration, unread = None, str(error)
+    try:
+        encoding, encoding_unread = _encoding(path, measured), None
+    except AnalysisError as error:
+        encoding, encoding_unread = None, str(error)
     return Probed(
         duration=measured.duration,
         video_duration=video_duration,
         video_unread=unread,
         chapters=[chapter.start for chapter in measured.chapters],
-    )
-
-
-def _tracks(path: Path) -> Tracks:
-    """Each subtitle track's codec, language, flags, and events. Reads the
-    whole file."""
-    tracks = probe(path).of_type("subtitle")
-    events = subtitle_events(path)
-    if len(events) != len(tracks):
-        raise AnalysisError(
-            f"{len(tracks)} subtitle tracks, but events counted for {len(events)}"
-        )
-    return Tracks(
         subtitles=[
-            Subtitle(
+            SubtitleTrack(
                 codec=track.codec_name,
                 language=track.language,
                 default=track.default,
                 forced=track.forced,
-                events=count,
             )
-            for track, count in zip(tracks, events, strict=True)
-        ]
+            for track in measured.of_type("subtitle")
+        ],
+        encoding=encoding,
+        encoding_unread=encoding_unread,
     )
 
 
@@ -231,9 +216,8 @@ def _tracks(path: Path) -> Tracks:
 _DEPTH = re.compile(r"p(\d+)(?:le|be)$")
 
 
-def _encoding(path: Path) -> Encoding:
-    """How a video is encoded, read from its container alone."""
-    measured = probe(path)
+def _encoding(path: Path, measured: Probe) -> Encoding:
+    """How a video is encoded, by its probe, and what wrote it."""
     picture = _picture(measured)
     if picture.width is None or picture.height is None:
         raise AnalysisError("ffprobe gives the video stream no size")
@@ -261,33 +245,9 @@ def _encoding(path: Path) -> Encoding:
         frame_rate=picture.frame_rate,
         bits=int(depth[1]) if depth else 8,
         audio=audio,
-        subtitles=[
-            SubtitleTrack(codec=track.codec_name, language=track.language)
-            for track in measured.of_type("subtitle")
-        ],
         application=written.application,
         encoded=written.date,
     )
-
-
-def _image_files(path: Path) -> ImageFiles:
-    """What a DVD image's directory says of its files. Reads its directory
-    and its first two IFOs."""
-    files = udf.video_ts_files(path)
-    return ImageFiles(
-        crc64=crc64.image(path, files),
-        end=max((end for f in files for _, end in f.extents), default=0) * udf.SECTOR,
-        title_sets=[
-            TitleSet(vts=int(found[1]), start=f.extents[0][0])
-            for f in sorted(files, key=lambda f: f.name.upper())
-            if (found := _TITLES.match(f.name.upper())) and f.extents
-        ],
-    )
-
-
-# The first of the files a title set's titles are in, which its cells'
-# sectors are counted from; `VTS_nn_0.VOB` holds its menus.
-_TITLES = re.compile(r"^VTS_(\d\d)_1\.VOB$")
 
 
 def _picture(measured: Probe) -> Stream:
@@ -341,12 +301,14 @@ def _dvd(hashed: str, path: Path) -> DvdDisc:
     """A DVD's content hash, and its titles where lsdvd reads them. A disc
     whose titles it can't read keeps its hash, which is its identity, and
     says why: pairing reads the titles, and fails without them."""
+    known, starts = _directory(path)
     try:
         titles = dvd.structure(path).titles
     except AnalysisError as error:
-        return DvdDisc(content_hash=hashed, titles_unread=str(error))
+        return DvdDisc(content_hash=hashed, titles_unread=str(error), **known)
     return DvdDisc(
         content_hash=hashed,
+        **known,
         titles=[
             DvdTitle(
                 disc_title=title.disc_title,
@@ -362,10 +324,38 @@ def _dvd(hashed: str, path: Path) -> DvdDisc:
                     )
                     for cell in title.cells
                 ],
+                start=starts.get(title.vts),
             )
             for title in titles
         ],
     )
+
+
+# The first of the files a title set's titles are in, which its cells'
+# sectors are counted from; `VTS_nn_0.VOB` holds its menus.
+_TITLES = re.compile(r"^VTS_(\d\d)_1\.VOB$")
+
+
+def _directory(path: Path) -> tuple[dict[str, Any], dict[int, int]]:
+    """What an image's own directory says of the disc, as `DvdDisc`'s fields,
+    and the sector each title set's titles start at. A `VIDEO_TS` folder has
+    none of it. One that can't be read says why, and leaves the disc its
+    hash and titles, which are read apart."""
+    if path.is_dir():
+        return {}, {}
+    try:
+        files = udf.video_ts_files(path)
+        crc = crc64.image(path, files)
+    except AnalysisError as error:
+        return {"directory_unread": str(error)}, {}
+    end = max((end for f in files for _, end in f.extents), default=0) * udf.SECTOR
+    starts = {
+        int(found[1]): f.extents[0][0]
+        for f in files
+        if (found := _TITLES.match(f.name.upper())) and f.extents
+    }
+    missing = max(0, end - path.stat().st_size)
+    return {"crc64": crc, "bytes_missing": missing}, starts
 
 
 def _bluray(root: Path) -> BlurayDisc:
@@ -402,15 +392,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case (
-            VideoProbe()
-            | StreamHashes()
-            | SubtitleTracks()
-            | AudioOverlap()
-            | FileHash()
-            | VideoEncoding()
-            | ImageDirectory()
-        ):
+        case FileMeasurement() | AudioOverlap():
             for path, size, mtime in need.files:
                 try:
                     found = os.stat(

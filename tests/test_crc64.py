@@ -5,7 +5,7 @@ pydvdid's own of its files, their times given as the image has them."""
 
 import pytest
 
-from reelbarrow.analyse.measure import _image_files
+from reelbarrow.analyse.measure import _directory
 from reelbarrow.analysis import crc64, udf
 from reelbarrow.analysis.tools import AnalysisError
 
@@ -32,20 +32,35 @@ def test_each_file_is_found_where_it_lies(fixtures, image):
         assert udf.read_start(image, file, 100) == whole[:100]
 
 
-def test_the_end_is_the_last_files(image, tmp_path):
-    """An image cut there holds every file, and one a byte shorter doesn't:
-    its directory, at its start, reads the same either way."""
-    found = _image_files(image)
+def test_an_image_cut_short_says_by_how_much(image, tmp_path):
+    """Its directory, at its start, reads the same however much is gone, so
+    neither its CRC64 nor its content hash can say."""
     data = image.read_bytes()
-    assert found.end <= len(data)
+    files = udf.video_ts_files(image)
+    end = max(f.extents[-1][1] for f in files) * udf.SECTOR
+    whole, _ = _directory(image)
+    assert whole == {"crc64": SYNTHETIC_CRC64, "bytes_missing": 0}
+    cut = tmp_path / "cut.iso"
+    for missing in (0, 1, 5000):
+        cut.write_bytes(data[: end - missing])
+        found, _ = _directory(cut)
+        assert found == {"crc64": SYNTHETIC_CRC64, "bytes_missing": missing}
+
+
+def test_a_file_an_image_ends_inside_isnt_read(image, tmp_path):
     last = max(udf.video_ts_files(image), key=lambda f: f.extents[-1][1])
     cut = tmp_path / "cut.iso"
-    cut.write_bytes(data[: found.end])
-    assert len(udf.read_start(cut, last, last.size)) == last.size
-    # The last sector gone, that file can't be read whole.
-    cut.write_bytes(data[: found.end - udf.SECTOR])
+    cut.write_bytes(image.read_bytes()[: (last.extents[-1][1] - 1) * udf.SECTOR])
     with pytest.raises(AnalysisError, match="ends inside"):
         udf.read_start(cut, last, last.size)
+
+
+def test_a_directory_not_read_says_why(tmp_path):
+    path = tmp_path / "blank.iso"
+    path.write_bytes(bytes(300 * udf.SECTOR))
+    found, starts = _directory(path)
+    assert list(found) == ["directory_unread"]
+    assert starts == {}
 
 
 def test_a_disc_restamped_is_another(image):

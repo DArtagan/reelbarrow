@@ -63,7 +63,7 @@ def test_every_kind_of_need_declares_its_answers_form():
 @pytest.mark.parametrize(
     ("kind", "wrong"),
     [
-        ("subtitle_tracks", {"measure_version": 1, "measured": {"subtitles": [{}]}}),
+        ("subtitle_events", {"measure_version": 1, "measured": {"events": ["1"]}}),
         ("video_probe", {"measure_version": "1", "measured": {"error": "x"}}),
         ("stream_hashes", {"measured": {"streams": []}}),
         ("disc_structure", {"measure_version": 1, "measured": {"kind": "vhs"}}),
@@ -100,8 +100,8 @@ def corpus_cases() -> list[Path]:
 
 @pytest.mark.skipif(not corpus_cases(), reason="no corpus in captures/")
 def test_every_corpus_case_read_is_one_the_schema_describes(validator):
-    """A case of schema 1 or 2, read through its upgrades, is one of
-    schema 3."""
+    """A case of an older schema, read through its upgrades, is one of
+    today's."""
     failures = {}
     for path in corpus_cases():
         data = path.read_bytes()

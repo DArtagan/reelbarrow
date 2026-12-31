@@ -2562,7 +2562,7 @@ shows the flags but not a forced line on screen.
 - **A forced track of 5 events a minute or more is a full one**, and the
   `edit` clears its forced flag. An event is a line of text or a picture
   put on screen, counted by `reelbarrow analyse` for a completed folder's
-  videos (`Video.subtitles`). The full tracks of four DVD transcodes ran
+  videos (`Video.subtitle_events`). The full tracks of four DVD transcodes ran
   7.5 to 16.7 a minute (E44).
 - **One of 1 a minute or fewer is forced-only**, and is left alone: Shrek's
   ran 0.01.

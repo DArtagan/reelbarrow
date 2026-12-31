@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "88-179332820300",
   "version": "0.12.0+g7bcd937",
@@ -1367,12 +1367,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_1.mkv",
         "size": 22295327,
         "mtime": "2026-12-15T21:57:50.026503Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -1381,47 +1381,17 @@
         "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/extras/title_2.mkv",
         "size": 1729511579,
         "mtime": "2026-12-15T22:54:56.105360Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1488
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1358
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1298
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 131
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 76
-            }
+          "events": [
+            1488,
+            1358,
+            1298,
+            131,
+            76
           ]
         }
       }
@@ -1431,47 +1401,17 @@
         "path": "import/automatic-ripping-machine/completed/movies/Robin-Hood (2010)_179332820300/title_3.mkv",
         "size": 1919967454,
         "mtime": "2026-12-15T23:58:56.817244Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1650
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1509
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1442
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 138
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 76
-            }
+          "events": [
+            1650,
+            1509,
+            1442,
+            138,
+            76
           ]
         }
       }
@@ -1624,7 +1564,8 @@
         "measured": {
           "duration": 102.121,
           "video_duration": 102.102,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -1661,6 +1602,38 @@
             7380.716,
             7640.442,
             7900.501
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -1698,6 +1671,38 @@
             8301.109,
             8568.368,
             8828.427
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }

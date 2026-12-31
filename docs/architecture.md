@@ -97,10 +97,10 @@ say why:
     every stream (`StreamHashes`), and any other file by its bytes
     (`FileHash`);
   - **every copy bettered**, for a DVD ripped to MKVs alone. A whole image in
-    the library has the job's CRC64 (`ImageDirectory`) and holds each of its
+    the library has the job's CRC64 (`DvdDisc.crc64`) and holds each of its
     MKVs. One of the library's transcodes is of each title the job
-    transcoded, and is the better by `transcodes.better`
-    (`VideoEncoding`). Where one of these fails, a `choose` check says which,
+    transcoded, and is the better by `transcodes.better`,
+    each by its probe. Where one of these fails, a `choose` check says which,
     and the plan goes to review;
 - **nothing to file**: a failed job that left no file, whose named folders
   are deleted (`stages.join.nothing_to_file`);
@@ -138,12 +138,19 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 
 | need | asked of |
 |---|---|
-| `VideoProbe(path, size, mtime)`: its lengths and chapter starts | every video |
+| `VideoProbe(path, size, mtime)`: all its container says, by one ffprobe and one `mkvmerge -J`: its lengths, chapter starts, subtitle tracks, and how it is encoded (`Encoding`: its picture, its audio tracks, what wrote it, and when) | every video |
 | `StreamHashes(path, size, mtime)`: each video, audio, and subtitle stream's packets, SHA-256, the video first | the completed folder's videos |
-| `SubtitleTracks(path, size, mtime)`: each track's codec, language, flags, and events | the completed folder's videos |
-| `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells | every raw folder, keyed by the hash of every path under it with its size and time |
+| `SubtitleEvents(path, size, mtime)`: each subtitle track's events, counted, which reads the whole file | the completed folder's videos |
+| `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells; of an image, also its CRC64, how far it is short of whole, and where each title lies | every raw folder, keyed by the hash of every path under it with its size and time |
 
-Four kinds of measurement are asked by a stage as it plans, not up front
+A file or a disc is one measurement for each way of reading it, not for each
+rule that asks: `VideoProbe` reads a container, and `StreamHashes` and
+`SubtitleEvents` the whole file. A part that can't be read says why in a field
+of its own (`encoding_unread`, `directory_unread`), so it fails only the rule
+that reads it. The measurements of a single file share one base,
+`FileMeasurement`.
+
+Two kinds of measurement are asked by a stage as it plans, not up front
 (`needs.ASKED_BY_STAGES`). One is `AudioOverlap(videos)`, how much audio two
 videos share, by their Chromaprint fingerprints (`analysis.fingerprint`
 and `analysis.alignment`). Its two videos are each keyed by path, size,
@@ -161,9 +168,7 @@ earlier cases while neither file has changed, as every measurement is.
 The cost is a library path's: an old case replayed under a rule that
 compares a pair it never compared is `unanswerable`.
 
-Choose asks the other three, only where the library holds the film, so a film
-new to the library costs none of them and its case doesn't have them. One is
-`FileHash(path, size, mtime)`, a file's bytes hashed whole
+The other is `FileHash(path, size, mtime)`, a file's bytes hashed whole
 (`analysis.whole.file_hash`), which choose asks of a job's raw file and the
 library's file at its place. Choose asks `StreamHashes` of the library's
 videos too, which are in no job's listing. A video's stream alone isn't
@@ -173,18 +178,10 @@ flags, never packets, so a filed copy hashes as it did before. Each reads
 its whole file, an image several gigabytes, and is answered from earlier
 cases while its file is unchanged.
 
-The second is `VideoEncoding(path, size, mtime)`: a video's picture, its
-audio and subtitle tracks, and what wrote it and when, which is what says
-which of two transcodes is the better. It is asked of the job's transcode, of
-the library's, and of the raw MKV whose tracks say what the title holds. It
-reads the container alone, by ffprobe and `mkvmerge -J`, since ffprobe doesn't
-give the writing application. The third is `ImageDirectory(path, size,
-mtime)`, a DVD image's own directory: the disc's CRC64 recomputed
-(`analysis.crc64`), where its files end, and where its title sets lie. Choose
-also asks `VideoProbe` of the library's videos, and `DiscStructure` of the
-folder holding its image. Only `StreamHashes` and `FileHash` read whole files, so
-choose finds the image and the library's transcodes before it asks for a
-video's streams.
+Of the library's files, choose also asks `VideoProbe` of its transcodes and
+`DiscStructure` of the folder holding its image. It asks for a video's streams
+last, once both have been found, since only `StreamHashes` and `FileHash` read
+whole files.
 
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:
@@ -231,14 +228,17 @@ run's report: *new*, *changed since its last case*, *measured by older
 code*, or *failed last time*.
 
 A case of an older schema is read through its upgrades, each to the next,
-and keeps the name its file has (`case._from_schema_1`, `_2`, `_3`).
+and keeps the name its file has (`case._from_schema_1`, `_2`, `_3`, `_4`).
 Schema 1 kept its replies and library answers apart from its needs;
 schema 2 held its measurements in its analysis, which become answers at
 `measure_version` 0, which no run reuses; schema 3 asked the library a
 path at a time and took a video's MD5. Its library answers become
 `LibraryEntries` where the library held none of the film, and are
 dropped where it held a folder, of which they recorded no listing; its
-MD5s are dropped, as a SHA-256 can't be made from one. So the case
+MD5s are dropped, as a SHA-256 can't be made from one. Schema 4 held a
+transcode's subtitle tracks, each with its events, as one answer, which is
+taken apart into the probe's tracks and the events. The upgrades read JSON in
+each schema's own form, never through today's models. So the case
 folder's filed units, which nothing left reads, still load, and a replay
 of a case with a transcode reports the stream hashes it lacks.
 

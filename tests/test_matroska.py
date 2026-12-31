@@ -1,12 +1,19 @@
-"""How a video is encoded, read from a real file (`VideoEncoding`)."""
+"""How a video is encoded, read from a real file (`Probed.encoding`)."""
 
 import subprocess
 
 import pytest
 
-from reelbarrow.analyse.measure import _encoding
+from reelbarrow.analyse import Encoding
+from reelbarrow.analyse.measure import _probed
 from reelbarrow.analysis import matroska
 from reelbarrow.analysis.tools import AnalysisError
+
+
+def _encoding(path) -> Encoding:
+    found = _probed(path).encoding
+    assert found is not None
+    return found
 
 
 @pytest.fixture
@@ -30,7 +37,7 @@ def test_a_videos_encoding(video):
         ("eng", 1, False),
         (None, 2, True),
     ]
-    assert found.subtitles == []
+    assert _probed(video).subtitles == []
 
 
 def test_editing_a_files_tags_changes_neither_writer_nor_date(video):

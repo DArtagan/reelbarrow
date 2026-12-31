@@ -23,7 +23,7 @@ that each list every kind of measurement in their own form:
 | `answerers._routed` | each need class's answerer |
 | `analyse.measure.measure()` | a `match`, one case for each kind |
 | `analyse.measure.unchanged()` | a `match`, one case for each input's shape |
-| `stages.measure` | joining each answer into `Video`, and `split` taking it apart |
+| `stages.measure` | joining each answer into `Video` |
 | `analyse.MEASURE_VERSION` | one number for every kind |
 
 A kind missed in one of them fails somewhere else, at run time or in a
@@ -47,7 +47,7 @@ is a small frozen class, its behaviour its methods, and one registry, a
 tuple written out by hand, replaces the lists:
 
 ```python
-MEASURES: tuple[type[Measure], ...] = (VideoProbe, StreamHashes, SubtitleTracks, DiscStructure, AudioOverlap)
+MEASURES: tuple[type[Measure], ...] = (VideoProbe, StreamHashes, SubtitleEvents, DiscStructure, AudioOverlap, FileHash)
 ```
 
 Everything else is derived from it: what is asked up front, the
@@ -97,9 +97,9 @@ methods. A measurement is a need whose source is the share.
 - **One failure type**, `Failed(error)`, generic, in place of each kind's
   union with `Unmeasured`; never reused from an earlier case, as one rule.
 - **Typed views in place of `Measured`'s optional fields.** A stage reads
-  a `Transcode`, its probe, subtitles, and stream hashes required, or a
+  a `Transcode`, its probe, subtitle events, and stream hashes required, or a
   `RawMkv`, its probe alone, so `None` stops meaning both "not measured"
-  and "a raw copy", and `split` goes. Stages' signatures change type and
+  and "a raw copy". Stages' signatures change type and
   stay explicit.
 
 ### 3. Operations declare what they touch, and how they are shown and done

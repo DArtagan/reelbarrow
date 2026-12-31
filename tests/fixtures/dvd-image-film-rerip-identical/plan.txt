@@ -18,56 +18,56 @@ arm 153-179798966822: automatic
     ok   subtitles         4 subtitle tracks, none forced
     ok   pairing           disc title 1, through C1_t00.mkv: lengths 0.013 s apart, 30 chapters within 0.142 s; the image holds it, as cells 1 to 43 of its 44
     ok   name              Von Ryan's Express (1965).mkv
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv
     ok   extra             2.2 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 6, through A6_t03.mkv: lengths 0.025 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_6.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_6.mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_3.mkv
     ok   extra             3.3 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 10, through D1_t05.mkv: lengths 0.005 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_10.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_10.mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_4.mkv
     ok   extra             1.8 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 2, through E1_t01.mkv: lengths 0.045 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_2.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_2.mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_5.mkv
     ok   extra             1.8 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 9, through E2_t04.mkv: lengths 0.028 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_9.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_9.mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_6.mkv
     ok   extra             3.4 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 4, through E3_t02.mkv: lengths 0.016 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_4.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_4.mkv: every stream's packets the same
   import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_7.mkv
     ok   extra             2.8 min: its video unlike any other title's, and shorter than a film's 40 min
     ok   matroska          Matroska, so it can carry its identity
     ok   subtitles         0 subtitle tracks, none forced
     ok   pairing           disc title 13, through E4_t06.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as cells 1 to 1 of its 2
     ok   name              Other/VONRYANSEXPRESS_1_disc_title_13.mkv, by its disc title's number
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv: every stream's packets the same
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Other/VONRYANSEXPRESS_1_disc_title_13.mkv: every stream's packets the same
   import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1
     ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
     ok   raw folder        VONRYANSEXPRESS_1.iso, titles: 13 titles
   import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/titles
     ok   pairing           7 MKVs, each held by the image
   import/automatic-ripping-machine/raw/VONRYANSEXPRESS_1/VONRYANSEXPRESS_1.iso
-    ok   identical         movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso: byte for byte
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso: byte for byte
   delete       import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/title_2.mkv
                the same as movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv, which stays
   delete       import/automatic-ripping-machine/completed/unidentified/Von Ryans Express (1965)/extras/title_1.mkv

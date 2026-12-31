@@ -1,9 +1,9 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "52-179178484550",
-  "version": "0.13.0+g1e9255f",
-  "planned": "2026-12-30T05:46:56.007827Z",
+  "version": "0.14.0+g3b86546",
+  "planned": "2026-12-31T06:27:11.314415Z",
   "manifest": {
     "schema": 1,
     "source": "arm",
@@ -127,7 +127,7 @@
         "kind": "disc_structure"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": null
       }
     },
@@ -138,7 +138,7 @@
         "kind": "disc_structure"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "kind": "dvd",
           "content_hash": "F3B272B747E61FB88B5EB022A7A906AC",
@@ -281,7 +281,8 @@
                   "end": 2752879,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 181987
             },
             {
               "disc_title": 2,
@@ -297,7 +298,8 @@
                   "end": 20,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2971198
             },
             {
               "disc_title": 3,
@@ -320,7 +322,8 @@
                   "end": 1470,
                   "seconds": 7.007
                 }
-              ]
+              ],
+              "start": 2971260
             },
             {
               "disc_title": 4,
@@ -336,7 +339,8 @@
                   "end": 9983,
                   "seconds": 22.689667
                 }
-              ]
+              ],
+              "start": 2972768
             },
             {
               "disc_title": 5,
@@ -352,7 +356,8 @@
                   "end": 1249,
                   "seconds": 7.340333
                 }
-              ]
+              ],
+              "start": 2972768
             },
             {
               "disc_title": 6,
@@ -368,7 +373,8 @@
                   "end": 788,
                   "seconds": 9.843834
                 }
-              ]
+              ],
+              "start": 2982789
             },
             {
               "disc_title": 7,
@@ -391,7 +397,8 @@
                   "end": 558465,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2983627
             },
             {
               "disc_title": 8,
@@ -414,7 +421,8 @@
                   "end": 558465,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2983627
             },
             {
               "disc_title": 9,
@@ -437,7 +445,8 @@
                   "end": 558465,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2983627
             },
             {
               "disc_title": 10,
@@ -460,7 +469,8 @@
                   "end": 558465,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2983627
             },
             {
               "disc_title": 11,
@@ -483,7 +493,8 @@
                   "end": 558465,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 2983627
             },
             {
               "disc_title": 12,
@@ -499,7 +510,8 @@
                   "end": 17,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562380
             },
             {
               "disc_title": 13,
@@ -515,7 +527,8 @@
                   "end": 17,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562380
             },
             {
               "disc_title": 14,
@@ -531,7 +544,8 @@
                   "end": 17,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562380
             },
             {
               "disc_title": 15,
@@ -554,7 +568,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 16,
@@ -577,7 +592,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 17,
@@ -600,7 +616,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 18,
@@ -623,7 +640,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 19,
@@ -646,7 +664,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 20,
@@ -669,7 +688,8 @@
                   "end": 120595,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3562438
             },
             {
               "disc_title": 21,
@@ -692,7 +712,8 @@
                   "end": 280816,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 3710967
             },
             {
               "disc_title": 22,
@@ -708,7 +729,8 @@
                   "end": 70,
                   "seconds": 5.005
                 }
-              ]
+              ],
+              "start": 3991803
             },
             {
               "disc_title": 23,
@@ -724,7 +746,8 @@
                   "end": 70,
                   "seconds": 5.005
                 }
-              ]
+              ],
+              "start": 3991885
             },
             {
               "disc_title": 24,
@@ -740,7 +763,8 @@
                   "end": 70,
                   "seconds": 5.005
                 }
-              ]
+              ],
+              "start": 3991967
             },
             {
               "disc_title": 25,
@@ -762,7 +786,8 @@
                   "end": 70,
                   "seconds": 4.5045
                 }
-              ]
+              ],
+              "start": 3992049
             },
             {
               "disc_title": 26,
@@ -778,7 +803,8 @@
                   "end": 70,
                   "seconds": 0.5005
                 }
-              ]
+              ],
+              "start": 3992131
             },
             {
               "disc_title": 27,
@@ -954,7 +980,8 @@
                   "end": 2762233,
                   "seconds": 552.552
                 }
-              ]
+              ],
+              "start": 181987
             },
             {
               "disc_title": 28,
@@ -1130,7 +1157,8 @@
                   "end": 2762233,
                   "seconds": 552.552
                 }
-              ]
+              ],
+              "start": 181987
             },
             {
               "disc_title": 29,
@@ -1270,7 +1298,8 @@
                   "end": 2752879,
                   "seconds": 1.001
                 }
-              ]
+              ],
+              "start": 181987
             },
             {
               "disc_title": 30,
@@ -1446,9 +1475,12 @@
                   "end": 1958772,
                   "seconds": 157.991834
                 }
-              ]
+              ],
+              "start": 181987
             }
-          ]
+          ],
+          "crc64": "0d78cf8a3efbe30f",
+          "bytes_missing": 0
         }
       }
     },
@@ -1463,91 +1495,6 @@
             "id": 345938
           }
         ]
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/raw/_THE_SHACK_ {thediscdb-F3B272B747E61FB88B5EB022A7A906AC}/The-Shack_179748310432.iso",
-        "size": 8539996160,
-        "mtime": "2026-12-17T05:14:30.857958Z",
-        "kind": "image_directory"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "crc64": "0d78cf8a3efbe30f",
-          "end": 8176039936,
-          "title_sets": [
-            {
-              "vts": 1,
-              "start": 181987
-            },
-            {
-              "vts": 2,
-              "start": 2971198
-            },
-            {
-              "vts": 3,
-              "start": 2971260
-            },
-            {
-              "vts": 4,
-              "start": 2972768
-            },
-            {
-              "vts": 5,
-              "start": 2982789
-            },
-            {
-              "vts": 6,
-              "start": 2983627
-            },
-            {
-              "vts": 7,
-              "start": 3562380
-            },
-            {
-              "vts": 8,
-              "start": 3562438
-            },
-            {
-              "vts": 9,
-              "start": 3710967
-            },
-            {
-              "vts": 10,
-              "start": 3991803
-            },
-            {
-              "vts": 11,
-              "start": 3991885
-            },
-            {
-              "vts": 12,
-              "start": 3991967
-            },
-            {
-              "vts": 13,
-              "start": 3992049
-            },
-            {
-              "vts": 14,
-              "start": 3992131
-            },
-            {
-              "vts": 15,
-              "start": 181987
-            },
-            {
-              "vts": 16,
-              "start": 181987
-            },
-            {
-              "vts": 17,
-              "start": 181987
-            }
-          ]
-        }
       }
     },
     {
@@ -1709,7 +1656,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1736,7 +1683,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1763,7 +1710,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1790,7 +1737,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1817,7 +1764,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1864,7 +1811,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1907,7 +1854,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1930,7 +1877,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1953,7 +1900,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1976,7 +1923,7 @@
         "kind": "stream_hashes"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "streams": [
             {
@@ -1996,12 +1943,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_1.mkv",
         "size": 78447724,
         "mtime": "2026-10-12T06:43:03.955730Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2010,12 +1957,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_2.mkv",
         "size": 62974264,
         "mtime": "2026-10-12T06:47:37.267758Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2024,12 +1971,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_3.mkv",
         "size": 101705293,
         "mtime": "2026-10-12T06:54:59.251704Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2038,12 +1985,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_4.mkv",
         "size": 98563470,
         "mtime": "2026-10-12T07:05:45.939842Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2052,26 +1999,14 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/The-Shack (2017).mkv",
         "size": 1345757600,
         "mtime": "2026-10-12T08:18:45.860688Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 1489
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1265
-            }
+          "events": [
+            1489,
+            1265
           ]
         }
       }
@@ -2130,556 +2065,10 @@
         "path": "import/automatic-ripping-machine/raw/The-Shack/E1_t00.mkv",
         "size": 5383565890,
         "mtime": "2026-10-12T06:28:28.575954Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "30000/1001",
-          "bits": 8,
-          "audio": [
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 6,
-              "default": true
-            },
-            {
-              "codec": "ac3",
-              "language": "spa",
-              "channels": 6,
-              "default": false
-            },
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            },
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng"
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa"
-            }
-          ],
-          "application": "MakeMKV v1.18.4 linux(x64-release)",
-          "encoded": "2026-10-12T06:12:38Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/raw/The-Shack/C3_t01.mkv",
-        "size": 294710048,
-        "mtime": "2026-10-12T06:29:35.347663Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "30000/1001",
-          "bits": 8,
-          "audio": [
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "MakeMKV v1.18.4 linux(x64-release)",
-          "encoded": "2026-10-12T06:28:29Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/raw/The-Shack/C4_t02.mkv",
-        "size": 262866147,
-        "mtime": "2026-10-12T06:30:58.739583Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "30000/1001",
-          "bits": 8,
-          "audio": [
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "MakeMKV v1.18.4 linux(x64-release)",
-          "encoded": "2026-10-12T06:29:35Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/raw/The-Shack/C6_t03.mkv",
-        "size": 381994550,
-        "mtime": "2026-10-12T06:33:09.459582Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "30000/1001",
-          "bits": 8,
-          "audio": [
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "MakeMKV v1.18.4 linux(x64-release)",
-          "encoded": "2026-10-12T06:30:58Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/raw/The-Shack/D1_t04.mkv",
-        "size": 563159430,
-        "mtime": "2026-10-12T06:36:59.251808Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "30000/1001",
-          "bits": 8,
-          "audio": [
-            {
-              "codec": "ac3",
-              "language": "eng",
-              "channels": 6,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "MakeMKV v1.18.4 linux(x64-release)",
-          "encoded": "2026-10-12T06:33:09Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_1.mkv",
-        "size": 78447724,
-        "mtime": "2026-10-12T06:43:03.955730Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-10-12T06:37:00Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_2.mkv",
-        "size": 62974264,
-        "mtime": "2026-10-12T06:47:37.267758Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-10-12T06:43:03Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_3.mkv",
-        "size": 101705293,
-        "mtime": "2026-10-12T06:54:59.251704Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-10-12T06:47:37Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/extras/title_4.mkv",
-        "size": 98563470,
-        "mtime": "2026-10-12T07:05:45.939842Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 360,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 6,
-              "default": false
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-10-12T06:54:58Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)/The-Shack (2017).mkv",
-        "size": 1345757600,
-        "mtime": "2026-10-12T08:18:45.860688Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 6,
-              "default": false
-            },
-            {
-              "codec": "opus",
-              "language": "spa",
-              "channels": 2,
-              "default": false
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng"
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa"
-            }
-          ],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-10-12T07:05:56Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv",
-        "size": 1432884326,
-        "mtime": "2026-12-20T19:18:03.206848Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 6,
-              "default": true
-            },
-            {
-              "codec": "opus",
-              "language": "spa",
-              "channels": 6,
-              "default": false
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            },
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": false
-            }
-          ],
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng"
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa"
-            }
-          ],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-12-17T05:43:23Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_21.mkv",
-        "size": 93025319,
-        "mtime": "2026-12-20T19:18:03.942819Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 360,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 6,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-12-17T05:35:46Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_7.mkv",
-        "size": 72952715,
-        "mtime": "2026-12-20T19:18:06.050786Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 480,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-12-17T05:20:32Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_8.mkv",
-        "size": 53590501,
-        "mtime": "2026-12-20T19:18:06.403420Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-12-17T05:24:58Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "movies/The Shack (2017) {tmdb-345938}/Other/_THE_SHACK__disc_title_10.mkv",
-        "size": 96516985,
-        "mtime": "2026-12-20T19:18:06.422244Z",
-        "kind": "video_encoding"
-      },
-      "given": {
-        "measure_version": 3,
-        "measured": {
-          "matroska": true,
-          "width": 720,
-          "height": 362,
-          "frame_rate": "24000/1001",
-          "bits": 10,
-          "audio": [
-            {
-              "codec": "opus",
-              "language": "eng",
-              "channels": 2,
-              "default": true
-            }
-          ],
-          "subtitles": [],
-          "application": "HandBrake 1.11.2 2026070600",
-          "encoded": "2026-12-17T05:30:36Z"
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/raw/The-Shack/E1_t00.mkv",
-        "size": 5383565890,
-        "mtime": "2026-10-12T06:28:28.575954Z",
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 7939.965,
           "video_duration": null,
@@ -2701,7 +2090,56 @@
             6493.653833,
             6912.739167,
             7390.216167
-          ]
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "ac3",
+                "language": "spa",
+                "channels": 6,
+                "default": false
+              },
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              },
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-10-12T06:12:38Z"
+          }
         }
       }
     },
@@ -2713,12 +2151,30 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 605.204,
           "video_duration": null,
           "video_unread": "ffprobe gives the video stream no duration",
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-10-12T06:28:29Z"
+          }
         }
       }
     },
@@ -2730,12 +2186,30 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 539.772,
           "video_duration": null,
           "video_unread": "ffprobe gives the video stream no duration",
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-10-12T06:29:35Z"
+          }
         }
       }
     },
@@ -2747,12 +2221,30 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 783.983,
           "video_duration": null,
           "video_unread": "ffprobe gives the video stream no duration",
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-10-12T06:30:58Z"
+          }
         }
       }
     },
@@ -2764,12 +2256,30 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 1087.686,
           "video_duration": null,
           "video_unread": "ffprobe gives the video stream no duration",
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-10-12T06:33:09Z"
+          }
         }
       }
     },
@@ -2781,11 +2291,35 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 605.212,
           "video_duration": 605.212,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-10-12T06:37:00Z"
+          }
         }
       }
     },
@@ -2797,11 +2331,35 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 539.781,
           "video_duration": 539.781,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-10-12T06:43:03Z"
+          }
         }
       }
     },
@@ -2813,11 +2371,35 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 783.983,
           "video_duration": 783.983,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-10-12T06:47:37Z"
+          }
         }
       }
     },
@@ -2829,11 +2411,35 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 1087.701,
           "video_duration": 1087.694,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-10-12T06:54:58Z"
+          }
         }
       }
     },
@@ -2845,7 +2451,7 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 7939.965,
           "video_duration": 7939.965,
@@ -2866,7 +2472,62 @@
             6493.654,
             6912.823,
             7390.3
-          ]
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "spa",
+                "channels": 2,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-10-12T07:05:56Z"
+          }
         }
       }
     },
@@ -2878,7 +2539,7 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 7939.965,
           "video_duration": 7939.965,
@@ -2899,7 +2560,56 @@
             6493.654,
             6912.823,
             7390.3
-          ]
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "spa",
+                "channels": 6,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:43:23Z"
+          }
         }
       }
     },
@@ -2911,11 +2621,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 99.966,
           "video_duration": 99.96600000000001,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:16:44Z"
+          }
         }
       }
     },
@@ -2927,11 +2655,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 1087.701,
           "video_duration": 1087.694,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:35:46Z"
+          }
         }
       }
     },
@@ -2943,11 +2689,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 78.261,
           "video_duration": 78.253,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:42:37Z"
+          }
         }
       }
     },
@@ -2959,11 +2723,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 107.616,
           "video_duration": 107.616,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 338,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:17:22Z"
+          }
         }
       }
     },
@@ -2975,11 +2757,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 104.712,
           "video_duration": 104.712,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:18:03Z"
+          }
         }
       }
     },
@@ -2991,11 +2791,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 154.354,
           "video_duration": 154.35399999999998,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:18:46Z"
+          }
         }
       }
     },
@@ -3007,11 +2825,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 109.017,
           "video_duration": 109.017,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 360,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:19:44Z"
+          }
         }
       }
     },
@@ -3023,11 +2859,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 605.212,
           "video_duration": 605.212,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:20:32Z"
+          }
         }
       }
     },
@@ -3039,11 +2893,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 539.781,
           "video_duration": 539.781,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:24:58Z"
+          }
         }
       }
     },
@@ -3055,11 +2927,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 369.878,
           "video_duration": 369.878,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:28:04Z"
+          }
         }
       }
     },
@@ -3071,11 +2961,29 @@
         "kind": "video_probe"
       },
       "given": {
-        "measure_version": 3,
+        "measure_version": 4,
         "measured": {
           "duration": 783.983,
           "video_duration": 783.983,
-          "chapters": []
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T05:30:36Z"
+          }
         }
       }
     }

@@ -139,12 +139,13 @@ unless `REELBARROW_CASE_DIR` is set.
 completed folder and each raw folder intake found, every file's size and
 modification time, and every measurement made afresh, reusing no case:
 
-- each video's length and chapter starts;
-- a transcode's video stream's length, subtitle tracks, and each stream's
-  SHA-256;
-- for a disc's structure, its content hash and a Blu-ray's playlists.
+- what each video's container says: its lengths, chapter starts, tracks, how it
+  is encoded, and what wrote it and when;
+- a transcode's subtitle events, and each stream's SHA-256;
+- for a disc's structure, its content hash, a Blu-ray's playlists or a DVD's
+  titles, and of a DVD image, its CRC64 and whether it is whole.
 
-It reads every byte of each transcode, for the MD5s and the subtitle
+It reads every byte of each transcode, for the hashes and the subtitle
 counts. It writes nothing. A case records the same unit apart: its
 `analysis` is the listing alone, and each measurement is among its
 `answers`.
@@ -226,8 +227,7 @@ are `model.Rule`:
 | `pairing` | each copy is its raw title's transcode |
 | `name` | the film's folder name, and each copy's name in it |
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
-| `identical` | a copy is the library's at the place it would be filed at, the same file |
-| `choose` | the library's copy of a title is as good as the job's or better, by which rule; or its image is this disc, whole, and holds the job's MKVs. It fails where the job's is better or the two can't be told, saying why |
+| `choose` | the library's copy is the same as the job's, or the better, and by which rule; or its image is this disc, whole, and holds the job's MKVs. It fails where the job's is better or the two can't be told, saying why |
 | `library` | the film isn't in the library already; or it is, with a copy as good or better of everything the job has |
 | `leftovers` | a failed job's folders are empty |
 | `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |

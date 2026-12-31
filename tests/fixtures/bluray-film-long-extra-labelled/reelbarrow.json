@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "125-179739224535",
   "version": "0.12.0+g7bcd937",
@@ -5331,12 +5331,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_15.mkv",
         "size": 192047515,
         "mtime": "2026-12-16T08:19:09.066828Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5345,33 +5345,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/title_16.mkv",
         "size": 2665063683,
         "mtime": "2026-12-16T13:21:10.825769Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 4244
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 3428
-            },
-            {
-              "codec": "hdmv_pgs_subtitle",
-              "language": "chi",
-              "default": false,
-              "forced": false,
-              "events": 3446
-            }
+          "events": [
+            4244,
+            3428,
+            3446
           ]
         }
       }
@@ -5381,12 +5363,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_17.mkv",
         "size": 870119602,
         "mtime": "2026-12-16T14:48:21.294337Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5395,12 +5377,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_18.mkv",
         "size": 215193927,
         "mtime": "2026-12-16T15:11:13.801987Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5409,12 +5391,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_19.mkv",
         "size": 250095431,
         "mtime": "2026-12-16T15:33:44.333996Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5423,12 +5405,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_20.mkv",
         "size": 50564448,
         "mtime": "2026-12-16T15:38:39.182129Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5437,12 +5419,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_21.mkv",
         "size": 57845358,
         "mtime": "2026-12-16T15:44:43.818177Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5451,12 +5433,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_22.mkv",
         "size": 193766644,
         "mtime": "2026-12-16T16:12:33.386014Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5465,12 +5447,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)_179739224535/extras/title_23.mkv",
         "size": 379813332,
         "mtime": "2026-12-16T16:43:38.410664Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -5540,7 +5522,8 @@
             142.559,
             273.215,
             428.735
-          ]
+          ],
+          "subtitles": []
         }
       }
     },
@@ -5573,6 +5556,26 @@
             6685.631,
             7149.094,
             7808.419
+          ],
+          "subtitles": [
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "hdmv_pgs_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -5589,7 +5592,8 @@
         "measured": {
           "duration": 2446.319,
           "video_duration": 2446.319,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5605,7 +5609,8 @@
         "measured": {
           "duration": 602.352,
           "video_duration": 602.352,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5621,7 +5626,8 @@
         "measured": {
           "duration": 509.176,
           "video_duration": 509.176,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5637,7 +5643,8 @@
         "measured": {
           "duration": 162.037,
           "video_duration": 162.037,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5653,7 +5660,8 @@
         "measured": {
           "duration": 164.039,
           "video_duration": 164.039,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5669,7 +5677,8 @@
         "measured": {
           "duration": 830.914,
           "video_duration": 830.914,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5685,7 +5694,8 @@
         "measured": {
           "duration": 683.058,
           "video_duration": 683.058,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     }

@@ -29,7 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from reelbarrow.analyse import AudioTrack, Encoding, Streams
+from reelbarrow.analyse import AudioTrack, Encoding, Probed, SubtitleTrack, Video
 
 
 class Better(Enum):
@@ -48,18 +48,40 @@ class Verdict:
 
 
 @dataclass(frozen=True)
-class Transcode:
+class _Compared:
+    """What of a video the rules read, once all of it is known to be
+    measured."""
+
     encoding: Encoding
-    streams: Streams
+    subtitles: list[SubtitleTrack]
+
+    @classmethod
+    def of(cls, video: Probed) -> "_Compared | None":
+        """None: measured before these were read, or they couldn't be."""
+        if video.encoding is None or video.subtitles is None:
+            return None
+        return cls(video.encoding, video.subtitles)
 
 
-def better(filed: Transcode, job: Transcode, source: Encoding) -> Verdict:
+def better(filed: Video, job: Video, source: Probed) -> Verdict:
     """Which of the library's transcode and the job's is the better, both
-    made from a disc title holding `source`'s tracks."""
-    if filed.streams == job.streams:
+    made from the disc title `source` is of."""
+    if filed.streams is not None and filed.streams == job.streams:
         return Verdict(Better.SAME, "every stream's packets the same (rule 1)")
+    theirs, ours, title = map(_Compared.of, (filed, job, source))
+    if theirs is None or ours is None or title is None:
+        unread = [
+            f"{whose}: {video.encoding_unread or 'not measured'}"
+            for whose, video, found in (
+                ("the library's", filed, theirs),
+                ("the job's", job, ours),
+                ("the disc title's", source, title),
+            )
+            if found is None
+        ]
+        return Verdict(Better.UNDECIDED, f"not read, {'; '.join(unread)}")
     for rule in (_container, _tracks, _default, _picture, _handbrake, _date):
-        verdict = rule(filed.encoding, job.encoding, source)
+        verdict = rule(theirs, ours, title)
         if verdict is not None:
             return verdict
     return Verdict(Better.UNDECIDED, "alike by every rule, and not the same")
@@ -69,16 +91,16 @@ def _winner(*, filed: bool) -> Better:
     return Better.FILED if filed else Better.JOB
 
 
-def _container(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
-    if filed.matroska == job.matroska:
+def _container(filed: _Compared, job: _Compared, _source: _Compared) -> Verdict | None:
+    if filed.encoding.matroska == job.encoding.matroska:
         return None
     return Verdict(
-        _winner(filed=filed.matroska),
+        _winner(filed=filed.encoding.matroska),
         "only one is Matroska, which carries its identity (rule 3)",
     )
 
 
-def _tracks(filed: Encoding, job: Encoding, source: Encoding) -> Verdict | None:
+def _tracks(filed: _Compared, job: _Compared, source: _Compared) -> Verdict | None:
     ours, theirs = _kept(job, source), _kept(filed, source)
     if ours is None or theirs is None:
         whose = "the job's" if ours is None else "the library's"
@@ -121,23 +143,25 @@ def _channels(count: int) -> str:
     )
 
 
-def _kept(encoding: Encoding, source: Encoding) -> dict[str, _Amount] | None:
+def _kept(video: _Compared, source: _Compared) -> dict[str, _Amount] | None:
     """Each of the source's tracks by a name for it, and how much of it the
     transcode keeps: an audio track's channels, and how many of the
     subtitle tracks of one language and codec. None: the transcode has a
     track that can't be one of the source's."""
-    aligned = _aligned(encoding.audio, source.audio)
+    aligned = _aligned(video.encoding.audio, source.encoding.audio)
     if aligned is None:
         return None
     kept: dict[str, _Amount] = {}
-    for at, track in enumerate(source.audio):
+    for at, track in enumerate(source.encoding.audio):
         mine = [
-            encoding.audio[i].channels for i, found in enumerate(aligned) if found == at
+            video.encoding.audio[i].channels
+            for i, found in enumerate(aligned)
+            if found == at
         ]
         name = f"audio {at + 1} ({_language(track.language)} "
         name += f"{_channels(track.channels)})"
         kept[name] = (max(mine, default=0), "channels")
-    ours = Counter((_language(t.language), t.codec) for t in encoding.subtitles)
+    ours = Counter((_language(t.language), t.codec) for t in video.subtitles)
     theirs = Counter((_language(t.language), t.codec) for t in source.subtitles)
     if set(ours) - set(theirs):
         return None
@@ -209,39 +233,37 @@ def _in_order(ours: Sequence[int], theirs: Sequence[int]) -> tuple[int, ...] | N
     return max(best.values())[1]
 
 
-def _default(filed: Encoding, job: Encoding, source: Encoding) -> Verdict | None:
-    ours, theirs = _full_default(job, source), _full_default(filed, source)
-    if ours == theirs:
+def _default(filed: _Compared, job: _Compared, source: _Compared) -> Verdict | None:
+    wanted = source.encoding.default_audio
+    theirs, ours = filed.encoding.default_audio, job.encoding.default_audio
+    if wanted is None or theirs is None or ours is None:
+        # Silent, or both short of the same tracks, as rule 4 found them.
         return None
-    worse = job if theirs else filed
+    kept = _keeps_default(filed.encoding, source.encoding)
+    if kept == _keeps_default(job.encoding, source.encoding):
+        return None
+    worse = ours if kept else theirs
     whose, other = (
-        ("the job's", "the library's") if theirs else ("the library's", "the job's")
+        ("the job's", "the library's") if kept else ("the library's", "the job's")
     )
-    track = _default_track(worse.audio)
-    assert track is not None
-    played = _default_track(source.audio)
-    assert played is not None
     return Verdict(
-        _winner(filed=theirs),
-        f"{whose} default audio is {_language(track.language)} "
-        f"{_channels(track.channels)}, {other} the disc title's own "
-        f"{_language(played.language)} {_channels(played.channels)} (rule 5)",
+        _winner(filed=kept),
+        f"{whose} default audio is {_named(worse)}, {other} the disc title's own "
+        f"{_named(wanted)} (rule 5)",
     )
 
 
-def _default_track(tracks: Sequence[AudioTrack]) -> AudioTrack | None:
-    """The track a player starts with: the first flagged default, or the
-    first of all."""
-    return next((t for t in tracks if t.default), tracks[0] if tracks else None)
+def _named(track: AudioTrack) -> str:
+    return f"{_language(track.language)} {_channels(track.channels)}"
 
 
-def _full_default(encoding: Encoding, source: Encoding) -> bool:
+def _keeps_default(encoding: Encoding, source: Encoding) -> bool:
     """Whether its default audio is the source's own default track at its
-    full channels. True where neither has any audio."""
-    track, wanted = _default_track(encoding.audio), _default_track(source.audio)
-    if track is None or wanted is None:
-        return True
+    full channels."""
+    track, wanted = encoding.default_audio, source.default_audio
     aligned = _aligned(encoding.audio, source.audio)
+    assert track is not None
+    assert wanted is not None
     assert aligned is not None
     return (
         source.audio[aligned[encoding.audio.index(track)]] is wanted
@@ -249,21 +271,13 @@ def _full_default(encoding: Encoding, source: Encoding) -> bool:
     )
 
 
-def _same_picture(filed: Encoding, job: Encoding) -> bool:
-    """Whether their frames are of one size, at one rate."""
-    return (filed.width, filed.height, filed.frame_rate) == (
-        job.width,
-        job.height,
-        job.frame_rate,
-    )
-
-
-def _picture(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
-    if filed.bits == job.bits or not _same_picture(filed, job):
+def _picture(filed: _Compared, job: _Compared, _source: _Compared) -> Verdict | None:
+    theirs, ours = filed.encoding, job.encoding
+    if theirs.bits == ours.bits or not theirs.same_picture(ours):
         return None
     return Verdict(
-        _winner(filed=filed.bits > job.bits),
-        f"{filed.bits} bits a sample in the library's, {job.bits} in the job's "
+        _winner(filed=theirs.bits > ours.bits),
+        f"{theirs.bits} bits a sample in the library's, {ours.bits} in the job's "
         "(rule 6)",
     )
 
@@ -271,13 +285,13 @@ def _picture(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | Non
 _HANDBRAKE = re.compile(r"^HandBrake (\d+(?:\.\d+)*)\b")
 
 
-def _handbrake(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
-    theirs, ours = _version(filed), _version(job)
+def _handbrake(filed: _Compared, job: _Compared, _source: _Compared) -> Verdict | None:
+    theirs, ours = _version(filed.encoding), _version(job.encoding)
     if theirs is None or ours is None:
         return Verdict(
             Better.UNDECIDED,
-            f"written by {filed.application or 'no recorded application'}, and the "
-            f"job's by {job.application or 'no recorded application'} (rule 7)",
+            f"written by {filed.encoding.application or 'no recorded application'}, and the "
+            f"job's by {job.encoding.application or 'no recorded application'} (rule 7)",
         )
     if theirs == ours:
         return None
@@ -297,19 +311,20 @@ def _dotted(version: tuple[int, ...]) -> str:
     return ".".join(str(part) for part in version)
 
 
-def _date(filed: Encoding, job: Encoding, _source: Encoding) -> Verdict | None:
-    if filed.encoded is None or job.encoded is None:
+def _date(filed: _Compared, job: _Compared, _source: _Compared) -> Verdict | None:
+    theirs, ours = filed.encoding, job.encoding
+    if theirs.encoded is None or ours.encoded is None:
         return Verdict(Better.UNDECIDED, "one doesn't say when it was encoded (rule 8)")
-    if filed.encoded == job.encoded:
+    if theirs.encoded == ours.encoded:
         return None
     alike = (
         "alike in tracks, picture, and HandBrake"
-        if _same_picture(filed, job)
+        if theirs.same_picture(ours)
         else "alike in tracks and HandBrake"
     )
     # One form, in UTC, so the later sorts after.
     return Verdict(
-        _winner(filed=filed.encoded > job.encoded),
-        f"{alike}; encoded {filed.encoded[:10]} in "
-        f"the library's, {job.encoded[:10]} in the job's (rule 8)",
+        _winner(filed=theirs.encoded > ours.encoded),
+        f"{alike}; encoded {theirs.encoded[:10]} in "
+        f"the library's, {ours.encoded[:10]} in the job's (rule 8)",
     )

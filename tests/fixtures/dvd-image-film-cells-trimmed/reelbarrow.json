@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "127-179748310432",
   "version": "0.11.0+g6c24280",
@@ -1996,12 +1996,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_1.mkv",
         "size": 12890474,
         "mtime": "2026-12-17T05:17:22.349894Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2010,12 +2010,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_2.mkv",
         "size": 13209066,
         "mtime": "2026-12-17T05:18:03.145819Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2024,12 +2024,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_3.mkv",
         "size": 13859735,
         "mtime": "2026-12-17T05:18:45.417891Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2038,12 +2038,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_4.mkv",
         "size": 13811916,
         "mtime": "2026-12-17T05:19:44.105853Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2052,12 +2052,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_5.mkv",
         "size": 12282849,
         "mtime": "2026-12-17T05:20:32.141845Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2066,12 +2066,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_6.mkv",
         "size": 72952316,
         "mtime": "2026-12-17T05:24:58.505847Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2080,12 +2080,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_7.mkv",
         "size": 53590102,
         "mtime": "2026-12-17T05:28:04.425857Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2094,12 +2094,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_8.mkv",
         "size": 37844304,
         "mtime": "2026-12-17T05:30:35.721801Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2108,12 +2108,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_9.mkv",
         "size": 96516585,
         "mtime": "2026-12-17T05:35:46.121717Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2122,12 +2122,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_10.mkv",
         "size": 93024919,
         "mtime": "2026-12-17T05:42:37.225609Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2136,12 +2136,12 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/extras/title_11.mkv",
         "size": 4069398,
         "mtime": "2026-12-17T05:43:03.177610Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": []
+          "events": []
         }
       }
     },
@@ -2150,26 +2150,14 @@
         "path": "import/automatic-ripping-machine/completed/movies/The-Shack (2017)_179748310432/title_12.mkv",
         "size": 1432883678,
         "mtime": "2026-12-17T06:33:01.725835Z",
-        "kind": "subtitle_tracks"
+        "kind": "subtitle_events"
       },
       "given": {
         "measure_version": 2,
         "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1489
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1265
-            }
+          "events": [
+            1489,
+            1265
           ]
         }
       }
@@ -2456,7 +2444,8 @@
         "measured": {
           "duration": 99.966,
           "video_duration": 99.96600000000001,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2472,7 +2461,8 @@
         "measured": {
           "duration": 107.616,
           "video_duration": 107.616,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2488,7 +2478,8 @@
         "measured": {
           "duration": 104.712,
           "video_duration": 104.712,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2504,7 +2495,8 @@
         "measured": {
           "duration": 154.354,
           "video_duration": 154.35399999999998,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2520,7 +2512,8 @@
         "measured": {
           "duration": 109.017,
           "video_duration": 109.017,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2536,7 +2529,8 @@
         "measured": {
           "duration": 605.212,
           "video_duration": 605.212,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2552,7 +2546,8 @@
         "measured": {
           "duration": 539.781,
           "video_duration": 539.781,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2568,7 +2563,8 @@
         "measured": {
           "duration": 369.878,
           "video_duration": 369.878,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2584,7 +2580,8 @@
         "measured": {
           "duration": 783.983,
           "video_duration": 783.983,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2600,7 +2597,8 @@
         "measured": {
           "duration": 1087.701,
           "video_duration": 1087.694,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2616,7 +2614,8 @@
         "measured": {
           "duration": 78.261,
           "video_duration": 78.253,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -2649,6 +2648,20 @@
             6493.654,
             6912.823,
             7390.3
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }

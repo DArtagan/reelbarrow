@@ -17,10 +17,10 @@ has nothing to add, in order:
   alone, where the library holds the disc's image and a transcode as good or
   better of each title the job transcoded.
   - The image is of the job's disc by its CRC64, the one id such a job has
-    (`ImageDirectory`). Required, since nothing about the titles tells two
+    (`DvdDisc.crc64`). Required, since nothing about the titles tells two
     pressings of one edit apart.
   - The image is whole, and holds each of the job's MKVs, as pairing finds
-    of an image's own (`join.cell_runs`).
+    of an image's own (`DvdTitle.runs_of`).
   - Each transcode has one of the library's, of the same disc title by its
     length and chapters, and no two have the same one. Which of the two is
     better is `transcodes.better`'s.
@@ -37,18 +37,16 @@ failed it, a `choose` check says which and why.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import PurePosixPath
 
 from reelbarrow.analyse import (
-    DvdCell,
     DvdDisc,
-    Encoding,
+    DvdTitle,
     File,
-    Folder,
     Hash,
-    ImageFiles,
     Probed,
     Streams,
+    Unmeasured,
+    UnreadDisc,
     Video,
 )
 from reelbarrow.manifest import RawForm
@@ -57,23 +55,18 @@ from reelbarrow.needs import (
     Answers,
     DiscStructure,
     FileHash,
-    ImageDirectory,
     LibraryEntry,
     StreamHashes,
-    VideoEncoding,
     VideoProbe,
 )
-from reelbarrow.stages import Checks
+from reelbarrow.stages import Checks, emptied
 from reelbarrow.stages.join import (
     Copy,
     DiscIdentity,
     Joined,
     RawCopy,
-    cell_runs,
-    pairing,
 )
-from reelbarrow.stages.lay_out import emptied
-from reelbarrow.transcodes import Better, Transcode, better
+from reelbarrow.transcodes import Better, better
 
 
 @dataclass(frozen=True)
@@ -117,7 +110,7 @@ def _identical(
         ours, theirs = _file(joined, move.source), entry.file(move.target)
         if ours is None or theirs is None:
             return Step(None)
-        pairs.append((ours, _listed(theirs)))
+        pairs.append((ours, theirs.listed))
     # A copy lay out doesn't place, one classify couldn't, is weighed by
     # nothing here.
     if {c.transcode.path for c in joined.copies} - {ours.path for ours, _ in pairs}:
@@ -140,7 +133,7 @@ def _identical(
     )
     for (ours, theirs), (one, _) in asked.items():
         check(
-            Rule.IDENTICAL,
+            Rule.CHOOSE,
             True,
             f"{theirs.path}: "
             + (
@@ -158,12 +151,8 @@ def _needs(pair: tuple[File, File]) -> tuple[StreamHashes | FileHash, ...]:
     tags filing edits, else the bytes."""
     ours, theirs = pair
     if ours.is_video and theirs.is_video:
-        return StreamHashes(*_key(ours)), StreamHashes(*_key(theirs))
+        return StreamHashes.of(ours), StreamHashes.of(theirs)
     return FileHash.of(ours), FileHash.of(theirs)
-
-
-def _key(file: File) -> tuple:
-    return file.path, file.size, file.mtime
 
 
 def _same(one: object, other: object) -> bool:
@@ -175,11 +164,6 @@ def _same(one: object, other: object) -> bool:
     return False
 
 
-def _listed(file: File) -> File:
-    """`file` as a listing found it: its path, size, and time alone."""
-    return File(path=file.path, mtime=file.mtime, size=file.size)
-
-
 def _file(joined: Joined, path: str) -> File | None:
     """The job's file at `path`, as its listing found it."""
     folders = [joined.completed] if joined.completed is not None else []
@@ -188,7 +172,7 @@ def _file(joined: Joined, path: str) -> File | None:
     for folder in folders:
         found = folder.file(path)
         if found is not None:
-            return _listed(found)
+            return found.listed
     return None
 
 
@@ -226,19 +210,13 @@ def _bettered(
     if raw is None or raw.form is not RawForm.MKV_TITLES or not joined.paired:
         # Another form of raw copy, or a job whose own checks have failed.
         return Step(None)
-    images = [
-        f
-        for folder in entry.folders
-        for f in folder.files
-        if PurePosixPath(f.path).suffix.lower() == ".iso"
-    ]
-    if not images or not isinstance(joined.identity, DiscIdentity):
+    if not entry.images or not isinstance(joined.identity, DiscIdentity):
         return Step(None)
     check = Checks()
-    if len(entry.folders) != 1 or not _named_for(entry):
+    if not entry.as_filed:
         # The fold of an entry from before reelbarrow, a rename among it.
         return _not(check, "the film's folder isn't the one a filing would make")
-    held = _held(raw, joined.identity, images, entry, answers)
+    held = _held(raw, joined.identity, entry, answers)
     if held.needs or held.value is None:
         return Step(None, held.checks, held.needs)
     check.extend(held.checks)
@@ -269,11 +247,6 @@ def _bettered(
     return Step(NothingToAdd(operations), check.checks)
 
 
-def _named_for(entry: LibraryEntry) -> bool:
-    """Whether the film's one folder has the name a filing would give it."""
-    return PurePosixPath(entry.folders[0].path).name == entry.key.folder_name
-
-
 def _not[T](check: Checks, why: str, path: str | None = None) -> Step[T | None]:
     """The job weighed no further, and why."""
     check(Rule.CHOOSE, False, why, path=path)
@@ -281,11 +254,7 @@ def _not[T](check: Checks, why: str, path: str | None = None) -> Step[T | None]:
 
 
 def _held(
-    raw: RawCopy,
-    identity: DiscIdentity,
-    images: list[File],
-    entry: LibraryEntry,
-    answers: Answers,
+    raw: RawCopy, identity: DiscIdentity, entry: LibraryEntry, answers: Answers
 ) -> Step[list[str] | None]:
     """Why each of the job's MKVs can go, in their order: the library's image
     of the same disc holds it. None where one isn't held, or no whole image
@@ -294,65 +263,37 @@ def _held(
     path = raw.folder.path
     if identity.crc64 is None:
         return _not(check, "no CRC64 to find the disc's image by", path)
-    asked = {image.path: ImageDirectory.of(image) for image in images}
-    missing = answers.missing(frozenset(asked.values()))
-    if missing:
-        return Step(None, needs=missing)
-    ours: list[tuple[File, ImageFiles]] = []
-    others: list[str] = []
-    for image in images:
-        found = answers[asked[image.path]]
-        if not isinstance(found, ImageFiles):
-            others.append(f"{image.name} not read: {found.error}")
-        elif found.crc64 != identity.crc64:
-            others.append(f"{image.name}'s is {found.crc64}")
-        elif image.size < found.end:
-            others.append(
-                f"{image.name} is this disc's, and ends {found.end - image.size:,} "
-                "bytes short"
-            )
-        else:
-            ours.append((image, found))
-    if not ours:
-        return _not(
-            check,
-            f"no whole image of this disc, CRC64 {identity.crc64}, in the library: "
-            + "; ".join(others),
-            path,
-        )
-    image, files = ours[0]
-    folder = _around(image, entry)
-    structure = DiscStructure(folder.path, folder.contents)
-    if structure not in answers:
-        return Step(None, needs=frozenset({structure}))
-    disc = answers[structure].disc
-    if not isinstance(disc, DvdDisc) or disc.titles is None:
-        return _not(check, f"{image.name}'s titles not read", path)
-    starts = {title_set.vts: title_set.start for title_set in files.title_sets}
+    found = _image_of(identity.crc64, entry, answers)
+    if found.needs:
+        return Step(None, needs=found.needs)
+    if isinstance(found.value, str):
+        return _not(check, found.value, path)
+    image, titles = found.value
     reasons = []
     lacking = []
     for mkv in raw.files:
         assert isinstance(mkv.video, Video)
-        # Each title holding it, by where on the image it plays.
-        held = [
-            (_where(title.cells[first:last], starts), title.disc_title, first, last)
-            for title in disc.titles
-            for first, last in cell_runs(title, mkv.video)
+        # Each run of a title's cells that is it.
+        runs = [
+            (title, first, last)
+            for title in titles
+            for first, last in title.runs_of(mkv.video)
         ]
-        if not held or len({where for where, *_ in held}) != 1:
+        places = {title.place(first, last) for title, first, last in runs}
+        if len(places) != 1:
             lacking.append(
                 f"{mkv.name} fits "
                 + (
-                    f"{len(held)} places of the image that differ"
-                    if held
+                    f"{len(places)} places of the image that differ"
+                    if places
                     else "none of the image's titles"
                 )
             )
             continue
-        _, number, first, last = held[0]
+        title, first, last = runs[0]
         reasons.append(
-            f"held by {image.path}, as disc title {number}'s cells {first + 1} to "
-            f"{last}"
+            f"held by {image.path}, as disc title {title.disc_title}'s cells "
+            f"{first + 1} to {last}"
         )
     if lacking:
         return _not(check, f"{image.name}: {'; '.join(lacking)}", path)
@@ -366,37 +307,45 @@ def _held(
     return Step(reasons, check.checks)
 
 
-def _where(
-    cells: Sequence[DvdCell], starts: dict[int, int]
-) -> tuple[tuple[int, int, int], ...]:
-    """The sectors of the image that cells play, each run as (title set,
-    first, last). Two title sets in one place on the disc give the same: *The
-    Shack*'s three list one copy of the film. A title set whose place isn't
-    known is known by its number alone."""
-    return tuple(
-        (0, starts[c.vts] + c.start, starts[c.vts] + c.end)
-        if c.vts in starts
-        else (c.vts, c.start, c.end)
-        for c in cells
+def _image_of(
+    crc64: str, entry: LibraryEntry, answers: Answers
+) -> Step[tuple[File, list[DvdTitle]] | str]:
+    """The library's whole image of the disc with this CRC64, and its titles;
+    or why it has none."""
+    asked = {}
+    for image in entry.images:
+        folder = entry.around(image)
+        asked[image.path] = DiscStructure(folder.path, folder.contents)
+    missing = answers.missing(frozenset(asked.values()))
+    if missing:
+        return Step("not measured", needs=missing)
+    others = []
+    for image in entry.images:
+        disc = answers[asked[image.path]].disc
+        if not isinstance(disc, DvdDisc):
+            why = disc.error if isinstance(disc, UnreadDisc) else "not a DVD's"
+            others.append(f"{image.name} not read: {why}")
+        elif disc.crc64 is None:
+            why = disc.directory_unread or "its directory not measured"
+            others.append(f"{image.name} not read: {why}")
+        elif disc.crc64 != crc64:
+            others.append(f"{image.name}'s is {disc.crc64}")
+        elif disc.bytes_missing != 0:
+            others.append(
+                f"{image.name} is this disc's, and ends {disc.bytes_missing:,} "
+                "bytes short"
+            )
+        elif disc.titles is None:
+            others.append(
+                f"{image.name} is this disc's, and its titles not read: "
+                f"{disc.titles_unread}"
+            )
+        else:
+            return Step((image, disc.titles))
+    return Step(
+        f"no whole image of this disc, CRC64 {crc64}, in the library: "
+        + "; ".join(others)
     )
-
-
-def _around(file: File, entry: LibraryEntry) -> Folder:
-    """The folder in the library that holds `file`, listed as the library's
-    answer lists it."""
-    path = str(PurePosixPath(file.path).parent)
-    for film in entry.folders:
-        if film.path == path:
-            return film
-        for under in film.folders:
-            if under.path == path:
-                return Folder(
-                    path=path,
-                    mtime=under.mtime,
-                    folders=[f for f in film.folders if f.path.startswith(f"{path}/")],
-                    files=[f for f in film.files if f.path.startswith(f"{path}/")],
-                )
-    raise ValueError(f"{file.path} is in none of the film's folders")
 
 
 def _weighed(
@@ -409,34 +358,21 @@ def _weighed(
     paired = _paired(copies, entry, answers)
     if paired.needs or paired.value is None:
         return Step(None, paired.checks, paired.needs)
-    encodings, hashes = {}, {}
-    for copy, filed in zip(copies, paired.value, strict=True):
-        assert copy.source is not None
-        for file in (copy.transcode, filed, copy.source):
-            encodings[file.path] = VideoEncoding.of(file)
-        for file in (copy.transcode, filed):
-            hashes[file.path] = StreamHashes(*_key(file))
-    missing = answers.missing(frozenset([*encodings.values(), *hashes.values()]))
+    hashes = [StreamHashes.of(filed) for filed, _ in paired.value]
+    missing = answers.missing(frozenset(hashes))
     if missing:
         return Step(None, needs=missing)
-
-    def transcode(file: File) -> Transcode | None:
-        encoding = answers[encodings[file.path]]
-        streams = answers[hashes[file.path]]
-        if isinstance(encoding, Encoding) and isinstance(streams, Streams):
-            return Transcode(encoding, streams)
-        return None
-
     reasons = []
-    for copy, filed in zip(copies, paired.value, strict=True):
-        assert copy.source is not None
-        ours, theirs = transcode(copy.transcode), transcode(filed)
-        source = answers[encodings[copy.source.path]]
+    for copy, (filed, probed), hashed in zip(copies, paired.value, hashes, strict=True):
+        streams = answers[hashed]
         path = copy.transcode.path
-        if ours is None or theirs is None or not isinstance(source, Encoding):
-            check(Rule.CHOOSE, False, f"not measured beside {filed.path}", path=path)
+        if isinstance(streams, Unmeasured):
+            why = f"{filed.path} not measured: {streams.error}"
+            check(Rule.CHOOSE, False, why, path=path)
             continue
-        verdict = better(theirs, ours, source)
+        verdict = better(
+            Video.of(probed, streams=streams), copy.video, _source_of(copy)
+        )
         passed = verdict.better in (Better.FILED, Better.SAME)
         said = {
             Better.FILED: "the better",
@@ -453,59 +389,55 @@ def _weighed(
     return Step(reasons, check.checks)
 
 
+def _source_of(copy: Copy) -> Video:
+    """The raw MKV a copy was made from, measured: paired, so it was."""
+    assert copy.source is not None
+    assert isinstance(copy.source.video, Video)
+    return copy.source.video
+
+
 def _paired(
     copies: Sequence[Copy], entry: LibraryEntry, answers: Answers
-) -> Step[list[File] | None]:
-    """The library's transcode of each copy's disc title, in the copies'
-    order: the one video whose length and chapters are the title's MKV's, as
-    the copy's are, and no other copy's. None where one has none, or more
-    than one."""
+) -> Step[list[tuple[File, Probed]] | None]:
+    """The library's transcode of each copy's disc title, and its probe, in
+    the copies' order: the one video whose length and chapters are the
+    title's MKV's, as the copy's are, and no other copy's. None where one has
+    none, or more than one."""
     check = Checks()
-    videos = [
-        _listed(file)
-        for folder in entry.folders
-        for file in folder.files
-        if file.is_video
-        # Its raw copies, which are no transcodes.
-        and "raw" not in PurePosixPath(file.path).relative_to(folder.path).parts[:-1]
-    ]
-    probes = {file.path: VideoProbe(*_key(file)) for file in videos}
+    probes = {file.path: VideoProbe.of(file) for file in entry.transcodes}
     missing = answers.missing(frozenset(probes.values()))
     if missing:
         return Step(None, needs=missing)
-    lengths = {
-        path: Video(duration=found.duration, chapters=found.chapters)
-        for path, need in probes.items()
-        if isinstance(found := answers[need], Probed)
-    }
-    fits = []
-    for copy in copies:
-        assert copy.source is not None
-        source = copy.source.video
-        assert isinstance(source, Video)
-        fits.append(
-            [
-                f
-                for f in videos
-                if f.path in lengths and pairing(source, lengths[f.path])[0]
-            ]
-        )
+    videos = [
+        (file.listed, probed)
+        for file in entry.transcodes
+        if isinstance(probed := answers[probes[file.path]], Probed)
+    ]
+    fits = [
+        [
+            (file, probed)
+            for file, probed in videos
+            if _source_of(copy).is_source_of(probed)[0]
+        ]
+        for copy in copies
+    ]
     for copy, found in zip(copies, fits, strict=True):
+        paths = {file.path for file, _ in found}
         shared = [
             other.name
             for other, theirs in zip(copies, fits, strict=True)
-            if other is not copy and {f.path for f in theirs} & {f.path for f in found}
+            if other is not copy and paths & {file.path for file, _ in theirs}
         ]
         if len(found) != 1 or shared:
-            names = ", ".join(f.name for f in found)
+            said = ", ".join(file.name for file, _ in found)
             check(
                 Rule.CHOOSE,
                 False,
                 "the library has no transcode of its length and chapters"
                 if not found
-                else f"{names} could be {' and '.join(shared)}'s too"
+                else f"{said} could be {' and '.join(shared)}'s too"
                 if shared
-                else f"{names} each match its length and chapters",
+                else f"{said} each match its length and chapters",
                 path=copy.transcode.path,
             )
     if check.checks:
