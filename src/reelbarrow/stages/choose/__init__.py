@@ -35,8 +35,9 @@ what a file in it says, such as `disc.json`, nor by what a file in it is
 called.
 
 Anything else leaves the plan as lay out made it, for the rules of the tiers
-after these. Where the second or third way was open to a job and one of its
-copies failed it, a `choose` check says which and why.
+after these (`NotApplicable`). Where the second or third way was open to a job
+and one of its copies failed it, a `choose` check says which and why
+(`Refused`).
 """
 
 from collections.abc import Sequence
@@ -45,30 +46,33 @@ from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     File,
-    Hash,
-    Packets,
     Properties,
     Unmeasured,
     UnreadDisc,
     Video,
 )
 from reelbarrow.manifest import Manifest, RawForm
-from reelbarrow.model import DeleteFile, Operation, Rename, Rule, Step
+from reelbarrow.model import DeleteFile, Operation, Rename, Rule
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    FileHash,
     LibraryEntry,
     VideoPackets,
     VideoProperties,
 )
 from reelbarrow.stages import Checks, emptied
 from reelbarrow.stages.choose.outcome import (
+    Found,
+    NotApplicable,
     NothingToAdd,
+    Outcome,
+    Refused,
     Replaces,
+    Unanswered,
     job_deleted,
     tracks_of,
 )
+from reelbarrow.stages.choose.same import Same, compare, sides
 from reelbarrow.stages.choose.sets import weigh_sets
 from reelbarrow.stages.choose.transcodes import Better, better
 from reelbarrow.stages.join import (
@@ -85,13 +89,12 @@ def choose(
     joined: Joined,
     entry: LibraryEntry,
     answers: Answers,
-) -> Step[NothingToAdd | Replaces | None]:
+) -> Outcome[NothingToAdd | Replaces]:
     """The job's deletion, where the library holds its every copy, the same
     or better; or the operations that put its copies in the place of the
-    library's, where they are. None where neither, with a check of why where
-    a rule could say."""
+    library's, where they are."""
     same = _identical(operations, joined, entry, answers)
-    if same.needs or same.value is not None:
+    if not isinstance(same, NotApplicable):
         return same
     if joined.raw is not None and joined.raw.form is not RawForm.MKV_TITLES:
         return weigh_sets(job, operations, joined, entry, answers)
@@ -103,32 +106,33 @@ def _identical(
     joined: Joined,
     entry: LibraryEntry,
     answers: Answers,
-) -> Step[NothingToAdd | Replaces | None]:
+) -> Outcome[NothingToAdd | Replaces]:
     """Whether every copy lay out would file is already in the library at
-    its place, each the same file; None where any isn't.
+    its place, each the same file. Not applicable where any isn't, or can't be
+    compared: the rules after this one weigh it.
 
     Asks each pair's measurement, a video's and its library file's streams,
     any other file's and its library file's bytes, only once every copy has
     a library file at its place: a re-rip that adds anything the library
-    lacks costs nothing more to plan. None until they are answered."""
+    lacks costs nothing more to plan."""
     pairs: list[tuple[File, File]] = []
     for move in (op for op in operations if isinstance(op, Rename)):
         ours, theirs = _file(joined, move.source), entry.file(move.target)
         if ours is None or theirs is None:
-            return Step(None)
+            return NotApplicable()
         pairs.append((ours, theirs.listed))
     # A copy lay out doesn't place, one classify couldn't, is weighed by
     # nothing here.
     if {c.transcode.path for c in joined.copies} - {ours.path for ours, _ in pairs}:
-        return Step(None)
+        return NotApplicable()
     if not pairs:
-        return Step(None)
-    asked = {pair: _needs(pair) for pair in pairs}
-    missing = answers.missing(frozenset(n for two in asked.values() for n in two))
-    if missing:
-        return Step(None, needs=missing)
-    if not all(_same(answers[one], answers[other]) for one, other in asked.values()):
-        return Step(None)
+        return NotApplicable()
+    asked = [sides(ours, theirs) for ours, theirs in pairs]
+    compared = compare(asked, answers)
+    if isinstance(compared, Unanswered):
+        return compared
+    if not all(isinstance(result, Same) for result in compared):
+        return NotApplicable()
     check = Checks()
     folders = ", ".join(f.path for f in entry.folders)
     check(
@@ -137,7 +141,7 @@ def _identical(
         f"{folders} holds this disc already, every copy the same: nothing is "
         "filed, and the library is unchanged",
     )
-    for (ours, theirs), (one, _) in asked.items():
+    for (ours, theirs), (one, _) in zip(pairs, asked, strict=True):
         check(
             Rule.CHOOSE,
             True,
@@ -152,25 +156,7 @@ def _identical(
     reasons = {
         ours.path: f"the same as {theirs.path}, which stays" for ours, theirs in pairs
     }
-    return Step(NothingToAdd(job_deleted(operations, joined, reasons)), check.checks)
-
-
-def _needs(pair: tuple[File, File]) -> tuple[VideoPackets | FileHash, ...]:
-    """What says whether the two are the same: a video's packets, since
-    filing edits its tags, else the bytes."""
-    ours, theirs = pair
-    if ours.is_video and theirs.is_video:
-        return VideoPackets.of(ours), VideoPackets.of(theirs)
-    return FileHash.of(ours), FileHash.of(theirs)
-
-
-def _same(one: object, other: object) -> bool:
-    """Both measured, and the same."""
-    if isinstance(one, Packets) and isinstance(other, Packets):
-        return one.same_as(other)
-    if isinstance(one, Hash) and isinstance(other, Hash):
-        return one == other
-    return False
+    return Found(NothingToAdd(job_deleted(operations, joined, reasons)), check.checks)
 
 
 def _file(joined: Joined, path: str) -> File | None:
@@ -187,7 +173,7 @@ def _file(joined: Joined, path: str) -> File | None:
 
 def _bettered(
     joined: Joined, entry: LibraryEntry, answers: Answers
-) -> Step[NothingToAdd | Replaces | None]:
+) -> Outcome[NothingToAdd | Replaces]:
     """Whether the library holds the disc's image and a transcode as good or
     better of each of the job's, a job whose raw copy is MKVs alone.
 
@@ -197,20 +183,20 @@ def _bettered(
     raw = joined.raw
     if raw is None or raw.form is not RawForm.MKV_TITLES or not joined.paired:
         # Another form of raw copy, or a job whose own checks have failed.
-        return Step(None)
+        return NotApplicable()
     if not entry.images or not isinstance(joined.identity, DiscIdentity):
-        return Step(None)
+        return NotApplicable()
     check = Checks()
     if not entry.as_filed:
         # The fold of an entry from before reelbarrow, a rename among it.
-        return _not(check, "the film's folder isn't the one a filing would make")
+        return Refused.because("the film's folder isn't the one a filing would make")
     held = _held(raw, joined.identity, entry, answers)
-    if held.needs or held.value is None:
-        return Step(None, held.checks, held.needs)
+    if not isinstance(held, Found):
+        return held
     check.extend(held.checks)
     weighed = _weighed(joined.copies, entry, answers)
-    if weighed.needs or weighed.value is None:
-        return Step(None, weighed.checks, weighed.needs)
+    if not isinstance(weighed, Found):
+        return weighed
     check.extend(weighed.checks)
     (folder,) = entry.folders
     check(
@@ -232,30 +218,22 @@ def _bettered(
     if completed is not None and {f.path for f in completed.files} == deleting:
         operations += emptied(completed, "the job's completed folder")
     operations += emptied(raw.folder, "the job's raw folder")
-    return Step(NothingToAdd(operations), check.checks)
-
-
-def _not[T](check: Checks, why: str, path: str | None = None) -> Step[T | None]:
-    """The job weighed no further, and why."""
-    check(Rule.CHOOSE, False, why, path=path)
-    return Step(None, check.checks)
+    return Found(NothingToAdd(operations), check.checks)
 
 
 def _held(
     raw: RawCopy, identity: DiscIdentity, entry: LibraryEntry, answers: Answers
-) -> Step[list[str] | None]:
+) -> Outcome[list[str]]:
     """Why each of the job's MKVs can go, in their order: the library's image
-    of the same disc holds it. None where one isn't held, or no whole image
+    of the same disc holds it. Refused where one isn't held, or no whole image
     is of this disc."""
     check = Checks()
     path = raw.folder.path
     if identity.crc64 is None:
-        return _not(check, "no CRC64 to find the disc's image by", path)
-    found = _image_of(identity.crc64, entry, answers)
-    if found.needs:
-        return Step(None, needs=found.needs)
-    if isinstance(found.value, str):
-        return _not(check, found.value, path)
+        return Refused.because("no CRC64 to find the disc's image by", path)
+    found = _image_of(identity.crc64, entry, path, answers)
+    if not isinstance(found, Found):
+        return found
     image, titles = found.value
     reasons = []
     lacking = []
@@ -284,7 +262,7 @@ def _held(
             f"{first + 1} to {last}"
         )
     if lacking:
-        return _not(check, f"{image.name}: {'; '.join(lacking)}", path)
+        return Refused.because(f"{image.name}: {'; '.join(lacking)}", path)
     check(
         Rule.CHOOSE,
         True,
@@ -292,21 +270,21 @@ def _held(
         f"of the {len(reasons)} MKVs",
         path=path,
     )
-    return Step(reasons, check.checks)
+    return Found(reasons, check.checks)
 
 
 def _image_of(
-    crc64: str, entry: LibraryEntry, answers: Answers
-) -> Step[tuple[File, list[DvdTitle]] | str]:
-    """The library's whole image of the disc with this CRC64, and its titles;
-    or why it has none."""
+    crc64: str, entry: LibraryEntry, raw: str, answers: Answers
+) -> Outcome[tuple[File, list[DvdTitle]]]:
+    """The library's whole image of the disc with this CRC64, and its titles.
+    Refused where it has none, about the job's raw folder, `raw`."""
     asked = {}
     for image in entry.images:
         folder = entry.around(image)
         asked[image.path] = DiscStructure(folder.path, folder.contents)
     missing = answers.missing(frozenset(asked.values()))
     if missing:
-        return Step("not measured", needs=missing)
+        return Unanswered(missing)
     others = []
     for image in entry.images:
         disc = answers[asked[image.path]].disc
@@ -329,27 +307,28 @@ def _image_of(
                 f"{disc.titles_unread}"
             )
         else:
-            return Step((image, disc.titles))
-    return Step(
+            return Found((image, disc.titles))
+    return Refused.because(
         f"no whole image of this disc, CRC64 {crc64}, in the library: "
-        + "; ".join(others)
+        + "; ".join(others),
+        raw,
     )
 
 
 def _weighed(
     copies: Sequence[Copy], entry: LibraryEntry, answers: Answers
-) -> Step[list[str] | None]:
+) -> Outcome[list[str]]:
     """Why each of the job's transcodes can go, in their order: the library
-    has one of the same disc title, the same or better. None where it lacks
+    has one of the same disc title, the same or better. Refused where it lacks
     one, or one of the job's is better or can't be told."""
     check = Checks()
     paired = _paired(copies, entry, answers)
-    if paired.needs or paired.value is None:
-        return Step(None, paired.checks, paired.needs)
+    if not isinstance(paired, Found):
+        return paired
     asked = [VideoPackets.of(filed) for filed, _ in paired.value]
     missing = answers.missing(frozenset(asked))
     if missing:
-        return Step(None, needs=missing)
+        return Unanswered(missing)
     reasons = []
     for copy, (filed, properties), need in zip(
         copies, paired.value, asked, strict=True
@@ -373,8 +352,8 @@ def _weighed(
         ):
             reasons.append(f"{filed.path}, {said}, stays: {verdict.why}")
     if len(reasons) != len(copies):
-        return Step(None, [c for c in check.checks if not c.passed])
-    return Step(reasons, check.checks)
+        return Refused([c for c in check.checks if not c.passed])
+    return Found(reasons, check.checks)
 
 
 def _source_of(copy: Copy) -> Video:
@@ -386,16 +365,16 @@ def _source_of(copy: Copy) -> Video:
 
 def _paired(
     copies: Sequence[Copy], entry: LibraryEntry, answers: Answers
-) -> Step[list[tuple[File, Properties]] | None]:
+) -> Outcome[list[tuple[File, Properties]]]:
     """The library's transcode of each copy's disc title, and its properties,
     in the copies' order: the one video whose length and chapters are the
-    title's MKV's, as the copy's are, and no other copy's. None where one has
+    title's MKV's, as the copy's are, and no other copy's. Refused where one has
     none, or more than one."""
     check = Checks()
     asked = {file.path: VideoProperties.of(file) for file in entry.transcodes}
     missing = answers.missing(frozenset(asked.values()))
     if missing:
-        return Step(None, needs=missing)
+        return Unanswered(missing)
     videos = [
         (file.listed, properties)
         for file in entry.transcodes
@@ -429,5 +408,5 @@ def _paired(
                 path=copy.transcode.path,
             )
     if check.checks:
-        return Step(None, check.checks)
-    return Step([found[0] for found in fits])
+        return Refused(check.checks)
+    return Found([found[0] for found in fits])

@@ -51,8 +51,8 @@ from reelbarrow.analyse import Analysis, Folder
 from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
-from reelbarrow.model import Answer, Gate, Need, Rename, Sidecar, Write
-from reelbarrow.needs import Measurement, PlaylistTracks
+from reelbarrow.model import Answer, Gate, Need, Plan, Rename, Sidecar, Write
+from reelbarrow.needs import Measurement, PlaylistTracks, VideoPackets
 from reelbarrow.sidecars import MAGIC
 
 # Every case whose job intake would find on the share: each fixture with a
@@ -165,6 +165,27 @@ def seen(root: Path, analysis: Analysis) -> Analysis:
 
 
 @dataclass(frozen=True)
+class Origin:
+    """Where a filing here moved a path from: the case it was of, by its
+    fixture's name, and its path then. Two cases can share a path, since ARM
+    gives a re-rip the folder name an earlier filing freed, so the path alone
+    doesn't say whose the file is."""
+
+    case: str
+    path: str
+
+
+def moved_by(name: str, plan: Plan) -> dict[str, Origin]:
+    """Each path the case `name`'s plan files at, once carried out, and its
+    origin."""
+    return {
+        op.target: Origin(name, op.source)
+        for op in plan.operations
+        if isinstance(op, Rename)
+    }
+
+
+@dataclass(frozen=True)
 class AsOnTheShare:
     """Each measurement as the cases recorded it. The test's share holds
     sparse files, and filing moves and edits them, so a library file's
@@ -175,7 +196,8 @@ class AsOnTheShare:
     - as some case found the file at that path, which on the real share was
       the same file filing moved in: but not the case that filed the one there
       now, which found the one it replaced;
-    - as the file was measured where a filing here moved it from (`moved`);
+    - as the case that filed the one there now measured it, where it was moved
+      from (`moved`);
     - as it was found where its own case's plan files it, for a raw folder
       measured only once it was in the library.
 
@@ -183,8 +205,8 @@ class AsOnTheShare:
     from."""
 
     loaded: dict[str, Case]
-    # Each path filed at, and where from.
-    moved: dict[str, str]
+    # Each path filed at here, and its origin.
+    moved: dict[str, Origin]
 
     def answer(self, needs: frozenset[Need]) -> list[Answer]:
         answers = []
@@ -196,19 +218,11 @@ class AsOnTheShare:
         return answers
 
     def _found(self, need: Measurement) -> Answer | None:
-        source = self.moved.get(need.at)
-        size = getattr(need, "size", None)
-        # Each answer to the kind of need, and whether its case filed what is at
-        # the path now: two jobs of one folder name can share the path it came
-        # from, so by its size too.
+        origin = self.moved.get(need.at)
+        # Each answer to the kind of need, and the case that recorded it.
         recorded = [
-            (
-                answer.need,
-                answer,
-                source in case.analysis.listing
-                and case.analysis.listing[source][0] == size,
-            )
-            for case in self.loaded.values()
+            (answer.need, answer, name)
+            for name, case in self.loaded.items()
             for answer in case.evidence.answers
             if isinstance(answer.need, Measurement) and answer.need.kind == need.kind
         ]
@@ -226,14 +240,14 @@ class AsOnTheShare:
             if isinstance(op, Rename)
         }
         exact = [a for n, a, _ in recorded if n == need]
-        there = [a for n, a, filed in recorded if n.at == need.at and not filed]
-        elsewhere = [
+        there = [
             a
-            for at in (source, planned.get(need.at))
-            for n, a, _ in recorded
-            if at is not None and n.at == at
+            for n, a, name in recorded
+            if n.at == need.at and (origin is None or name != origin.case)
         ]
-        return next(iter([*exact, *there, *elsewhere]), None)
+        before = [a for n, a, name in recorded if Origin(name, n.at) == origin]
+        after = [a for n, a, _ in recorded if n.at == planned.get(need.at)]
+        return next(iter([*exact, *there, *before, *after]), None)
 
 
 def run(
@@ -241,7 +255,7 @@ def run(
     loaded: dict[str, Case],
     order: list[str],
     laid: set[str],
-    moved: dict[str, str],
+    moved: dict[str, Origin],
 ) -> list[str]:
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
@@ -270,11 +284,7 @@ def run(
         report = executor.carry_out(given, cases.sidecars(case, Images()))
         # Plex isn't configured here, so its scan alone fails.
         assert report.result is Result.FILED, (name, report.result, report.steps[-1])
-        moved |= {
-            op.target: op.source
-            for op in given.plan.operations
-            if isinstance(op, Rename)
-        }
+        moved |= moved_by(name, given.plan)
         filed.append(name)
     return filed
 
@@ -283,7 +293,7 @@ def settle(root: Path, order: list[str]) -> list[list[str]]:
     """Runs until one files nothing: what each run filed."""
     loaded = build(root)
     laid: set[str] = set()
-    moved: dict[str, str] = {}
+    moved: dict[str, Origin] = {}
     runs = []
     while filed := run(root, loaded, order, laid, moved):
         runs.append(filed)
@@ -429,6 +439,43 @@ def test_the_filing_a_rerip_lost_to_is_whole(name, reference):
     ]
     assert moved
     assert set(moved) <= set(reference)
+
+
+def test_a_filed_file_is_never_taken_for_another_jobs_of_its_old_path():
+    """The two jobs of *The Great Race* each had an `extras/title_2.mkv`, in a
+    folder of one name. Asked of the one filed, the stand-in must never answer
+    with the other's, even at that one's size: the job would find its own file
+    in the library, and delete itself for it."""
+    first, rerip = LATER[OVER_MKVS], OVER_MKVS
+    loaded = {name: cases.load(name) for name in (first, rerip)}
+    moved = moved_by(first, loaded[first].plan)
+    ((target, origin),) = [
+        (target, origin)
+        for target, origin in moved.items()
+        if origin.path.endswith("extras/title_2.mkv")
+    ]
+
+    def recorded(name: str, path: str) -> Answer:
+        (answer,) = [
+            a
+            for a in loaded[name].evidence.answers
+            if isinstance(a.need, VideoPackets) and a.need.path == path
+        ]
+        return answer
+
+    own = recorded(rerip, origin.path)
+    filed = recorded(rerip, target)
+    assert own.given != filed.given
+    assert isinstance(own.need, VideoPackets)
+    asked = VideoPackets(target, own.need.size, NOW)
+
+    # As the re-rip's case found it in the library.
+    (answer,) = AsOnTheShare(loaded, moved).answer(frozenset({asked}))
+    assert answer.given == filed.given
+    # Without that, as the job that filed it measured it.
+    loaded[rerip] = cases.with_(loaded[rerip], without=[filed.need])
+    (answer,) = AsOnTheShare(loaded, moved).answer(frozenset({asked}))
+    assert answer.given == recorded(first, origin.path).given
 
 
 def test_an_image_ends_filed_in_place_of_the_mkvs_it_holds(reference):

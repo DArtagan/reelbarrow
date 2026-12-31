@@ -270,6 +270,30 @@ check run) once job 125 files; then The Rescuers 7, 8, and 23 against 27,
 and Field of Dreams 31 and 119 against 60 and 120. Series' (Cowboy Bebop
 112, 115; Downton Abbey 101, 102) follow series-by-thediscdb.
 
+**The library's raw copy gets a type of its own first** (`FiledRaw`), in a
+pull request before the rule, every plan the same before and after. The job's raw
+copy is a `RawCopy`, and the library's is a bare `Folder`. So T4 passes
+`mkvs: _FiledMkvs | None` through `stages.choose.sets`, and four places ask
+whether it is MKVs. T5 would add another question, whether the filed copy is
+complete, asked of each form its own way.
+
+One kind for each form filed: a Blu-ray backup, a DVD's image, and a DVD's MKVs.
+Each says:
+
+- which files in its folder are its own (`_unplaced`);
+- how the job's raw copy compares with it, as an `Outcome` (`_backups`,
+  `_images`, `_image_over`);
+- what is deleted where the job's replaces it, and when: before the job's moves
+  into its place, or after, from a folder of its own (`_replacing`,
+  `_superseded`);
+- for T5, whether it is complete, by its listing and measurements alone, since
+  `disc.json` isn't read.
+
+The comparisons move into a module of their own with it, as `sets.py` holds
+three and the operations too. The job's side, in join and lay out, is
+[kinds-declare-behaviour](kinds-declare-behaviour.md)'s fifth step, and stays
+there.
+
 ### T6: no disc identity
 
 Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to

@@ -1,10 +1,12 @@
 """The planner's stages (*The planner's structure*, in the design), each a
 module of its own: join, identify, classify, corroborate, name, lay out,
 choose, and gate. Choose is a package, its rules for comparing two copies in
-a module beside it.
+modules beside it.
 
 Each takes what it reads and returns a `model.Step`: its value, the checks
-it made, and the needs it has no answer to (`reelbarrow.needs`). None asks
+it made, and the needs it has no answer to (`reelbarrow.needs`). Choose returns
+a `choose.outcome.Outcome` instead, since a rule of its that finds nothing has
+two reasons to: it isn't about the job, or it is and refuses. None asks
 anything of the network or writes anything; `tests/test_planner_imports.py`
 holds that.
 
