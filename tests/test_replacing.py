@@ -13,7 +13,7 @@ from pathlib import Path
 
 import cases
 import pytest
-from test_any_order import NOW, AsOnTheShare, Images
+from test_any_order import NOW, AsOnTheShare, Images, Origin, moved_by
 
 from reelbarrow.case import Case, Outcome, Result
 from reelbarrow.executor import Executor, Report, Writer, WriterError
@@ -42,12 +42,10 @@ class Share:
         for case in self.loaded.values():
             cases.build(case, root)
         (root / "movies").mkdir()
-        self.moved: dict[str, str] = {}
+        self.moved: dict[str, Origin] = {}
         filed = self.carry_out(self.plan(OLDER), OLDER)
         assert filed.result is Result.FILED
-        for op in self.loaded[OLDER].plan.operations:
-            if op.op == "rename":
-                self.moved[op.target] = op.source
+        self.moved |= moved_by(OLDER, self.loaded[OLDER].plan)
 
     def answerer(self, name: str):
         measured = AsOnTheShare(self.loaded, self.moved)
