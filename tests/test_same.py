@@ -13,7 +13,7 @@ import pytest
 from reelbarrow.analyse import File, Hash, Unmeasured
 from reelbarrow.model import Check, Rule
 from reelbarrow.needs import Answers, FileHash, FolderHash, VideoPackets
-from reelbarrow.stages.choose.outcome import Refused, Unanswered, refused
+from reelbarrow.stages.choose.outcome import Refused, Unanswered
 from reelbarrow.stages.choose.same import Different, Same, Unknown, compare, sides
 
 WHEN = datetime(2026, 12, 31, tzinfo=UTC)
@@ -88,7 +88,7 @@ def test_every_measurement_not_answered_is_asked_at_once():
 def test_a_refusal_says_why():
     """One with no failed check would leave the plan automatic, or for review
     with nothing to say of it."""
-    assert refused("why", "import/film.mkv").checks == [
+    assert Refused.because("why", "import/film.mkv").checks == [
         Check(rule=Rule.CHOOSE, path="import/film.mkv", passed=False, detail="why")
     ]
     with pytest.raises(ValueError, match="not every check a failed one"):

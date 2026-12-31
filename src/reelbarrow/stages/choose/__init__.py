@@ -70,7 +70,6 @@ from reelbarrow.stages.choose.outcome import (
     Replaces,
     Unanswered,
     job_deleted,
-    refused,
     tracks_of,
 )
 from reelbarrow.stages.choose.same import Same, compare, sides
@@ -190,7 +189,7 @@ def _bettered(
     check = Checks()
     if not entry.as_filed:
         # The fold of an entry from before reelbarrow, a rename among it.
-        return refused("the film's folder isn't the one a filing would make")
+        return Refused.because("the film's folder isn't the one a filing would make")
     held = _held(raw, joined.identity, entry, answers)
     if not isinstance(held, Found):
         return held
@@ -231,7 +230,7 @@ def _held(
     check = Checks()
     path = raw.folder.path
     if identity.crc64 is None:
-        return refused("no CRC64 to find the disc's image by", path)
+        return Refused.because("no CRC64 to find the disc's image by", path)
     found = _image_of(identity.crc64, entry, path, answers)
     if not isinstance(found, Found):
         return found
@@ -263,7 +262,7 @@ def _held(
             f"{first + 1} to {last}"
         )
     if lacking:
-        return refused(f"{image.name}: {'; '.join(lacking)}", path)
+        return Refused.because(f"{image.name}: {'; '.join(lacking)}", path)
     check(
         Rule.CHOOSE,
         True,
@@ -309,7 +308,7 @@ def _image_of(
             )
         else:
             return Found((image, disc.titles))
-    return refused(
+    return Refused.because(
         f"no whole image of this disc, CRC64 {crc64}, in the library: "
         + "; ".join(others),
         raw,

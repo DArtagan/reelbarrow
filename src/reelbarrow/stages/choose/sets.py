@@ -82,7 +82,6 @@ from reelbarrow.stages.choose.outcome import (
     Unanswered,
     deleted,
     job_deleted,
-    refused,
     tracks_of,
 )
 from reelbarrow.stages.choose.same import Same, Unknown, compare, sides
@@ -170,7 +169,7 @@ def weigh_sets(
         mkvs = found_mkvs.value
         disc = mkvs.folder
     if not entry.as_filed:
-        return refused("the film's folder isn't the one a filing would make")
+        return Refused.because("the film's folder isn't the one a filing would make")
 
     paired = _paired(joined.copies, raw, entry, answers)
     if not isinstance(paired, Found):
@@ -185,13 +184,13 @@ def weigh_sets(
     added = _unpaired(joined.copies, pairs)
     unplaced = _unplaced(entry, disc, raw, pairs, mkvs)
     if lost and (won or added):
-        return refused(
+        return Refused.because(
             f"the library's is the better of {_names(p.filed for p in lost)}, and the "
             f"job's of, or alone in having, "
             f"{_names([*(p.copy.transcode for p in won), *(c.transcode for c in added)])}"
         )
     if (won or added) and unplaced:
-        return refused(
+        return Refused.because(
             f"the library holds what the job has no copy of: {_names(unplaced)}"
         )
 
@@ -209,7 +208,7 @@ def weigh_sets(
             if lost
             else f"it holds what the job has no copy of: {_names(unplaced)}"
         )
-        return refused(f"{kept.why}, but {what}", raw.folder.path)
+        return Refused.because(f"{kept.why}, but {what}", raw.folder.path)
 
     check = Checks()
     for pair in pairs:
@@ -496,11 +495,13 @@ def _filed_mkvs(
         return NotApplicable()
     if len(found) > 1:
         paths = ", ".join(mkvs.folder.path for mkvs in found)
-        return refused(f"{paths} each hold MKVs as long as the disc's", raw.folder.path)
+        return Refused.because(
+            f"{paths} each hold MKVs as long as the disc's", raw.folder.path
+        )
     (mkvs,) = found
     alone = [file for file, ours in mkvs.as_long if not ours]
     if alone:
-        return refused(
+        return Refused.because(
             f"{mkvs.folder.path}: MakeMKV extracted nothing from the job's image of "
             f"the length and chapters of {_names(alone)}",
             raw.folder.path,
@@ -517,7 +518,7 @@ def _image_over(raw: RawCopy, mkvs: _FiledMkvs, answers: Answers) -> Outcome[_Ra
     if not isinstance(disc, DvdDisc) or disc.bytes_missing != 0:
         # The MKVs are deleted for it, so its own directory has to say it is
         # whole, beside MakeMKV's check.
-        return refused("the job's image isn't told to be whole", path)
+        return Refused.because("the job's image isn't told to be whole", path)
     # A filed MKV can be as long as several of the job's: held, it is any one's.
     pairs = [(filed, one) for filed, ours in mkvs.as_long for one in ours]
     compared = compare([sides(filed, one) for filed, one in pairs], answers)
@@ -525,7 +526,7 @@ def _image_over(raw: RawCopy, mkvs: _FiledMkvs, answers: Answers) -> Outcome[_Ra
         return compared
     for result in compared:
         if isinstance(result, Unknown):
-            return refused(f"{result.path} not compared: {result.error}", path)
+            return Refused.because(f"{result.path} not compared: {result.error}", path)
     held = {
         filed.path
         for (filed, _), result in zip(pairs, compared, strict=True)
@@ -533,7 +534,7 @@ def _image_over(raw: RawCopy, mkvs: _FiledMkvs, answers: Answers) -> Outcome[_Ra
     }
     unlike = [filed for filed, _ in mkvs.as_long if filed.path not in held]
     if unlike:
-        return refused(
+        return Refused.because(
             f"{mkvs.folder.path}: {_names(unlike)} isn't the same as what MakeMKV "
             "extracted from the job's image, so the image isn't told to hold it",
             path,
@@ -558,9 +559,9 @@ def _images(
     filed = [f for f in disc.files if f.name.lower().endswith(".iso")]
     path = raw.folder.path
     if len(filed) != 1:
-        return refused(f"{disc.path} holds {len(filed)} images, not one", path)
+        return Refused.because(f"{disc.path} holds {len(filed)} images, not one", path)
     (theirs,) = filed
-    unlike = refused(
+    unlike = Refused.because(
         f"{theirs.path} isn't the same, so one of the two was misread, and nothing on "
         "a DVD says which",
         path,
@@ -575,7 +576,7 @@ def _images(
             why = f"{theirs.path}, the same byte for byte, stays"
             return Found(_RawKept(_Raw.FILED, why))
         case [Unknown(error=error)]:
-            return refused(f"not compared: {error}", path)
+            return Refused.because(f"not compared: {error}", path)
     return unlike
 
 
@@ -611,25 +612,25 @@ def _backups(
             return compared
         for result in compared:
             if isinstance(result, Unknown):
-                return refused(f"not compared: {result.error}", path)
+                return Refused.because(f"not compared: {result.error}", path)
         if all(isinstance(result, Same) for result in compared):
             why = f"{disc.path}'s {len(theirs)} files, the same byte for byte, stay"
             return Found(_RawKept(_Raw.FILED, why))
     unlike = f"{disc.path}'s files aren't the same"
     if job.raw.check.hashes is not CheckState.PASSED:
-        return refused(
+        return Refused.because(
             f"{unlike}, and the job's weren't checked against the disc's hashes", path
         )
     alone = sorted(theirs.keys() - ours.keys())
     if alone:
-        return refused(f"{unlike}: the job's has no {', '.join(alone)}", path)
+        return Refused.because(f"{unlike}: the job's has no {', '.join(alone)}", path)
     structure = DiscStructure(disc.path, disc.contents)
     if structure not in answers:
         return Unanswered(frozenset({structure}))
     read = answers[structure].disc
     assert isinstance(identity, DiscIdentity)
     if not isinstance(read, BlurayDisc) or read.content_hash != identity.content_hash:
-        return refused(f"{unlike}, nor is it told to be of this disc", path)
+        return Refused.because(f"{unlike}, nor is it told to be of this disc", path)
     why = (
         f"{unlike}, and the job's were checked against the disc's own hashes, so "
         "they replace them"

@@ -14,6 +14,7 @@ outcome as it is unless it found something:
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Self
 
 from reelbarrow.analyse import Folder, Tracks, Unmeasured, Video
 from reelbarrow.model import (
@@ -53,6 +54,11 @@ class Refused:
         if not self.checks or any(check.passed for check in self.checks):
             raise ValueError("refused, and not every check a failed one")
 
+    @classmethod
+    def because(cls, why: str, path: str | None = None) -> Self:
+        """Refused for one reason, about `path` or the plan as a whole."""
+        return cls([Check(rule=Rule.CHOOSE, path=path, passed=False, detail=why)])
+
 
 @dataclass(frozen=True)
 class Unanswered:
@@ -66,11 +72,6 @@ class Unanswered:
 
 
 type Outcome[T] = Found[T] | NotApplicable | Refused | Unanswered
-
-
-def refused(why: str, path: str | None = None) -> Refused:
-    """Refused for one reason, about `path` or the plan as a whole."""
-    return Refused([Check(rule=Rule.CHOOSE, path=path, passed=False, detail=why)])
 
 
 @dataclass(frozen=True)
