@@ -33,6 +33,11 @@ A fourth was filed as MKVs, and then ripped again to an image, better
 It too took the folder names the first filing had freed, so it always comes
 after: the image and its transcodes end in the library, and no MKV.
 
+A fifth failed part way, and its disc was then ripped whole
+(`bluray-failed-rip-incomplete`, of `bluray-film-long-extra-labelled`'s disc),
+both on the share from the start. It waits in review until the whole rip has
+filed, and then deletes itself.
+
 Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
@@ -81,8 +86,12 @@ LATER = {
     OVER_MKVS: "dvd-film-extra-raw-unrecorded",
 }
 # A rip on the share from the start, each with the case whose filing betters
-# its every copy. Each deletes itself once that one has filed.
-BETTERED = {"dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed"}
+# its every copy, or has the disc it failed to rip. Each deletes itself once
+# that one has filed.
+BETTERED = {
+    "dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed",
+    "bluray-failed-rip-incomplete": "bluray-film-long-extra-labelled",
+}
 # A rip on the share from the start, with an older of its disc that files too:
 # whichever is first, the library ends with this one's transcodes.
 REPLACES = {"bluray-film-rerip-better": "bluray-film-backup-recorded-afterwards"}

@@ -27,12 +27,13 @@ the case in its folder, not every run's.
 A file a later job wrote isn't the unit's either. A filed unit whose
 folders now hold only files written since its filing, by a re-rip that
 took the same folder name, is still nothing left, filed
-(`_since_filed`).
+(`_since_filed`). Nor is an empty folder a later job made, which a rip still
+running may be about to fill (`_made_since`).
 
 Three jobs with no file on the share aren't one:
 
-- a failed job whose folders are there and empty: its folders are
-  leftovers to delete (`join.nothing_to_file`);
+- a failed job whose folders are there and empty, as it left them: its
+  folders are leftovers to delete (`join.nothing_to_file`);
 - a job whose recorded path the share won't say the state of, which may
   hold files;
 - a job still running, whose folders may yet fill. The command line never
@@ -42,11 +43,11 @@ Three jobs with no file on the share aren't one:
 from collections.abc import Sequence
 from datetime import UTC
 
-from reelbarrow.analyse import File, Measured
+from reelbarrow.analyse import File, Folder, Measured
 from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import NothingLeft, Rule, Step
 from reelbarrow.needs import Answers, CarriedOut, Filing
-from reelbarrow.stages import Checks
+from reelbarrow.stages import Checks, folders_of, since_finished
 
 
 def nothing_left(
@@ -63,7 +64,7 @@ def nothing_left(
     if files:
         return _since_filed(job, files, answers)
     if job.state is State.FAILED and folders:
-        return None
+        return _made_since(job, folders, answers)
     asked = CarriedOut.of(job.unit)
     if asked not in answers:
         return Step(None, needs=frozenset({asked}))
@@ -105,11 +106,12 @@ def _since_filed(
 
     The case folder is asked only where every file was written after the
     job finished, which a job's own files never are, unless replaced by
-    hand, as job 78's transcode was re-encoded. A unit with no filing on
+    hand, as job 78's transcode was re-encoded, or where its manifest records
+    no finish. A unit with no filing on
     record, or a file older than its filing, is planned as any job is: a
     file restored with its original time counts as the job's."""
     finished = job.finish_time
-    if finished is None or any(file.mtime <= finished for file in files):
+    if finished is not None and any(file.mtime <= finished for file in files):
         return None
     asked = CarriedOut.of(job.unit)
     if asked not in answers:
@@ -126,6 +128,46 @@ def _since_filed(
         True,
         f"{_filed(job, last)}; its folders now hold only files written since, "
         f"a later job's: {len(files)} file{'' if len(files) == 1 else 's'}",
+    )
+    return Step(None, check.checks)
+
+
+def _made_since(
+    job: Manifest, folders: Sequence[Folder], answers: Answers
+) -> Step[None] | None:
+    """A failed job's folders, all empty, one made or changed since the job was
+    done with them: a later job's, which took the name once a filing or a person
+    had deleted the folder. ARM makes a job's folder before it fills it, so the
+    rip may be running, and deleting its folder would fail it. None where they
+    are the job's own, to delete.
+
+    A folder changed after the job finished isn't as the job left it. Nor, for a
+    job whose manifest records no finish, is one changed after its filing. A
+    filing that stopped part way changes the folders it emptied, so after one
+    they are the job's still."""
+    made = [node for folder in folders for node in folders_of(folder)]
+    since = since_finished(job, made)
+    if not since and job.finish_time is not None:
+        return None
+    asked = CarriedOut.of(job.unit)
+    if asked not in answers:
+        return Step(None, needs=frozenset({asked}))
+    filings = answers[asked]
+    last = _latest(filings) if filings else None
+    if last is not None:
+        if last.result != "filed" or not any(n.mtime > last.finished for n in made):
+            return None
+        found = _filed(job, last)
+    elif since:
+        found = f"{NothingLeft.GONE}: no case records carrying it out"
+    else:
+        return None
+    check = Checks()
+    check(
+        Rule.NOTHING_LEFT,
+        True,
+        f"{found}; its folders are empty, and changed since, so a later job's: "
+        + ", ".join(folder.path for folder in folders),
     )
     return Step(None, check.checks)
 

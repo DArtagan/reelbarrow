@@ -213,7 +213,7 @@ def join(job: Manifest, analysis: Measured, answers: Answers) -> Step[Joined | N
     (`stages.measure`)."""
     check = Checks()
     check(Rule.STATE, job.state is State.SUCCEEDED, f"the job {job.state}")
-    check.extend(_recorded_paths(analysis))
+    check.extend(_recorded_paths(analysis, failed=job.state is State.FAILED))
 
     copies: list[Copy] = []
     completed = analysis.completed

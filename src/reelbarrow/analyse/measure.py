@@ -411,6 +411,8 @@ def _bluray(root: Path) -> BlurayDisc:
             )
             for playlist in backup.playlists
         ],
+        clips=len(backup.clips),
+        clips_short=bluray.short(root, backup.clips.values()),
     )
 
 

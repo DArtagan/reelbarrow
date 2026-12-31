@@ -50,9 +50,8 @@ class Placed:
     placements: list[Placement]
 
 
-def name(
-    classified: list[Classified], movie: Movie, volume_label: str | None
-) -> Step[Placed | None]:
+def film_name(movie: Movie) -> Step[str | None]:
+    """The film's folded name, `Title (Year)`; None where it can't have one."""
     check = Checks()
     if movie.year is None:
         return Step(None)
@@ -67,6 +66,16 @@ def name(
         check(Rule.NAME, False, str(error))
         return Step(None, check.checks)
     check(Rule.NAME, True, f"{film!r}, from TMDB's {movie.title!r}")
+    return Step(film, check.checks)
+
+
+def name(
+    classified: list[Classified], movie: Movie, volume_label: str | None
+) -> Step[Placed | None]:
+    check = Checks()
+    film = check.take(film_name(movie))
+    if film is None:
+        return Step(None, check.checks)
 
     # Each copy filed is edited: it must be Matroska to carry its identity,
     # and its forced subtitle tracks are judged (*Subtitle flags*).

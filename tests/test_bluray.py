@@ -210,6 +210,23 @@ def test_every_clip_of_a_copy(disc):
     assert list(bluray.clips(root)) == ["00000"]
 
 
+def test_a_clip_absent_or_cut_short_is_said(disc):
+    """A backup stopped part way has every `.clpi`, and not every `.m2ts`: the
+    one it stopped in is short, and those after it absent."""
+    root = disc()
+    stream = root / "BDMV/STREAM"
+    stream.mkdir(parents=True, exist_ok=True)
+    clips = [
+        bluray.Clip(name, 2, (0, TICKS), ())
+        for name in ("00007", "00008", "00009", "00010")
+    ]
+    (stream / "00007.m2ts").write_bytes(bytes(2 * bluray.PACKET))
+    (stream / "00008.m2ts").write_bytes(bytes(2 * bluray.PACKET - 1))
+    (stream / "00010.M2TS").write_bytes(bytes(2 * bluray.PACKET))
+    assert bluray.short(root, clips) == ["00008", "00009"]
+    assert bluray.short(root / "nowhere", clips) == [c.name for c in clips]
+
+
 def test_no_clips_is_refused(tmp_path):
     with pytest.raises(AnalysisError, match="CLIPINF"):
         bluray.clips(tmp_path)

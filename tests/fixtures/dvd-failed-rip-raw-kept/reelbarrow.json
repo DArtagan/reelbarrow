@@ -82,6 +82,16 @@
     },
     {
       "need": {
+        "name": "Field of Dreams (1989)",
+        "tmdb_id": 2323,
+        "kind": "library_entries"
+      },
+      "given": {
+        "folders": []
+      }
+    },
+    {
+      "need": {
         "imdb_id": "tt0097351",
         "kind": "tmdb_find"
       },

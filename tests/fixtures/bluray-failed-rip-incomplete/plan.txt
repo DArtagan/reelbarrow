@@ -1,0 +1,514 @@
+arm 122-179722510376: automatic
+  ok   state               the job failed, and the library holds all it left
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt6710474, by lookup
+  ok   tmdb                tt6710474 is TMDB 545611
+  ok   tmdb record         'Everything Everywhere All at Once', 2022, 140 min
+  ok   disc identity       TheDiscDB content hash F51302026CCFDB00F00714F9B8B9A627, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB knows F51302026CCFDB00F00714F9B8B9A627 as 'Everything Everywhere All at Once' (2022): 1 release record, 8 entries labelled where they agree
+  ok   name                'Everything Everywhere All at Once (2022)', from TMDB's 'Everything Everywhere All at Once'
+  ok   library             movies/Everything Everywhere All at Once (2022) {tmdb-545611} holds this disc already: nothing is filed, and the library is unchanged
+  import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)
+    ok   completed folder  empty
+  import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once
+    ok   raw copy          a Blu-ray backup, recorded: sizes not_run, hashes not_run; incomplete, 1 of its 25 clips absent or short
+    ok   choose            movies/Everything Everywhere All at Once (2022) {tmdb-545611}/raw/EVERYTHINGEVERYWHEREALLATONCE {thediscdb-F51302026CCFDB00F00714F9B8B9A627} is this disc, whole, 25 of 25 clips, and accounts for each of the 224 files
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/MovieObject.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/index.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/MovieObject.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/index.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO/00000.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO/00001.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO/00003.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO/00004.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO/65535.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00002.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00003.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00004.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00006.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00007.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00008.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00009.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00014.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00017.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00018.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00019.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00020.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/00022.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02797.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02798.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02800.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02801.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02802.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02803.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02804.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02805.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02807.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02808.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02809.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF/02810.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/JAR/00006.jar
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/JAR/03001.jar
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00002.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00003.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00004.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00011.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00016.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00018.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00020.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00024.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00041.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00042.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00084.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00114.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00115.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00200.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00300.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00307.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00450.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00451.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00664.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00702.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00703.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00704.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00705.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00706.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00707.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00710.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00712.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00713.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00714.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST/00715.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO/00000.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO/00001.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO/00003.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO/00004.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO/65535.bdjo
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00002.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00003.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00004.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00006.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00007.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00008.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00009.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00014.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00017.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00018.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00019.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00020.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/00022.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02797.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02798.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02800.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02801.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02802.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02803.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02804.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02805.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02807.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02808.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02809.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF/02810.clpi
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/00006.jar
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03001.jar
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/bluray_project.bin
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/common_composite_1.png
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/common_composite_2.png
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/config.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/loader.png
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/projectsettings.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/resources.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/sliderfontresource.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/sliderfontshift.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_large_aresource.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_large_ashift.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_large_sresource.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_large_sshift.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_small_aresource.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_small_ashift.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_small_sresource.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/text_small_sshift.txt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000/title.properties
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/DL/Large.jpg
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/DL/Small.jpg
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/DL/bdmt_eng.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00002.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00003.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00004.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00011.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00016.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00018.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00020.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00024.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00041.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00042.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00084.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00114.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00115.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00200.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00300.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00307.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00450.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00451.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00664.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00702.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00703.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00704.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00705.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00706.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00707.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00710.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00712.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00713.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00714.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST/00715.mpls
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00002.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00003.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00004.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00006.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00007.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00008.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00009.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00014.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00017.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00018.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00019.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00020.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/00022.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02797.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02800.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02801.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02802.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02803.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02804.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02805.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02807.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02808.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02809.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM/02810.m2ts
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/app.discroot.crt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/bu.discroot.crt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/id.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/BACKUP/app.discroot.crt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/BACKUP/bu.discroot.crt
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/BACKUP/id.bdmv
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/discattd.dat
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/CPSUnit00001.cci
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/Content000.cer
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/Content001.cer
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/ContentHash000.tbl
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/ContentHash001.tbl
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/ContentRevocation.lst
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/MKB_RO.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/MKB_RW.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/Unit_Key_RO.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/mcmf.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/CPSUnit00001.cci
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/Content000.cer
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/Content001.cer
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/ContentHash000.tbl
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/ContentHash001.tbl
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/ContentRevocation.lst
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/MKB_RO.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/MKB_RW.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/Unit_Key_RO.inf
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE/mcmf.xml
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00002.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00003.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00004.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00006.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00007.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00008.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00009.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00014.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00017.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00018.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00019.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00020.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/00022.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02797.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02800.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02801.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02802.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02803.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02804.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02805.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02807.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02808.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02809.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP/02810.cmap
+               a failed job's, of a disc the library holds whole
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/BDJO
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/CLIPINF
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/JAR
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP/PLAYLIST
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR/03000
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/DL
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/ES
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META/TN
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS/DUPLICATE
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/AUXDATA
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BACKUP
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/BDJO
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/CLIPINF
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/JAR
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/META
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/PLAYLIST
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV/STREAM
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE/BACKUP
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/AACS
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV/CMAP
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/BDMV
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/CERTIFICATE
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once/MAKEMKV
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/raw/Everything-Everywhere-All-at-Once
+               a failed job's, of a disc the library holds whole: emptied
+  delete       import/automatic-ripping-machine/completed/movies/Everything-Everywhere-All-at-Once (2022)
+               the failed job's completed folder, emptied
