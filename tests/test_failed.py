@@ -22,6 +22,7 @@ from reelbarrow.analyse import (
     DvdDisc,
     File,
     Folder,
+    Hash,
     Packets,
     RawDisc,
     Read,
@@ -38,6 +39,7 @@ from reelbarrow.needs import (
     CarriedOut,
     DiscStructure,
     Evidence,
+    FolderHash,
     LibraryEntries,
     VideoPackets,
     VideoProperties,
@@ -155,17 +157,79 @@ def test_an_incomplete_backup_of_a_disc_filed_whole_deletes_itself():
 @pytest.mark.parametrize("sizes", ["passed", "failed"])
 @pytest.mark.parametrize("hashes", ["passed", "failed", "not_run"])
 def test_however_the_failed_jobs_copy_was_checked(sizes, hashes):
-    """The library holds the disc, so a failed job's copy of it goes, whole or
-    not."""
+    """The library holds the disc, so a failed job's incomplete copy of it goes,
+    and neither is read."""
     case = cases.load(EVERYTHING)
+    manifest = with_checks(case, sizes, hashes)
+    deletes_itself(planned(cases.with_(case, manifest=manifest)), case)
+
+
+def with_checks(case: Case, sizes: str, hashes: str) -> Manifest:
     document = json.loads(
         case.manifest.model_dump_json(exclude_unset=True, by_alias=True)
     )
     document["raw"]["check"] = {"sizes": sizes, "hashes": hashes}
     if "failed" in (sizes, hashes):
         document["raw"]["problems"] = ["a file misread"]
-    manifest = Manifest.model_validate(document)
-    deletes_itself(planned(cases.with_(case, manifest=manifest)), case)
+    return Manifest.model_validate(document)
+
+
+def whole(*answers: Answer, hashes: str = "passed") -> Case:
+    """The fixture as though its rip had copied every clip, and its hashes were
+    as given."""
+    case = cases.load(EVERYTHING)
+    (raw,) = case.analysis.raw
+    disc = filed_disc(case)
+    assert disc.clips_short == []
+    return cases.with_(
+        case,
+        manifest=with_checks(case, "passed", hashes),
+        answers=[structure(raw, disc), *answers],
+    )
+
+
+def hashed(**theirs: Hash | Unmeasured) -> list[Answer]:
+    """Each of the disc's folders in both backups, hashed: the same, but the
+    library's as given."""
+    case = cases.load(EVERYTHING)
+    (raw,) = case.analysis.raw
+    filed = library(case).folder(DISC)
+    assert filed is not None
+    same = Hash(sha256="a" * 64)
+    answers = []
+    for top in ("BDMV", "CERTIFICATE"):
+        for folder, value in ((raw, same), (filed, theirs.get(top, same))):
+            under = folder.folder(f"{folder.path}/{top}")
+            assert under is not None
+            answers.append(FolderHash.of(under).made(value))
+    return answers
+
+
+def test_a_whole_copy_that_was_checked_goes_only_where_the_librarys_is_the_same():
+    case = whole(*hashed())
+    plan = planned(case)
+    deletes_itself(plan, case)
+    (why,) = [c.detail for c in plan.checks if c.rule is Rule.CHOOSE]
+    assert "the same byte for byte" in why
+
+
+@pytest.mark.parametrize("top", ["BDMV", "CERTIFICATE"])
+def test_a_checked_copy_that_differs_from_the_librarys_is_kept(top):
+    """It may be the only good one: the library's was misread, or it was."""
+    why = refused(planned(whole(*hashed(**{top: Hash(sha256="b" * 64)}))))
+    assert "the library's may be the one misread" in why
+
+
+def test_a_checked_copy_not_compared_is_kept():
+    why = refused(planned(whole(*hashed(BDMV=Unmeasured(error="I/O error")))))
+    assert "BDMV not compared: I/O error" in why
+
+
+def test_a_whole_copy_never_checked_goes_with_neither_read():
+    """*The Rescuers*' first rips: asked for a hash, the plan would raise, as
+    none is recorded."""
+    case = whole(hashes="not_run")
+    deletes_itself(planned(case), case)
 
 
 @pytest.mark.parametrize(

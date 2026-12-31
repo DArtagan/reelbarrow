@@ -132,7 +132,8 @@ each transcode, and last, where the job's transcodes and the library's leave one
 set the better, both raw copies in full. For a Blu-ray that is tens of
 gigabytes: 27 GB, about three minutes, for *The Polar Express*. For a DVD's
 image over filed MKVs, it is each of those MKVs and the job's own extracted one:
-16 GB, about three minutes, for *The Great Race*.
+16 GB, about three minutes, for *The Great Race*. A failed job's whole Blu-ray
+backup that passed its hash check is read in full too, beside the library's.
 
 A plan that only deletes, a failed job's folders or a re-rip the
 library already holds, files nothing into the library, so it writes no case

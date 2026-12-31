@@ -16,8 +16,13 @@ What the library holds is found by measuring it, in one of three ways:
 - **a DVD's MKVs**, for a job that ripped to MKVs too: every stream's packets of
   each of the job's are one of theirs. An MKV says nothing else of its disc.
 
-The first two hold everything of the disc, so the job's bytes aren't read. A
-file of the job's that isn't of the disc, or is longer than the library's of
+The first two hold everything of the disc, so the job's bytes aren't read, but
+for one: a whole Blu-ray backup whose hashes passed. That one is known to be
+read right, and the library's isn't (its `disc.json` isn't read), so the job's
+goes only where the two are the same byte for byte. A DVD's `hashes` checks
+nothing, so says nothing here.
+
+A file of the job's that isn't of the disc, or is longer than the library's of
 its name, is what that can't explain, and a person's to look at.
 """
 
@@ -37,9 +42,15 @@ from reelbarrow.analyse import (
     UnreadDisc,
     Video,
 )
-from reelbarrow.manifest import Manifest, RawForm, State
+from reelbarrow.manifest import CheckState, Manifest, RawForm, State
 from reelbarrow.model import Operation, Rule
-from reelbarrow.needs import Answers, DiscStructure, LibraryEntry, VideoProperties
+from reelbarrow.needs import (
+    Answers,
+    DiscStructure,
+    FolderHash,
+    LibraryEntry,
+    VideoProperties,
+)
 from reelbarrow.stages import Checks, emptied, folders_of, since_finished
 from reelbarrow.stages.choose.outcome import (
     Found,
@@ -92,7 +103,7 @@ def weigh_failed(
         return Refused.because(
             "changed since the job finished, so perhaps a later job's", raw.path
         )
-    found = _held(raw, identity, entry, answers)
+    found = _held(job, raw, identity, entry, answers)
     if not isinstance(found, Found):
         return found
 
@@ -143,6 +154,7 @@ def _described(job: Manifest, raw: MeasuredRawFolder) -> str:
 
 
 def _held(
+    job: Manifest,
     raw: MeasuredRawFolder,
     identity: DiscIdentity,
     entry: LibraryEntry,
@@ -162,7 +174,10 @@ def _held(
         if why is None:
             assert isinstance(disc, BlurayDisc)
             whole = f"whole, {disc.clips} of {disc.clips} clips"
-            return _covered(raw, folder, _backup_beyond(raw, folder), whole)
+            beyond = _backup_beyond(raw, folder)
+            if not beyond and _checked(job, raw):
+                return _same_backup(raw, folder, answers)
+            return _covered(raw, folder, beyond, whole)
         others.append(f"{folder.path} {why}")
     for image, folder in zip(entry.images, images, strict=True):
         why = _not_the_image(answers[asked[folder.path]].disc, identity)
@@ -200,6 +215,57 @@ def _covered(
         path=raw.path,
     )
     return Found(folder, check.checks)
+
+
+def _checked(job: Manifest, raw: MeasuredRawFolder) -> bool:
+    """Whether the job's is a whole Blu-ray backup, each clip checked against
+    the disc's hashes as it was ripped."""
+    return (
+        job.raw is not None
+        and job.raw.check.hashes is CheckState.PASSED
+        and isinstance(raw.disc, BlurayDisc)
+        and raw.disc.clips_short == []
+    )
+
+
+def _same_backup(
+    raw: MeasuredRawFolder, filed: Folder, answers: Answers
+) -> Outcome[Folder]:
+    """`filed`, where what the disc holds is the same in it as in the job's
+    checked backup: every file but those of `MAKEMKV/`, which MakeMKV writes or
+    moves aside, and no player reads. It reads both whole."""
+    pairs = []
+    for top in sorted({PurePosixPath(name).parts[0] for name in _inside(raw)}):
+        ours = raw.folder(f"{raw.path}/{top}")
+        theirs = filed.folder(f"{filed.path}/{top}")
+        if top == "MAKEMKV" or ours is None:
+            continue
+        # Each of the job's files is in the filed backup, so its folder is.
+        assert theirs is not None
+        pairs.append((FolderHash.of(ours), FolderHash.of(theirs)))
+    compared = compare(pairs, answers)
+    if isinstance(compared, Unanswered):
+        return compared
+    for result in compared:
+        if isinstance(result, Unknown):
+            return Refused.because(
+                f"{result.path} not compared: {result.error}", raw.path
+            )
+    if not compared or not all(isinstance(result, Same) for result in compared):
+        return Refused.because(
+            f"{filed.path} isn't the same as the job's, which was checked against the "
+            "disc's hashes, so the library's may be the one misread",
+            raw.path,
+        )
+    check = Checks()
+    check(
+        Rule.CHOOSE,
+        True,
+        f"{filed.path} is this disc, whole, and the same byte for byte as the "
+        "job's, which was checked against the disc's hashes",
+        path=raw.path,
+    )
+    return Found(filed, check.checks)
 
 
 def _backups(entry: LibraryEntry) -> list[Folder]:

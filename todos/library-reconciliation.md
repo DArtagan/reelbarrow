@@ -273,9 +273,13 @@ right."*), with:
 - **A failed job's whole raw copy goes too.** *The Rescuers* 7, 8, and 23 aren't
   incomplete, as the draft had them: they are job 27's, byte for byte. *"Yes, if
   the library has a raw copy and the incoming rip's job is failed - then the
-  incoming job should be deleted."* So nothing of the job's is compared by its
-  bytes, but the MKVs of a DVD filed as MKVs, which say nothing else of their
-  disc.
+  incoming job should be deleted."* Where the library lacks the disc,
+  it stays: *"that gives opportunity to re-run the transcode process and correct
+  the situation."*
+- **A whole backup whose `hashes` passed is compared by its bytes**, and goes to
+  review where the library's differs, since it may be the only good one. Will, on
+  whether to add it: *"I think we should."* No film is a case; *Downton Abbey*
+  82, 99, and 100 are, once series are planned.
 - **An incomplete copy in the library goes to review**: *"Agreed, we'll send this
   to review until a real case has been produced and we can build for it then."*
   None is there.

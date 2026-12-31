@@ -2026,11 +2026,17 @@ The library holds the disc whole where it has one of:
   directory says.
 - **MKVs** that each of the job's is one of, every stream's packets the same.
 
-For the first two the job's copy isn't read, even where it passed its own
-checks: the library's was whole when it was filed, and the job's has nothing
-to add. What is compared is each file's name and size. A file the library's copy
-lacks, or has shorter, sends the plan to review. One file is left out,
-`MAKEMKV/discattd.dat`, which MakeMKV writes of each rip: it alone differs among
+Where the library doesn't, the raw copy stays, in review: a whole one can still
+be transcoded, and the job made good.
+
+For the first two the job's copy isn't read, since the library's is whole and
+the job's has nothing to add. What is compared is each file's name and size. A
+file the library's copy lacks, or has shorter, sends the plan to review. The
+exception is a whole Blu-ray backup whose `hashes` passed. It is known to be
+read right, and whether the library's was isn't asked, so it is deleted only
+where the two are the same byte for byte, and otherwise goes to review. That
+leaves out `MAKEMKV/`, which isn't what the disc plays. One file is left out of the
+names and sizes, `MAKEMKV/discattd.dat`, which MakeMKV writes of each rip: it alone differs among
 four rips of *The Rescuers* (E77).
 
 An incomplete copy in the library goes to review. None is there (E77), and
