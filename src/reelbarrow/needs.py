@@ -557,7 +557,8 @@ class VideoPackets(FileMeasurement[Packets]):
     for duplicates; a file's every stream equal to another's makes the two
     the same copy; and name reads a subtitle stream's count, its events, to
     judge a forced flag. Asked of the completed folder's videos, and by
-    choose of the library's. It reads the whole file, so it is apart from
+    choose of the library's, and of the MKVs extracted from a DVD's image, to
+    compare filed ones with. It reads the whole file, so it is apart from
     `VideoProperties`, which is cheap to ask of any video."""
 
     counted_as: ClassVar[Counted] = "video"

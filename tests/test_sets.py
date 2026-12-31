@@ -10,6 +10,10 @@ with nothing deleted; or varies it, and other copies stay.
 
 No DVD was filed as an image and then ripped again better, so
 `dvd-image-film-rerip-identical` stands in, its transcodes made to differ.
+
+The fixture `dvd-image-film-rerip-over-mkvs` is a second rip of a DVD filed as
+MKVs, *The Great Race*, to an image. The image holds both MKVs filed, and the
+job's transcodes are the better, so planned, it replaces all of it.
 """
 
 import json
@@ -157,10 +161,10 @@ def deletions(plan: Plan, under: str) -> set[str]:
     }
 
 
-def in_order(plan: Plan) -> None:
+def in_order(plan: Plan, name: str = EXPRESS) -> None:
     """Every operation finds the share as it needs it: nothing is moved onto
     a file, nor a folder deleted while it holds one."""
-    case = cases.load(EXPRESS)
+    case = cases.load(name)
     files = {f for f, (size, _) in case.analysis.listing.items() if size is not None}
     for answer in case.evidence.answers:
         if isinstance(answer.need, LibraryEntries):
@@ -525,3 +529,151 @@ def test_a_dvd_whose_filed_set_is_the_better_deletes_its_own():
     assert {op.path for op in plan.operations} == set(
         cases.load(VON_RYAN).analysis.listing
     )
+
+
+# --- A DVD's image over the MKVs filed of it ------------------------------------
+
+OVER_MKVS = "dvd-image-film-rerip-over-mkvs"
+RACE = "movies/The Great Race (1965) {tmdb-11575}"
+MKVS = f"{RACE}/raw/THE_GREAT_RACE {{dvd-a494aa5091babe0b}}"
+RACE_MKV = f"{MKVS}/THE GREAT RACE-A1_t00.mkv"
+IMAGE_FOLDER = (
+    f"{RACE}/raw/THE_GREAT_RACE {{thediscdb-7489592648B1C953CEDB3ABA672378BC}}"
+)
+RACE_RAW = f"{JOB}/raw/The-Great-Race"
+
+
+def great_race(*answers: Answer) -> Plan:
+    return planned(cases.load(OVER_MKVS), *answers)
+
+
+def race_answer(kind: type[Measurement], path: str) -> Any:
+    return answer_to(kind, path, OVER_MKVS)
+
+
+def race_encoded(path: str, when: str) -> Answer:
+    """A video alike in every rule but when it was encoded."""
+    found = race_answer(VideoProperties, path)
+    encoding = found.value.encoding
+    return remade(found, encoding=encoding.model_copy(update={"encoded": when}))
+
+
+def another_video(path: str) -> Answer:
+    """A video's packets, those of its picture another's."""
+    found = race_answer(VideoPackets, path)
+    streams = [
+        s.model_copy(update={"sha256": "0" * 64}) if s.kind == "video" else s
+        for s in found.value.streams
+    ]
+    return found.need.made(Packets(streams=streams))
+
+
+def test_an_image_replaces_the_filed_mkvs_it_holds():
+    plan = great_race()
+    assert plan.gate is Gate.AUTOMATIC
+    in_order(plan, OVER_MKVS)
+    assert deletions(plan, "movies/") == {
+        f"{RACE}/The Great Race (1965).mkv",
+        f"{RACE}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        MKVS,
+        RACE_MKV,
+        f"{MKVS}/THE GREAT RACE-B2_t01.mkv",
+        f"{MKVS}/disc.json",
+    }
+
+
+def test_the_mkvs_go_only_once_the_image_and_its_record_are_there():
+    """So a filing stopped at any point leaves a raw copy of the disc."""
+    operations = great_race().operations
+    first = min(
+        i
+        for i, op in enumerate(operations)
+        if isinstance(op, DeleteFile) and op.path.startswith(f"{MKVS}/")
+    )
+    before = operations[:first]
+    assert f"{IMAGE_FOLDER}/The-Great-Race.iso" in {
+        op.target for op in before if isinstance(op, Rename)
+    }
+    assert f"{IMAGE_FOLDER}/disc.json" in {
+        op.path for op in before if isinstance(op, Write)
+    }
+
+
+def test_an_mkv_whose_streams_differ_keeps_the_plan_in_review():
+    """As long as the disc's, chapter for chapter, and another pressing's."""
+    why = refused(great_race(another_video(RACE_MKV)))
+    assert "THE GREAT RACE-A1_t00.mkv isn't the same" in why
+
+
+def test_an_mkv_not_measured_keeps_the_plan_in_review():
+    need = race_answer(VideoPackets, RACE_MKV).need
+    why = refused(great_race(need.made(Unmeasured(error="the share went away"))))
+    assert "not compared: the share went away" in why
+
+
+def test_an_mkv_the_job_extracted_none_like_keeps_the_plan_in_review():
+    found = race_answer(VideoProperties, RACE_MKV)
+    why = refused(great_race(remade(found, duration=found.value.duration + 1)))
+    assert "extracted nothing" in why
+    assert "THE GREAT RACE-A1_t00.mkv" in why
+
+
+def test_mkvs_none_of_the_jobs_length_are_another_discs():
+    """Both raws are kept, a later tier's, so choose says nothing."""
+    longer = [
+        remade(found, duration=found.value.duration + 1)
+        for path in (RACE_MKV, f"{MKVS}/THE GREAT RACE-B2_t01.mkv")
+        for found in [race_answer(VideoProperties, path)]
+    ]
+    plan = great_race(*longer)
+    assert plan.gate is Gate.REVIEW
+    assert not deletions(plan, "movies/")
+    assert Rule.CHOOSE not in {c.rule for c in plan.checks}
+
+
+@pytest.mark.parametrize("missing", [1, None], ids=["short", "directory unread"])
+def test_an_image_not_told_to_be_whole_replaces_no_mkv(missing):
+    found = race_answer(DiscStructure, RACE_RAW)
+    disc = found.value.disc.model_copy(update={"bytes_missing": missing})
+    why = refused(great_race(found.need.made(Read(disc=disc))))
+    assert "isn't told to be whole" in why
+
+
+def test_a_better_filed_transcode_keeps_the_mkvs_too():
+    why = refused(
+        great_race(
+            race_encoded(
+                f"{RACE}/Other/THE_GREAT_RACE_B2_t01.mkv", "2027-01-01T00:00:00Z"
+            )
+        )
+    )
+    assert "the library's is the better of THE_GREAT_RACE_B2_t01.mkv" in why
+
+
+@pytest.mark.parametrize(
+    "path",
+    [f"{MKVS}/notes.txt", f"{MKVS}/The-Great-Race.iso", f"{MKVS}/more/disc.json"],
+)
+def test_a_file_no_filing_writes_beside_the_mkvs_keeps_the_plan_in_review(path):
+    why = refused(great_race(library(path, name=OVER_MKVS)))
+    assert "holds what the job has no copy of" in why
+
+
+def test_the_mkvs_are_read_whole_only_once_the_transcodes_leave_a_winner():
+    case = cases.load(OVER_MKVS)
+    without = [
+        n
+        for n in case.evidence.answers.needs
+        if isinstance(n, VideoPackets) and ("/raw/" in n.path)
+    ]
+    # Each filed MKV, and the one extracted as long as it.
+    assert len(without) == 4
+    better = race_encoded(
+        f"{RACE}/Other/THE_GREAT_RACE_B2_t01.mkv", "2027-01-01T00:00:00Z"
+    )
+    varied = cases.with_(case, answers=[better], without=without)
+    # Asked, one not recorded would raise.
+    made, _ = Gatherer(Recording(varied).answerer()).settle(
+        Evidence(varied.manifest, varied.analysis)
+    )
+    assert made.gate is Gate.REVIEW

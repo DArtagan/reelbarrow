@@ -737,12 +737,28 @@ def _replacing(
             case DeleteFile() | DeleteFolder():
                 tail.append(op)
     moved = {op.target for op in out if isinstance(op, Rename)}
-    superseded = (
-        deleted(disc, disc.path, "the disc's MKVs, which the image holds")
-        if mkvs is not None
-        else []
-    )
+    superseded = _superseded(mkvs) if mkvs is not None else []
     return [*out, *superseded, *_emptied(entry, gone, moved), *ours, *tail]
+
+
+def _superseded(mkvs: _FiledMkvs) -> list[Operation]:
+    """The deletion of the MKVs an image replaces, and of their folder."""
+    held = {file.path for file, _ in mkvs.as_long}
+    return [
+        *(
+            DeleteFile(
+                path=file.path,
+                reason="an MKV of the disc, which its image holds"
+                if file.path in held
+                else "the record of the disc as MKVs, which the image's supersedes",
+            )
+            for file in mkvs.folder.files
+        ),
+        *(
+            DeleteFolder(path=path, reason="the disc's folder of MKVs, emptied")
+            for path in mkvs.folder.deepest_first
+        ),
+    ]
 
 
 def _again(op: Write, disc: Folder, raw: RawCopy, kept: _Raw) -> Write:
