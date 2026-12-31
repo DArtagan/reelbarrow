@@ -188,11 +188,11 @@ def _extra(
     others = [c for c in copies if c is not copy]
     faults = []
     found = []
-    mine = copy.video.streams
+    mine = copy.video.packets
     if mine is None:
         faults.append("no video hash, so a duplicate can't be ruled out")
     else:
-        unmeasured = [c.name for c in others if c.video.streams is None]
+        unmeasured = [c.name for c in others if c.video.packets is None]
         if unmeasured:
             faults.append(
                 f"no video hash for {', '.join(unmeasured)}, so a duplicate "
@@ -201,7 +201,8 @@ def _extra(
         alike = [
             c.name
             for c in others
-            if c.video.streams is not None and c.video.streams.video == mine.video
+            if c.video.packets is not None
+            and c.video.packets.video.sha256 == mine.video.sha256
         ]
         if alike:
             faults.append(f"its video identical to {' and '.join(alike)}'s")

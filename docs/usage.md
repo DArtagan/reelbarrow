@@ -37,9 +37,8 @@ Nothing left: 12 filed (arm 25, arm 29, …), 31 gone (arm 1, arm 4, …).
 carried the manifest out, so without the case folder every finished unit
 is gone.
 
-Each plan measures its job's files first: every video's length and
-chapters, a transcode's stream hashes and subtitle counts, and a raw folder's
-disc. Once the feature is found, a title of 40 minutes or more beside it
+Each plan measures its job's files first: every video's properties, a
+transcode's packets, and a raw folder's disc. Once the feature is found, a title of 40 minutes or more beside it
 has its audio compared with the feature's, which decodes both files' audio.
 The report counts the files read, so a title read for its comparison is
 one more video. A measurement is taken from the manifest's earlier cases in
@@ -128,8 +127,9 @@ A report's `result`:
 Exit 1 where a plan was left unplanned or a filing didn't succeed, 2 where a
 setting it needs is missing, and 0 otherwise.
 
-A plan that only deletes a failed job's empty folders files nothing into
-the library, so it writes no case there. Its report ends `no case kept`
+A plan that only deletes, a failed job's empty folders or a re-rip the
+library already holds, files nothing into the library, so it writes no case
+there. Its report ends `no case kept`
 unless `REELBARROW_CASE_DIR` is set.
 
 ### `analyse`
@@ -138,12 +138,13 @@ unless `REELBARROW_CASE_DIR` is set.
 completed folder and each raw folder intake found, every file's size and
 modification time, and every measurement made afresh, reusing no case:
 
-- each video's length and chapter starts;
-- a transcode's video stream's length, subtitle tracks, and each stream's
-  SHA-256;
-- for a disc's structure, its content hash and a Blu-ray's playlists.
+- what each video's container says: its lengths, chapter starts, tracks, how it
+  is encoded, and what wrote it and when;
+- each of a transcode's streams' packets, hashed and counted;
+- for a disc's structure, its content hash, a Blu-ray's playlists or a DVD's
+  titles, and of a DVD image, its CRC64 and whether it is whole.
 
-It reads every byte of each transcode, for the MD5s and the subtitle
+It reads every byte of each transcode, for the hashes and the subtitle
 counts. It writes nothing. A case records the same unit apart: its
 `analysis` is the listing alone, and each measurement is among its
 `answers`.
@@ -225,7 +226,8 @@ are `model.Rule`:
 | `pairing` | each copy is its raw title's transcode |
 | `name` | the film's folder name, and each copy's name in it |
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
-| `library` | the film isn't in the library already |
+| `choose` | the library's copy is the same as the job's, or the better, and by which rule; or its image is this disc, whole, and holds the job's MKVs. It fails where the job's is better or the two can't be told, saying why |
+| `library` | the film isn't in the library already; or it is, with a copy as good or better of everything the job has |
 | `leftovers` | a failed job's folders are empty |
 | `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |
 
@@ -237,7 +239,7 @@ Then the operations, in the order the executor carries them out:
 | `make folder` | a folder in the library |
 | `rename` | a file or folder moved into the library, `to` its place |
 | `write` | a sidecar: `movie.nfo`, artwork, `raw/`'s markers, or `disc.json` |
-| `delete` | a leftover: an emptied folder, or a stamp `disc.json` supersedes |
+| `delete` | a leftover: an emptied folder, a stamp `disc.json` supersedes, or a copy the library already has, the same or better |
 
 `--json` gives the same plan as data. Its case, in the case folder, holds
 what it was made from: the manifest, the analysis, and every need the

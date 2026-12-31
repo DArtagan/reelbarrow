@@ -9,19 +9,16 @@ is unchanged, and measures the rest.
 Its value is the analysis measured (`analyse.Measured`), the form every
 later stage reads: each video with its measurements joined, each raw folder with
 its disc. A transcode is a copy only where every measurement of it was
-made, since classify, pairing, and the subtitle flags each read one, and a
-copy half measured would pass a check it can't. So any failure among them
+made, since classify and the subtitle flags read one, and pairing the other,
+and a copy half measured would pass a check it can't. So any failure among them
 makes it `Unmeasured`, saying the first, as the analysis said before the
-measurements were needs. A raw MKV is paired by its probe alone.
+measurements were needs. A raw MKV is paired by its properties alone.
 
-A case upgraded from schema 2 can record subtitle counts as not taken,
-where the reelbarrow that planned it didn't take them. `Measured` holds
-them as the analysis did then, None, and the rule that reads them fails
-its check, so an old case replays as it was planned.
+A case upgraded from an older schema can lack a part: subtitle events not
+counted, or how a video is encoded. The rule that reads it fails its check.
 """
 
 from reelbarrow.analyse import (
-    SCHEMA,
     Analysis,
     File,
     Folder,
@@ -29,21 +26,17 @@ from reelbarrow.analyse import (
     MeasuredFile,
     MeasuredFolder,
     MeasuredRawFolder,
-    Probed,
-    RawFolder,
-    Read,
-    Streams,
-    Tracks,
+    Packets,
+    Properties,
     Unmeasured,
     Video,
 )
-from reelbarrow.model import Answer, Step
+from reelbarrow.model import Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    StreamHashes,
-    SubtitleTracks,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
     measurements,
 )
 
@@ -77,79 +70,6 @@ def measure(analysis: Analysis, answers: Answers) -> Step[Measured | None]:
     )
 
 
-def split(measured: Measured, version: int) -> tuple[Analysis, list[Answer]]:
-    """The analysis `measured` was joined from, and an answer to each
-    measurement of it, made at `version`: the inverse of `measure`, so
-    `measure(*split(measured))` is `measured` again.
-
-    A case of schema 2 recorded its analysis in this form, so its upgrade
-    reads it so (`case`); and a test varies a case's measurements by
-    changing `Case.measured`.
-
-    A video that couldn't be measured gives every measurement of it the
-    same failure. A transcode's subtitles not taken give `None`; its
-    streams not hashed, as a case from before they were has them, give no
-    answer, so planning it asks them."""
-    answers: list[Answer] = []
-
-    def listed(folder: MeasuredFolder, *, transcodes: bool) -> Folder:
-        for file in folder.files:
-            if file.video is None:
-                continue
-            key = (file.path, file.size, file.mtime)
-            video = file.video
-            if isinstance(video, Unmeasured):
-                answers.append(VideoProbe(*key).made(video, version))
-                if transcodes:
-                    answers.append(StreamHashes(*key).made(video, version))
-                    answers.append(SubtitleTracks(*key).made(video, version))
-                continue
-            probed = Probed(
-                duration=video.duration,
-                video_duration=video.video_duration,
-                chapters=video.chapters,
-            )
-            answers.append(VideoProbe(*key).made(probed, version))
-            if transcodes:
-                if video.streams is not None:
-                    answers.append(StreamHashes(*key).made(video.streams, version))
-                tracks = (
-                    None
-                    if video.subtitles is None
-                    else Tracks(subtitles=video.subtitles)
-                )
-                answers.append(SubtitleTracks(*key).made(tracks, version))
-        return Folder(
-            path=folder.path,
-            mtime=folder.mtime,
-            folders=folder.folders,
-            files=[File(path=f.path, mtime=f.mtime, size=f.size) for f in folder.files],
-        )
-
-    completed = None
-    if measured.completed is not None:
-        completed = listed(measured.completed, transcodes=True)
-    raw = []
-    for folder in measured.raw:
-        found = RawFolder(**dict(listed(folder, transcodes=False)), found=folder.found)
-        answers.append(
-            DiscStructure(found.path, found.contents).made(
-                Read(disc=folder.disc), version
-            )
-        )
-        raw.append(found)
-    analysis = Analysis(
-        schema=SCHEMA,
-        source=measured.source,
-        id=measured.id,
-        completed=completed,
-        raw=raw,
-        missing=measured.missing,
-        unreadable=measured.unreadable,
-    )
-    return analysis, answers
-
-
 def _folder(folder: Folder, answers: Answers, *, transcodes: bool) -> MeasuredFolder:
     return MeasuredFolder(
         path=folder.path,
@@ -163,45 +83,34 @@ def _file(file: File, answers: Answers, *, transcodes: bool) -> MeasuredFile:
     video = None
     if file.is_video:
         key = (file.path, file.size, file.mtime)
-        probed = answers[VideoProbe(*key)]
+        properties = answers[VideoProperties(*key)]
         if transcodes:
-            video = _transcode(
-                probed, answers[SubtitleTracks(*key)], answers[StreamHashes(*key)]
-            )
+            video = _transcode(properties, answers[VideoPackets(*key)])
         else:
-            video = _raw(probed)
+            video = _raw(properties)
     return MeasuredFile(path=file.path, mtime=file.mtime, size=file.size, video=video)
 
 
 def _transcode(
-    probed: Probed | Unmeasured,
-    tracks: Tracks | Unmeasured | None,
-    streams: Streams | Unmeasured,
+    properties: Properties | Unmeasured, packets: Packets | Unmeasured
 ) -> Video | Unmeasured:
-    """A transcode's measurements, or the first that failed, in the order
-    they were once taken in one pass: its probe, its subtitles, its video
-    stream's length, and its streams' hashes."""
-    if isinstance(probed, Unmeasured):
-        return probed
-    if isinstance(tracks, Unmeasured):
-        return tracks
-    if probed.video_unread is not None:
-        return Unmeasured(error=probed.video_unread)
-    if isinstance(streams, Unmeasured):
-        return streams
-    return Video(
-        duration=probed.duration,
-        video_duration=probed.video_duration,
-        chapters=probed.chapters,
-        subtitles=None if tracks is None else tracks.subtitles,
-        streams=streams,
-    )
+    """A transcode's measurements, or the first that failed: its properties,
+    its video stream's length among them, and its packets."""
+    if isinstance(properties, Unmeasured):
+        return properties
+    if properties.video_unread is not None:
+        return Unmeasured(error=properties.video_unread)
+    if isinstance(packets, Unmeasured):
+        return packets
+    try:
+        return Video.of(properties, packets)
+    except ValueError as error:
+        # The two list different subtitle tracks.
+        return Unmeasured(error=str(error))
 
 
-def _raw(probed: Probed | Unmeasured) -> Video | Unmeasured:
-    """A raw MKV's measurements: its probe alone, which pairing reads. Its
-    video stream's length isn't read, so not being able to doesn't fail
-    it."""
-    if isinstance(probed, Unmeasured):
-        return probed
-    return Video(duration=probed.duration, chapters=probed.chapters)
+def _raw(properties: Properties | Unmeasured) -> Video | Unmeasured:
+    """A raw MKV's measurements: its properties alone, which pairing reads. Its
+    video stream's length isn't read by any rule, so not being able to read
+    it doesn't fail it."""
+    return properties if isinstance(properties, Unmeasured) else Video.of(properties)

@@ -35,9 +35,9 @@ EXECUTOR = SOURCE / "executor.py"
 HELPERS = frozenset({SOURCE / "atomic.py"})
 
 # The tools a module other than the executor may run: the analysis's
-# measures, which read the files they are given. ffmpeg also writes, so its
-# command is judged too (`ffmpeg_writes`).
-READING_TOOLS = frozenset({"ffprobe", "ffmpeg", "fpcalc", "lsdvd"})
+# measures, which read the files they are given. ffmpeg and mkvmerge also
+# write, so their commands are judged too (`writing`).
+READING_TOOLS = frozenset({"ffprobe", "ffmpeg", "fpcalc", "lsdvd", "mkvmerge"})
 
 # ffmpeg's options the analysis gives it, each with whether it takes a value.
 # ffmpeg writes a file only where its command names one: as an output, or as
@@ -59,6 +59,19 @@ FFMPEG_OPTIONS = {
 # Formats that write the stream they are given to the output and nowhere
 # else. Some don't: hls and segment write files named after it.
 FFMPEG_FORMATS = frozenset({"streamhash", "s16le"})
+
+
+def writing(program: str, args: Sequence[str | None]) -> str | None:
+    """What in a reading tool's command could make it write a file, or None
+    where nothing could: the words after `program`, None standing for one the
+    source doesn't spell out."""
+    if program == "ffmpeg":
+        return ffmpeg_writes(args)
+    if program == "mkvmerge":
+        # It identifies one file, or it makes one.
+        identifies = len(args) == 2 and args[0] == "-J"
+        return None if identifies else "other than to identify a file"
+    return None
 
 
 def ffmpeg_writes(args: Sequence[str | None]) -> str | None:
@@ -183,7 +196,7 @@ def _started(args: tuple) -> None:
     """`subprocess.Popen`'s event: (executable, args, cwd, env)."""
     command = _command(args[1])
     program = os.path.basename(command[0]) if command else ""
-    why = ffmpeg_writes(command[1:]) if program == "ffmpeg" else None
+    why = writing(program, command[1:])
     if program in READING_TOOLS and why is None:
         return
     writer = _writer()

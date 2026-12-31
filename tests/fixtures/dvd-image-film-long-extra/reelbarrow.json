@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "120-179710138949",
   "version": "0.12.0+g7bcd937",
@@ -5547,186 +5547,6 @@
     },
     {
       "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
-        "size": 1133301441,
-        "mtime": "2026-12-12T20:00:55.306949Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "5f8a67532da1e35a1f97349c7a5e42ae48dfbe4a90d9cbe05e7b9ed0bb5d9bed"
-            },
-            {
-              "kind": "audio",
-              "sha256": "ab2355ea5ad8afa04fe45c3ce3d17ebe7823e5ea32fd31e22c17613b781093f7"
-            },
-            {
-              "kind": "audio",
-              "sha256": "87abbfdd069fd4b89d5a27eed558cd91212cd7198b3bb6509f86a837305c147b"
-            },
-            {
-              "kind": "audio",
-              "sha256": "8c05f078d189a07f26546ca860232b2d537cf48a69e914bc01c3472be509d3a7"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "e479f70595e30a97dac636ff9a3446bb8ab17ab793a4ac103d59036bb18f27b9"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "da54ed20c161ff6e5ccfac4717ba1949d4f401667e6dab9f63dba2cbd4d3b216"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv",
-        "size": 15975960,
-        "mtime": "2026-12-12T20:01:56.714869Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "7d0dca149719dbd80e34ee50c328803eb564804505d44fd0adfa2cbbe2039eb3"
-            },
-            {
-              "kind": "audio",
-              "sha256": "db591a32f2dbb89e52bed2db56ec07af618da5703d03f27f2bc701c03b5e54eb"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
-        "size": 920195316,
-        "mtime": "2026-12-12T21:00:56.007564Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "7971be9fa1e5b410346b9ed226b7d51e37aa972aefa603f8c94a30549882fade"
-            },
-            {
-              "kind": "audio",
-              "sha256": "a8ecc747768de65d050824c83619c26caab108e7bcc5df21569c0fe6f88dd9cc"
-            },
-            {
-              "kind": "audio",
-              "sha256": "ab20a815c21cdd27afe876a0a73749f9cce2860146a45cf4f95f64018e08de73"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "2b34ac83fe667f7e02edbba73740813bd467545ad3cf87a6f3cd447250a2520f"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "6457aa2b2c9f755c3667504e7015e2a4569150ad7d7864e9214d1d17e1087fef"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "60bb3273f8c4375136423834038590561c9a5c070194ca19b2f4700248430057"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
-        "size": 1133301441,
-        "mtime": "2026-12-12T20:00:55.306949Z",
-        "kind": "subtitle_tracks"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1703
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1165
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv",
-        "size": 15975960,
-        "mtime": "2026-12-12T20:01:56.714869Z",
-        "kind": "subtitle_tracks"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "subtitles": []
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
-        "size": 920195316,
-        "mtime": "2026-12-12T21:00:56.007564Z",
-        "kind": "subtitle_tracks"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "subtitles": [
-            {
-              "codec": "dvd_subtitle",
-              "language": "eng",
-              "default": false,
-              "forced": false,
-              "events": 1498
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "fre",
-              "default": false,
-              "forced": false,
-              "events": 1520
-            },
-            {
-              "codec": "dvd_subtitle",
-              "language": "spa",
-              "default": false,
-              "forced": false,
-              "events": 1516
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
         "tmdb_id": 2323,
         "kind": "tmdb_movie"
       },
@@ -5767,10 +5587,116 @@
     },
     {
       "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
+        "size": 1133301441,
+        "mtime": "2026-12-12T20:00:55.306949Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "5f8a67532da1e35a1f97349c7a5e42ae48dfbe4a90d9cbe05e7b9ed0bb5d9bed"
+            },
+            {
+              "kind": "audio",
+              "sha256": "ab2355ea5ad8afa04fe45c3ce3d17ebe7823e5ea32fd31e22c17613b781093f7"
+            },
+            {
+              "kind": "audio",
+              "sha256": "87abbfdd069fd4b89d5a27eed558cd91212cd7198b3bb6509f86a837305c147b"
+            },
+            {
+              "kind": "audio",
+              "sha256": "8c05f078d189a07f26546ca860232b2d537cf48a69e914bc01c3472be509d3a7"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "e479f70595e30a97dac636ff9a3446bb8ab17ab793a4ac103d59036bb18f27b9",
+              "count": 1703
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "da54ed20c161ff6e5ccfac4717ba1949d4f401667e6dab9f63dba2cbd4d3b216",
+              "count": 1165
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv",
+        "size": 15975960,
+        "mtime": "2026-12-12T20:01:56.714869Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7d0dca149719dbd80e34ee50c328803eb564804505d44fd0adfa2cbbe2039eb3"
+            },
+            {
+              "kind": "audio",
+              "sha256": "db591a32f2dbb89e52bed2db56ec07af618da5703d03f27f2bc701c03b5e54eb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
+        "size": 920195316,
+        "mtime": "2026-12-12T21:00:56.007564Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7971be9fa1e5b410346b9ed226b7d51e37aa972aefa603f8c94a30549882fade"
+            },
+            {
+              "kind": "audio",
+              "sha256": "a8ecc747768de65d050824c83619c26caab108e7bcc5df21569c0fe6f88dd9cc"
+            },
+            {
+              "kind": "audio",
+              "sha256": "ab20a815c21cdd27afe876a0a73749f9cce2860146a45cf4f95f64018e08de73"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2b34ac83fe667f7e02edbba73740813bd467545ad3cf87a6f3cd447250a2520f",
+              "count": 1498
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "6457aa2b2c9f755c3667504e7015e2a4569150ad7d7864e9214d1d17e1087fef",
+              "count": 1520
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "60bb3273f8c4375136423834038590561c9a5c070194ca19b2f4700248430057",
+              "count": 1516
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
         "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949/titles/A1_t00.mkv",
         "size": 4125135212,
         "mtime": "2026-12-12T19:14:14.414795Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -5822,7 +5748,7 @@
         "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949/titles/C1_t01.mkv",
         "size": 3423549268,
         "mtime": "2026-12-12T19:15:03.723491Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -5870,7 +5796,7 @@
         "path": "import/automatic-ripping-machine/raw/Field-of-Dreams_179710138949/titles/B5_t02.mkv",
         "size": 88090583,
         "mtime": "2026-12-12T19:15:07.627210Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -5887,7 +5813,7 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/title_1.mkv",
         "size": 1133301441,
         "mtime": "2026-12-12T20:00:55.306949Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -5929,6 +5855,20 @@
             5403.902,
             5658.991,
             5853.393
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }
@@ -5938,14 +5878,15 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_2.mkv",
         "size": 15975960,
         "mtime": "2026-12-12T20:01:56.714869Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
         "measured": {
           "duration": 147.182,
           "video_duration": 147.154,
-          "chapters": []
+          "chapters": [],
+          "subtitles": []
         }
       }
     },
@@ -5954,7 +5895,7 @@
         "path": "import/automatic-ripping-machine/completed/movies/Field-of-Dreams (1989)_179710138949/extras/title_3.mkv",
         "size": 920195316,
         "mtime": "2026-12-12T21:00:56.007564Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 2,
@@ -5992,6 +5933,26 @@
             4644.773,
             4784.546,
             5082.044
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            }
           ]
         }
       }

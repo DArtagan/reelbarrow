@@ -15,11 +15,13 @@ choose asks the listing's own kinds of the library's files, which are in
 no job's listing, to weigh the job's copies against them.
 """
 
+import json
 from typing import get_args
 
 import cases
 import pytest
 
+from reelbarrow.analyse import Video
 from reelbarrow.case import Case
 from reelbarrow.model import Answer, Need
 from reelbarrow.needs import (
@@ -31,7 +33,7 @@ from reelbarrow.needs import (
     Measurement,
     measurements,
 )
-from reelbarrow.stages.measure import measure, split
+from reelbarrow.stages.measure import measure
 
 
 class Watched:
@@ -114,7 +116,7 @@ def test_split_and_measure_are_inverses(name):
     from reelbarrow.needs import Answers
 
     case = cases.load(name)
-    analysis, answers = split(case.measured, 1)
+    analysis, answers = cases.split(case.measured, 1)
     again = measure(analysis, Answers(answers)).value
     assert again == case.measured
     assert analysis == case.analysis
@@ -133,7 +135,7 @@ def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
         current = cases.load(path.stem)
         assert old.hash != current.hash
         # Named as its file was, by its evidence as it was written.
-        assert old.schema_ == 4
+        assert old.schema_ == 5
         assert old.hash == _schema_2_name(path)
         versions = {
             answer.need.version(answer.given)
@@ -141,13 +143,56 @@ def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
             if isinstance(answer.need, Measurement)
         }
         assert versions <= {0}
-        assert not [a for a in old.answers if a.need.kind == "stream_hashes"]
+        assert not [a for a in old.answers if a.need.kind == "video_packets"]
         if any(f.is_video for f in old.analysis.completed.files):
-            with pytest.raises(Unanswerable, match="stream hashes"):
+            with pytest.raises(Unanswerable, match="video packets"):
                 replay.replan(old)
         else:
             # A failed job's: no transcode, nothing to hash.
             assert replay.replan(old) == old.plan
+
+
+def test_a_case_of_schema_4_reads_through_its_upgrade(fixtures):
+    """Its subtitle tracks go to the video's properties, and each one's
+    events to its packets, at the version they were measured; it keeps the name its
+    file has, and replays the same. What wasn't measured then stays unsaid."""
+    from reelbarrow import replay
+    from reelbarrow.analyse import MEASURE_VERSION
+
+    for path in sorted((fixtures / "case-schema-4").glob("*.json")):
+        document = json.loads(path.read_bytes())
+        old = Case.read(path.read_bytes())
+        assert old.schema_ == 5
+        # Schemas 2 to 4 name a case alike.
+        assert old.hash == _schema_2_name(path)
+        assert replay.replan(old) == old.plan
+        versions = {
+            a.need.version(a.given)
+            for a in old.evidence.answers
+            if isinstance(a.need, Measurement)
+        }
+        assert versions
+        assert MEASURE_VERSION not in versions
+        tracks = {
+            a["need"]["path"]: a["given"]["measured"]["subtitles"]
+            for a in document["answers"]
+            if a["need"]["kind"] == "subtitle_tracks"
+        }
+        videos = {
+            f.path: f.video
+            for folder in [old.measured.completed, *old.measured.raw]
+            if folder is not None
+            for f in folder.files
+            if f.video is not None
+        }
+        for at, listed in tracks.items():
+            video = videos[at]
+            assert isinstance(video, Video)
+            assert [
+                {**track.model_dump(), "events": count}
+                for track, count in video.subtitle_events or []
+            ] == listed
+            assert video.encoding is None
 
 
 def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
@@ -161,7 +206,7 @@ def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
 
     path = fixtures / "case-schema-1" / "dvd-film-raw-unrecorded-filed.json"
     old = Case.read(path.read_bytes())
-    assert old.schema_ == 4
+    assert old.schema_ == 5
     # Its name in the library: reelbarrow-aiunsasalzap.json.
     assert old.hash == "aiunsasalzap"
     assert old.result == "filed"
@@ -175,8 +220,8 @@ def test_a_case_of_schema_1_reads_through_its_upgrades(fixtures):
         if isinstance(answer.need, LibraryEntries)
     ]
     assert not entry.held
-    # It took no video MD5 then, and has no streams' hashes now.
-    with pytest.raises(Unanswerable, match="stream hashes"):
+    # It took no video MD5 then, and has no packets now.
+    with pytest.raises(Unanswerable, match="video packets"):
         replay.replan(old)
 
 

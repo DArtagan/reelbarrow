@@ -47,8 +47,9 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import field, replace
 from datetime import datetime
 from functools import cache
+from pathlib import PurePosixPath
 from types import MappingProxyType
-from typing import Annotated, Any, ClassVar, Final, Literal
+from typing import Annotated, Any, ClassVar, Final, Literal, Self
 
 from pydantic import (
     AwareDatetime,
@@ -71,11 +72,10 @@ from reelbarrow.analyse import (
     Folder,
     Hash,
     Overlap,
-    Probed,
+    Packets,
+    Properties,
     RawDisc,
     Read,
-    Streams,
-    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -270,6 +270,45 @@ class LibraryEntry:
             (found for f in self.folders if (found := f.file(path)) is not None), None
         )
 
+    @property
+    def as_filed(self) -> bool:
+        """Whether it is one folder, under the name a filing gives it. One
+        from before reelbarrow is named otherwise."""
+        names = [PurePosixPath(folder.path).name for folder in self.folders]
+        return names == [self.key.folder_name]
+
+    @property
+    def images(self) -> list[File]:
+        """Each disc image among its files."""
+        return [
+            file
+            for folder in self.folders
+            for file in folder.files
+            if PurePosixPath(file.path).suffix.lower() == ".iso"
+        ]
+
+    def around(self, file: File) -> Folder:
+        """The folder holding one of its files, listed: what a measurement of
+        the disc in it is keyed by."""
+        path = str(PurePosixPath(file.path).parent)
+        for folder in self.folders:
+            found = folder.folder(path)
+            if found is not None:
+                return found
+        raise ValueError(f"{file.path} is in none of the film's folders")
+
+    @property
+    def transcodes(self) -> list[File]:
+        """Each video but the raw copies, which are under a `raw/`."""
+        return [
+            file
+            for folder in self.folders
+            for file in folder.files
+            if file.is_video
+            and "raw"
+            not in PurePosixPath(file.path).relative_to(folder.path).parts[:-1]
+        ]
+
 
 class Filing(_Given):
     """One case of the unit's whose plan was carried out, as `CarriedOut`
@@ -335,22 +374,16 @@ class MeasuredGiven[T](_Given):
 # Each measurement's answer, named as the case's schema names it.
 
 
-class ProbeGiven(MeasuredGiven[Probed | Unmeasured]):
-    """A video's probe, or why it couldn't be read."""
+class PropertiesGiven(MeasuredGiven[Properties | Unmeasured]):
+    """A video's properties, or why they couldn't be read."""
 
 
-class StreamsGiven(MeasuredGiven[Streams | Unmeasured]):
-    """A video's streams' hashes, or why they couldn't be taken."""
+class PacketsGiven(MeasuredGiven[Packets | Unmeasured]):
+    """A video's streams' packets, or why they couldn't be read."""
 
 
 class HashGiven(MeasuredGiven[Hash | Unmeasured]):
     """A file's bytes hashed, or why they couldn't be."""
-
-
-class TracksGiven(MeasuredGiven[Tracks | Unmeasured | None]):
-    """A transcode's subtitle tracks, or why they couldn't be counted.
-    Null: not taken, which only a case upgraded from schema 2 records, of a
-    file the reelbarrow that planned it didn't measure so."""
 
 
 class OverlapGiven(MeasuredGiven[Overlap | Unmeasured]):
@@ -463,16 +496,13 @@ def _videos(analysis: Analysis, *, transcodes: bool) -> list[File]:
 
 
 @dataclass(frozen=True)
-class VideoProbe(Measurement[Probed | Unmeasured]):
-    """A video's lengths and chapters, by ffprobe: asked of every video, a
-    transcode's and a raw MKV's, since pairing reads both."""
+class FileMeasurement[T](Measurement[T | Unmeasured], ABC):
+    """A measurement of one file, keyed by its path, size, and time as the
+    listing found it. One that can't be made is `Unmeasured`."""
 
-    counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = ProbeGiven
     path: str
     size: int
     mtime: AwareDatetime
-    kind: Literal["video_probe"] = _tag("video_probe")
 
     @property
     def at(self) -> str:
@@ -483,77 +513,48 @@ class VideoProbe(Measurement[Probed | Unmeasured]):
         return ((self.path, self.size, self.mtime),)
 
     @classmethod
-    def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
-        return [
-            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=False)
-        ]
+    def of(cls, file: File) -> Self:
+        """This measurement of `file`, as a listing found it."""
+        return cls(file.path, file.size, file.mtime)
 
-    def failed(self, value: Probed | Unmeasured) -> bool:
+    def failed(self, value: T | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
 
 
 @dataclass(frozen=True)
-class StreamHashes(Measurement[Streams | Unmeasured]):
-    """Each of a video's streams, its packets hashed (`analysis.video.
-    stream_hashes`): classify reads the video stream's for duplicates, and
-    a file's every stream equal to another's makes the two the same copy.
-    Asked of the completed folder's videos. Reads the whole file."""
+class VideoProperties(FileMeasurement[Properties]):
+    """What a video says of itself, without reading it whole: its lengths and
+    chapters, its tracks, how it is encoded, and what wrote it and when, by
+    ffprobe and mkvmerge. The video's properties, never the film's. Asked of every video, a transcode's and a raw MKV's, since pairing reads
+    both; and by choose of the library's, to find each one's title and
+    which transcode of it is the better."""
 
     counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = StreamsGiven
-    path: str
-    size: int
-    mtime: AwareDatetime
-    kind: Literal["stream_hashes"] = _tag("stream_hashes")
-
-    @property
-    def at(self) -> str:
-        return self.path
-
-    @property
-    def files(self) -> tuple[tuple[str, int, datetime], ...]:
-        return ((self.path, self.size, self.mtime),)
+    given_form: ClassVar[Any] = PropertiesGiven
+    kind: Literal["video_properties"] = _tag("video_properties")
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
-        return [
-            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
-        ]
-
-    def failed(self, value: Streams | Unmeasured) -> bool:
-        return isinstance(value, Unmeasured)
+        return [cls.of(f) for f in _videos(analysis, transcodes=False)]
 
 
 @dataclass(frozen=True)
-class SubtitleTracks(Measurement[Tracks | Unmeasured | None]):
-    """A transcode's subtitle tracks, each with its codec, language, flags,
-    and events, which name reads to judge the forced flag. Counting the
-    events reads the whole file. None: not taken, as an upgraded case can
-    record."""
+class VideoPackets(FileMeasurement[Packets]):
+    """What a video's streams hold: each one's packets, hashed and counted
+    (`analysis.video.stream_packets`). Classify reads the video stream's hash
+    for duplicates; a file's every stream equal to another's makes the two
+    the same copy; and name reads a subtitle stream's count, its events, to
+    judge a forced flag. Asked of the completed folder's videos, and by
+    choose of the library's. It reads the whole file, so it is apart from
+    `VideoProperties`, which is cheap to ask of any video."""
 
     counted_as: ClassVar[Counted] = "video"
-    given_form: ClassVar[Any] = TracksGiven
-    path: str
-    size: int
-    mtime: AwareDatetime
-    kind: Literal["subtitle_tracks"] = _tag("subtitle_tracks")
-
-    @property
-    def at(self) -> str:
-        return self.path
-
-    @property
-    def files(self) -> tuple[tuple[str, int, datetime], ...]:
-        return ((self.path, self.size, self.mtime),)
+    given_form: ClassVar[Any] = PacketsGiven
+    kind: Literal["video_packets"] = _tag("video_packets")
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
-        return [
-            cls(f.path, f.size, f.mtime) for f in _videos(analysis, transcodes=True)
-        ]
-
-    def failed(self, value: Tracks | Unmeasured | None) -> bool:
-        return not isinstance(value, Tracks)
+        return [cls.of(f) for f in _videos(analysis, transcodes=True)]
 
 
 @dataclass(frozen=True)
@@ -649,23 +650,18 @@ class AudioOverlap(Measurement[Overlap | Unmeasured]):
         """The comparison of two files, each as the listing found it: a
         measured file is taken back to its listing, so the need is the
         same whatever was measured of it."""
-        return cls((_listed(one), _listed(other)))
+        return cls((one.listed, other.listed))
 
     def failed(self, value: Overlap | Unmeasured) -> bool:
         return isinstance(value, Unmeasured)
 
 
-def _listed(file: File) -> File:
-    """`file` as the listing found it: its path, size, and time alone."""
-    return File(path=file.path, mtime=file.mtime, size=file.size)
-
-
 @dataclass(frozen=True)
-class FileHash(Measurement[Hash | Unmeasured]):
+class FileHash(FileMeasurement[Hash]):
     """A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two
     files, the same file. Choose asks it of a job's raw file and the
     library's file at its place, to find the two the same copy; a video is
-    compared by its streams instead (`StreamHashes`), since filing edits a
+    compared by its packets instead (`VideoPackets`), since filing edits a
     transcode's tags.
 
     Asked by a stage, of a library file as well as a job's, so never of the
@@ -674,39 +670,23 @@ class FileHash(Measurement[Hash | Unmeasured]):
 
     counted_as: ClassVar[Counted] = "disc"
     given_form: ClassVar[Any] = HashGiven
-    path: str
-    size: int
-    mtime: AwareDatetime
     kind: Literal["file_hash"] = _tag("file_hash")
-
-    @property
-    def at(self) -> str:
-        return self.path
-
-    @property
-    def files(self) -> tuple[tuple[str, int, datetime], ...]:
-        return ((self.path, self.size, self.mtime),)
-
-    @classmethod
-    def of(cls, file: File) -> "FileHash":
-        return cls(file.path, file.size, file.mtime)
-
-    def failed(self, value: Hash | Unmeasured) -> bool:
-        return isinstance(value, Unmeasured)
 
 
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
-    VideoProbe,
-    StreamHashes,
-    SubtitleTracks,
+    VideoProperties,
+    VideoPackets,
     DiscStructure,
 )
 # The kinds a stage asks as it plans, of what it has found, rather than
 # of the listing. A kind of measurement in `AnyNeed` and in neither fails
 # `tests/test_measurements.py`.
-ASKED_BY_STAGES: tuple[type[Measurement], ...] = (AudioOverlap, FileHash)
+ASKED_BY_STAGES: tuple[type[Measurement], ...] = (
+    AudioOverlap,
+    FileHash,
+)
 
 
 def measurements(analysis: Analysis) -> frozenset[Measurement]:
@@ -722,9 +702,8 @@ AnyNeed = Annotated[
     | DiscLabels
     | LibraryEntries
     | CarriedOut
-    | VideoProbe
-    | StreamHashes
-    | SubtitleTracks
+    | VideoProperties
+    | VideoPackets
     | DiscStructure
     | AudioOverlap
     | FileHash,

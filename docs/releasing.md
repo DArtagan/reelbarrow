@@ -161,8 +161,8 @@ together in the deployment repository.
 
 A release that raises the case's `schema` leaves the case folder's older
 cases unread, and a filed unit's nothing-left plan reads its filing's case.
-So it needs a reader for the old schema, as schema 4 reads schemas 1 to
-3 (`case._from_schema_1`, `_2`, `_3`). Without one, the old cases are set
+So it needs a reader for the old schema, as schema 5 reads schemas 1 to
+4 (`case._from_schema_1` to `_4`). Without one, the old cases are set
 aside, and every finished unit plans gone, not filed.
 
 A release that raises `MEASURE_VERSION` measures every file again on its

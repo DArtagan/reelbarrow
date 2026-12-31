@@ -431,7 +431,7 @@ def test_two_titles_of_one_video_are_reviewed():
     assert recap.video is not None
     files["title_83.mkv"] = recap.model_copy(
         update={
-            "video": recap.video.model_copy(update={"streams": upstairs.video.streams})
+            "video": recap.video.model_copy(update={"packets": upstairs.video.packets})
         }
     )
     made = planned(case, analysis=with_completed(case, *files.values()))
@@ -471,7 +471,7 @@ def test_a_title_whose_video_isnt_hashed_is_reviewed():
     evidence = cases.settled(case)
     joined = join(case.manifest, case.measured, evidence.answers).value
     recap = next(c for c in joined.copies if c.name == "title_83.mkv")
-    unhashed = replace(recap, video=recap.video.model_copy(update={"streams": None}))
+    unhashed = replace(recap, video=recap.video.model_copy(update={"packets": None}))
     copies = [unhashed if c is recap else c for c in joined.copies]
     movie = evidence.answers[TmdbMovie(535544)]
     step = classify(copies, movie, joined.titles_compared, evidence.answers)
@@ -493,7 +493,11 @@ def test_three_titles_whose_wholes_and_parts_arent_known_are_reviewed():
         update={
             "path": f"{RACE_COMPLETED}/extras/title_3.mkv",
             "video": extra.video.model_copy(
-                update={"duration": 500.0, "streams": cases.streams("0")}
+                update={
+                    "duration": 500.0,
+                    "subtitles": [],
+                    "packets": cases.packets("0"),
+                }
             ),
         }
     )

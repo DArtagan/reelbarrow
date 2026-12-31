@@ -136,8 +136,9 @@ in `/video/movies`. The scripts and results are in
   timestamps (*The Matrix*'s read 1999-07-30); 56 were re-stamped when the
   image was made, one timestamp for every file, as Shrek's was (E24). pydvdid
   can match a pressed disc only for the 18, which would join a later ARM
-  re-rip of the same disc by `crc_id`. Computing it from an unmounted ISO is
-  untested.
+  re-rip of the same disc by `crc_id`. It is computed from
+  the unmounted ISO (`analysis.crc64`), exactly on every one of ARM's images
+  (E74).
 
 **Worth a look by hand**, found by these measurements: *The Return of the
 King*'s folder holds an ISO labelled `FELLOWSHIPOFTHEKING1` beside

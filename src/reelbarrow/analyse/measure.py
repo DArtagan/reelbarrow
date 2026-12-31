@@ -5,8 +5,8 @@ The gatherer's: it runs the analysis tools, so the planner never imports it
 
 - **`listing`** walks the job's folders, reading no media, into the
   analysis a case records: every folder and file, its size and time.
-- **`measure`** makes one measurement need's measurement: a video's probe,
-  its MD5, its subtitle counts, a raw folder's disc, or how much audio two
+- **`measure`** makes one measurement need's measurement: a video's
+  properties, its packets, a file's bytes hashed, a raw folder's disc, or how much audio two
   videos share. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
   file or disc sends its unit to review and the rest are measured.
@@ -16,8 +16,10 @@ It writes nothing. A change to what any of it records, or how, raises
 """
 
 import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -25,32 +27,42 @@ from reelbarrow import intake
 from reelbarrow.analyse import (
     SCHEMA,
     Analysis,
+    AudioTrack,
     BlurayDisc,
     DvdCell,
     DvdDisc,
     DvdTitle,
+    Encoding,
     File,
     Folder,
     Hash,
     Overlap,
+    Packets,
     PlayItem,
     Playlist,
-    Probed,
+    Properties,
     RawDisc,
     RawFolder,
     Read,
-    StreamHash,
-    Streams,
+    StreamPackets,
     Subfolder,
-    Subtitle,
-    Tracks,
+    SubtitleTrack,
     Unmeasured,
     UnreadDisc,
 )
-from reelbarrow.analysis import bluray, content_hash, dvd, video, whole
+from reelbarrow.analysis import (
+    bluray,
+    content_hash,
+    crc64,
+    dvd,
+    matroska,
+    udf,
+    video,
+    whole,
+)
 from reelbarrow.analysis.alignment import align
 from reelbarrow.analysis.fingerprint import Fingerprint, fingerprint
-from reelbarrow.analysis.probe import Probe, probe, subtitle_events
+from reelbarrow.analysis.probe import Probe, Stream, probe
 from reelbarrow.analysis.tools import AnalysisError
 from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
@@ -58,10 +70,10 @@ from reelbarrow.needs import (
     AudioOverlap,
     DiscStructure,
     FileHash,
+    FileMeasurement,
     Measurement,
-    StreamHashes,
-    SubtitleTracks,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
 )
 from reelbarrow.run_cache import cached_per_run
 
@@ -113,14 +125,12 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
     an `UnreadDisc`, saying why."""
     target = ShareRef(path=need.at).resolve(video_root)
     match need:
-        case VideoProbe():
-            return _failed_as_unmeasured(lambda: _probed(target))
-        case StreamHashes():
-            return _failed_as_unmeasured(lambda: _streams(target))
+        case VideoProperties():
+            return _failed_as_unmeasured(lambda: _properties(target))
+        case VideoPackets():
+            return _failed_as_unmeasured(lambda: _packets(target))
         case FileHash():
             return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
-        case SubtitleTracks():
-            return _failed_as_unmeasured(lambda: _tracks(target))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
         case AudioOverlap():
@@ -157,16 +167,16 @@ def _failed_as_unmeasured(measuring) -> BaseModel:
         return Unmeasured(error=str(error))
 
 
-def _streams(path: Path) -> Streams:
-    return Streams(
+def _packets(path: Path) -> Packets:
+    return Packets(
         streams=[
-            StreamHash(kind=kind, sha256=sha256)
-            for kind, sha256 in video.stream_hashes(path)
+            StreamPackets(kind=kind, sha256=sha256, count=count)
+            for kind, sha256, count in video.stream_packets(path)
         ]
     )
 
 
-def _probed(path: Path) -> Probed:
+def _properties(path: Path) -> Properties:
     measured = probe(path)
     if measured.duration is None:
         raise AnalysisError("ffprobe gives no duration")
@@ -174,45 +184,81 @@ def _probed(path: Path) -> Probed:
         video_duration, unread = _video_duration(measured), None
     except AnalysisError as error:
         video_duration, unread = None, str(error)
-    return Probed(
+    try:
+        encoding, encoding_unread = _encoding(path, measured), None
+    except AnalysisError as error:
+        encoding, encoding_unread = None, str(error)
+    return Properties(
         duration=measured.duration,
         video_duration=video_duration,
         video_unread=unread,
         chapters=[chapter.start for chapter in measured.chapters],
-    )
-
-
-def _tracks(path: Path) -> Tracks:
-    """Each subtitle track's codec, language, flags, and events. Reads the
-    whole file."""
-    tracks = probe(path).of_type("subtitle")
-    events = subtitle_events(path)
-    if len(events) != len(tracks):
-        raise AnalysisError(
-            f"{len(tracks)} subtitle tracks, but events counted for {len(events)}"
-        )
-    return Tracks(
         subtitles=[
-            Subtitle(
+            SubtitleTrack(
                 codec=track.codec_name,
                 language=track.language,
                 default=track.default,
                 forced=track.forced,
-                events=count,
             )
-            for track, count in zip(tracks, events, strict=True)
-        ]
+            for track in measured.of_type("subtitle")
+        ],
+        encoding=encoding,
+        encoding_unread=encoding_unread,
     )
 
 
-def _video_duration(measured: Probe) -> float:
-    """The one video stream's own length. Cover art, which ffprobe shows as
-    a video stream, is left out by its disposition, as `video.stream_hashes`
-    leaves it out by `0:V`."""
+# A pixel format's depth, where it names one: `yuv420p10le`. One that
+# doesn't, such as `yuv420p`, has eight bits a sample.
+_DEPTH = re.compile(r"p(\d+)(?:le|be)$")
+
+
+def _encoding(path: Path, measured: Probe) -> Encoding:
+    """How a video is encoded, by its probe, and what wrote it."""
+    picture = _picture(measured)
+    if picture.width is None or picture.height is None:
+        raise AnalysisError("ffprobe gives the video stream no size")
+    if picture.pixel_format is None or picture.frame_rate is None:
+        raise AnalysisError("ffprobe gives no pixel format or frame rate")
+    audio = []
+    for track in measured.of_type("audio"):
+        if track.channels is None:
+            raise AnalysisError(f"ffprobe gives stream {track.index} no channels")
+        audio.append(
+            AudioTrack(
+                codec=track.codec_name,
+                language=track.language,
+                channels=track.channels,
+                default=track.default,
+            )
+        )
+    is_matroska = "matroska" in measured.format_name.split(",")
+    written = matroska.written(path) if is_matroska else matroska.Written(None, None)
+    depth = _DEPTH.search(picture.pixel_format)
+    return Encoding(
+        matroska=is_matroska,
+        width=picture.width,
+        height=picture.height,
+        frame_rate=picture.frame_rate,
+        bits=int(depth[1]) if depth else 8,
+        audio=audio,
+        application=written.application,
+        encoded=written.date,
+    )
+
+
+def _picture(measured: Probe) -> Stream:
+    """The one video stream. Cover art, which ffprobe shows as a video
+    stream, is left out by its disposition, as `video.stream_packets` leaves
+    it out by `0:V`."""
     streams = [s for s in measured.of_type("video") if not s.attached_pic]
     if len(streams) != 1:
         raise AnalysisError(f"{len(streams)} video streams, not one")
-    (stream,) = streams
+    return streams[0]
+
+
+def _video_duration(measured: Probe) -> float:
+    """The one video stream's own length."""
+    stream = _picture(measured)
     if stream.duration is None:
         raise AnalysisError("ffprobe gives the video stream no duration")
     return stream.duration
@@ -251,12 +297,14 @@ def _dvd(hashed: str, path: Path) -> DvdDisc:
     """A DVD's content hash, and its titles where lsdvd reads them. A disc
     whose titles it can't read keeps its hash, which is its identity, and
     says why: pairing reads the titles, and fails without them."""
+    known, starts = _directory(path)
     try:
         titles = dvd.structure(path).titles
     except AnalysisError as error:
-        return DvdDisc(content_hash=hashed, titles_unread=str(error))
+        return DvdDisc(content_hash=hashed, titles_unread=str(error), **known)
     return DvdDisc(
         content_hash=hashed,
+        **known,
         titles=[
             DvdTitle(
                 disc_title=title.disc_title,
@@ -272,10 +320,42 @@ def _dvd(hashed: str, path: Path) -> DvdDisc:
                     )
                     for cell in title.cells
                 ],
+                start=starts.get(title.vts),
             )
             for title in titles
         ],
     )
+
+
+# The first of the files a title set's titles are in, which its cells'
+# sectors are counted from; `VTS_nn_0.VOB` holds its menus.
+_TITLES = re.compile(r"^VTS_(\d\d)_1\.VOB$")
+
+
+def _directory(path: Path) -> tuple[dict[str, Any], dict[int, int]]:
+    """What an image's own directory says of the disc, as `DvdDisc`'s fields,
+    and the sector each title set's titles start at. A `VIDEO_TS` folder has
+    none of it. One that can't be read says why, and leaves the disc its
+    hash and titles, which are read apart; one read that gives no CRC64 says
+    why, and the rest."""
+    if path.is_dir():
+        return {}, {}
+    try:
+        files = udf.video_ts_files(path)
+    except AnalysisError as error:
+        return {"directory_unread": str(error)}, {}
+    end = max((end for f in files for _, end in f.extents), default=0) * udf.SECTOR
+    starts = {
+        int(found[1]): f.extents[0][0]
+        for f in files
+        if (found := _TITLES.match(f.name.upper())) and f.extents
+    }
+    known: dict[str, Any] = {"bytes_missing": max(0, end - path.stat().st_size)}
+    try:
+        known["crc64"] = crc64.image(path, files)
+    except AnalysisError as error:
+        known["directory_unread"] = str(error)
+    return known, starts
 
 
 def _bluray(root: Path) -> BlurayDisc:
@@ -312,13 +392,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
     folder's contents as its listing hashed them. The measurer asks it
     first, so a file's new content is never measured under its old key."""
     match need:
-        case (
-            VideoProbe()
-            | StreamHashes()
-            | SubtitleTracks()
-            | AudioOverlap()
-            | FileHash()
-        ):
+        case FileMeasurement() | AudioOverlap():
             for path, size, mtime in need.files:
                 try:
                     found = os.stat(

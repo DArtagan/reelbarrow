@@ -146,7 +146,7 @@ Agreed with Will, 2026-12-23, on job 153's example (*"For all three of your
 questions: yes, your approach looks right."*):
 
 - **Same by every stream, not the video alone.** A transcode is the
-  library's where every stream's packets are (`StreamHashes`): a preset
+  library's where every stream's packets are (`VideoPackets`): a preset
   changing only the audio would leave the video's hash as it was.
   Filing's edit writes tags and flags, never packets.
 - **An image by its bytes** (`FileHash`), several gigabytes read once a
@@ -170,24 +170,35 @@ two in every order to the same library.
 
 ### T2: a re-rip that loses outright
 
-Every copy of the job's has a place the library already fills better, so
-the plan deletes the job's files and changes nothing in the library.
-Jobs 52, 59, and 69: old-preset transcodes and raw MKVs, against a filed
-image of the same disc that ARM transcoded since. Each new copy has a
-library copy of the same length within 0.001 s; the library also holds
-7, 8, and 2 extras the job lacks.
+Built. A job that ripped its DVD to MKVs alone, whose every copy the library
+already has better, deletes its files and changes nothing in the library
+(`stages.choose`). Jobs 52, 59, and 69: old-preset transcodes and
+raw MKVs, against a filed image of the same disc that ARM transcoded since.
+The library also holds 7, 8, and 2 extras the jobs lack. The rules are in the
+design's *Confidence* (*Which transcode is better*, *A rip deleted for a
+better one*), and the measurements are E74.
 
-New:
+Agreed with Will, 2026-12-30, on job 52's example (*"That seems fine."*), with:
 
-- **The library as evidence** (below), and **choose**, its first rules:
-  *Transcodes compared* and *Raw copies compared*.
-- **`wholes and parts` judges what is filed.** A plan that files none of
-  its copies has no whole or part to keep, so the check passes there; 52,
-  59, and 69 fail it today only because their titles weren't compared.
-- **`library` becomes choose's.** A target already there is no longer a
-  failure by itself: it is a place the library fills, weighed by choose.
-  A folder holding the film under another name still fails (situation 9's
-  rename is T7's).
+- **The disc's CRC64 is required** before a raw MKV is deleted for an image:
+  *"Yes, matching CRC64 should be required."* It is recomputed from the image,
+  so no record in the library is read for it.
+- **Audio tracks are among a video's properties**, so every video has them.
+  Will first preferred them measured *"when necessary"*, then, 2026-12-30, on
+  a video having three overlapping measurements and an image two: *"Let us
+  combine those overlaps now - I accept new measurements being taken."*
+- **Frames of another size or rate don't send a pair to review**: *"Remove
+  the review rule for copies differing on frame size or frame rate."* Rule 6
+  passes such a pair on, and the encoder and date decide.
+- **The draft's rule was wrong for *The Shack***. Rule 4 decides its feature,
+  not rule 5: job 52's copy folds the Spanish 5.1 to stereo. Rule 8 alone
+  decides 7 of the 8 extras.
+
+Its fixture is `dvd-film-rerip-bettered`, job 52's, beside job 127's
+`dvd-image-film-cells-trimmed`, and `test_any_order.py` files the two in every
+order to the same library. A plan that files nothing passes `wholes and parts`,
+as it has none to keep, and `library`, as the library has everything. A film
+held in a folder of another name still goes to review (T7).
 
 ### T3: a whole set that wins
 
@@ -240,8 +251,9 @@ and Field of Dreams 31 and 119 against 60 and 120. Series' (Cowboy Bebop
 ### T6: no disc identity
 
 Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to
-job 145's filed image by TMDB id alone. Structure can't tell two pressings
-apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
+job 145's filed image by TMDB id alone. The disc can have no CRC64: its files
+are dated in the year 21, which pydvdid refuses, so none can be recomputed
+from the image either. Structure can't tell two pressings apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
 dive on trying to identify some heuristics when we get there."*).
 
 ### T7: an entry from before reelbarrow
@@ -259,14 +271,13 @@ folder renamed with Plex scanning both paths (E48); the trailer to
 The planner's one question of the library grows from which folders hold
 the film to what they hold. The library's answerer lists the film's
 folder (each path, size, and time), as intake lists a job's, and the
-planner asks the same measurements of it as of a job's files (`VideoProbe`,
-`VideoMd5`, `SubtitleTracks`, the new `AudioTracks`, `DiscStructure`), each
-answered from earlier cases where its file is unchanged. A library file is
-placed by measurement alone:
+planner asks the same measurements of it as of a job's files
+(`VideoProperties`, `VideoPackets`, `DiscStructure`), each answered from
+earlier cases where its file is unchanged. A library file is placed by measurement alone:
 
 - a transcode, by its length and chapters against the job's transcode of
   the same disc title, within 0.25 s, as join pairs a transcode with its
-  raw title; equal by video MD5;
+  raw title; equal by every stream's hash;
 - a raw image or backup, by its content hash (`DiscStructure`);
 - a filed raw MKV, as held by the job's image title (T4), or by its length
   and chapters against the job's MKV;
@@ -279,39 +290,12 @@ listing and its videos' measurements: about 5 to 10 KB for a DVD entry
 (today's DVD cases are 35 to 70 KB), and about 35 KB for a Blu-ray
 backup's listing (Polar Express's case, 135 KB today).
 
-`AudioTracks` (each audio track's language, channels, codec, and default
-flag, by ffprobe) is a new kind, asked of every video. An old case
-replayed under it is `unanswerable` until measured again, as
-`AudioOverlap` was.
-
 ## Transcodes compared
 
-Two transcodes of one place (one disc title of one disc, one cut), in
-order. Each rule decides only where one side is better on it and the
-other is better on nothing before it; otherwise the next rule. Neither
-size nor bitrate is ever compared.
-
-1. **Equal video MD5**: equal, and the copy filed stays.
-2. **Source**: the one from the higher-resolution source wins, read from
-   the raw copy each was made from (a Blu-ray over a DVD), not from the
-   transcode's frame size, which cropping changes.
-3. **Container**: Matroska wins over a container that can't carry the
-   identity and subtitle flags reelbarrow writes (the 2024 `.m4v`).
-4. **Tracks kept**: each of the source's audio and subtitle tracks, kept,
-   at its channels. A downmix of a track the source has once doesn't count
-   as a track. Keeping more, or more channels of one, wins; each keeping
-   something the other lacks goes to review.
-5. **Default track**: the one whose default audio is the source's default
-   track at its full channels wins.
-6. **Video**: more bits a sample wins, at the same resolution and frame
-   rate.
-7. **Encoder**: the newer HandBrake wins (`Writing application`).
-8. **Encoded**: the newer encode wins (the MKV's `Date`). Last, as Will
-   asked.
-
-Two the rules can't order go to review. On today's pairs, rules 4 and 5
-decide all seven DVD features and *The Polar Express*; the sources'
-tracks are measured for Pale Rider only so far.
+Built with T2, but for rule 2: the design's *Which transcode is better* has
+the rules. Rule 2, the higher-resolution source, waits for a tier that weighs
+copies of two discs. On today's pairs, rules 4 and 5 decide all seven DVD
+features and *The Polar Express*.
 
 ## Raw copies compared
 
@@ -340,27 +324,8 @@ tracks are measured for Pale Rider only so far.
 ## Examples, to agree before building each tier
 
 Each tier's example is the plan of one of its jobs in `plan.txt`'s form
-and the film folder after it, listed. T2's, *The Shack* job 52, drafted
-for agreement:
-
-```
-arm 52-179178484550: automatic
-  ...
-  ok   choose     every copy has a better one filed: the library holds the disc's image and its transcodes
-  movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv
-    ok   choose   kept over The-Shack (2017).mkv: same length (0.000 s), the same four tracks kept, its default audio the source's English 5.1 where the job's is a stereo downmix (rule 5)
-  ...
-  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)/The-Shack (2017).mkv
-               lost to movies/The Shack (2017) {tmdb-345938}/The Shack (2017).mkv: rule 5
-  delete       import/automatic-ripping-machine/raw/The-Shack/E1_t00.mkv
-               held by the filed image, as disc title 1's cells 2 to 18
-  ...
-  delete       import/automatic-ripping-machine/completed/movies/The-Shack (2017)
-               the job's completed folder, emptied
-```
-
-The library is unchanged; the case is kept in the case folder, as a
-failed job's is, since the plan writes into no film folder.
+and the film folder after it, listed. T1's and T2's are their fixtures'
+`plan.txt`.
 
 ## Done when
 

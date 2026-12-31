@@ -4,6 +4,7 @@ what `reelbarrow analyse` prints, each measurement made by the measurer."""
 import os
 from datetime import UTC, datetime, timedelta
 
+import cases
 import pytest
 from pydantic import TypeAdapter
 
@@ -12,9 +13,10 @@ from reelbarrow.analyse import (
     DvdDisc,
     Measured,
     MeasuredFile,
+    Packets,
+    Properties,
     RawDisc,
-    StreamHash,
-    Streams,
+    StreamPackets,
     Unmeasured,
     UnreadDisc,
     Video,
@@ -26,9 +28,8 @@ from reelbarrow.manifest import Manifest
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
-    StreamHashes,
-    SubtitleTracks,
-    VideoProbe,
+    VideoPackets,
+    VideoProperties,
     measurements,
 )
 from reelbarrow.stages.measure import measure
@@ -107,7 +108,7 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert isinstance(film, Video)
     assert film.duration == pytest.approx(10, abs=0.1)
     assert film.chapters == [0.0, 4.0]
-    assert film.subtitles == []
+    assert film.subtitle_events == []
     assert (
         files["Film (1969).mkv"].size
         == (share / COMPLETED / "Film (1969).mkv").stat().st_size
@@ -119,36 +120,35 @@ def test_every_file_is_listed_and_every_video_measured(share):
     assert "ffprobe" in broken.error
 
 
-def _hash(kind: str, digit: str) -> StreamHash:
-    return StreamHash.model_validate({"kind": kind, "sha256": digit * 64})
+def _stream(kind: str, digit: str) -> StreamPackets:
+    return StreamPackets.model_validate({"kind": kind, "sha256": digit * 64})
 
 
-def test_a_videos_streams_name_its_video_by_its_kind():
+def test_a_videos_packets_name_its_video_stream_by_its_kind():
     """Found by its kind, not its place, and equal in two files only where
     every stream is."""
-    picture = _hash("video", "1")
-    streams = Streams(streams=[_hash("audio", "2"), picture])
-    assert streams.video == picture
-    same_picture = Streams(streams=[picture, _hash("audio", "3")])
-    assert same_picture.video == streams.video
-    assert same_picture != Streams(streams=[picture, _hash("audio", "2")])
-    assert Streams(streams=[picture, _hash("audio", "2")]) == Streams(
-        streams=[picture, _hash("audio", "2")]
-    )
+    picture = _stream("video", "1")
+    packets = Packets(streams=[_stream("audio", "2"), picture])
+    assert packets.video == picture
+    same_picture = Packets(streams=[picture, _stream("audio", "3")])
+    assert same_picture.video == packets.video
+    other = Packets(streams=[picture, _stream("audio", "2")])
+    assert not same_picture.same_as(other)
+    assert other.same_as(Packets(streams=[picture, _stream("audio", "2")]))
 
 
 @pytest.mark.parametrize("videos", [0, 2])
-def test_a_videos_streams_hold_one_video_stream(videos):
+def test_a_videos_packets_are_of_one_video_stream(videos):
     with pytest.raises(ValueError, match="video streams, not one"):
-        Streams(
-            streams=[_hash("video", str(n)) for n in range(videos)]
-            + [_hash("audio", "9")]
+        Packets(
+            streams=[_stream("video", str(n)) for n in range(videos)]
+            + [_stream("audio", "9")]
         )
 
 
-def test_a_completed_videos_streams_are_hashed_and_a_raw_copys_arent(share):
+def test_a_completed_videos_packets_are_read_and_a_raw_copys_arent(share):
     """Classify reads the video's to rule out one title twice; the raw copy
-    is never classified, and hashing it would read every byte of a disc's
+    is never classified, and reading its packets would read every byte of a disc's
     backup."""
     from reelbarrow.analysis import video
 
@@ -156,12 +156,13 @@ def test_a_completed_videos_streams_are_hashed_and_a_raw_copys_arent(share):
 
     film = next(f for f in document.completed.files if f.name == "Film (1969).mkv")
     assert isinstance(film.video, Video)
-    assert film.video.streams is not None
-    expected = video.stream_hashes(share / film.path)
-    assert [(s.kind, s.sha256) for s in film.video.streams.streams] == expected
+    assert film.video.packets is not None
+    expected = video.stream_packets(share / film.path)
+    found = [(s.kind, s.sha256, s.count) for s in film.video.packets.streams]
+    assert found == expected
     (copy,) = document.raw[0].files
     assert isinstance(copy.video, Video)
-    assert copy.video.streams is None
+    assert copy.video.packets is None
 
 
 def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
@@ -175,7 +176,7 @@ def test_the_raw_copy_found_is_measured_and_says_how_it_was_found(share):
     assert isinstance(copy.video, Video)
     assert copy.video.chapters == [0.0, 4.0]
     # A raw copy is never edited, so its subtitles aren't counted.
-    assert copy.video.subtitles is None
+    assert copy.video.subtitle_events is None
     # MKVs alone hold no disc structure, so no disc is identified.
     assert raw.disc is None
 
@@ -245,7 +246,10 @@ def test_a_raw_image_lsdvd_cant_read_keeps_its_identity(share, fixtures, monkeyp
     document = analyse(recorded(folder), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw
     assert raw.disc == DvdDisc(
-        content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D", titles_unread="lsdvd exited 1"
+        content_hash="5D5FFEDB6C9BD3BFFA71032EA077FE0D",
+        titles_unread="lsdvd exited 1",
+        crc64="a4471ead70c9465d",
+        bytes_missing=0,
     )
 
 
@@ -305,20 +309,22 @@ def test_a_completed_videos_own_length_is_taken_apart_from_the_files(tmp_path, f
     assert film.video.video_duration == pytest.approx(5.0, abs=0.11)
 
 
-def test_a_raw_copys_video_length_is_probed_and_not_read(share):
-    """Every video's probe is one need, whoever reads it, so a raw MKV's
-    video stream's length is taken as a transcode's is. Pairing an MKV
-    reads its length and chapters alone, so the view leaves it out."""
+def test_a_raw_copys_video_length_is_measured_and_not_read(share):
+    """Every video's properties are one need, whoever reads them, so a raw
+    MKV's video stream's length is taken as a transcode's is. Pairing an MKV
+    reads its length and chapters alone, so one that can't be read doesn't
+    fail it."""
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     (copy,) = listed.raw[0].files
-    (probed,) = Measurer(share).answer(
-        frozenset({VideoProbe(copy.path, copy.size, copy.mtime)})
-    )
-    assert probed.value.video_duration == pytest.approx(10, abs=0.11)
+    (measured,) = Measurer(share).answer(frozenset({VideoProperties.of(copy)}))
+    assert measured.value.video_duration == pytest.approx(10, abs=0.11)
+    assert Video.of(measured.value).model_dump() == {
+        **measured.value.model_dump(),
+        "packets": None,
+    }
     document = analyse(job(), share, RawIndex(share, f"{ARM}/raw"))
     (raw,) = document.raw[0].files
-    assert isinstance(raw.video, Video)
-    assert raw.video.video_duration is None
+    assert raw.video == Video.of(measured.value)
 
 
 def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffmpeg):
@@ -347,16 +353,18 @@ def test_a_completed_videos_subtitles_are_counted_with_their_flags(tmp_path, ffm
             "language": "eng",
             "default": True,
             "forced": True,
-            "events": 9,
         },
         {
             "codec": "subrip",
             "language": "eng",
             "default": False,
             "forced": True,
-            "events": 1,
         },
     ]
+    assert [events for _, events in film.video.subtitle_events or []] == [9, 1]
+    # Every stream's packets are counted: ten seconds of ten frames each.
+    assert film.video.packets is not None
+    assert film.video.packets.video.count == 100
 
 
 def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
@@ -376,7 +384,24 @@ def test_a_subtitle_track_with_no_events_counts_none(tmp_path, ffmpeg):
 
     (film,) = document.completed.files
     assert isinstance(film.video, Video)
-    assert [s.events for s in film.video.subtitles or []] == [0]
+    assert [events for _, events in film.video.subtitle_events or []] == [0]
+
+
+def test_a_file_counted_or_not_is_the_same_copy():
+    """A case from before packets were counted lacks the count: the hashes
+    say whether two are the same, and nothing else does."""
+    counted, uncounted = cases.packets("1", [9]), cases.packets("1", [None])
+    assert counted != uncounted
+    assert counted.same_as(uncounted)
+    assert not counted.same_as(cases.packets("1"))
+
+
+def test_properties_and_packets_of_different_subtitles_arent_joined():
+    """Events are matched to tracks by their order, so a track one of the two
+    lacks would give another's events to it."""
+    properties = Properties(duration=10, chapters=[], subtitles=[])
+    with pytest.raises(ValueError, match="0 subtitle tracks, but 1 read"):
+        Video.of(properties, cases.packets("1", [9]))
 
 
 def test_the_listing_reads_back_as_written(share):
@@ -410,9 +435,9 @@ def test_the_listing_reads_no_media(share, monkeypatch):
     assert len(listed.listing) == 7
 
 
-def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
-    """What each kind of measurement is asked of: every video's probe, a
-    transcode's MD5 and subtitles, and every raw folder's disc. A file that
+def test_every_videos_properties_are_read_and_every_transcodes_packets(share):
+    """What each kind of measurement is asked of: every video's properties, a
+    transcode's packets, and every raw folder's disc. A file that
     isn't a video is asked nothing."""
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     asked = {(type(need).__name__, need.at) for need in measurements(listed)}
@@ -421,10 +446,10 @@ def test_every_video_is_probed_and_every_transcode_hashed_and_counted(share):
     assert asked == {
         *(
             (kind, path)
-            for kind in ("VideoProbe", "StreamHashes", "SubtitleTracks")
+            for kind in ("VideoProperties", "VideoPackets")
             for path in (film, broken)
         ),
-        ("VideoProbe", f"{raw}/B1_t00.mkv"),
+        ("VideoProperties", f"{raw}/B1_t00.mkv"),
         ("DiscStructure", raw),
     }
 
@@ -468,9 +493,7 @@ def test_the_measurer_refuses_a_file_changed_since_it_was_listed(share):
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
     (share / film.path).write_bytes(b"rewritten")
     with pytest.raises(ShareChanged, match="changed since it was listed"):
-        Measurer(share).answer(
-            frozenset({StreamHashes(film.path, film.size, film.mtime)})
-        )
+        Measurer(share).answer(frozenset({VideoPackets.of(film)}))
 
 
 def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
@@ -480,11 +503,11 @@ def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
 
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
-    need = StreamHashes(film.path, film.size, film.mtime)
+    need = VideoPackets.of(film)
     taken = []
-    real = video.stream_hashes
+    real = video.stream_packets
     monkeypatch.setattr(
-        video, "stream_hashes", lambda path: taken.append(path) or real(path)
+        video, "stream_packets", lambda path: taken.append(path) or real(path)
     )
     first, second = Measurer(share), Measurer(share)
     assert first.answer(frozenset({need})) == second.answer(frozenset({need}))
@@ -495,12 +518,10 @@ def test_the_measurer_measures_a_file_once_a_run(share, monkeypatch):
 def test_a_measurement_records_how_it_was_measured(share):
     listed = listing(job(), share, RawIndex(share, f"{ARM}/raw"))
     film = next(f for f in listed.completed.files if f.name == "Film (1969).mkv")
-    (counted,) = Measurer(share).answer(
-        frozenset({SubtitleTracks(film.path, film.size, film.mtime)})
-    )
+    (read,) = Measurer(share).answer(frozenset({VideoPackets.of(film)}))
     from reelbarrow.analyse import MEASURE_VERSION
 
-    assert counted.given == {
+    assert read.given == {
         "measure_version": MEASURE_VERSION,
-        "measured": {"subtitles": []},
+        "measured": read.value.model_dump(),
     }

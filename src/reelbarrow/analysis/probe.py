@@ -21,6 +21,12 @@ class Stream:
     forced: bool
     # Cover art, which ffprobe shows as a video stream.
     attached_pic: bool = False
+    # A video stream's picture. None for any other stream.
+    width: int | None = None
+    height: int | None = None
+    pixel_format: str | None = None
+    # As ffprobe gives it, a fraction: `24000/1001`.
+    frame_rate: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,31 +68,6 @@ def probe(path: Path) -> Probe:
     return parse_probe(json.loads(output))
 
 
-def subtitle_events(path: Path) -> list[int]:
-    """Each subtitle track's events, in the file's order: a line of text or a
-    picture put on screen. Reads the whole file."""
-    output = run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-select_streams",
-            "s",
-            "-count_packets",
-            "-show_entries",
-            "stream=nb_read_packets",
-            "-of",
-            "json",
-            str(path),
-        ]
-    )
-    # A track with no packets at all has no count: ffprobe leaves it out of
-    # JSON, as it does on three of The Polar Express's extras.
-    return [
-        int(s.get("nb_read_packets", 0)) for s in json.loads(output).get("streams", ())
-    ]
-
-
 def parse_probe(raw: dict[str, Any]) -> Probe:
     """Read ffprobe's JSON, as produced by probe() or loaded from a fixture."""
     if "format" not in raw:
@@ -113,6 +94,7 @@ def parse_probe(raw: dict[str, Any]) -> Probe:
 def _stream(raw: dict[str, Any]) -> Stream:
     tags = raw.get("tags", {})
     disposition = raw.get("disposition", {})
+    is_video = raw.get("codec_type") == "video"
     duration = _seconds(raw.get("duration"))
     if duration is None:
         # Matroska carries per-stream durations only as a tag, written by the
@@ -130,6 +112,10 @@ def _stream(raw: dict[str, Any]) -> Stream:
         default=bool(disposition.get("default")),
         forced=bool(disposition.get("forced")),
         attached_pic=bool(disposition.get("attached_pic")),
+        width=raw.get("width") if is_video else None,
+        height=raw.get("height") if is_video else None,
+        pixel_format=raw.get("pix_fmt") if is_video else None,
+        frame_rate=raw.get("r_frame_rate") if is_video else None,
     )
 
 

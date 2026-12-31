@@ -63,14 +63,6 @@ from reelbarrow.needs import Answers, DiscLabels
 from reelbarrow.stages import Checks
 from reelbarrow.thediscdb import Label, ReleaseRecord, Reply
 
-# A DVD title's MKV and its transcode, in length and at each chapter's start
-# (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
-# source, and a transcode's length equals its MKV's to the millisecond (E33).
-PAIRING_TOLERANCE = 0.25
-# HandBrake drops a chapter that starts this close to a title's end, from an
-# MKV as from a Blu-ray playlist (E35): job 34's MKV has one at 1.03 s before
-# its end, and its transcode, of equal length, doesn't.
-HANDBRAKE_LAST_CHAPTER = 1.5
 # A Blu-ray transcode's video against the length HandBrake's is predicted at
 # from its playlist (*Confidence*): within two frames on 22 transcodes (E35).
 # The video's own length, not the file's: a Matroska file is as long as its
@@ -121,7 +113,7 @@ class Copy:
     # The disc title it is a transcode of; None until paired.
     title: DiscTitle | None = None
     # Its raw MKV, where the raw copy is MKVs.
-    source: File | None = None
+    source: MeasuredFile | None = None
     # TheDiscDB's label for its disc title, and the entry that gave it.
     label: Label | None = None
     label_entry: str | None = None
@@ -531,10 +523,10 @@ def _pair_mkvs(raw: RawCopy, copies: list[Copy]) -> Step[tuple[list[Copy], bool]
     chapters, one to one."""
     check = Checks()
     files = raw.files
-    candidates: dict[str, list[tuple[File, tuple[bool, str]]]] = {}
+    candidates: dict[str, list[tuple[MeasuredFile, tuple[bool, str]]]] = {}
     for copy in copies:
         candidates[copy.name] = [
-            (mkv, pairing(mkv.video, copy.video))
+            (mkv, mkv.video.is_source_of(copy.video))
             for mkv in files
             if isinstance(mkv.video, Video)
         ]
@@ -723,7 +715,7 @@ def _pair_image(
 ) -> Step[tuple[list[Copy], bool]]:
     """Each transcode with the disc title the manifest's titles give it,
     through that title's MKV in `titles/`: the transcode equals the MKV, as
-    any DVD's MKV and its transcode (`pairing`), and the MKV is one unbroken
+    any DVD's MKV and its transcode (`Properties.is_source_of`), and the MKV is one unbroken
     run of the image title's cells. MakeMKV trims a title's ends (the cells
     a copy protection pads it with, and on a play-all whatever follows them)
     and the MKV holds what is left, so the run is found, not assumed to be
@@ -799,7 +791,7 @@ def _pair_image(
             )
             out.append(copy)
             continue
-        equal, detail = pairing(mkv.video, copy.video)
+        equal, detail = mkv.video.is_source_of(copy.video)
         paired = equal and found.held and not found.stills
         paired_all = paired_all and paired
         check(
@@ -885,11 +877,11 @@ def _holds(
             f"recorded as stills, and its MKV runs {video.duration:.2f} s for "
             f"{len(cells)} cells",
         )
-    runs = _runs(on_image, video)
+    runs = on_image.runs_of(video)
     if len(runs) != 1:
         return _Held(
             False,
-            f"{video.duration:.3f} s and {len(chapter_starts(video))} chapters, "
+            f"{video.duration:.3f} s and {len(video.chapter_starts)} chapters, "
             + (
                 f"which {len(runs)} runs of disc title {title.disc_title}'s cells fit"
                 if runs
@@ -909,36 +901,6 @@ def _holds(
         cells=tuple(cells[first:last]),
         seconds=on_image.makemkv_seconds(kept),
     )
-
-
-def _runs(on_image: ImageTitle, video: Video) -> list[tuple[int, int]]:
-    """Each unbroken run of the title's cells, by its first and the one
-    after its last, that plays as long as `video` within the pairing's
-    tolerance and has its chapters at the same starts: the title's
-    chapters that fall within the run, from its start, with one at 0."""
-    cells = on_image.cells
-    bounds = [0.0]
-    for cell in cells:
-        bounds.append(bounds[-1] + cell.seconds)
-    theirs = chapter_starts(video)
-    found = []
-    for first in range(len(cells)):
-        for last in range(first + 1, len(cells) + 1):
-            start, end = bounds[first], bounds[last]
-            if abs(end - start - video.duration) > PAIRING_TOLERANCE:
-                continue
-            # A chapter at a cell's start, to within the rounding of lengths.
-            ours = [
-                s - start for s in on_image.chapters if start - 0.01 <= s < end - 0.01
-            ]
-            if not ours or ours[0] > 0.01:
-                ours = [0.0, *ours]
-            if len(ours) == len(theirs) and all(
-                abs(a - b) <= PAIRING_TOLERANCE
-                for a, b in zip(ours, theirs, strict=True)
-            ):
-                found.append((first, last))
-    return found
 
 
 def _with_frameless(
@@ -1062,34 +1024,6 @@ def label_for(title: DiscTitle, labels: dict[str, Label]) -> tuple[str, Label] |
     if abs(listed - math.floor(title.seconds)) > LABEL_LENGTH_TOLERANCE:
         return None
     return found
-
-
-def chapter_starts(video: Video) -> list[float]:
-    # An MKV with one chapter lists none, and it starts at 0.
-    return video.chapters or [0.0]
-
-
-def pairing(source: Video, transcode: Video) -> tuple[bool, str]:
-    """Whether a DVD title's MKV is a transcode's source: equal in length and
-    in every chapter's start."""
-    length = abs(source.duration - transcode.duration)
-    ours, theirs = chapter_starts(source), chapter_starts(transcode)
-    stub = ""
-    if (
-        len(ours) == len(theirs) + 1
-        and source.duration - ours[-1] < HANDBRAKE_LAST_CHAPTER
-    ):
-        stub = f", and the source's last, {source.duration - ours[-1]:.2f} s from"
-        stub += " its end, which HandBrake drops"
-        ours = ours[:-1]
-    if len(ours) != len(theirs):
-        return False, f"{len(ours)} chapters against {len(theirs)}"
-    worst = max(abs(a - b) for a, b in zip(ours, theirs, strict=True))
-    detail = (
-        f"lengths {length:.3f} s apart, {len(ours)} chapters within {worst:.3f} s"
-        + stub
-    )
-    return length <= PAIRING_TOLERANCE and worst <= PAIRING_TOLERANCE, detail
 
 
 def disc_identity(job: Manifest, analysis: Measured) -> DiscIdentity | Unidentified:

@@ -18,7 +18,7 @@ from reelbarrow.analyse import (
     DvdDisc,
     Measured,
     MeasuredFile,
-    Subtitle,
+    SubtitleTrack,
     UnreadDisc,
     Video,
 )
@@ -39,7 +39,6 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import DiscLabels, Evidence, LibraryEntries
 from reelbarrow.plan import render
-from reelbarrow.stages.join import pairing
 from reelbarrow.stages.lay_out import ARTWORK
 from reelbarrow.thediscdb import Reply
 
@@ -212,28 +211,33 @@ def test_the_rendered_plan_shows_each_tag_and_flag(case):
 # is left as it is.
 
 
-def with_subtitles(case: Case, *tracks: Subtitle | None) -> Measured:
+# A subtitle track, and its events.
+type Counted = tuple[SubtitleTrack, int]
+
+
+def with_subtitles(case: Case, *tracks: Counted | None) -> Measured:
     """The case's analysis measured, its feature's subtitles as given;
     None: not counted."""
     measured = case.measured
     completed = measured.completed
     (feature,) = completed.files
-    counted = None if tracks == (None,) else list(tracks)
-    video = feature.video.model_copy(update={"subtitles": counted})
+    given = [one for one in tracks if one is not None]
+    events = [None] if tracks == (None,) else [events for _, events in given]
+    listed = [track for track, _ in given] or [subtitle(0)[0]] * len(events)
+    video = feature.video.model_copy(
+        update={"subtitles": listed, "packets": cases.packets("0", events)}
+    )
     feature = feature.model_copy(update={"video": video})
     return measured.model_copy(
         update={"completed": completed.model_copy(update={"files": [feature]})}
     )
 
 
-def subtitle(events: int, *, forced: bool = True, default: bool = False) -> Subtitle:
-    return Subtitle(
-        codec="dvd_subtitle",
-        language="eng",
-        default=default,
-        forced=forced,
-        events=events,
+def subtitle(events: int, *, forced: bool = True, default: bool = False) -> Counted:
+    track = SubtitleTrack(
+        codec="dvd_subtitle", language="eng", default=default, forced=forced
     )
+    return track, events
 
 
 def subtitle_flags(made: Plan) -> list[SubtitleFlags]:
@@ -471,20 +475,25 @@ def test_an_extra_with_no_raw_source_is_reviewed_and_nothing_deleted(case):
     by its disc title, which its raw MKV gives it. With no MKV its source,
     it has no disc title and so no name, and the whole plan goes to review:
     one failed check holds every operation, the completed folder's deletion
-    too. Each title is given its streams' hashes, which classify reads."""
+    too. Each title is given its packets, which classify reads."""
     measured = case.measured
     feature = measured.completed.files[0]
     assert feature.video is not None
     feature = feature.model_copy(
         update={
-            "video": feature.video.model_copy(update={"streams": cases.streams("0")})
+            "video": feature.video.model_copy(
+                update={"subtitles": [], "packets": cases.packets("0")}
+            )
         }
     )
     extra = feature.model_copy(
         update={
             "path": f"{COMPLETED}/extras/title_2.mkv",
             "video": Video(
-                duration=600.0, chapters=[], subtitles=[], streams=cases.streams("1")
+                duration=600.0,
+                chapters=[],
+                subtitles=[],
+                packets=cases.packets("1"),
             ),
         }
     )
@@ -745,17 +754,17 @@ def video(duration: float, *chapters: float) -> Video:
 
 
 def test_pairing_allows_a_quarter_second():
-    assert pairing(video(100.0, 0, 50.0), video(100.25, 0, 50.25))[0]
-    assert not pairing(video(100.0, 0, 50.0), video(100.26, 0, 50.0))[0]
-    assert not pairing(video(100.0, 0, 50.0), video(100.0, 0, 50.26))[0]
+    assert video(100.0, 0, 50.0).is_source_of(video(100.25, 0, 50.25))[0]
+    assert not video(100.0, 0, 50.0).is_source_of(video(100.26, 0, 50.0))[0]
+    assert not video(100.0, 0, 50.0).is_source_of(video(100.0, 0, 50.26))[0]
 
 
 def test_pairing_allows_the_stub_chapter_handbrake_drops():
     # 1.03 s before the end, and the transcode has one chapter fewer.
-    assert pairing(video(100.0, 0, 50.0, 98.97), video(100.0, 0, 50.0))[0]
-    assert not pairing(video(100.0, 0, 50.0, 98.4), video(100.0, 0, 50.0))[0]
-    assert not pairing(video(100.0, 0, 50.0), video(100.0, 0, 50.0, 98.97))[0]
+    assert video(100.0, 0, 50.0, 98.97).is_source_of(video(100.0, 0, 50.0))[0]
+    assert not video(100.0, 0, 50.0, 98.4).is_source_of(video(100.0, 0, 50.0))[0]
+    assert not video(100.0, 0, 50.0).is_source_of(video(100.0, 0, 50.0, 98.97))[0]
 
 
 def test_an_mkv_without_chapters_has_one_at_zero():
-    assert pairing(video(100.0), video(100.0, 0))[0]
+    assert video(100.0).is_source_of(video(100.0, 0))[0]

@@ -201,8 +201,8 @@ captures/
 
 Both are under `captures/`, which git ignores, since a corpus and a replay
 name the library's every film. A corpus replays at the case schema
-reelbarrow reads, or one it reads through an upgrade: schema 4 reads
-schemas 1 to 3, keeping each case's name. A case from before streams
+reelbarrow reads, or one it reads through an upgrade: schema 5 reads
+schemas 1 to 4, keeping each case's name. A case from before streams
 were hashed, with a transcode, replays `unanswerable` for them. A worktree reaches them by path, as
 `../../captures/…` (Will, 2026-12-13: no link into each worktree).
 

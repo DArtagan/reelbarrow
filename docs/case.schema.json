@@ -405,7 +405,7 @@
       "type": "object"
     },
     "FileHash": {
-      "description": "A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two\nfiles, the same file. Choose asks it of a job's raw file and the\nlibrary's file at its place, to find the two the same copy; a video is\ncompared by its streams instead (`StreamHashes`), since filing edits a\ntranscode's tags.\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file, an image's several gigabytes.",
+      "description": "A file's bytes, hashed whole (`analysis.whole.file_hash`): equal in two\nfiles, the same file. Choose asks it of a job's raw file and the\nlibrary's file at its place, to find the two the same copy; a video is\ncompared by its packets instead (`VideoPackets`), since filing edits a\ntranscode's tags.\n\nAsked by a stage, of a library file as well as a job's, so never of the\nlisting up front: the library's files are no unit's listing. Reads the\nwhole file, an image's several gigabytes.",
       "properties": {
         "path": {
           "title": "Path",
@@ -935,13 +935,10 @@
           "$ref": "#/$defs/CarriedOutAnswer"
         },
         {
-          "$ref": "#/$defs/VideoProbeAnswer"
+          "$ref": "#/$defs/VideoPropertiesAnswer"
         },
         {
-          "$ref": "#/$defs/StreamHashesAnswer"
-        },
-        {
-          "$ref": "#/$defs/SubtitleTracksAnswer"
+          "$ref": "#/$defs/VideoPacketsAnswer"
         },
         {
           "$ref": "#/$defs/DiscStructureAnswer"
@@ -1007,7 +1004,7 @@
         "pairing",
         "name",
         "ignore markers",
-        "identical",
+        "choose",
         "library",
         "leftovers",
         "nothing left"
@@ -1110,37 +1107,6 @@
       "title": "Step",
       "type": "object"
     },
-    "StreamHashes": {
-      "description": "Each of a video's streams, its packets hashed (`analysis.video.\nstream_hashes`): classify reads the video stream's for duplicates, and\na file's every stream equal to another's makes the two the same copy.\nAsked of the completed folder's videos. Reads the whole file.",
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "kind": {
-          "const": "stream_hashes",
-          "default": "stream_hashes",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "size",
-        "mtime"
-      ],
-      "title": "StreamHashes",
-      "type": "object"
-    },
     "Subfolder": {
       "description": "A folder found under another (`Folder.folders`): its path and time\nalone, since its files are listed in the folder above it.",
       "properties": {
@@ -1187,37 +1153,6 @@
         "reason"
       ],
       "title": "SubtitleFlags",
-      "type": "object"
-    },
-    "SubtitleTracks": {
-      "description": "A transcode's subtitle tracks, each with its codec, language, flags,\nand events, which name reads to judge the forced flag. Counting the\nevents reads the whole file. None: not taken, as an upgraded case can\nrecord.",
-      "properties": {
-        "path": {
-          "title": "Path",
-          "type": "string"
-        },
-        "size": {
-          "title": "Size",
-          "type": "integer"
-        },
-        "mtime": {
-          "format": "date-time",
-          "title": "Mtime",
-          "type": "string"
-        },
-        "kind": {
-          "const": "subtitle_tracks",
-          "default": "subtitle_tracks",
-          "title": "Kind",
-          "type": "string"
-        }
-      },
-      "required": [
-        "path",
-        "size",
-        "mtime"
-      ],
-      "title": "SubtitleTracks",
       "type": "object"
     },
     "TargetTags": {
@@ -1377,8 +1312,8 @@
       "title": "TmdbMovie",
       "type": "object"
     },
-    "VideoProbe": {
-      "description": "A video's lengths and chapters, by ffprobe: asked of every video, a\ntranscode's and a raw MKV's, since pairing reads both.",
+    "VideoPackets": {
+      "description": "What a video's streams hold: each one's packets, hashed and counted\n(`analysis.video.stream_packets`). Classify reads the video stream's hash\nfor duplicates; a file's every stream equal to another's makes the two\nthe same copy; and name reads a subtitle stream's count, its events, to\njudge a forced flag. Asked of the completed folder's videos, and by\nchoose of the library's. It reads the whole file, so it is apart from\n`VideoProperties`, which is cheap to ask of any video.",
       "properties": {
         "path": {
           "title": "Path",
@@ -1394,8 +1329,8 @@
           "type": "string"
         },
         "kind": {
-          "const": "video_probe",
-          "default": "video_probe",
+          "const": "video_packets",
+          "default": "video_packets",
           "title": "Kind",
           "type": "string"
         }
@@ -1405,7 +1340,38 @@
         "size",
         "mtime"
       ],
-      "title": "VideoProbe",
+      "title": "VideoPackets",
+      "type": "object"
+    },
+    "VideoProperties": {
+      "description": "What a video says of itself, without reading it whole: its lengths and\nchapters, its tracks, how it is encoded, and what wrote it and when, by\nffprobe and mkvmerge. The video's properties, never the film's. Asked of every video, a transcode's and a raw MKV's, since pairing reads\nboth; and by choose of the library's, to find each one's title and\nwhich transcode of it is the better.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "video_properties",
+          "default": "video_properties",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "VideoProperties",
       "type": "object"
     },
     "Write": {
@@ -1651,37 +1617,126 @@
       "title": "CarriedOutAnswer",
       "type": "object"
     },
-    "ProbeGiven": {
+    "AudioTrack": {
       "additionalProperties": false,
-      "description": "A video's probe, or why it couldn't be read.",
       "properties": {
-        "measure_version": {
-          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
-          "title": "Measure Version",
-          "type": "integer"
-        },
-        "measured": {
+        "codec": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Probed"
+              "type": "string"
             },
             {
-              "$ref": "#/$defs/Unmeasured"
+              "type": "null"
             }
           ],
-          "title": "Measured"
+          "title": "Codec"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "channels": {
+          "title": "Channels",
+          "type": "integer"
+        },
+        "default": {
+          "type": "boolean",
+          "title": "Default"
         }
       },
       "required": [
-        "measure_version",
-        "measured"
+        "codec",
+        "language",
+        "channels",
+        "default"
       ],
-      "title": "ProbeGiven",
+      "title": "AudioTrack",
       "type": "object"
     },
-    "Probed": {
+    "Encoding": {
       "additionalProperties": false,
-      "description": "A video's lengths and chapters, as ffprobe reads its container.",
+      "description": "How a video is encoded: with its subtitle tracks, what says which of\ntwo transcodes of one disc title is the better\n(`stages.choose.transcodes`).",
+      "properties": {
+        "matroska": {
+          "description": "Matroska, which can carry the identity and subtitle flags reelbarrow writes.",
+          "title": "Matroska",
+          "type": "boolean"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "frame_rate": {
+          "description": "As ffprobe gives it: `24000/1001`.",
+          "title": "Frame Rate",
+          "type": "string"
+        },
+        "bits": {
+          "description": "Bits a sample of the picture.",
+          "title": "Bits",
+          "type": "integer"
+        },
+        "audio": {
+          "description": "Each audio track, in order.",
+          "items": {
+            "$ref": "#/$defs/AudioTrack"
+          },
+          "title": "Audio",
+          "type": "array"
+        },
+        "application": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What wrote the file, a Matroska file's writing application: `HandBrake 1.11.2 2026070600`. Null: it doesn't say.",
+          "title": "Application"
+        },
+        "encoded": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When it was written, in UTC, by a Matroska file's date, which an edit of its tags leaves as it was. Null: it doesn't say.",
+          "title": "Encoded"
+        }
+      },
+      "required": [
+        "matroska",
+        "width",
+        "height",
+        "frame_rate",
+        "bits",
+        "audio",
+        "application",
+        "encoded"
+      ],
+      "title": "Encoding",
+      "type": "object"
+    },
+    "Properties": {
+      "additionalProperties": false,
+      "description": "What a video says of itself and of each of its streams, read without\nreading it whole: its length, chapters, tracks, and encoding. What its\nstreams hold is `Packets`.",
       "properties": {
         "duration": {
           "description": "Seconds, the container's.",
@@ -1697,6 +1752,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "description": "Seconds, the video stream's own, which the container's is longer than where audio runs past it. A Blu-ray transcode is paired by it, as HandBrake's predicted length is where its video stops. Null: not read, `video_unread` saying why, or measured before it was taken of every video.",
           "title": "Video Duration"
         },
@@ -1720,96 +1776,59 @@
           },
           "title": "Chapters",
           "type": "array"
+        },
+        "subtitles": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SubtitleTrack"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Each subtitle track, in order. Null: measured before they were taken of every video.",
+          "title": "Subtitles"
+        },
+        "encoding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Encoding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null: not read, `encoding_unread` saying why, or measured before it was taken."
+        },
+        "encoding_unread": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why how it is encoded couldn't be read.",
+          "title": "Encoding Unread"
         }
       },
       "required": [
         "duration",
-        "video_duration",
         "chapters"
       ],
-      "title": "Probed",
+      "title": "Properties",
       "type": "object"
     },
-    "Unmeasured": {
+    "PropertiesGiven": {
       "additionalProperties": false,
-      "description": "A video that couldn't be measured, and why.",
-      "properties": {
-        "error": {
-          "title": "Error",
-          "type": "string"
-        }
-      },
-      "required": [
-        "error"
-      ],
-      "title": "Unmeasured",
-      "type": "object"
-    },
-    "VideoProbeAnswer": {
-      "additionalProperties": false,
-      "properties": {
-        "need": {
-          "$ref": "#/$defs/VideoProbe"
-        },
-        "given": {
-          "$ref": "#/$defs/ProbeGiven"
-        }
-      },
-      "required": [
-        "need",
-        "given"
-      ],
-      "title": "VideoProbeAnswer",
-      "type": "object"
-    },
-    "StreamHash": {
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "enum": [
-            "video",
-            "audio",
-            "subtitle"
-          ],
-          "title": "Kind",
-          "type": "string"
-        },
-        "sha256": {
-          "description": "SHA-256 of the stream's packets, undecoded: equal in two files, the same stream.",
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Sha256",
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "sha256"
-      ],
-      "title": "StreamHash",
-      "type": "object"
-    },
-    "Streams": {
-      "additionalProperties": false,
-      "description": "A video's streams, each hashed. Two files whose `Streams` are equal\nhold the same picture, sound, and subtitles, every stream in the same\norder: interchangeable copies, whatever their tags. Two whose `video`\nis equal hold the same picture.",
-      "properties": {
-        "streams": {
-          "description": "Each video, audio, and subtitle stream, in the file's order: one video stream, then its audio and subtitles.",
-          "items": {
-            "$ref": "#/$defs/StreamHash"
-          },
-          "title": "Streams",
-          "type": "array"
-        }
-      },
-      "required": [
-        "streams"
-      ],
-      "title": "Streams",
-      "type": "object"
-    },
-    "StreamsGiven": {
-      "additionalProperties": false,
-      "description": "A video's streams' hashes, or why they couldn't be taken.",
+      "description": "A video's properties, or why they couldn't be read.",
       "properties": {
         "measure_version": {
           "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
@@ -1819,7 +1838,7 @@
         "measured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Streams"
+              "$ref": "#/$defs/Properties"
             },
             {
               "$ref": "#/$defs/Unmeasured"
@@ -1832,27 +1851,10 @@
         "measure_version",
         "measured"
       ],
-      "title": "StreamsGiven",
+      "title": "PropertiesGiven",
       "type": "object"
     },
-    "StreamHashesAnswer": {
-      "additionalProperties": false,
-      "properties": {
-        "need": {
-          "$ref": "#/$defs/StreamHashes"
-        },
-        "given": {
-          "$ref": "#/$defs/StreamsGiven"
-        }
-      },
-      "required": [
-        "need",
-        "given"
-      ],
-      "title": "StreamHashesAnswer",
-      "type": "object"
-    },
-    "Subtitle": {
+    "SubtitleTrack": {
       "additionalProperties": false,
       "properties": {
         "codec": {
@@ -1884,44 +1886,71 @@
         "forced": {
           "title": "Forced",
           "type": "boolean"
-        },
-        "events": {
-          "description": "Lines of text or pictures put on screen.",
-          "title": "Events",
-          "type": "integer"
         }
       },
       "required": [
         "codec",
         "language",
         "default",
-        "forced",
-        "events"
+        "forced"
       ],
-      "title": "Subtitle",
+      "title": "SubtitleTrack",
       "type": "object"
     },
-    "Tracks": {
+    "Unmeasured": {
+      "additionalProperties": false,
+      "description": "A video that couldn't be measured, and why.",
+      "properties": {
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "title": "Unmeasured",
+      "type": "object"
+    },
+    "VideoPropertiesAnswer": {
       "additionalProperties": false,
       "properties": {
-        "subtitles": {
-          "description": "Each subtitle track, in the file's order: its codec, language, flags, and events.",
+        "need": {
+          "$ref": "#/$defs/VideoProperties"
+        },
+        "given": {
+          "$ref": "#/$defs/PropertiesGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "VideoPropertiesAnswer",
+      "type": "object"
+    },
+    "Packets": {
+      "additionalProperties": false,
+      "description": "What a video's streams hold, found by reading it whole. What it says of\nthe same streams, their codecs, languages, and flags, is `Properties`,\nwhich filing edits; it never edits a packet.",
+      "properties": {
+        "streams": {
+          "description": "Each video, audio, and subtitle stream, in the file's order: one video stream, then its audio and subtitles.",
           "items": {
-            "$ref": "#/$defs/Subtitle"
+            "$ref": "#/$defs/StreamPackets"
           },
-          "title": "Subtitles",
+          "title": "Streams",
           "type": "array"
         }
       },
       "required": [
-        "subtitles"
+        "streams"
       ],
-      "title": "Tracks",
+      "title": "Packets",
       "type": "object"
     },
-    "TracksGiven": {
+    "PacketsGiven": {
       "additionalProperties": false,
-      "description": "A transcode's subtitle tracks, or why they couldn't be counted.\nNull: not taken, which only a case upgraded from schema 2 records, of a\nfile the reelbarrow that planned it didn't measure so.",
+      "description": "A video's streams' packets, or why they couldn't be read.",
       "properties": {
         "measure_version": {
           "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
@@ -1931,13 +1960,10 @@
         "measured": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Tracks"
+              "$ref": "#/$defs/Packets"
             },
             {
               "$ref": "#/$defs/Unmeasured"
-            },
-            {
-              "type": "null"
             }
           ],
           "title": "Measured"
@@ -1947,24 +1973,64 @@
         "measure_version",
         "measured"
       ],
-      "title": "TracksGiven",
+      "title": "PacketsGiven",
       "type": "object"
     },
-    "SubtitleTracksAnswer": {
+    "StreamPackets": {
+      "additionalProperties": false,
+      "description": "One stream's packets: the pieces a file stores it in.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "video",
+            "audio",
+            "subtitle"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of them, undecoded: equal in two files, the same stream.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many. A subtitle stream has one for each line of text or picture put on screen. Left out: not counted, which only a case upgraded from an older schema records.",
+          "title": "Count"
+        }
+      },
+      "required": [
+        "kind",
+        "sha256"
+      ],
+      "title": "StreamPackets",
+      "type": "object"
+    },
+    "VideoPacketsAnswer": {
       "additionalProperties": false,
       "properties": {
         "need": {
-          "$ref": "#/$defs/SubtitleTracks"
+          "$ref": "#/$defs/VideoPackets"
         },
         "given": {
-          "$ref": "#/$defs/TracksGiven"
+          "$ref": "#/$defs/PacketsGiven"
         }
       },
       "required": [
         "need",
         "given"
       ],
-      "title": "SubtitleTracksAnswer",
+      "title": "VideoPacketsAnswer",
       "type": "object"
     },
     "BlurayDisc": {
@@ -2120,6 +2186,46 @@
           "default": null,
           "description": "Why lsdvd couldn't read its titles.",
           "title": "Titles Unread"
+        },
+        "crc64": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "pydvdid's CRC64, as ARM takes it of the disc, from an image's own directory: equal, the image is of that disc. An image re-stamped when it was made has another. Null: not of an image, or none could be had, `directory_unread` saying why.",
+          "title": "Crc64"
+        },
+        "bytes_missing": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How far an image ends short of the last of its files, by its own directory: 0 is whole. Null: not of an image, or its directory not read.",
+          "title": "Bytes Missing"
+        },
+        "directory_unread": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the image's directory, or a CRC64 from it, couldn't be read.",
+          "title": "Directory Unread"
         }
       },
       "required": [
@@ -2161,6 +2267,19 @@
           },
           "title": "Cells",
           "type": "array"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The image's sector its cells' sectors count from, where its title set's titles lie. Null: not of an image, or not read.",
+          "title": "Start"
         }
       },
       "required": [
@@ -2418,8 +2537,8 @@
   "description": "Everything about one unit of work, in one file named\n`reelbarrow-<hash>.json`: what the planner was given, the plan it made,\nand, once the plan is carried out, what that did.",
   "properties": {
     "schema": {
-      "const": 4,
-      "default": 4,
+      "const": 5,
+      "default": 5,
       "title": "Schema",
       "type": "integer"
     },

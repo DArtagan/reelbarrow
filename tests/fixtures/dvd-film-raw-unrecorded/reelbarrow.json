@@ -1,5 +1,5 @@
 {
-  "schema": 4,
+  "schema": 5,
   "source": "arm",
   "id": "34-178993082181",
   "version": "0.10.1+gfee1b67",
@@ -111,59 +111,6 @@
     },
     {
       "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
-        "size": 1821842964,
-        "mtime": "2026-09-20T21:48:45.082030Z",
-        "kind": "stream_hashes"
-      },
-      "given": {
-        "measure_version": 2,
-        "measured": {
-          "streams": [
-            {
-              "kind": "video",
-              "sha256": "b9f352b5733422236a6b0595f1ccafcb4e3b1679a4f781d542d992587d74b444"
-            },
-            {
-              "kind": "audio",
-              "sha256": "31b5d66edc3d9980ec2df1eff44916aa7331b34acc5e13fe26e258819f207a1c"
-            },
-            {
-              "kind": "audio",
-              "sha256": "134298631ace90cdbcdb08961f08524e5a407635d7fde7e7d2a73f14e61edeef"
-            },
-            {
-              "kind": "subtitle",
-              "sha256": "30327e7d9faefb42ab7c2d1437edcd3f3930f31951618fd1012fe20462d1189b"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
-        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
-        "size": 1821842964,
-        "mtime": "2026-09-20T21:48:45.082030Z",
-        "kind": "subtitle_tracks"
-      },
-      "given": {
-        "measure_version": 0,
-        "measured": {
-          "subtitles": [
-            {
-              "codec": "subrip",
-              "language": "eng",
-              "default": true,
-              "forced": true,
-              "events": 1790
-            }
-          ]
-        }
-      }
-    },
-    {
-      "need": {
         "tmdb_id": 38792,
         "kind": "tmdb_movie"
       },
@@ -204,10 +151,42 @@
     },
     {
       "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
+        "size": 1821842964,
+        "mtime": "2026-09-20T21:48:45.082030Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 2,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "b9f352b5733422236a6b0595f1ccafcb4e3b1679a4f781d542d992587d74b444"
+            },
+            {
+              "kind": "audio",
+              "sha256": "31b5d66edc3d9980ec2df1eff44916aa7331b34acc5e13fe26e258819f207a1c"
+            },
+            {
+              "kind": "audio",
+              "sha256": "134298631ace90cdbcdb08961f08524e5a407635d7fde7e7d2a73f14e61edeef"
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "30327e7d9faefb42ab7c2d1437edcd3f3930f31951618fd1012fe20462d1189b",
+              "count": 1790
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
         "path": "import/automatic-ripping-machine/raw/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies/B1_t00.mkv",
         "size": 4331224636,
         "mtime": "2026-09-20T20:04:36.951216Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 0,
@@ -245,7 +224,7 @@
         "path": "import/automatic-ripping-machine/completed/movies/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969)/Those-Daring-Young-Men-in-Their-Jaunty-Jalopies (1969).mkv",
         "size": 1821842964,
         "mtime": "2026-09-20T21:48:45.082030Z",
-        "kind": "video_probe"
+        "kind": "video_properties"
       },
       "given": {
         "measure_version": 0,
@@ -273,6 +252,14 @@
             6560.087,
             7066.526,
             7394.053
+          ],
+          "subtitles": [
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": true,
+              "forced": true
+            }
           ]
         }
       }

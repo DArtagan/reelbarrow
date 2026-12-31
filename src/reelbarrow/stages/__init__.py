@@ -1,6 +1,7 @@
 """The planner's stages (*The planner's structure*, in the design), each a
-module of its own: join, identify, classify, corroborate, name, lay out, and
-gate.
+module of its own: join, identify, classify, corroborate, name, lay out,
+choose, and gate. Choose is a package, its rules for comparing two copies in
+a module beside it.
 
 Each takes what it reads and returns a `model.Step`: its value, the checks
 it made, and the needs it has no answer to (`reelbarrow.needs`). None asks
@@ -14,7 +15,8 @@ another's checks to add to.
 
 from collections.abc import Iterable
 
-from reelbarrow.model import Check, Rule, Step
+from reelbarrow.analyse import Folder
+from reelbarrow.model import Check, DeleteFolder, Rule, Step
 
 
 class Checks:
@@ -44,6 +46,20 @@ class Checks:
     def extend(self, checks: Iterable[Check]) -> None:
         """A helper's checks, where it has no value."""
         self.checks += checks
+
+
+def emptied(folder: Folder, what: str) -> list[DeleteFolder]:
+    """The deletion of a folder the plan empties, `what` it is, and of those
+    under it, deepest first."""
+    return [
+        DeleteFolder(
+            path=path,
+            reason=f"{what}, emptied"
+            if path == folder.path
+            else f"inside {what}, emptied",
+        )
+        for path in folder.deepest_first
+    ]
 
 
 def minutes(seconds: float) -> str:
