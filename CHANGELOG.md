@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.14.0](https://github.com/DArtagan/reelbarrow/compare/v0.13.0...v0.14.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **analyse:** each stream of a transcode is hashed with SHA-256, in place of its video's MD5, and SHA-256 is reelbarrow's one hash but TheDiscDB's
+* **library:** the library is asked one question of a film, what it holds of it, every folder holding it listed (case schema 4)
+
+### Features
+
+* **analyse:** each stream of a transcode is hashed with SHA-256, in place of its video's MD5, and SHA-256 is reelbarrow's one hash but TheDiscDB's ([ffdd90b](https://github.com/DArtagan/reelbarrow/commit/ffdd90be58b822ac0044878a5af54b510f47722b))
+* **case:** a case of schema 3 is read through its upgrade, its filings kept ([ffdd90b](https://github.com/DArtagan/reelbarrow/commit/ffdd90be58b822ac0044878a5af54b510f47722b))
+* **choose:** a re-rip whose every copy the library holds, the same file, deletes its own copies and files nothing ([c2527d1](https://github.com/DArtagan/reelbarrow/commit/c2527d1e48fd2a8f669f89d15ac9a92fbf9433f3))
+* **executor:** a library changed since planning names every path the plan touches, and counts the rest ([ffdd90b](https://github.com/DArtagan/reelbarrow/commit/ffdd90be58b822ac0044878a5af54b510f47722b))
+* **executor:** a plan that only deletes outside the library keeps its case in the case folder ([c2527d1](https://github.com/DArtagan/reelbarrow/commit/c2527d1e48fd2a8f669f89d15ac9a92fbf9433f3))
+* **library:** the library is asked one question of a film, what it holds of it, every folder holding it listed (case schema 4) ([ffdd90b](https://github.com/DArtagan/reelbarrow/commit/ffdd90be58b822ac0044878a5af54b510f47722b))
+
+
+### Documentation
+
+* **todos:** kinds-declare-behaviour spec ([ffdd90b](https://github.com/DArtagan/reelbarrow/commit/ffdd90be58b822ac0044878a5af54b510f47722b))
+* **todos:** retire dvd-images spec ([#86](https://github.com/DArtagan/reelbarrow/issues/86)) ([2f5f371](https://github.com/DArtagan/reelbarrow/commit/2f5f3715394fc330a6314b66a5efacc278635875))
+* **todos:** retire fingerprints spec ([#85](https://github.com/DArtagan/reelbarrow/issues/85)) ([5ee8ac2](https://github.com/DArtagan/reelbarrow/commit/5ee8ac2b6fc0d702f59365a71c3b056e5f2350ab))
+
 ## [0.13.0](https://github.com/DArtagan/reelbarrow/compare/v0.12.0...v0.13.0) (2026-12-22)
 
 
