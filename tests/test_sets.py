@@ -13,6 +13,7 @@ No DVD was filed as an image and then ripped again better, so
 """
 
 import json
+from collections.abc import Collection
 from typing import Any
 
 import cases
@@ -122,15 +123,17 @@ def encoded(path: str, **changed) -> Answer:
     return remade(found, encoding=encoding.model_copy(update=changed))
 
 
-def library(*more: str, name: str = EXPRESS, without: str | None = None) -> Answer:
-    """The library's entry, with files at `more` and none at `without`."""
+def library(
+    *more: str, name: str = EXPRESS, without: Collection[str] = frozenset()
+) -> Answer:
+    """The library's entry, with files at `more` and none at any of `without`."""
     entries = next(
         a
         for a in cases.load(name).evidence.answers
         if isinstance(a.need, LibraryEntries)
     )
     (folder,) = entries.value.folders
-    files = [f for f in folder.files if f.path != without]
+    files = [f for f in folder.files if f.path not in without]
     files += [File(path=path, mtime=folder.mtime, size=1) for path in more]
     return entries.need.answered([folder.model_copy(update={"files": files})])
 
@@ -230,7 +233,7 @@ def test_no_folder_there_is_made_and_each_sidecar_there_is_written_again():
 
 
 def test_a_sidecar_the_library_lacks_is_written_as_new():
-    plan = express(library(without=f"{FILM}/clearart.png"))
+    plan = express(library(without={f"{FILM}/clearart.png"}))
     assert plan.gate is Gate.AUTOMATIC
     (art,) = [
         op
@@ -238,6 +241,23 @@ def test_a_sidecar_the_library_lacks_is_written_as_new():
         if isinstance(op, Write) and op.path.endswith("clearart.png")
     ]
     assert not art.replaces
+
+
+@pytest.mark.parametrize(
+    "lacking",
+    [{FEATURE}, {extra(19)}, {FEATURE, extra(26)}, REPLACED],
+    ids=["feature", "extra", "both", "every-transcode"],
+)
+def test_whatever_the_library_lacks_of_the_disc_is_added(lacking):
+    """The two are compared as they stand, whatever left the library with less:
+    a disc filed before its extras were ripped, a filing stopped part way
+    (`test_replacing` carries one out), or a person's deletion. What it has is
+    weighed as ever, and what it lacks competes with nothing."""
+    plan = express(library(without=lacking))
+    assert plan.gate is Gate.AUTOMATIC
+    assert deletions(plan, "movies/") == REPLACED - lacking
+    moved = {op.target for op in plan.operations if isinstance(op, Rename)}
+    assert moved == REPLACED | {extra(n) for n in (3, 11, 12, 20, 21, 22)}
 
 
 def test_an_extra_the_job_has_no_copy_of_keeps_the_plan_in_review():
@@ -336,6 +356,19 @@ def test_a_filed_backup_not_the_same_is_replaced_by_one_checked():
     assert deletions(plan, DISC) == set(disc.listing) - {DISC, f"{DISC}/disc.json"}
     moved = {op.target for op in plan.operations if isinstance(op, Rename)}
     assert {f"{DISC}/{top}" for top in ("BDMV", "CERTIFICATE", "MAKEMKV")} <= moved
+
+
+def test_a_filed_backup_short_of_a_file_is_replaced_by_one_checked():
+    """Its listing says it isn't the same, so neither is read."""
+    short = library(without={f"{DISC}/BDMV/STREAM/00012.m2ts"})
+    (folder,) = short.value.folders
+    disc = folder.folder(DISC)
+    structure = answer_to(DiscStructure, RAW).value
+    plan = express(short, DiscStructure(disc.path, disc.contents).made(structure))
+    assert plan.gate is Gate.AUTOMATIC
+    assert f"{DISC}/BDMV" in {
+        op.target for op in plan.operations if isinstance(op, Rename)
+    }
 
 
 def test_a_filed_backup_not_the_same_as_one_unchecked_is_a_persons_to_decide():
@@ -471,18 +504,6 @@ def test_two_images_of_a_disc_that_differ_are_a_persons_to_decide():
     assert "one of the two was misread" in why
 
 
-def test_a_film_the_library_lacks_its_feature_of_gains_it():
-    """The folder holds the film's extras and its disc, and no feature: a
-    replacement stopped between the old feature's deletion and the new one's
-    move (`test_replacing` carries one out), or a person deleted it. Nothing
-    there is lost by the job's being added."""
-    feature = f"{RYAN}/Von Ryan's Express (1965).mkv"
-    plan = von_ryan(library(name=VON_RYAN, without=feature))
-    assert plan.gate is Gate.AUTOMATIC
-    assert feature in {op.target for op in plan.operations if isinstance(op, Rename)}
-    assert feature not in deletions(plan, RYAN)
-
-
 def test_a_disc_whose_image_is_gone_is_a_persons_to_decide():
     """The disc's folder is there without its image: a filing makes every
     folder before it moves the image in, so one stopped between leaves this for
@@ -492,7 +513,7 @@ def test_a_disc_whose_image_is_gone_is_a_persons_to_decide():
         f"{RYAN}/raw/VONRYANSEXPRESS_1 {{thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}}"
         "/VONRYANSEXPRESS_1.iso"
     )
-    why = refused(von_ryan(library(name=VON_RYAN, without=image)))
+    why = refused(von_ryan(library(name=VON_RYAN, without={image})))
     assert "holds 0 images, not one" in why
 
 
