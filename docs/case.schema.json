@@ -168,7 +168,7 @@
     },
     "DeleteFile": {
       "additionalProperties": false,
-      "description": "A file a leftover: superseded by what the filing writes, as a raw\nfolder's `arm-job.json` is by `disc.json`. Its size and modification time\nare in the analysis, which the executor compares before anything is\ndone, so one changed since planning isn't deleted.",
+      "description": "A file a leftover: superseded by what the filing writes, as a raw\nfolder's `arm-job.json` is by `disc.json`; the same as one that stays, or\nthe lesser. Its size and modification time are in the analysis, or in the\nlibrary's listing for a library file. The executor compares them before\nanything is done, and again as it deletes it, so one changed since\nplanning isn't deleted.",
       "properties": {
         "op": {
           "const": "delete_file",
@@ -309,7 +309,7 @@
       "type": "object"
     },
     "DiscStructure": {
-      "description": "A raw folder's disc: its content hash, and a Blu-ray's playlists.\nKeyed by the folder's contents (`Folder.contents`), every path\nunder it with its size and time, so a folder that gained or changed a\nfile is read again.",
+      "description": "A raw folder's disc: its content hash, and a Blu-ray's playlists.",
       "properties": {
         "path": {
           "title": "Path",
@@ -472,6 +472,31 @@
         "files"
       ],
       "title": "Folder",
+      "type": "object"
+    },
+    "FolderHash": {
+      "description": "Every file under a folder, hashed whole as one\n(`analysis.whole.folder_hash`): equal in two folders, the same files under\nthe same names. Choose asks it of a job's Blu-ray backup and the library's,\na top folder of each at a time, once their listings agree. It reads tens\nof gigabytes, so choose asks it last.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "contents": {
+          "title": "Contents",
+          "type": "string"
+        },
+        "kind": {
+          "const": "folder_hash",
+          "default": "folder_hash",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "contents"
+      ],
+      "title": "FolderHash",
       "type": "object"
     },
     "FoundBy": {
@@ -824,6 +849,36 @@
       "title": "Plan",
       "type": "object"
     },
+    "PlaylistTracks": {
+      "description": "The audio and subtitle tracks of one playlist of the Blu-ray backup in\na folder: what a transcode of it could have kept, which a DVD title's MKV\nsays itself (`VideoProperties`). Choose asks it of each playlist two\ntranscodes are compared of, and not of every one: a disc can have\nhundreds, at two seconds each.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "contents": {
+          "title": "Contents",
+          "type": "string"
+        },
+        "playlist": {
+          "title": "Playlist",
+          "type": "string"
+        },
+        "kind": {
+          "const": "playlist_tracks",
+          "default": "playlist_tracks",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "contents",
+        "playlist"
+      ],
+      "title": "PlaylistTracks",
+      "type": "object"
+    },
     "Raw": {
       "properties": {
         "form": {
@@ -948,6 +1003,12 @@
         },
         {
           "$ref": "#/$defs/FileHashAnswer"
+        },
+        {
+          "$ref": "#/$defs/FolderHashAnswer"
+        },
+        {
+          "$ref": "#/$defs/PlaylistTracksAnswer"
         }
       ]
     },
@@ -1407,6 +1468,12 @@
           "default": null,
           "description": "What it holds: a document written as it stands, or for a sidecar rendered from a source, which record. Null: an empty file.",
           "title": "Content"
+        },
+        "replaces": {
+          "default": false,
+          "description": "A file is at its path, and this is written in its place. Where its source has nothing to write, the one there stays. Left out: nothing is there.",
+          "title": "Replaces",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2475,7 +2542,7 @@
       "additionalProperties": false,
       "properties": {
         "sha256": {
-          "description": "SHA-256 of the file's bytes, whole: equal in two files, the same file.",
+          "description": "SHA-256 of the file's bytes, whole, or of every file's in a folder with its path there: equal in two, the same.",
           "pattern": "^[0-9a-f]{64}$",
           "title": "Sha256",
           "type": "string"
@@ -2489,7 +2556,7 @@
     },
     "HashGiven": {
       "additionalProperties": false,
-      "description": "A file's bytes hashed, or why they couldn't be.",
+      "description": "A file's bytes hashed, or a folder's files', or why they couldn't be.",
       "properties": {
         "measure_version": {
           "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
@@ -2530,6 +2597,96 @@
         "given"
       ],
       "title": "FileHashAnswer",
+      "type": "object"
+    },
+    "FolderHashAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/FolderHash"
+        },
+        "given": {
+          "$ref": "#/$defs/HashGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "FolderHashAnswer",
+      "type": "object"
+    },
+    "Tracks": {
+      "additionalProperties": false,
+      "description": "A disc title's tracks, what a transcode of it could keep: a Blu-ray\nplaylist's, read from the backup, or a DVD title's, its MKV's.",
+      "properties": {
+        "audio": {
+          "description": "Each audio track, in order.",
+          "items": {
+            "$ref": "#/$defs/AudioTrack"
+          },
+          "title": "Audio",
+          "type": "array"
+        },
+        "subtitles": {
+          "description": "Each subtitle track, in order.",
+          "items": {
+            "$ref": "#/$defs/SubtitleTrack"
+          },
+          "title": "Subtitles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "audio",
+        "subtitles"
+      ],
+      "title": "Tracks",
+      "type": "object"
+    },
+    "TracksGiven": {
+      "additionalProperties": false,
+      "description": "A playlist's tracks, or why they couldn't be read.",
+      "properties": {
+        "measure_version": {
+          "description": "The `analyse.MEASURE_VERSION` that made it: one of another version is never reused, and 0 is a case upgraded from schema 2.",
+          "title": "Measure Version",
+          "type": "integer"
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tracks"
+            },
+            {
+              "$ref": "#/$defs/Unmeasured"
+            }
+          ],
+          "title": "Measured"
+        }
+      },
+      "required": [
+        "measure_version",
+        "measured"
+      ],
+      "title": "TracksGiven",
+      "type": "object"
+    },
+    "PlaylistTracksAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/PlaylistTracks"
+        },
+        "given": {
+          "$ref": "#/$defs/TracksGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "PlaylistTracksAnswer",
       "type": "object"
     }
   },

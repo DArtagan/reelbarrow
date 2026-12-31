@@ -44,6 +44,7 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import Evidence, LibraryEntries
 from reelbarrow.stages.choose import choose
+from reelbarrow.stages.choose.outcome import NothingToAdd
 from reelbarrow.stages.classify import classify
 from reelbarrow.stages.corroborate import corroborate
 from reelbarrow.stages.gate import gate
@@ -150,24 +151,26 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
 
     # Where the library already holds the film, its copies are weighed
     # against the job's: every one already there, the same or better, the
-    # job's are deleted and nothing is filed.
+    # job's are deleted and nothing is filed; or the job's, the better, replace
+    # them.
     entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
     if entry.held:
-        chosen = choose(operations, found, entry, answers)
+        chosen = choose(job, operations, found, entry, answers)
         if chosen.needs:
             return Needed(chosen.needs)
         if chosen.value is not None:
-            # What the plan would have filed, it doesn't: lay out's checks of
-            # the library it writes into give way to choose's account of why
-            # nothing is filed.
-            kept = [_nothing_filed(c) for c in checks if c.rule not in _FILING_RULES]
+            # Lay out's checks are of filing into a library without the film,
+            # which this plan doesn't: they give way to choose's account.
+            kept = [c for c in checks if c.rule not in _FILING_RULES]
+            if isinstance(chosen.value, NothingToAdd):
+                kept = [_nothing_filed(c) for c in kept]
             return assemble(job, kept + chosen.checks, chosen.value.operations)
         checks += chosen.checks
     return assemble(job, checks, operations)
 
 
-# The checks lay out makes of what filing writes into the library, which a
-# plan that files nothing doesn't do.
+# The checks lay out makes of what filing writes into the library, as though
+# none of the film were there.
 _FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
 
 
@@ -292,7 +295,9 @@ def render(plan: Plan) -> str:
                 lines.append(f"  rename       {op.source}")
                 lines.append(f"           to  {op.target}")
             case Write():
-                lines.append(f"  write        {op.path}")
+                lines.append(
+                    f"  {'rewrite' if op.replaces else 'write  '}      {op.path}"
+                )
             case DeleteFile() | DeleteFolder():
                 lines.append(f"  delete       {op.path}")
         lines.append(f"               {op.reason}")

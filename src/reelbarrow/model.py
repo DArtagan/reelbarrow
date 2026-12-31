@@ -319,13 +319,22 @@ class Write(Model):
         description="What it holds: a document written as it stands, or for a "
         "sidecar rendered from a source, which record. Null: an empty file.",
     )
+    replaces: bool = Field(
+        default=False,
+        exclude_if=lambda replaces: not replaces,
+        description="A file is at its path, and this is written in its place. "
+        "Where its source has nothing to write, the one there stays. Left out: "
+        "nothing is there.",
+    )
 
 
 class DeleteFile(Model):
     """A file a leftover: superseded by what the filing writes, as a raw
-    folder's `arm-job.json` is by `disc.json`. Its size and modification time
-    are in the analysis, which the executor compares before anything is
-    done, so one changed since planning isn't deleted."""
+    folder's `arm-job.json` is by `disc.json`; the same as one that stays, or
+    the lesser. Its size and modification time are in the analysis, or in the
+    library's listing for a library file. The executor compares them before
+    anything is done, and again as it deletes it, so one changed since
+    planning isn't deleted."""
 
     op: Literal["delete_file"] = "delete_file"
     path: str

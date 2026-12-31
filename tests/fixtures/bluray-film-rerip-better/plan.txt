@@ -1,0 +1,645 @@
+arm 134-179766602756: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0338348, by set_by_person
+  ok   tmdb                tt0338348 is TMDB 5255
+  ok   tmdb record         'The Polar Express', 2004, 100 min
+  ok   runtime             1 of title_1.mkv 99.9 min (-0.1%), title_11.mkv 5.5 min (-94.5%), title_12.mkv 4.4 min (-95.6%), title_18.mkv 7.1 min (-92.9%), title_19.mkv 4.5 min (-95.5%), title_20.mkv 2.7 min (-97.3%), title_21.mkv 1.0 min (-99.0%), title_25.mkv 13.5 min (-86.5%), title_26.mkv 8.8 min (-91.2%), title_4.mkv 4.2 min (-95.8%) within 3% of TMDB's 100 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   disc identity       TheDiscDB content hash 99A2FE4CD098CF02A7368BB007F882B1, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 99A2FE4CD098CF02A7368BB007F882B1
+  ok   name                'The Polar Express (2004)', from TMDB's 'The Polar Express'
+  ok   library             movies/The Polar Express (2004) {tmdb-5255} holds this disc already, and the job a copy as good or better of everything in it: 4 replaced, 6 added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756
+    ok   completed folder  10 videos
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/title_1.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         4 subtitle tracks, none forced
+    ok   pairing           00000.mpls's transcode: its video 5996.199 s against 5996.152 s predicted, 0.047 s apart
+    ok   name              The Polar Express (2004).mkv
+    ok   choose            movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv, the lesser, is replaced: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_11.mkv
+    ok   extra             5.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00011.mpls's transcode: its video 327.927 s against 327.891 s predicted, 0.036 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00011.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_12.mkv
+    ok   extra             4.4 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00012.mpls's transcode: its video 263.863 s against 263.828 s predicted, 0.035 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00012.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_18.mkv
+    ok   extra             7.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00019.mpls's transcode: its video 424.023 s against 423.987 s predicted, 0.036 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, by its disc title's number
+    ok   choose            movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv, the lesser, is replaced: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_19.mkv
+    ok   extra             4.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00020.mpls's transcode: its video 272.772 s against 272.834 s predicted, 0.062 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00020.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_20.mkv
+    ok   extra             2.7 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00021.mpls's transcode: its video 163.763 s against 163.726 s predicted, 0.037 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00021.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_21.mkv
+    ok   extra             1.0 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00022.mpls's transcode: its video 62.162 s against 62.129 s predicted, 0.033 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00022.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_25.mkv
+    ok   extra             13.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00026.mpls's transcode: its video 812.652 s against 812.578 s predicted, 0.074 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, by its disc title's number
+    ok   choose            movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv, the lesser, is replaced: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_26.mkv
+    ok   extra             8.8 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00027.mpls's transcode: its video 528.005 s against 528.060 s predicted, 0.055 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, by its disc title's number
+    ok   choose            movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv, the lesser, is replaced: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_4.mkv
+    ok   extra             4.2 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         5 subtitle tracks, none forced
+    ok   pairing           00003.mpls's transcode: its video 250.850 s against 250.812 s predicted, 0.038 s apart
+    ok   name              Other/LOGICAL_VOLUME_ID_playlist_00003.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/raw/The Polar Express
+    ok   raw copy          a Blu-ray backup, recorded: sizes passed, hashes passed
+    ok   raw folder        BDMV, CERTIFICATE, MAKEMKV: 27 playlists
+    ok   choose            movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}'s 183 files, the same byte for byte, stay
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/title_1.mkv
+               the feature's identity, inside the file
+               segment title  The Polar Express
+               50 MOVIE
+                 TITLE          The Polar Express
+                 DATE_RELEASED  2004-11-10
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_11.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00011
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00011
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_12.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00012
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00012
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_18.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00019
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00019
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_19.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00020
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00020
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_20.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00021
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00021
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_21.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00022
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00022
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_25.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00026
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00026
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_26.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00027
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00027
+  edit         import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_4.mkv
+               the extra's identity, inside the file
+               segment title  LOGICAL_VOLUME_ID_playlist_00003
+               70 COLLECTION
+                 TITLE          The Polar Express
+                 IMDB           tt0338348
+                 TMDB           movie/5255
+               50 MOVIE
+                 TITLE          LOGICAL_VOLUME_ID_playlist_00003
+  delete       movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv
+               replaced by the job's: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/title_1.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/The Polar Express (2004).mkv
+               the feature: 99.9 min against TMDB's 100 min
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_11.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00011.mkv
+               an extra, 5.5 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_12.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00012.mkv
+               an extra, 4.4 min, named by its disc title's number, TheDiscDB labelling none
+  delete       movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv
+               replaced by the job's: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_18.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00019.mkv
+               an extra, 7.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_19.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00020.mkv
+               an extra, 4.5 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_20.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00021.mkv
+               an extra, 2.7 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_21.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00022.mkv
+               an extra, 1.0 min, named by its disc title's number, TheDiscDB labelling none
+  delete       movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv
+               replaced by the job's: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_25.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00026.mkv
+               an extra, 13.5 min, named by its disc title's number, TheDiscDB labelling none
+  delete       movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv
+               replaced by the job's: alike in tracks, picture, and HandBrake; encoded 2026-09-04 in the library's, 2026-12-19 in the job's (rule 8)
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_26.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00027.mkv
+               an extra, 8.8 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras/title_4.mkv
+           to  movies/The Polar Express (2004) {tmdb-5255}/Other/LOGICAL_VOLUME_ID_playlist_00003.mkv
+               an extra, 4.2 min, named by its disc title's number, TheDiscDB labelling none
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/movie.nfo
+               the identification, for players other than Plex
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Polar Express (2004) {tmdb-5255}/raw/LOGICAL_VOLUME_ID {thediscdb-99A2FE4CD098CF02A7368BB007F882B1}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/MovieObject.bdmv
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/index.bdmv
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/MovieObject.bdmv
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/index.bdmv
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00000.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00001.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00002.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00003.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00004.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00005.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00007.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00008.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00009.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00010.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00011.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00012.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00013.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00015.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00016.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00017.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00018.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00019.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00020.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00021.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00022.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00023.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00024.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00025.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00026.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00027.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF/00028.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00000.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00001.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00002.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00003.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00004.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00006.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00007.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00008.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00009.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00010.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00011.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00012.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00014.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00015.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00016.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00017.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00018.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00019.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00020.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00021.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00022.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00023.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00024.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00025.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00026.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00027.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST/00028.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00000.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00001.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00002.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00003.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00004.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00005.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00007.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00008.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00009.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00010.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00011.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00012.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00013.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00015.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00016.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00017.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00018.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00019.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00020.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00021.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00022.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00023.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00024.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00025.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00026.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00027.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF/00028.clpi
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00000.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00001.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00002.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00003.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00004.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00006.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00007.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00008.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00009.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00010.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00011.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00012.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00014.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00015.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00016.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00017.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00018.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00019.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00020.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00021.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00022.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00023.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00024.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00025.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00026.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00027.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST/00028.mpls
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00000.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00001.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00002.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00003.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00004.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00005.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00007.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00008.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00009.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00010.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00011.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00012.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00013.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00015.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00016.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00017.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00018.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00019.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00020.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00021.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00022.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00023.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00024.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00025.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00026.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00027.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM/00028.m2ts
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/BDJO
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/CLIPINF
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP/PLAYLIST
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/META/DL
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/META/ES
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/META/TN
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/AUXDATA
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BACKUP
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/BDJO
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/CLIPINF
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/JAR
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/META
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/PLAYLIST
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV/STREAM
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/BDMV
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/CERTIFICATE/BACKUP
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/CERTIFICATE
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/discattd.dat
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/CPSUnit00001.cci
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/Content000.cer
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/ContentHash000.tbl
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/ContentRevocation.lst
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/MKB_RO.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/MKB_RW.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/Unit_Key_RO.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/mcmf.xml
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/CPSUnit00001.cci
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/Content000.cer
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/ContentHash000.tbl
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/ContentRevocation.lst
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/MKB_RO.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/MKB_RW.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/Unit_Key_RO.inf
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE/mcmf.xml
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00000.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00001.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00002.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00003.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00004.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00005.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00007.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00008.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00009.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00010.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00011.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00012.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00013.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00015.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00016.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00017.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00018.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00019.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00020.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00021.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00022.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00023.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00024.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00025.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00026.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00027.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP/00028.cmap
+               the same as the library's, which stays
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS/DUPLICATE
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/AACS
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV/CMAP
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express/MAKEMKV
+               the same as the library's, which stays: emptied
+  delete       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The Polar Express (2004)_179766602756
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The Polar Express
+               the job's raw folder, emptied

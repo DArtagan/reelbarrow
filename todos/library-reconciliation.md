@@ -60,8 +60,8 @@ is retired once every tier is done or moved to a spec of its own.
 - **Blu-ray backups are trusted by their hashes**, and DVDs need another
   way to the same confidence. *"A new blu-ray rip replacing an old one
   feels safe to me - because blu-rays have hash checks. Is there a way we
-  can make the same determination for dvds?"* Answered by *DVDs checked by
-  agreement*, below (Will: *"Sounds good."*).
+  can make the same determination for dvds?"* Answered by comparing
+  the two images' bytes (*Raw copies compared*, below).
 - **Incomplete copies are cleaned up wherever they are**: *"identifying
   and cleaning up these incomplete copies would be great (regardless of
   whether that's in the library or in import)"*.
@@ -202,26 +202,37 @@ held in a folder of another name still goes to review (T7).
 
 ### T3: a whole set that wins
 
-Job 134, *The Polar Express*: a Blu-ray backup of the filed disc (content
+Built. Job 134, *The Polar Express*: a Blu-ray backup of the filed disc (content
 hash `99A2FE4C…`), its `hashes` passed where the filed copy's (job 25) are
-`not_run`; its four titles the filed four re-encoded, plus six extras.
+`not_run`; its four titles the filed four re-encoded, plus six extras. The rules
+are in the design's *Confidence* (*A set replaced for a better one*), and the
+measurements are E75.
 
-New:
+Agreed with Will, 2026-12-31, on job 134's example (*"Sounds good, build it this
+way."*), with:
 
-- **Deleting in the library.** A library file that loses is deleted, its
-  size and time checked against the plan's basis before (`Writer` and the
-  executor; held by a test). A filed BDMV tree is replaced by the new one.
-- **Sets compared copy by copy.** The new set replaces the filed one only
-  where every filed copy has a place the new set fills as well or better.
-  The plan goes to review where:
-  - a filed copy has no counterpart (an extra, a raw title, an audio or
-    subtitle track the new side lacks);
-  - the two disagree on the feature (its disc title, length, or cut);
-  - the sources differ (disc identity, or resolution: the higher wins only
-    by *Transcodes compared*);
-  - the filed side holds a file choose can't place: not a transcode, a raw
-    copy, or a sidecar reelbarrow writes.
-- **DVDs checked by agreement** (*Raw copies compared*).
+- **Raw copies are compared by their bytes**, and the filed one stays where they
+  are the same. The draft had the filed backup replaced by the new one whichever
+  they were. Job 134's and the filed one are the same, 183 of 183 files, so the
+  library's stays and the job's is deleted. Whether the filed one passed its own
+  check needn't be known.
+- **The disc's hash table can't check a filed backup.** Will asked whether
+  comparing bytes was *"effectively implementing the hash checking ourselves"*,
+  and for that to be looked into. The table is of the encrypted clips.
+- **DVD images too, by bytes and not by their titles' streams**: *"We don't want
+  to do re-extraction of library MKVs, so I guess we'll need to do byte
+  comparison instead?"* Two that differ go to review.
+- **An extra the new rip lacks**: *"send it to review."*
+- **The sidecars are fetched again**: *"If a new rip is replacing an existing
+  filing in the library, regenerate/refetch these sidecar files too. Maybe
+  they've changed in the intervening time."* Any transcode replaced or added
+  counts, and artwork no provider has any more stays.
+
+Its fixture is `bluray-film-rerip-better`, beside job 25's as
+`bluray-film-backup-recorded-afterwards`, and `test_any_order.py` files the two
+in every order to the same library. Planned after job 134 has filed, job 25
+deletes itself. No live job has a DVD image that wins over a filed one, or a
+Blu-ray backup whose bytes differ from the filed one's: tests alone hold those.
 
 ### T4: an image over filed MKVs
 
@@ -292,7 +303,7 @@ backup's listing (Polar Express's case, 135 KB today).
 
 ## Transcodes compared
 
-Built with T2, but for rule 2: the design's *Which transcode is better* has
+Built with T2, and for a Blu-ray's titles with T3, but for rule 2: the design's *Which transcode is better* has
 the rules. Rule 2, the higher-resolution source, waits for a tier that weighs
 copies of two discs. On today's pairs, rules 4 and 5 decide all seven DVD
 features and *The Polar Express*.
@@ -301,19 +312,17 @@ features and *The Polar Express*.
 
 1. **Incomplete loses** (T5): a failed job's, `sizes` not passed, or a
    Blu-ray's `hashes` failed.
-2. **A Blu-ray's `hashes` `passed` beats `not_run`** (*Confidence*, best
-   copy rule 3). Not a DVD's, whose `hashes` checks nothing.
-3. **DVDs checked by agreement**: two images of one content hash whose
-   kept titles' streams have equal packet MD5s are equal, and the filed
-   one stays. Unequal streams go to review: one of them misread.
+2. **The same bytes, the filed one stays** (built with T3), a Blu-ray backup or a
+   DVD image.
+3. **Not the same**: a Blu-ray's job whose `hashes` passed replaces the filed one
+   (*Confidence*, best copy rule 3). Otherwise review: one of the two was misread,
+   and a DVD's `hashes` checks nothing.
 4. **An image over MKVs** where it holds each (T4).
 5. **Two raws of different discs** are both kept, each in its own
    `raw/<disc>/` (*Confidence*, which raw survives).
 
 ## Still to decide, each with its tier's example
 
-- T3: whether a filed copy with no counterpart reviews the plan or stays
-  beside the new set (above it reviews; no case today).
 - T5: a failed job's empty folder another `running` manifest names (jobs
   2 and 3 were both given `completed/movies/Le Mans (1971)`).
 - T7: the 2024 sidecars: replaced by a fresh set (*Situation 9*), or kept
@@ -324,8 +333,8 @@ features and *The Polar Express*.
 ## Examples, to agree before building each tier
 
 Each tier's example is the plan of one of its jobs in `plan.txt`'s form
-and the film folder after it, listed. T1's and T2's are their fixtures'
-`plan.txt`.
+and the film folder after it, listed. T1's, T2's, and T3's are their
+fixtures' `plan.txt`.
 
 ## Done when
 
@@ -338,7 +347,8 @@ what they filed or deleted is listed there and in Plex:
   and after.
 - T2: jobs 52, 59, and 69's files are gone from `import/`, and their
   library entries are unchanged, listed before and after.
-- T3: *The Polar Express* holds job 134's set and backup, the old gone; in
+- T3: *The Polar Express* holds job 134's ten transcodes and the backup filed
+  first, listed before and after, and nothing of job 134 is left in `import/`; in
   Plex it keeps its watched state and plays the new transcode.
 - T4: each of the six holds its image and the new transcodes, its old MKVs
   gone, its extras renamed and added; each plays in Plex.

@@ -5,9 +5,8 @@ The fixture `dvd-image-film-rerip-identical` is a re-rip of a disc already
 filed, *Von Ryan's Express*: every transcode's streams are the library's
 copy's at the place it would be filed at, and its image is the library's
 byte for byte. Planned, it deletes the job's files and changes nothing in
-the library. Each test varies one answer, and the plan goes back to review
-on `library`, as before choose: the library's copies are never deleted,
-nor the job's unless every one is the same.
+the library. A copy or an image that isn't the same leaves the two sets to be
+weighed, which `test_sets` holds.
 
 The fixture `dvd-film-rerip-bettered` is an older rip of a disc filed since,
 *The Shack*: transcodes by an older preset and MKVs, where the library holds
@@ -27,7 +26,6 @@ from reelbarrow.analyse import (
     Encoding,
     File,
     Folder,
-    Hash,
     Packets,
     Properties,
     Read,
@@ -41,7 +39,6 @@ from reelbarrow.model import Answer, DeleteFile, DeleteFolder, Gate, Plan, Rule
 from reelbarrow.needs import (
     DiscStructure,
     Evidence,
-    FileHash,
     LibraryEntries,
     Measurement,
     VideoPackets,
@@ -49,37 +46,18 @@ from reelbarrow.needs import (
 )
 
 VON_RYAN = "dvd-image-film-rerip-identical"
-FILM = "movies/Von Ryan's Express (1965) {tmdb-21876}"
-FEATURE = f"{FILM}/Von Ryan's Express (1965).mkv"
-IMAGE = (
-    f"{FILM}/raw/VONRYANSEXPRESS_1 {{thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}}"
-    "/VONRYANSEXPRESS_1.iso"
-)
 
 
-def planned(
-    replaced: dict[str, Packets | Hash] | None = None,
-    *,
-    without: str | None = None,
-) -> Plan:
-    """The re-rip's plan from its own recorded answers, the measurement of
-    each path named in `replaced` given otherwise, and the library's file
-    at `without` gone from its answer."""
+def planned(replaced: dict[str, Packets] | None = None) -> Plan:
+    """The re-rip's plan from its own recorded answers, the packets of each
+    path named in `replaced` given otherwise."""
     replaced = replaced or {}
     case = cases.load(VON_RYAN)
     answers = []
     for answer in case.evidence.answers:
         need = answer.need
-        if isinstance(need, VideoPackets | FileHash) and need.path in replaced:
+        if isinstance(need, VideoPackets) and need.path in replaced:
             answers.append(need.made(replaced[need.path]))
-        elif isinstance(need, LibraryEntries) and without is not None:
-            folders = [
-                f.model_copy(
-                    update={"files": [x for x in f.files if x.path != without]}
-                )
-                for f in answer.value.folders
-            ]
-            answers.append(need.answered(folders))
     varied = cases.with_(case, answers=answers)
     made, _ = Gatherer(Recording(varied).answerer()).settle(
         Evidence(varied.manifest, varied.analysis)
@@ -130,24 +108,6 @@ def test_a_transcode_whose_streams_differ_keeps_the_plan_in_review():
     assert not any(
         isinstance(op, DeleteFile) and op.path == ours.path for op in plan.operations
     )
-
-
-def test_an_image_whose_bytes_differ_keeps_the_plan_in_review():
-    case = cases.load(VON_RYAN)
-    (ours,) = [
-        a.need
-        for a in case.evidence.answers
-        if isinstance(a.need, FileHash) and not a.need.path.startswith("movies/")
-    ]
-    plan = planned({ours.path: Hash(sha256="0" * 64)})
-    assert plan.gate is Gate.REVIEW
-
-
-@pytest.mark.parametrize("missing", [FEATURE, IMAGE])
-def test_a_place_the_library_doesnt_fill_keeps_the_plan_in_review(missing):
-    plan = planned(without=missing)
-    assert plan.gate is Gate.REVIEW
-    assert [c.rule for c in plan.checks if not c.passed] == [Rule.LIBRARY]
 
 
 SHACK = "dvd-film-rerip-bettered"

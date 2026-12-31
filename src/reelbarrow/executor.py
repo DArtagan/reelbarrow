@@ -22,7 +22,11 @@ Carrying out a plan is step 7 of *The service*, in the design:
 2. Every sidecar is rendered, so a provider that can't be reached stops the
    filing before anything has moved.
 3. The operations, in the plan's order: the feature's edit, folders,
-   renames, sidecars, then leftovers. If one fails, the rest aren't
+   renames, sidecars, then leftovers. Where a job's copies replace the
+   library's, each of those is deleted just before its replacement moves in,
+   and a sidecar there is written again. A file is deleted only while it is
+   as it was listed, looked at once more as it goes: checking the evidence
+   can take minutes of reading. If one fails, the rest aren't
    attempted, and nothing is undone automatically: the report says what was
    done and what wasn't, so a person can resolve it.
 4. The case (`Case`), what the plan was made from with the same account,
@@ -45,7 +49,7 @@ import os
 import stat
 import subprocess
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
@@ -95,14 +99,18 @@ class WriterError(Exception):
 # A tag's level when its target gives none (Matroska's specification).
 DEFAULT_LEVEL = 50
 
+# A path as a listing holds it: a file's size, a folder's None, and its time.
+type Listed = tuple[int | None, datetime]
+
 
 class Writer:
     """Every change under the video root: make a folder, rename, write a new
     file, edit a Matroska file, delete a file, or remove an empty folder.
 
-    Nothing is ever overwritten or copied. A folder is never removed with
-    what it holds. An edit changes a file's metadata and never its
-    streams."""
+    Nothing is ever overwritten or copied, and a file is deleted only as it
+    was listed: its size and time are the caller's to give. A folder is
+    never removed with what it holds. An edit changes a file's metadata and
+    never its streams."""
 
     def __init__(self, video_root: Path, *, dry_run: bool = True) -> None:
         self.video_root = video_root
@@ -164,13 +172,17 @@ class Writer:
             raise
         os.close(fd)
 
-    def delete_file(self, path: str) -> None:
-        """Delete a regular file; a folder, a link, or anything else at the
-        path is refused."""
+    def delete_file(self, path: str, listed: Listed) -> None:
+        """Delete a regular file of the size and time it was listed with; one
+        changed since, a folder, a link, or anything else at the path is
+        refused."""
         self._refuse_in_dry_run()
         target = self._path(path)
-        if not stat.S_ISREG(os.lstat(target).st_mode):
+        found = os.lstat(target)
+        if not stat.S_ISREG(found.st_mode):
             raise WriterError(f"{path} isn't a file")
+        if (found.st_size, datetime.fromtimestamp(found.st_mtime, UTC)) != listed:
+            raise WriterError(f"{path} changed since it was listed")
         os.unlink(target)
 
     def delete_folder(self, path: str) -> None:
@@ -608,6 +620,26 @@ class Executor:
             for op in plan.operations
         ):
             raise ValueError(f"{plan.id}'s plan has no place for its case")
+        # What the plan deletes, as it was listed: the job's files, and what the
+        # library holds of the film.
+        listed = dict(planned.analysis.listing)
+        for answer in planned.evidence.answers:
+            if isinstance(answer.need, LibraryEntries):
+                for entry in answer.value.folders:
+                    listed |= entry.listing
+        for op in plan.operations:
+            if not isinstance(op, DeleteFile | DeleteFolder) and not (
+                isinstance(op, Write) and op.replaces
+            ):
+                continue
+            if op.path not in listed:
+                raise ValueError(f"{plan.id}'s plan deletes {op.path}, never listed")
+            if any(
+                op.path.startswith(f"{library}/") for library in self.libraries
+            ) and not op.path.startswith(f"{folder}/"):
+                raise ValueError(
+                    f"{plan.id}'s plan deletes {op.path}, outside its film's folder"
+                )
         hash = planned.hash
 
         steps: list[Step] = []
@@ -647,9 +679,9 @@ class Executor:
             detail = f"changed since planned: {', '.join(changed)}{again()}"
             steps.append(step("basis", Outcome.FAILED, detail))
             return report(Result.BASIS_CHANGED)
-        listed = len(planned.analysis.listing)
+        paths = len(planned.analysis.listing)
         detail = (
-            f"the manifest, {listed} paths, and {len(planned.answers)} answers "
+            f"the manifest, {paths} paths, and {len(planned.answers)} answers "
             f"as planned{again()}"
         )
         steps.append(step("basis", Outcome.DONE, detail))
@@ -675,7 +707,7 @@ class Executor:
         failed = False
         operations: list[Step] = []
         for index, op in enumerate(plan.operations):
-            outcome, detail = self._apply(op, rendered.get(index))
+            outcome, detail = self._apply(op, rendered.get(index), listed)
             operations.append(done(op, outcome, detail))
             if outcome is Outcome.FAILED:
                 failed = True
@@ -777,7 +809,9 @@ class Executor:
             return step(Outcome.FAILED, f"the case: {error}")
         return step(Outcome.DONE, f"the case, as {case.result}")
 
-    def _apply(self, op: Operation, rendered: Rendered | None) -> tuple[Outcome, str]:
+    def _apply(
+        self, op: Operation, rendered: Rendered | None, listed: Mapping[str, Listed]
+    ) -> tuple[Outcome, str]:
         detail = rendered.detail if rendered is not None else ""
         try:
             match op:
@@ -792,10 +826,13 @@ class Executor:
                 case Write():
                     assert rendered is not None
                     if rendered.content is None:
-                        return Outcome.SKIPPED, detail
+                        stays = "; the one there stays" if op.replaces else ""
+                        return Outcome.SKIPPED, detail + stays
+                    if op.replaces:
+                        self.writer.delete_file(op.path, listed[op.path])
                     self.writer.write(op.path, rendered.content)
                 case DeleteFile():
-                    self.writer.delete_file(op.path)
+                    self.writer.delete_file(op.path, listed[op.path])
                 case DeleteFolder():
                     self.writer.delete_folder(op.path)
         except Refused:
