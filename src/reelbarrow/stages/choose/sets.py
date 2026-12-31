@@ -446,12 +446,15 @@ def _raw_copies(
 def _filed_mkvs(
     raw: RawCopy, entry: LibraryEntry, answers: Answers
 ) -> Step[_FiledMkvs | None]:
-    """The library's folder of MKVs of the job's disc, a DVD kept as an image.
+    """The library's folder of MKVs that the job's image may replace, and for
+    each MKV, those MakeMKV extracted from the image that it could be the same
+    as, by length and chapters. Whether any is the same is `_image_over`'s to
+    say, by their packets.
 
-    Found by length and chapters: a folder one of whose MKVs is as long as one
-    MakeMKV extracted from the image. Only which to compare is told by that
-    (`_image_over` compares them). None, with no check, where no folder has
-    one: its MKVs are another disc's."""
+    None, with no check, where the job's raw copy isn't a DVD's image, or no
+    filed MKV matches an extracted one: those filed are another disc's. None,
+    with a failed check, where MKVs in more than one folder match, or only some
+    of a folder's do."""
     if raw.form is not RawForm.DVD_IMAGE:
         return Step(None)
     folders: dict[str, list[File]] = {}
