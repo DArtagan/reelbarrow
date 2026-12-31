@@ -6,8 +6,8 @@ The gatherer's: it runs the analysis tools, so the planner never imports it
 - **`listing`** walks the job's folders, reading no media, into the
   analysis a case records: every folder and file, its size and time.
 - **`measure`** makes one measurement need's measurement: a video's
-  properties, its packets, a file's bytes hashed, a raw folder's disc, or how much audio two
-  videos share. A measurement that
+  properties, its packets, a file's bytes hashed or a folder's, a raw folder's
+  disc, a playlist's tracks, or how much audio two videos share. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
   file or disc sends its unit to review and the rest are measured.
 
@@ -47,6 +47,7 @@ from reelbarrow.analyse import (
     StreamPackets,
     Subfolder,
     SubtitleTrack,
+    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -71,7 +72,10 @@ from reelbarrow.needs import (
     DiscStructure,
     FileHash,
     FileMeasurement,
+    FolderHash,
+    FolderMeasurement,
     Measurement,
+    PlaylistTracks,
     VideoPackets,
     VideoProperties,
 )
@@ -133,12 +137,36 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             return _failed_as_unmeasured(lambda: Hash(sha256=whole.file_hash(target)))
         case DiscStructure():
             return Read(disc=disc(video_root, folder(video_root, need.path)))
+        case FolderHash():
+            names = [
+                str(PurePosixPath(f.path).relative_to(need.path))
+                for f in folder(video_root, need.path).files
+            ]
+            return _failed_as_unmeasured(
+                lambda: Hash(sha256=whole.folder_hash(target, names))
+            )
+        case PlaylistTracks():
+            return _failed_as_unmeasured(lambda: _tracks(target, need.playlist))
         case AudioOverlap():
             one, other = (
                 ShareRef(path=video.path).resolve(video_root) for video in need.videos
             )
             return _failed_as_unmeasured(lambda: _overlap(one, other))
     raise TypeError(f"no measurement of {need!r}")
+
+
+def _tracks(root: Path, playlist: str) -> Tracks:
+    """A backup's playlist's tracks. A disc flags none of them default or
+    forced: a player starts with the first audio track, and shows no
+    subtitles until asked."""
+    audio, subtitles = [], []
+    for track in bluray.tracks(root, playlist):
+        flags = {"codec": track.codec, "language": track.language, "default": False}
+        if track.channels is not None:
+            audio.append(AudioTrack(**flags, channels=track.channels))
+        else:
+            subtitles.append(SubtitleTrack(**flags, forced=False))
+    return Tracks(audio=audio, subtitles=subtitles)
 
 
 def _overlap(one: Path, other: Path) -> Overlap:
@@ -404,7 +432,7 @@ def unchanged(video_root: Path, need: Measurement) -> str | None:
                 if (found.st_size, _time(found.st_mtime)) != (size, mtime):
                     return f"{path} changed"
             return None
-        case DiscStructure():
+        case FolderMeasurement():
             if not ShareRef(path=need.path).resolve(video_root).is_dir():
                 return f"{need.path} went"
             if folder(video_root, need.path).contents != need.contents:

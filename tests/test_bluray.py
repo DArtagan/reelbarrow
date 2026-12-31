@@ -1,3 +1,4 @@
+import json
 import struct
 
 import pytest
@@ -307,3 +308,49 @@ def test_a_backup_from_its_folder(disc):
     assert found.plays_whole(whole.items[0])
     assert not found.plays_whole(part.items[0])
     assert found.handbrake_duration(whole) == 2.0
+
+
+def identified(*tracks: dict, playlist: bool = True) -> bytes:
+    properties = {"playlist": True} if playlist else {}
+    return json.dumps(
+        {"container": {"properties": properties}, "tracks": list(tracks)}
+    ).encode()
+
+
+def test_a_playlists_tracks_are_named_as_a_transcodes_are():
+    """The Polar Express's feature (00000.mpls), as mkvmerge 92 gives it."""
+    found = bluray.parse_tracks(
+        identified(
+            {"type": "video", "codec": "VC-1", "properties": {}},
+            {
+                "type": "audio",
+                "codec": "AC-3",
+                "properties": {"language": "eng", "audio_channels": 6},
+            },
+            {
+                "type": "subtitles",
+                "codec": "HDMV PGS",
+                "properties": {"language": "fre"},
+            },
+        )
+    )
+    assert found == [
+        bluray.Track("audio", "AC-3", "eng", 6),
+        bluray.Track("subtitles", "hdmv_pgs_subtitle", "fre", None),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("output", "why"),
+    [
+        (b"not JSON", "not understood"),
+        (identified(playlist=False), "as a playlist"),
+        (
+            identified({"type": "audio", "codec": "DTS", "properties": {}}),
+            "no channels",
+        ),
+    ],
+)
+def test_tracks_not_read_are_said_so(output, why):
+    with pytest.raises(AnalysisError, match=why):
+        bluray.parse_tracks(output)

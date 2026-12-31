@@ -1856,7 +1856,7 @@
         "kind": "video_properties"
       },
       "given": {
-        "measure_version": 0,
+        "measure_version": 4,
         "measured": {
           "duration": 5996.199,
           "video_duration": 5996.199,
@@ -1911,7 +1911,30 @@
               "default": false,
               "forced": false
             }
-          ]
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 1916,
+            "height": 794,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-04T08:04:48Z"
+          }
         }
       }
     },
@@ -1923,7 +1946,7 @@
         "kind": "video_properties"
       },
       "given": {
-        "measure_version": 0,
+        "measure_version": 4,
         "measured": {
           "duration": 424.023,
           "video_duration": 424.023,
@@ -1959,7 +1982,30 @@
               "default": false,
               "forced": false
             }
-          ]
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 718,
+            "height": 262,
+            "frame_rate": "30000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-04T11:39:39Z"
+          }
         }
       }
     },
@@ -1971,7 +2017,7 @@
         "kind": "video_properties"
       },
       "given": {
-        "measure_version": 0,
+        "measure_version": 4,
         "measured": {
           "duration": 812.625,
           "video_duration": 812.625,
@@ -2014,7 +2060,30 @@
               "default": false,
               "forced": false
             }
-          ]
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 366,
+            "frame_rate": "30000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-04T11:43:52Z"
+          }
         }
       }
     },
@@ -2026,7 +2095,7 @@
         "kind": "video_properties"
       },
       "given": {
-        "measure_version": 0,
+        "measure_version": 4,
         "measured": {
           "duration": 528.261,
           "video_duration": 528.012,
@@ -2068,7 +2137,30 @@
               "default": false,
               "forced": false
             }
-          ]
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 372,
+            "frame_rate": "30000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-04T11:53:07Z"
+          }
         }
       }
     }

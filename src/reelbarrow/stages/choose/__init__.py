@@ -1,10 +1,10 @@
 """Choose: a job's copies weighed against the library's copies of the same
 places (*The planner's structure*, choose; *Any order*, in the design).
 
-Built for a job that has nothing to add: the library holds its every copy,
-the same or better. The library's copies stay and the job's are deleted, so
-the plan files nothing and changes nothing in the library. Two ways a job
-has nothing to add, in order:
+A job has nothing to add where the library holds its every copy, the same or
+better: the library's stay and the job's are deleted, so the plan files
+nothing and changes nothing in the library. Or its set of copies is the
+better, and replaces the library's. In order:
 
 - **Every copy the same** (`_identical`). Each place a copy would be filed
   at is its place in the library, so a copy competes with the library's
@@ -23,7 +23,11 @@ has nothing to add, in order:
     of an image's own (`DvdTitle.runs_of`).
   - Each transcode has one of the library's, of the same disc title by its
     length and chapters, and no two have the same one. Which of the two is
-    better is `transcodes.better`'s, the module beside this one.
+    better is `transcodes.better`'s, a module beside this one.
+- **One set the better** (`sets.weigh_sets`). A job that kept its disc whole,
+  as a Blu-ray's backup or a DVD's image, where the library holds the same
+  disc in the same form. Whichever set is as good or better copy for copy is
+  kept.
 
 The library is read for what it holds of the film (`LibraryEntry`, the
 answer lay out already has) and its files' measurements alone, never for
@@ -31,12 +35,11 @@ what a file in it says, such as `disc.json`, nor by what a file in it is
 called.
 
 Anything else leaves the plan as lay out made it, for the rules of the tiers
-after these. Where the second way was open to a job and one of its copies
-failed it, a `choose` check says which and why.
+after these. Where the second or third way was open to a job and one of its
+copies failed it, a `choose` check says which and why.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 from reelbarrow.analyse import (
     DvdDisc,
@@ -49,8 +52,8 @@ from reelbarrow.analyse import (
     UnreadDisc,
     Video,
 )
-from reelbarrow.manifest import RawForm
-from reelbarrow.model import DeleteFile, DeleteFolder, Operation, Rename, Rule, Step
+from reelbarrow.manifest import Manifest, RawForm
+from reelbarrow.model import DeleteFile, Operation, Rename, Rule, Step
 from reelbarrow.needs import (
     Answers,
     DiscStructure,
@@ -60,6 +63,13 @@ from reelbarrow.needs import (
     VideoProperties,
 )
 from reelbarrow.stages import Checks, emptied
+from reelbarrow.stages.choose.outcome import (
+    NothingToAdd,
+    Replaces,
+    job_deleted,
+    tracks_of,
+)
+from reelbarrow.stages.choose.sets import weigh_sets
 from reelbarrow.stages.choose.transcodes import Better, better
 from reelbarrow.stages.join import (
     Copy,
@@ -69,26 +79,22 @@ from reelbarrow.stages.join import (
 )
 
 
-@dataclass(frozen=True)
-class NothingToAdd:
-    """The job's every copy found in the library, the same or better: the
-    operations that delete the job's own."""
-
-    operations: list[Operation]
-
-
 def choose(
+    job: Manifest,
     operations: Sequence[Operation],
     joined: Joined,
     entry: LibraryEntry,
     answers: Answers,
-) -> Step[NothingToAdd | None]:
+) -> Step[NothingToAdd | Replaces | None]:
     """The job's deletion, where the library holds its every copy, the same
-    or better; None where it doesn't, with a check of what it lacks where a
-    rule could say."""
+    or better; or the operations that put its copies in the place of the
+    library's, where they are. None where neither, with a check of why where
+    a rule could say."""
     same = _identical(operations, joined, entry, answers)
     if same.needs or same.value is not None:
         return same
+    if joined.raw is not None and joined.raw.form is not RawForm.MKV_TITLES:
+        return weigh_sets(job, operations, joined, entry, answers)
     return _bettered(joined, entry, answers)
 
 
@@ -97,7 +103,7 @@ def _identical(
     joined: Joined,
     entry: LibraryEntry,
     answers: Answers,
-) -> Step[NothingToAdd | None]:
+) -> Step[NothingToAdd | Replaces | None]:
     """Whether every copy lay out would file is already in the library at
     its place, each the same file; None where any isn't.
 
@@ -143,7 +149,10 @@ def _identical(
             ),
             path=ours.path,
         )
-    return Step(NothingToAdd(_deleted(operations, pairs)), check.checks)
+    reasons = {
+        ours.path: f"the same as {theirs.path}, which stays" for ours, theirs in pairs
+    }
+    return Step(NothingToAdd(job_deleted(operations, joined, reasons)), check.checks)
 
 
 def _needs(pair: tuple[File, File]) -> tuple[VideoPackets | FileHash, ...]:
@@ -176,30 +185,9 @@ def _file(joined: Joined, path: str) -> File | None:
     return None
 
 
-def _deleted(
-    operations: Sequence[Operation], pairs: list[tuple[File, File]]
-) -> list[Operation]:
-    """Each of the job's copies deleted, the library's staying, and then
-    lay out's own leftovers: what MakeMKV extracted, which the image
-    holds, the raw copy's stamp, and the job's folders, emptied. The edits,
-    the library's folders, and the sidecars go: the library has them
-    already, and nothing of it changes."""
-    deletions: list[Operation] = [
-        DeleteFile(path=ours.path, reason=f"the same as {theirs.path}, which stays")
-        for ours, theirs in pairs
-    ]
-    deleting = {ours.path for ours, _ in pairs}
-    deletions += [
-        op
-        for op in operations
-        if isinstance(op, DeleteFile | DeleteFolder) and op.path not in deleting
-    ]
-    return deletions
-
-
 def _bettered(
     joined: Joined, entry: LibraryEntry, answers: Answers
-) -> Step[NothingToAdd | None]:
+) -> Step[NothingToAdd | Replaces | None]:
     """Whether the library holds the disc's image and a transcode as good or
     better of each of the job's, a job whose raw copy is MKVs alone.
 
@@ -372,7 +360,7 @@ def _weighed(
             why = f"{filed.path} not measured: {packets.error}"
             check(Rule.CHOOSE, False, why, path=path)
             continue
-        verdict = better(Video.of(properties, packets), copy.video, _source_of(copy))
+        verdict = better(Video.of(properties, packets), copy.video, tracks_of(copy))
         passed = verdict.better in (Better.FILED, Better.SAME)
         said = {
             Better.FILED: "the better",

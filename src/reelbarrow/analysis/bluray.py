@@ -8,13 +8,14 @@ an out time. Many playlists can play one clip, whole or a stretch at a time: a
 menu loop plays a long clip five seconds at a time.
 """
 
+import json
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
 
 from reelbarrow.analysis.segments import Segment
-from reelbarrow.analysis.tools import AnalysisError
+from reelbarrow.analysis.tools import AnalysisError, run
 
 # A clip's times count a 45 kHz clock.
 TICKS = 45000
@@ -267,3 +268,49 @@ def _entry_points(
             (fine,) = struct.unpack_from(">I", data, table + fine_at + 4 * f)
             points.append(high + (((fine >> 17) & 0x7FF) << 8))
     return tuple(points)
+
+
+# mkvmerge's names for a Blu-ray's subtitles, as ffprobe names them in a
+# transcode: the two are compared.
+_SUBTITLES = {"HDMV PGS": "hdmv_pgs_subtitle", "HDMV TextST": "hdmv_text_subtitle"}
+
+
+@dataclass(frozen=True, slots=True)
+class Track:
+    # "audio" or "subtitles".
+    kind: str
+    codec: str
+    language: str | None
+    # An audio track's; None for a subtitle track.
+    channels: int | None
+
+
+def tracks(root: Path, playlist: str) -> list[Track]:
+    """A playlist's audio and subtitle tracks, in the disc's order, by
+    mkvmerge, which opens a playlist as it does a file: the languages are the
+    playlist's, and the channels the clip's own, which the disc's structure
+    gives only as "multichannel"."""
+    path = root / "BDMV" / "PLAYLIST" / playlist
+    return parse_tracks(run(["mkvmerge", "-J", str(path)]))
+
+
+def parse_tracks(output: bytes) -> list[Track]:
+    try:
+        document = json.loads(output)
+        if not document["container"]["properties"].get("playlist"):
+            raise AnalysisError("mkvmerge doesn't read it as a playlist")
+        found = [
+            Track(
+                kind=track["type"],
+                codec=_SUBTITLES.get(track["codec"], track["codec"]),
+                language=track["properties"].get("language"),
+                channels=track["properties"].get("audio_channels"),
+            )
+            for track in document["tracks"]
+            if track["type"] in ("audio", "subtitles")
+        ]
+    except (ValueError, KeyError, TypeError) as error:
+        raise AnalysisError(f"mkvmerge output not understood: {error}") from error
+    if any(t.kind == "audio" and t.channels is None for t in found):
+        raise AnalysisError("mkvmerge gives an audio track no channels")
+    return found

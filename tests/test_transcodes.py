@@ -13,6 +13,8 @@ from reelbarrow.analyse import (
     AudioTrack,
     Encoding,
     SubtitleTrack,
+    Tracks,
+    Unmeasured,
     Video,
 )
 from reelbarrow.stages.choose.transcodes import Better, _in_order, better
@@ -60,12 +62,20 @@ def hashed(video: Video, digit: str) -> Video:
 OLDER: dict[str, Any] = {"encoded": "2026-10-12T07:05:56Z"}
 
 
+def tracks(source: Video) -> Tracks:
+    """The disc title's, as those of a video that has them all."""
+    assert source.encoding is not None
+    assert source.subtitles is not None
+    return Tracks(audio=source.encoding.audio, subtitles=source.subtitles)
+
+
 def weigh(filed: Video, job: Video, source: Video) -> tuple[Better, str]:
     """The verdict, both ways round: which file is the library's changes who
     wins, never which."""
 
     one, other = hashed(filed, "a"), hashed(job, "b")
-    verdict, turned = better(one, other, source), better(other, one, source)
+    title = tracks(source)
+    verdict, turned = better(one, other, title), better(other, one, title)
     swapped = {Better.FILED: Better.JOB, Better.JOB: Better.FILED}
     assert turned.better is swapped.get(verdict.better, verdict.better)
     return verdict.better, verdict.why
@@ -74,7 +84,7 @@ def weigh(filed: Video, job: Video, source: Video) -> tuple[Better, str]:
 def test_the_same_streams_are_the_same_copy_whatever_else():
     filed = hashed(encoding("eng6*", **OLDER), "a")
     job = hashed(encoding("eng6*"), "a")
-    assert better(filed, job, encoding("eng6*")).better is Better.SAME
+    assert better(filed, job, tracks(encoding("eng6*"))).better is Better.SAME
 
 
 def test_a_container_that_carries_the_identity_wins_before_its_tracks():
@@ -212,7 +222,33 @@ def test_one_not_read_is_undecided(unread):
 
 def test_two_not_hashed_arent_the_same_copy():
     video = encoding("eng6*")
-    assert better(video, video, video).better is Better.UNDECIDED
+    assert better(video, video, tracks(video)).better is Better.UNDECIDED
+
+
+def test_a_disc_title_whose_tracks_arent_read_is_undecided():
+    filed, job = hashed(encoding("eng6*"), "a"), hashed(encoding("eng2*"), "b")
+    verdict = better(filed, job, Unmeasured(error="no such playlist"))
+    assert verdict.better is Better.UNDECIDED
+    assert verdict.why == "not read, the disc title's: no such playlist"
+
+
+def captioned(video: Video) -> Video:
+    """With the text track HandBrake writes from the picture's captions."""
+    assert video.subtitles is not None
+    text = SubtitleTrack(codec="ass", language="eng", default=False, forced=False)
+    return video.model_copy(update={"subtitles": [*video.subtitles, text]})
+
+
+def test_closed_captions_are_the_pictures_and_no_list_of_its_tracks_has_them():
+    """The Polar Express's extras (jobs 25 and 134): both transcodes have
+    them, and the playlist lists none."""
+    filed, job = captioned(encoding("eng2*", **OLDER)), captioned(encoding("eng2*"))
+    found, why = weigh(filed, job, encoding("eng2*"))
+    assert (found, "rule 8" in why) == (Better.JOB, True)
+    # And one that keeps them has more than one that doesn't.
+    found, why = weigh(filed, encoding("eng2*"), encoding("eng2*"))
+    assert found is Better.FILED
+    assert "closed captions: 1 kept in the library's, not kept" in why
 
 
 CHANNELS = st.lists(st.sampled_from([1, 2, 6, 8]), max_size=5)

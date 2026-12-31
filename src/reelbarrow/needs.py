@@ -76,6 +76,7 @@ from reelbarrow.analyse import (
     Properties,
     RawDisc,
     Read,
+    Tracks,
     Unmeasured,
     UnreadDisc,
 )
@@ -258,6 +259,14 @@ class LibraryEntry:
         none is."""
         return next((f for f in self.folders if f.path == path), None)
 
+    def under(self, path: str) -> Folder | None:
+        """The folder at `path`, listed: one of the film's, or one under
+        one. None where none is."""
+        return next(
+            (found for f in self.folders if (found := f.folder(path)) is not None),
+            None,
+        )
+
     def holds(self, path: str) -> bool:
         """Whether anything is at `path`: one of the film's folders, or an
         entry in one. A path in none of them isn't there, since a folder
@@ -291,10 +300,9 @@ class LibraryEntry:
         """The folder holding one of its files, listed: what a measurement of
         the disc in it is keyed by."""
         path = str(PurePosixPath(file.path).parent)
-        for folder in self.folders:
-            found = folder.folder(path)
-            if found is not None:
-                return found
+        found = self.under(path)
+        if found is not None:
+            return found
         raise ValueError(f"{file.path} is in none of the film's folders")
 
     @property
@@ -383,7 +391,11 @@ class PacketsGiven(MeasuredGiven[Packets | Unmeasured]):
 
 
 class HashGiven(MeasuredGiven[Hash | Unmeasured]):
-    """A file's bytes hashed, or why they couldn't be."""
+    """A file's bytes hashed, or a folder's files', or why they couldn't be."""
+
+
+class TracksGiven(MeasuredGiven[Tracks | Unmeasured]):
+    """A playlist's tracks, or why they couldn't be read."""
 
 
 class OverlapGiven(MeasuredGiven[Overlap | Unmeasured]):
@@ -558,21 +570,26 @@ class VideoPackets(FileMeasurement[Packets]):
 
 
 @dataclass(frozen=True)
-class DiscStructure(Measurement[Read]):
-    """A raw folder's disc: its content hash, and a Blu-ray's playlists.
-    Keyed by the folder's contents (`Folder.contents`), every path
-    under it with its size and time, so a folder that gained or changed a
-    file is read again."""
+class FolderMeasurement[T](Measurement[T], ABC):
+    """A measurement of a folder's files, keyed by the folder's contents
+    (`Folder.contents`): every path under it with its size and time, so a
+    folder that gained or changed a file is measured again."""
 
-    counted_as: ClassVar[Counted] = "disc"
-    given_form: ClassVar[Any] = DiscGiven
     path: str
     contents: str
-    kind: Literal["disc_structure"] = _tag("disc_structure")
 
     @property
     def at(self) -> str:
         return self.path
+
+
+@dataclass(frozen=True)
+class DiscStructure(FolderMeasurement[Read]):
+    """A raw folder's disc: its content hash, and a Blu-ray's playlists."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = DiscGiven
+    kind: Literal["disc_structure"] = _tag("disc_structure")
 
     @classmethod
     def asked_of(cls, analysis: Analysis) -> "list[Measurement]":
@@ -673,6 +690,43 @@ class FileHash(FileMeasurement[Hash]):
     kind: Literal["file_hash"] = _tag("file_hash")
 
 
+@dataclass(frozen=True)
+class FolderHash(FolderMeasurement[Hash | Unmeasured]):
+    """Every file under a folder, hashed whole as one
+    (`analysis.whole.folder_hash`): equal in two folders, the same files under
+    the same names. Choose asks it of a job's Blu-ray backup and the library's,
+    a top folder of each at a time, once their listings agree. It reads tens
+    of gigabytes, so choose asks it last."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = HashGiven
+    kind: Literal["folder_hash"] = _tag("folder_hash")
+
+    @classmethod
+    def of(cls, folder: Folder) -> Self:
+        return cls(folder.path, folder.contents)
+
+    def failed(self, value: Hash | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
+@dataclass(frozen=True)
+class PlaylistTracks(FolderMeasurement[Tracks | Unmeasured]):
+    """The audio and subtitle tracks of one playlist of the Blu-ray backup in
+    a folder: what a transcode of it could have kept, which a DVD title's MKV
+    says itself (`VideoProperties`). Choose asks it of each playlist two
+    transcodes are compared of, and not of every one: a disc can have
+    hundreds, at two seconds each."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = TracksGiven
+    playlist: str
+    kind: Literal["playlist_tracks"] = _tag("playlist_tracks")
+
+    def failed(self, value: Tracks | Unmeasured) -> bool:
+        return isinstance(value, Unmeasured)
+
+
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
@@ -686,6 +740,8 @@ MEASUREMENTS: tuple[type[Measurement], ...] = (
 ASKED_BY_STAGES: tuple[type[Measurement], ...] = (
     AudioOverlap,
     FileHash,
+    FolderHash,
+    PlaylistTracks,
 )
 
 
@@ -706,7 +762,9 @@ AnyNeed = Annotated[
     | VideoPackets
     | DiscStructure
     | AudioOverlap
-    | FileHash,
+    | FileHash
+    | FolderHash
+    | PlaylistTracks,
     Field(discriminator="kind"),
 ]
 

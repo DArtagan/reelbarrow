@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 4
-MEASURING_SHA256 = "5881a1248c65a5df5d3a68db876baf00ac40fbc805885d6e12e0ba970bac6241"
+MEASURING_SHA256 = "0a3b2d116345911c3b3c38736064645b5cd4144cf309b19410ec6b7eaccfc970"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -99,6 +99,25 @@ class SubtitleTrack(Strict):
     forced: bool
 
 
+def default_track(audio: Sequence[AudioTrack]) -> AudioTrack | None:
+    """The track a player starts with: the first flagged default, or the
+    first of all. None: there is none."""
+    return next((t for t in audio if t.default), next(iter(audio), None))
+
+
+class Tracks(Strict):
+    """A disc title's tracks, what a transcode of it could keep: a Blu-ray
+    playlist's, read from the backup, or a DVD title's, its MKV's."""
+
+    audio: list[AudioTrack] = Field(description="Each audio track, in order.")
+    subtitles: list[SubtitleTrack] = Field(description="Each subtitle track, in order.")
+
+    @property
+    def default_audio(self) -> AudioTrack | None:
+        """A Blu-ray flags none, and plays its first."""
+        return default_track(self.audio)
+
+
 class Encoding(Strict):
     """How a video is encoded: with its subtitle tracks, what says which of
     two transcodes of one disc title is the better
@@ -126,9 +145,8 @@ class Encoding(Strict):
 
     @property
     def default_audio(self) -> AudioTrack | None:
-        """The track a player starts with: the first flagged default, or the
-        first of all. None: it has no audio."""
-        return next((t for t in self.audio if t.default), next(iter(self.audio), None))
+        """The track a player starts with. None: it has no audio."""
+        return default_track(self.audio)
 
     def same_picture(self, other: "Encoding") -> bool:
         """Whether their frames are of one size, at one rate."""
@@ -184,6 +202,19 @@ class Properties(Strict):
         starts at 0."""
         return self.chapters or [0.0]
 
+    def same_title_as(self, other: "Properties") -> bool:
+        """Whether two transcodes are of one disc title, as far as their
+        lengths and chapters say: equal in both."""
+        ours, theirs = self.chapter_starts, other.chapter_starts
+        return (
+            abs(self.duration - other.duration) <= PAIRING_TOLERANCE
+            and len(ours) == len(theirs)
+            and all(
+                abs(a - b) <= PAIRING_TOLERANCE
+                for a, b in zip(ours, theirs, strict=True)
+            )
+        )
+
     def is_source_of(self, transcode: "Properties") -> tuple[bool, str]:
         """Whether this, a DVD title's MKV, is a transcode's source, and by
         what: equal in length and in every chapter's start."""
@@ -228,8 +259,8 @@ class StreamPackets(Strict):
 
 class Hash(Strict):
     sha256: Sha256Digest = Field(
-        description="SHA-256 of the file's bytes, whole: equal in two files, "
-        "the same file."
+        description="SHA-256 of the file's bytes, whole, or of every file's in "
+        "a folder with its path there: equal in two, the same."
     )
 
 

@@ -22,6 +22,12 @@ Another was ripped before the job that filed it, to MKVs and an older preset
 the share from the start, and waits in review until the better rip has filed:
 planned first, it deletes itself in the next run.
 
+A third was filed, and then ripped again better (`bluray-film-rerip-better`, of
+`bluray-film-backup-recorded-afterwards`'s disc), both on the share from the
+start. Whichever files first, the better rip's transcodes end in the library:
+they replace the older's, or the older deletes itself. What differs is the
+history: the older's case is there only where it was filed (`snapshot`).
+
 Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
@@ -40,8 +46,8 @@ from reelbarrow.analyse import Analysis, Folder
 from reelbarrow.case import Case, Result
 from reelbarrow.executor import Executor, Writer
 from reelbarrow.intake import FoundBy
-from reelbarrow.model import Answer, Gate, Need, Rename
-from reelbarrow.needs import Measurement
+from reelbarrow.model import Answer, Gate, Need, Rename, Sidecar, Write
+from reelbarrow.needs import Measurement, PlaylistTracks
 from reelbarrow.sidecars import MAGIC
 
 # Every case whose job intake would find on the share: each fixture with a
@@ -66,6 +72,9 @@ LATER = {"dvd-image-film-rerip-identical": "dvd-image-film-filed-first"}
 # A rip on the share from the start, each with the case whose filing betters
 # its every copy. Each deletes itself once that one has filed.
 BETTERED = {"dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed"}
+# A rip on the share from the start, with an older of its disc that files too:
+# whichever is first, the library ends with this one's transcodes.
+REPLACES = {"bluray-film-rerip-better": "bluray-film-backup-recorded-afterwards"}
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=UTC)
 # Shuffles, each from its own seed, so a failing order can be run again.
 ORDERS = range(6)
@@ -148,35 +157,73 @@ def seen(root: Path, analysis: Analysis) -> Analysis:
 class AsOnTheShare:
     """Each measurement as the cases recorded it. The test's share holds
     sparse files, and filing moves and edits them, so a library file's
-    size and time aren't what the real share's were. A file the case
-    recorded is answered as it was; one at a path some case measured, as
-    that case found the file there, which on the real share was the same
-    file filing moved in."""
+    size and time aren't what the real share's were. In order, one is
+    answered:
+
+    - as the case that recorded this very need has it;
+    - as some case found the file at that path, which on the real share was
+      the same file filing moved in: but not the case that filed the one there
+      now, which found the one it replaced;
+    - as the file was measured where a filing here moved it from (`moved`);
+    - as it was found where its own case's plan files it, for a raw folder
+      measured only once it was in the library.
+
+    A playlist's tracks are the disc's, whichever backup of it they are read
+    from."""
 
     loaded: dict[str, Case]
+    # Each path filed at, and where from.
+    moved: dict[str, str]
 
     def answer(self, needs: frozenset[Need]) -> list[Answer]:
         answers = []
         for need in needs:
             assert isinstance(need, Measurement)
-            found = [
-                answer
-                for case in self.loaded.values()
-                for answer in case.evidence.answers
-                if answer.need == need
-                or (
-                    isinstance(answer.need, Measurement)
-                    and answer.need.kind == need.kind
-                    and answer.need.at == need.at
-                )
-            ]
-            assert found, need
-            answers.append(need.answered(found[0].given))
+            found = self._found(need)
+            assert found is not None, need
+            answers.append(need.answered(found.given))
         return answers
+
+    def _found(self, need: Measurement) -> Answer | None:
+        source = self.moved.get(need.at)
+        # Each answer to the kind of need, and whether its case filed what is at
+        # the path now.
+        recorded = [
+            (answer.need, answer, source in case.analysis.listing)
+            for case in self.loaded.values()
+            for answer in case.evidence.answers
+            if isinstance(answer.need, Measurement) and answer.need.kind == need.kind
+        ]
+        if isinstance(need, PlaylistTracks):
+            # One disc's playlists alone are compared here.
+            return next(
+                a
+                for n, a, _ in recorded
+                if isinstance(n, PlaylistTracks) and n.playlist == need.playlist
+            )
+        planned = {
+            op.source: op.target
+            for case in self.loaded.values()
+            for op in case.plan.operations
+            if isinstance(op, Rename)
+        }
+        exact = [a for n, a, _ in recorded if n == need]
+        there = [a for n, a, filed in recorded if n.at == need.at and not filed]
+        elsewhere = [
+            a
+            for at in (source, planned.get(need.at))
+            for n, a, _ in recorded
+            if at is not None and n.at == at
+        ]
+        return next(iter([*exact, *there, *elsewhere]), None)
 
 
 def run(
-    root: Path, loaded: dict[str, Case], order: list[str], laid: set[str]
+    root: Path,
+    loaded: dict[str, Case],
+    order: list[str],
+    laid: set[str],
+    moved: dict[str, str],
 ) -> list[str]:
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
@@ -191,7 +238,7 @@ def run(
             continue
         case = loaded[name]
         now = cases.with_(case, analysis=seen(root, case.analysis))
-        answerer = cases.checked(case, root, AsOnTheShare(loaded))
+        answerer = cases.checked(case, root, AsOnTheShare(loaded, moved))
         given = cases.made_by(now, answerer)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
@@ -204,7 +251,12 @@ def run(
         )
         report = executor.carry_out(given, cases.sidecars(case, Images()))
         # Plex isn't configured here, so its scan alone fails.
-        assert report.result is Result.FILED, (name, report.result)
+        assert report.result is Result.FILED, (name, report.result, report.steps[-1])
+        moved |= {
+            op.target: op.source
+            for op in given.plan.operations
+            if isinstance(op, Rename)
+        }
         filed.append(name)
     return filed
 
@@ -213,8 +265,9 @@ def settle(root: Path, order: list[str]) -> list[list[str]]:
     """Runs until one files nothing: what each run filed."""
     loaded = build(root)
     laid: set[str] = set()
+    moved: dict[str, str] = {}
     runs = []
-    while filed := run(root, loaded, order, laid):
+    while filed := run(root, loaded, order, laid, moved):
         runs.append(filed)
         assert len(runs) <= len(order), "a run never ended filing something"
     return runs
@@ -228,7 +281,14 @@ WRITTEN = 1 << 20
 def snapshot(root: Path) -> dict[str, str | None]:
     """Every path under the share: a folder as None, a file filing wrote as
     its bytes' hash, and a media file as its size. Modification times are
-    left out: filing sets them as it goes."""
+    left out: filing sets them as it goes. So are the cases of a film
+    replaced (`REPLACES`): they are its history, which is the order's."""
+    history = {
+        (root / op.path).parent
+        for name in REPLACES
+        for op in cases.load(name).plan.operations
+        if isinstance(op, Write) and op.sidecar is Sidecar.MOVIE_NFO
+    }
 
     def content(path: Path) -> str | None:
         if not path.is_file():
@@ -241,6 +301,7 @@ def snapshot(root: Path) -> dict[str, str | None]:
     return {
         path.relative_to(root).as_posix(): content(path)
         for path in sorted(root.rglob("*"))
+        if not (path.parent in history and path.match("reelbarrow-*.json"))
     }
 
 
@@ -251,7 +312,7 @@ def reference(tmp_path_factory) -> dict[str, str | None]:
     # Everything that files does so in the first run, and the re-rip
     # deletes itself in the run it is first planned in.
     assert set(runs[0]) >= FILED
-    assert set().union(*runs) == FILED | set(LATER) | set(BETTERED)
+    assert set().union(*runs) == FILED | set(LATER) | set(BETTERED) | set(REPLACES)
     return snapshot(root)
 
 
@@ -304,6 +365,32 @@ def test_the_library_holds_each_film_and_nothing_of_the_jobs_filed(reference):
         "import/automatic-ripping-machine/raw/Robin-Hood_179332820300",
         "import/automatic-ripping-machine/raw/Willy-Wonka-and-the-Chocolate-Factory",
     ]
+
+
+@pytest.mark.parametrize(
+    "order", [("older", "better"), ("better", "older")], ids=lambda o: f"{o[0]}-first"
+)
+def test_a_better_rip_ends_filed_whichever_is_first(order, reference, tmp_path):
+    """The older filed is replaced; planned after the better, it deletes
+    itself. Either way the library has the better's every transcode, by its
+    size, and nothing of either is left in `import/`."""
+    ((better, older),) = REPLACES.items()
+    named = {"better": better, "older": older}
+    root = tmp_path / "video"
+    runs = settle(root, [named[which] for which in order])
+    assert runs == [[named[which] for which in order]]
+    case = cases.load(better)
+    sizes = {f.path: f.size for f in case.analysis.completed.files}
+    filed = [
+        op
+        for op in case.plan.operations
+        if isinstance(op, Rename) and op.source in sizes
+    ]
+    assert len(filed) == 10
+    for op in filed:
+        assert (root / op.target).stat().st_size == sizes[op.source]
+    for name in named.values():
+        assert not [f for f in _folders(cases.load(name)) if (root / f).exists()]
 
 
 @pytest.mark.parametrize("name", [*LATER, *BETTERED])
