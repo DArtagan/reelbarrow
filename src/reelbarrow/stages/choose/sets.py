@@ -14,26 +14,13 @@ One of three outcomes:
   or the library holding something this can't place: a video the job has
   no counterpart of, or a file no filing writes.
 
-The two raw copies are compared by their bytes, never by a record of how
-either was checked. The library's `disc.json` isn't read, and needn't be:
-
-- **the same bytes**: the one filed stays. If the job's hashes passed as it
-  was ripped, the filed one is as good as checked too;
-- **not the same**: one was misread. A Blu-ray's job whose hashes passed has
-  the good one, checked against the disc's own table. Otherwise nothing says
-  which, and a DVD has no such table, whatever its `hashes` says.
-
-A DVD's image replaces the MKVs filed of the disc where it holds every one. The
-job has what MakeMKV extracted from its image, so each filed MKV is compared
-with that, stream by stream (`VideoPackets`): the same packets, and the image
-holds it. That is what each holds, so no id of the disc is asked, nor the filed
-folder's name read, which alone says which disc it is of.
+How the two raw copies compare, and what the filed one loses, is the filed
+one's to say, a kind for each form it is in (`filed_raw`).
 """
 
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import Enum
 from pathlib import PurePosixPath
 
 from reelbarrow import disc_record
@@ -42,13 +29,11 @@ from reelbarrow.analyse import (
     BlurayDisc,
     DvdDisc,
     File,
-    Folder,
-    MeasuredFile,
     Properties,
     Unmeasured,
     Video,
 )
-from reelbarrow.manifest import CheckState, Manifest, RawForm
+from reelbarrow.manifest import Manifest, RawForm
 from reelbarrow.model import (
     BlurayPlaylist,
     DeleteFile,
@@ -64,14 +49,13 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import (
     Answers,
-    DiscStructure,
-    FolderHash,
     LibraryEntry,
     PlaylistTracks,
     VideoPackets,
     VideoProperties,
 )
 from reelbarrow.stages import Checks
+from reelbarrow.stages.choose.filed_raw import FiledRaw, Raw, filed_raw
 from reelbarrow.stages.choose.outcome import (
     Found,
     NotApplicable,
@@ -84,16 +68,8 @@ from reelbarrow.stages.choose.outcome import (
     job_deleted,
     tracks_of,
 )
-from reelbarrow.stages.choose.same import Same, Unknown, compare, sides
 from reelbarrow.stages.choose.transcodes import Better, Verdict, better
-from reelbarrow.stages.join import (
-    BACKUP_FOLDERS,
-    STAMP,
-    Copy,
-    DiscIdentity,
-    Joined,
-    RawCopy,
-)
+from reelbarrow.stages.join import Copy, Joined, RawCopy
 from reelbarrow.stages.lay_out import ARTWORK, IGNORE_MARKERS, ignore_markers
 
 # A filing's case, in the film's folder (`case.case_name`).
@@ -107,32 +83,6 @@ class _Pair:
     copy: Copy
     filed: File
     verdict: Verdict
-
-
-@dataclass(frozen=True)
-class _FiledMkvs:
-    """The library's MKVs of the job's disc: the folder under `raw/` holding
-    them, and each with those as long as it that MakeMKV extracted from the
-    job's image."""
-
-    folder: Folder
-    as_long: list[tuple[File, list[MeasuredFile]]]
-
-
-class _Raw(Enum):
-    """Which raw copy is kept. Where nothing says, the comparison is refused."""
-
-    # The two are the same, and the filed one stays.
-    FILED = "filed"
-    # The job's is the good one, or holds all the filed one does.
-    JOB = "job"
-
-
-@dataclass(frozen=True)
-class _RawKept:
-    which: _Raw
-    # For a person.
-    why: str
 
 
 def weigh_sets(
@@ -160,14 +110,10 @@ def weigh_sets(
     )
     if raw is None or raw.form is RawForm.MKV_TITLES or record is None:
         return NotApplicable()
-    disc = entry.under(str(PurePosixPath(record).parent))
-    mkvs = None
-    if disc is None:
-        found_mkvs = _filed_mkvs(raw, entry, answers)
-        if not isinstance(found_mkvs, Found):
-            return found_mkvs
-        mkvs = found_mkvs.value
-        disc = mkvs.folder
+    found = filed_raw(raw, str(PurePosixPath(record).parent), entry, answers)
+    if not isinstance(found, Found):
+        return found
+    filed = found.value
     if not entry.as_filed:
         return Refused.because("the film's folder isn't the one a filing would make")
 
@@ -182,7 +128,7 @@ def weigh_sets(
     lost = [p for p in pairs if p.verdict.better is Better.FILED]
     won = [p for p in pairs if p.verdict.better is Better.JOB]
     added = _unpaired(joined.copies, pairs)
-    unplaced = _unplaced(entry, disc, raw, pairs, mkvs)
+    unplaced = _unplaced(entry, filed, pairs)
     if lost and (won or added):
         return Refused.because(
             f"the library's is the better of {_names(p.filed for p in lost)}, and the "
@@ -194,15 +140,11 @@ def weigh_sets(
             f"the library holds what the job has no copy of: {_names(unplaced)}"
         )
 
-    compared = (
-        _raw_copies(job, raw, disc, joined.identity, answers)
-        if mkvs is None
-        else _image_over(raw, mkvs, answers)
-    )
+    compared = filed.against(job, raw, joined.identity, answers)
     if not isinstance(compared, Found):
         return compared
     kept = compared.value
-    if kept.which is _Raw.JOB and (lost or unplaced):
+    if kept.which is Raw.JOB and (lost or unplaced):
         what = (
             f"its transcode of {_names(p.filed for p in lost)} is the better"
             if lost
@@ -225,7 +167,7 @@ def weigh_sets(
     check(Rule.CHOOSE, True, kept.why, path=raw.folder.path)
 
     (folder,) = entry.folders
-    if kept.which is _Raw.FILED and not won and not added:
+    if kept.which is Raw.FILED and not won and not added:
         check(
             Rule.LIBRARY,
             True,
@@ -241,7 +183,7 @@ def weigh_sets(
             NothingToAdd(job_deleted(operations, joined, reasons)), check.checks
         )
 
-    filing = _replacing(operations, joined, entry, disc, pairs, kept.which, mkvs)
+    filing = _replacing(operations, joined, entry, filed, pairs, kept.which)
     for path, marked in ignore_markers(filing).items():
         held = entry.holds(f"{path}/.ignore")
         check(
@@ -272,35 +214,22 @@ def _unpaired(copies: Sequence[Copy], pairs: Sequence[_Pair]) -> list[Copy]:
 
 
 def _unplaced(
-    entry: LibraryEntry,
-    disc: Folder,
-    raw: RawCopy,
-    pairs: Sequence[_Pair],
-    mkvs: _FiledMkvs | None,
+    entry: LibraryEntry, filed: FiledRaw, pairs: Sequence[_Pair]
 ) -> list[File]:
     """Each library file that is neither a copy the job has a counterpart of
     nor one a filing writes beside them. Replacing the set would leave it
     beside another's, or lose it."""
     (film,) = entry.folders
     paired = {p.filed.path for p in pairs}
-    if mkvs is not None:
-        paired |= {file.path for file, _ in mkvs.as_long}
     beside = {f"{film.path}/{name}" for name in ("movie.nfo", *ARTWORK)}
     beside |= {f"{film.path}/raw/{name}" for name in IGNORE_MARKERS}
-    beside.add(f"{disc.path}/{disc_record.FILENAME}")
+    beside.add(f"{filed.folder.path}/{disc_record.FILENAME}")
 
     def placed(file: File) -> bool:
-        if file.path in paired | beside:
+        if file.path in paired | beside or filed.owns(file):
             return True
         parent = str(PurePosixPath(file.path).parent)
-        if parent == film.path:
-            return _CASE.match(file.name) is not None
-        if mkvs is not None or not file.path.startswith(f"{disc.path}/"):
-            return False
-        if raw.form is RawForm.DVD_IMAGE:
-            return parent == disc.path and file in entry.images
-        top = PurePosixPath(file.path).relative_to(disc.path).parts
-        return len(top) > 1 and top[0] in BACKUP_FOLDERS
+        return parent == film.path and _CASE.match(file.name) is not None
 
     return [file for file in film.files if not placed(file)]
 
@@ -426,218 +355,6 @@ def _weighed(
     return Refused(check.checks) if check.checks else Found(pairs)
 
 
-# --- The raw copies -----------------------------------------------------------
-
-
-def _raw_copies(
-    job: Manifest,
-    raw: RawCopy,
-    disc: Folder,
-    identity: object,
-    answers: Answers,
-) -> Outcome[_RawKept]:
-    """Which of the job's raw copy and the library's in `disc` to keep.
-    Refused where the two differ, or can't be compared, and nothing says
-    which is the good one."""
-    if raw.form is RawForm.DVD_IMAGE:
-        return _images(job, raw, disc, answers)
-    return _backups(job, raw, disc, identity, answers)
-
-
-def _filed_mkvs(
-    raw: RawCopy, entry: LibraryEntry, answers: Answers
-) -> Outcome[_FiledMkvs]:
-    """The library's folder of MKVs that the job's image may replace, and for
-    each MKV, those MakeMKV extracted from the image that it could be the same
-    as, by length and chapters. Whether any is the same is `_image_over`'s to
-    say, by their packets.
-
-    Not applicable where the job's raw copy isn't a DVD's image, or no filed MKV
-    matches an extracted one: those filed are another disc's. Refused where MKVs
-    in more than one folder match, or only some of a folder's do."""
-    if raw.form is not RawForm.DVD_IMAGE:
-        return NotApplicable()
-    folders: dict[str, list[File]] = {}
-    for film in entry.folders:
-        for file in film.files:
-            folder = PurePosixPath(file.path).parent
-            # One folder a disc: an entry from before reelbarrow has its raw
-            # copy in `raw/` itself, which holds more than one disc's.
-            if file.is_video and str(folder.parent) == f"{film.path}/raw":
-                folders.setdefault(str(folder), []).append(file)
-    asked = {
-        file.path: VideoProperties.of(file)
-        for files in folders.values()
-        for file in files
-    }
-    missing = answers.missing(frozenset(asked.values()))
-    if missing:
-        return Unanswered(missing)
-
-    def as_long(file: File) -> list[MeasuredFile]:
-        properties = answers[asked[file.path]]
-        if isinstance(properties, Unmeasured):
-            return []
-        return [
-            ours
-            for ours in raw.files
-            if isinstance(ours.video, Video) and ours.video.same_title_as(properties)
-        ]
-
-    found = []
-    for path, files in folders.items():
-        alike = [(file.listed, as_long(file)) for file in files]
-        if any(ours for _, ours in alike):
-            folder = entry.under(path)
-            assert folder is not None
-            found.append(_FiledMkvs(folder, alike))
-    if not found:
-        return NotApplicable()
-    if len(found) > 1:
-        paths = ", ".join(mkvs.folder.path for mkvs in found)
-        return Refused.because(
-            f"{paths} each hold MKVs as long as the disc's", raw.folder.path
-        )
-    (mkvs,) = found
-    alone = [file for file, ours in mkvs.as_long if not ours]
-    if alone:
-        return Refused.because(
-            f"{mkvs.folder.path}: MakeMKV extracted nothing from the job's image of "
-            f"the length and chapters of {_names(alone)}",
-            raw.folder.path,
-        )
-    return Found(mkvs)
-
-
-def _image_over(raw: RawCopy, mkvs: _FiledMkvs, answers: Answers) -> Outcome[_RawKept]:
-    """Whether the job's image holds each of the library's MKVs: one that
-    MakeMKV extracted from it has every stream's packets the same. Join has
-    found the image to hold each of those."""
-    disc = raw.folder.disc
-    path = raw.folder.path
-    if not isinstance(disc, DvdDisc) or disc.bytes_missing != 0:
-        # The MKVs are deleted for it, so its own directory has to say it is
-        # whole, beside MakeMKV's check.
-        return Refused.because("the job's image isn't told to be whole", path)
-    # A filed MKV can be as long as several of the job's: held, it is any one's.
-    pairs = [(filed, one) for filed, ours in mkvs.as_long for one in ours]
-    compared = compare([sides(filed, one) for filed, one in pairs], answers)
-    if isinstance(compared, Unanswered):
-        return compared
-    for result in compared:
-        if isinstance(result, Unknown):
-            return Refused.because(f"{result.path} not compared: {result.error}", path)
-    held = {
-        filed.path
-        for (filed, _), result in zip(pairs, compared, strict=True)
-        if isinstance(result, Same)
-    }
-    unlike = [filed for filed, _ in mkvs.as_long if filed.path not in held]
-    if unlike:
-        return Refused.because(
-            f"{mkvs.folder.path}: {_names(unlike)} isn't the same as what MakeMKV "
-            "extracted from the job's image, so the image isn't told to hold it",
-            path,
-        )
-    count = len(mkvs.as_long)
-    why = (
-        f"the job's image holds {'the MKV' if count == 1 else f'each of the {count} MKVs'}"
-        f" in {mkvs.folder.path}, every stream's packets the same as MakeMKV "
-        "extracted from it, and replaces "
-        f"{'it' if count == 1 else 'them'}"
-    )
-    return Found(_RawKept(_Raw.JOB, why))
-
-
-def _images(
-    job: Manifest, raw: RawCopy, disc: Folder, answers: Answers
-) -> Outcome[_RawKept]:
-    assert job.raw is not None
-    assert job.raw.image is not None
-    ours = raw.folder.file(job.raw.image.path)
-    assert ours is not None
-    filed = [f for f in disc.files if f.name.lower().endswith(".iso")]
-    path = raw.folder.path
-    if len(filed) != 1:
-        return Refused.because(f"{disc.path} holds {len(filed)} images, not one", path)
-    (theirs,) = filed
-    unlike = Refused.because(
-        f"{theirs.path} isn't the same, so one of the two was misread, and nothing on "
-        "a DVD says which",
-        path,
-    )
-    if ours.size != theirs.size:
-        return unlike
-    compared = compare([sides(ours, theirs)], answers)
-    if isinstance(compared, Unanswered):
-        return compared
-    match compared:
-        case [Same()]:
-            why = f"{theirs.path}, the same byte for byte, stays"
-            return Found(_RawKept(_Raw.FILED, why))
-        case [Unknown(error=error)]:
-            return Refused.because(f"not compared: {error}", path)
-    return unlike
-
-
-def _backups(
-    job: Manifest, raw: RawCopy, disc: Folder, identity: object, answers: Answers
-) -> Outcome[_RawKept]:
-    assert job.raw is not None
-    path = raw.folder.path
-    # Each file's size, by its path from its own folder: unequal, the two can't
-    # hold the same files, and neither is read.
-    ours, theirs = (
-        {
-            name: file.size
-            for file in folder.files
-            if (name := str(PurePosixPath(file.path).relative_to(folder.path)))
-            != record
-        }
-        for folder, record in (
-            (raw.folder, STAMP),
-            (disc, disc_record.FILENAME),
-        )
-    )
-    if ours == theirs:
-        pairs = []
-        for top in sorted({PurePosixPath(name).parts[0] for name in ours}):
-            one = raw.folder.folder(f"{raw.folder.path}/{top}")
-            other = disc.folder(f"{disc.path}/{top}")
-            assert one is not None
-            assert other is not None
-            pairs.append((FolderHash.of(one), FolderHash.of(other)))
-        compared = compare(pairs, answers)
-        if isinstance(compared, Unanswered):
-            return compared
-        for result in compared:
-            if isinstance(result, Unknown):
-                return Refused.because(f"not compared: {result.error}", path)
-        if all(isinstance(result, Same) for result in compared):
-            why = f"{disc.path}'s {len(theirs)} files, the same byte for byte, stay"
-            return Found(_RawKept(_Raw.FILED, why))
-    unlike = f"{disc.path}'s files aren't the same"
-    if job.raw.check.hashes is not CheckState.PASSED:
-        return Refused.because(
-            f"{unlike}, and the job's weren't checked against the disc's hashes", path
-        )
-    alone = sorted(theirs.keys() - ours.keys())
-    if alone:
-        return Refused.because(f"{unlike}: the job's has no {', '.join(alone)}", path)
-    structure = DiscStructure(disc.path, disc.contents)
-    if structure not in answers:
-        return Unanswered(frozenset({structure}))
-    read = answers[structure].disc
-    assert isinstance(identity, DiscIdentity)
-    if not isinstance(read, BlurayDisc) or read.content_hash != identity.content_hash:
-        return Refused.because(f"{unlike}, nor is it told to be of this disc", path)
-    why = (
-        f"{unlike}, and the job's were checked against the disc's own hashes, so "
-        "they replace them"
-    )
-    return Found(_RawKept(_Raw.JOB, why))
-
-
 # --- The operations -----------------------------------------------------------
 
 
@@ -645,10 +362,9 @@ def _replacing(
     operations: Sequence[Operation],
     joined: Joined,
     entry: LibraryEntry,
-    disc: Folder,
+    filed: FiledRaw,
     pairs: Sequence[_Pair],
-    raw: _Raw,
-    mkvs: _FiledMkvs | None,
+    raw: Raw,
 ) -> list[Operation]:
     """Lay out's operations as they file into a folder already there.
 
@@ -659,9 +375,8 @@ def _replacing(
     sidecar already there is written again, since its source may have
     changed: but `raw/`'s markers, which are empty.
 
-    MKVs an image replaces are in a folder of their own, so nothing moves into
-    their place. They go last of the library's, once the image and its
-    `disc.json` are there."""
+    What the filed raw copy loses, and when, is its form's to say
+    (`FiledRaw.making_way`, `superseded`)."""
     by_copy = {p.copy.transcode.path: p for p in pairs}
     assert joined.raw is not None
     raw_path = joined.raw.folder.path
@@ -691,17 +406,14 @@ def _replacing(
                 if not entry.holds(op.path):
                     out.append(op)
             case Rename() if op.source.startswith(f"{raw_path}/"):
-                if raw is _Raw.FILED:
+                if raw is Raw.FILED:
                     ours += deleted(
                         joined.raw.folder,
                         op.source,
                         "the same as the library's, which stays",
                     )
                     continue
-                if entry.holds(op.target):
-                    out += deleted(
-                        disc, op.target, "not the same as the job's, which is checked"
-                    )
+                out += filed.making_way(op.target)
                 out.append(op)
             case Rename():
                 if op.source in stays:
@@ -718,46 +430,20 @@ def _replacing(
                 if not entry.holds(op.path):
                     out.append(op)
                 elif op.sidecar is not Sidecar.IGNORE_MARKER:
-                    out.append(_again(op, disc, joined.raw, raw))
+                    out.append(_again(op, filed, raw))
             case DeleteFile() | DeleteFolder():
                 tail.append(op)
     moved = {op.target for op in out if isinstance(op, Rename)}
-    superseded = _superseded(mkvs) if mkvs is not None else []
+    superseded = filed.superseded() if raw is Raw.JOB else []
     return [*out, *superseded, *_emptied(entry, gone, moved), *ours, *tail]
 
 
-def _superseded(mkvs: _FiledMkvs) -> list[Operation]:
-    """The deletion of the MKVs an image replaces, and of their folder."""
-    held = {file.path for file, _ in mkvs.as_long}
-    return [
-        *(
-            DeleteFile(
-                path=file.path,
-                reason="an MKV of the disc, which its image holds"
-                if file.path in held
-                else "the record of the disc as MKVs, which the image's supersedes",
-            )
-            for file in mkvs.folder.files
-        ),
-        *(
-            DeleteFolder(path=path, reason="the disc's folder of MKVs, emptied")
-            for path in mkvs.folder.deepest_first
-        ),
-    ]
-
-
-def _again(op: Write, disc: Folder, raw: RawCopy, kept: _Raw) -> Write:
-    """A sidecar written in place of the one there. `disc.json` names the
-    image by the name it is kept under, the filed one's where that stays."""
+def _again(op: Write, filed: FiledRaw, kept: Raw) -> Write:
+    """A sidecar written in place of the one there: `disc.json` as the filed
+    raw copy has it, where that stays."""
     content = op.content
-    if (
-        op.sidecar is Sidecar.DISC_JSON
-        and raw.form is RawForm.DVD_IMAGE
-        and kept is _Raw.FILED
-        and content is not None
-    ):
-        (image,) = [f for f in disc.files if f.name.lower().endswith(".iso")]
-        content = content | {"raw": content["raw"] | {"image": {"path": image.name}}}
+    if op.sidecar is Sidecar.DISC_JSON and kept is Raw.FILED and content is not None:
+        content = filed.recorded(content)
     return op.model_copy(update={"replaces": True, "content": content})
 
 
