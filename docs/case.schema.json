@@ -1374,7 +1374,7 @@
       "type": "object"
     },
     "VideoPackets": {
-      "description": "What a video's streams hold: each one's packets, hashed and counted\n(`analysis.video.stream_packets`). Classify reads the video stream's hash\nfor duplicates; a file's every stream equal to another's makes the two\nthe same copy; and name reads a subtitle stream's count, its events, to\njudge a forced flag. Asked of the completed folder's videos, and by\nchoose of the library's. It reads the whole file, so it is apart from\n`VideoProperties`, which is cheap to ask of any video.",
+      "description": "What a video's streams hold: each one's packets, hashed and counted\n(`analysis.video.stream_packets`). Classify reads the video stream's hash\nfor duplicates; a file's every stream equal to another's makes the two\nthe same copy; and name reads a subtitle stream's count, its events, to\njudge a forced flag. Asked of the completed folder's videos, and by\nchoose of the library's, and of the MKVs extracted from a DVD's image, to\ncompare filed ones with. It reads the whole file, so it is apart from\n`VideoProperties`, which is cheap to ask of any video.",
       "properties": {
         "path": {
           "title": "Path",

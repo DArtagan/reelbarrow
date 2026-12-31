@@ -122,7 +122,7 @@ entry.
 | T1 | a copy identical to the library's: the library's stays, the job's is deleted | 153 (filed by 145), a re-rip made for it; job 34's case read |
 | T2 | a re-rip that loses outright: deletions in `import/` only | 52 (filed by 127), 59 (143), 69 (135) |
 | T3 | a whole set that wins: the library's transcodes and raw copy replaced | 134 (filed by 25) |
-| T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56) |
+| T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56); 133 (34) and 162, found as it was built |
 | T5 | incomplete copies, in `import/` or the library | 122 once 125 files; 7, 8, 23; 31, 119 |
 | T6 | a job with no disc identity | 58 (filed by 145) |
 | T7 | a library entry from before reelbarrow | 141, then 105 (with 28 and 44) |
@@ -236,18 +236,29 @@ Blu-ray backup whose bytes differ from the filed one's: tests alone hold those.
 
 ### T4: an image over filed MKVs
 
-Jobs 126, 128, 130, 136, 140, and 144: a DVD image, both checks passed,
-against the filed raw MKVs of the same disc (its CRC64), with every filed
-transcode re-encoded and 1 to 6 extras more. Once T2 and T3 decide the
-transcodes, T4 is the raw copy: the image wins where it holds each filed
-MKV as a run of one title's cells (the check `titles/` already gets in
-dvd-images). New:
+Built. Jobs 126, 128, 130, 136, 140, and 144: a DVD image, both checks passed,
+against the filed raw MKVs of the same disc, with every filed transcode the
+lesser and 1 to 6 extras more. The rules are in the design's *Confidence* (*A set
+replaced for a better one*), and the measurements are E76.
 
-- the disc's folder changes form, `raw/<LABEL> {dvd-<crc>}/` to
-  `{thediscdb-<hash>}/`, with `disc.json` written afresh;
-- an extra filed under its MakeMKV name is renamed to its disc title's
-  (`THE_GREAT_RACE_B2_t01.mkv` → `…_disc_title_4.mkv`);
-- extras the library lacks are added.
+Agreed with Will, 2026-12-31, on job 126's example, with:
+
+- **Every stream's packets the same** is what says the image holds a filed MKV:
+  *"Let's do matching packets."* The draft had a run of the image's cells, by
+  length and chapters, and the disc's CRC64. The filed copy's CRC64 is only in its
+  folder's name and `disc.json`, and the packets compare what each holds.
+- **The MKVs go last**, after the image and its `disc.json` are in place, and an
+  extra filed under its MakeMKV name gives way to its disc title's
+  (`THE_GREAT_RACE_B2_t01.mkv` to `…_disc_title_4.mkv`).
+- **Two more jobs plan so**: 133, *Monte Carlo or Bust!*, over job 34's filing,
+  and 162, *Meat Loaf: Three Bats Live*, ripped after the corpus.
+- **T2 keeps its CRC64.** It weighs a job's MKVs against an image already filed,
+  whose extracted MKVs were deleted as it filed, so there is nothing to compare
+  packets with.
+
+Its fixture is `dvd-image-film-rerip-over-mkvs`, beside job 29's as
+`dvd-film-extra-raw-unrecorded`. Job 126 was given the folder names job 29's
+filing freed, so it always comes second, and `test_any_order.py` lays it out so.
 
 ### T5: incomplete copies
 
@@ -266,6 +277,10 @@ job 145's filed image by TMDB id alone. The disc can have no CRC64: its files
 are dated in the year 21, which pydvdid refuses, so none can be recomputed
 from the image either. Structure can't tell two pressings apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
 dive on trying to identify some heuristics when we get there."*).
+
+One to try there: T4 compares packets and so needs no disc identity. Here the
+image is the library's, with no extracted MKVs beside it, so its titles' streams
+would have to be read out of the image. Untried.
 
 ### T7: an entry from before reelbarrow
 
@@ -290,8 +305,8 @@ earlier cases where its file is unchanged. A library file is placed by measureme
   the same disc title, within 0.25 s, as join pairs a transcode with its
   raw title; equal by every stream's hash;
 - a raw image or backup, by its content hash (`DiscStructure`);
-- a filed raw MKV, as held by the job's image title (T4), or by its length
-  and chapters against the job's MKV;
+- a filed raw MKV, by every stream's packets against the MKVs extracted from the
+  job's image (T4);
 - a 2024 file with no raw copy beside it, by fingerprint coverage (T7).
 
 The case records the listing and the measurements, as it records the
@@ -317,7 +332,8 @@ features and *The Polar Express*.
 3. **Not the same**: a Blu-ray's job whose `hashes` passed replaces the filed one
    (*Confidence*, best copy rule 3). Otherwise review: one of the two was misread,
    and a DVD's `hashes` checks nothing.
-4. **An image over MKVs** where it holds each (T4).
+4. **An image over MKVs** where it holds each, every stream's packets the same
+   (built with T4).
 5. **Two raws of different discs** are both kept, each in its own
    `raw/<disc>/` (*Confidence*, which raw survives).
 
@@ -333,8 +349,8 @@ features and *The Polar Express*.
 ## Examples, to agree before building each tier
 
 Each tier's example is the plan of one of its jobs in `plan.txt`'s form
-and the film folder after it, listed. T1's, T2's, and T3's are their
-fixtures' `plan.txt`.
+and the film folder after it, listed. T1's to T4's are their fixtures'
+`plan.txt`.
 
 ## Done when
 
@@ -350,7 +366,7 @@ what they filed or deleted is listed there and in Plex:
 - T3: *The Polar Express* holds job 134's ten transcodes and the backup filed
   first, listed before and after, and nothing of job 134 is left in `import/`; in
   Plex it keeps its watched state and plays the new transcode.
-- T4: each of the six holds its image and the new transcodes, its old MKVs
+- T4: each of the eight holds its image and the new transcodes, its old MKVs
   gone, its extras renamed and added; each plays in Plex.
 - T5: each incomplete copy whose complete twin is kept is gone.
 - T6: job 58 files or reviews on one named check, and this spec says what

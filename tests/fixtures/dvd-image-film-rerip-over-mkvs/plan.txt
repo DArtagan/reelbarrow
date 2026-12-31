@@ -1,0 +1,146 @@
+arm 126-179747530176: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0059243, by lookup
+  ok   tmdb                tt0059243 is TMDB 11575
+  ok   tmdb record         'The Great Race', 1965, 160 min
+  ok   runtime             1 of title_1.mkv 160.0 min (-0.0%), title_2.mkv 15.5 min (-90.3%), title_3.mkv 2.9 min (-98.2%), title_4.mkv 1.1 min (-99.3%) within 3% of TMDB's 160 min
+  ok   wholes and parts    the manifest's titles were compared for wholes and parts
+  ok   disc identity       TheDiscDB content hash 7489592648B1C953CEDB3ABA672378BC, as ripped and from the raw copy
+  ok   thediscdb           TheDiscDB doesn't know 7489592648B1C953CEDB3ABA672378BC
+  ok   name                'The Great Race (1965)', from TMDB's 'The Great Race'
+  ok   library             movies/The Great Race (1965) {tmdb-11575} holds this disc already, and the job a copy as good or better of everything in it: 2 replaced, 2 added
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)
+    ok   completed folder  4 videos
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         9 subtitle tracks, none forced
+    ok   pairing           disc title 1, through THE GREAT RACE-A1_t00.mkv: lengths 0.019 s apart, 44 chapters within 0.142 s; the image holds it, as its 44 cells
+    ok   name              The Great Race (1965).mkv
+    ok   choose            movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv, the lesser, is replaced: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv
+    ok   extra             15.5 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         6 subtitle tracks, none forced
+    ok   pairing           disc title 4, through THE GREAT RACE-B2_t01.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/THE_GREAT_RACE_disc_title_4.mkv, by its disc title's number
+    ok   choose            movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv, the lesser, is replaced: alike in tracks, picture, and HandBrake; encoded 2026-09-19 in the library's, 2026-12-17 in the job's (rule 8)
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv
+    ok   extra             2.9 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 5, through THE GREAT RACE-B3_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/THE_GREAT_RACE_disc_title_5.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv
+    ok   extra             1.1 min: its video unlike any other title's, and shorter than a film's 40 min
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         0 subtitle tracks, none forced
+    ok   pairing           disc title 8, through THE GREAT RACE-D1_t03.mkv: lengths 0.016 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells
+    ok   name              Other/THE_GREAT_RACE_disc_title_8.mkv, by its disc title's number
+    ok   choose            the library has no copy of its disc title: added
+  import/automatic-ripping-machine/raw/The-Great-Race
+    ok   raw copy          a DVD image, recorded: sizes passed, hashes passed
+    ok   raw folder        The-Great-Race.iso, titles: 10 titles
+    ok   choose            the job's image holds each of the 2 MKVs in movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}, every stream's packets the same as MakeMKV extracted from it, and replaces them
+  import/automatic-ripping-machine/raw/The-Great-Race/titles
+    ok   pairing           4 MKVs, each held by the image
+  movies/The Great Race (1965) {tmdb-11575}/raw
+    ok   ignore markers    .ignore there before anything moves in
+  edit         import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv
+               the feature's identity, inside the file
+               segment title  The Great Race
+               50 MOVIE
+                 TITLE          The Great Race
+                 DATE_RELEASED  1965-07-01
+                 IMDB           tt0059243
+                 TMDB           movie/11575
+  edit         import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv
+               the extra's identity, inside the file
+               segment title  THE_GREAT_RACE_disc_title_4
+               70 COLLECTION
+                 TITLE          The Great Race
+                 IMDB           tt0059243
+                 TMDB           movie/11575
+               50 MOVIE
+                 TITLE          THE_GREAT_RACE_disc_title_4
+  edit         import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv
+               the extra's identity, inside the file
+               segment title  THE_GREAT_RACE_disc_title_5
+               70 COLLECTION
+                 TITLE          The Great Race
+                 IMDB           tt0059243
+                 TMDB           movie/11575
+               50 MOVIE
+                 TITLE          THE_GREAT_RACE_disc_title_5
+  edit         import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv
+               the extra's identity, inside the file
+               segment title  THE_GREAT_RACE_disc_title_8
+               70 COLLECTION
+                 TITLE          The Great Race
+                 IMDB           tt0059243
+                 TMDB           movie/11575
+               50 MOVIE
+                 TITLE          THE_GREAT_RACE_disc_title_8
+  make folder  movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}
+               disc THE_GREAT_RACE, TheDiscDB content hash 7489592648B1C953CEDB3ABA672378BC, as ripped and from the raw copy
+  delete       movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv
+               replaced by the job's: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)
+  rename       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv
+           to  movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv
+               the feature: 160.0 min against TMDB's 160 min
+  delete       movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv
+               replaced by the job's: alike in tracks, picture, and HandBrake; encoded 2026-09-19 in the library's, 2026-12-17 in the job's (rule 8)
+  rename       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv
+           to  movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_4.mkv
+               an extra, 15.5 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv
+           to  movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_5.mkv
+               an extra, 2.9 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv
+           to  movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_8.mkv
+               an extra, 1.1 min, named by its disc title's number, TheDiscDB labelling none
+  rename       import/automatic-ripping-machine/raw/The-Great-Race/The-Great-Race.iso
+           to  movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}/The-Great-Race.iso
+               the disc's image
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/movie.nfo
+               the identification, for players other than Plex
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/poster.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/fanart.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/clearlogo.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Great Race (1965) {tmdb-11575}/clearart.png
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/landscape.jpg
+               artwork, where TMDB or fanart.tv has it
+  rewrite      movies/The Great Race (1965) {tmdb-11575}/disc.png
+               artwork, where TMDB or fanart.tv has it
+  write        movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}/disc.json
+               the disc, the film, the job, and which raw title became which file
+  delete       movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv
+               an MKV of the disc, which its image holds
+  delete       movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv
+               an MKV of the disc, which its image holds
+  delete       movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json
+               the record of the disc as MKVs, which the image's supersedes
+  delete       movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}
+               the disc's folder of MKVs, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras
+               inside the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B3_t02.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-D1_t03.mkv
+               a title MakeMKV extracted from the image, which holds it
+  delete       import/automatic-ripping-machine/raw/The-Great-Race/titles
+               the titles MakeMKV extracted, emptied
+  delete       import/automatic-ripping-machine/raw/The-Great-Race
+               the job's raw folder, emptied

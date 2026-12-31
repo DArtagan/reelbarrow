@@ -26,8 +26,8 @@ better, and replaces the library's. In order:
     better is `transcodes.better`'s, a module beside this one.
 - **One set the better** (`sets.weigh_sets`). A job that kept its disc whole,
   as a Blu-ray's backup or a DVD's image, where the library holds the same
-  disc in the same form. Whichever set is as good or better copy for copy is
-  kept.
+  disc in the same form, or a DVD's MKVs, which the image holds. Whichever set
+  is as good or better copy for copy is kept.
 
 The library is read for what it holds of the film (`LibraryEntry`, the
 answer lay out already has) and its files' measurements alone, never for

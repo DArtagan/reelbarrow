@@ -28,6 +28,11 @@ start. Whichever files first, the better rip's transcodes end in the library:
 they replace the older's, or the older deletes itself. What differs is the
 history: the older's case is there only where it was filed (`snapshot`).
 
+A fourth was filed as MKVs, and then ripped again to an image, better
+(`dvd-image-film-rerip-over-mkvs`, of `dvd-film-extra-raw-unrecorded`'s disc).
+It too took the folder names the first filing had freed, so it always comes
+after: the image and its transcodes end in the library, and no MKV.
+
 Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
@@ -67,8 +72,14 @@ FILED = {
 }
 # A re-rip whose folders took the names of one filed before it, and so
 # reach the share only once that one's are gone: each with the case whose
-# filing frees them. Each deletes itself in a later run.
-LATER = {"dvd-image-film-rerip-identical": "dvd-image-film-filed-first"}
+# filing frees them. In a later run, one deletes itself, and the other
+# replaces what was filed.
+IDENTICAL = "dvd-image-film-rerip-identical"
+OVER_MKVS = "dvd-image-film-rerip-over-mkvs"
+LATER = {
+    IDENTICAL: "dvd-image-film-filed-first",
+    OVER_MKVS: "dvd-film-extra-raw-unrecorded",
+}
 # A rip on the share from the start, each with the case whose filing betters
 # its every copy. Each deletes itself once that one has filed.
 BETTERED = {"dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed"}
@@ -186,10 +197,17 @@ class AsOnTheShare:
 
     def _found(self, need: Measurement) -> Answer | None:
         source = self.moved.get(need.at)
+        size = getattr(need, "size", None)
         # Each answer to the kind of need, and whether its case filed what is at
-        # the path now.
+        # the path now: two jobs of one folder name can share the path it came
+        # from, so by its size too.
         recorded = [
-            (answer.need, answer, source in case.analysis.listing)
+            (
+                answer.need,
+                answer,
+                source in case.analysis.listing
+                and case.analysis.listing[source][0] == size,
+            )
             for case in self.loaded.values()
             for answer in case.evidence.answers
             if isinstance(answer.need, Measurement) and answer.need.kind == need.kind
@@ -282,10 +300,11 @@ def snapshot(root: Path) -> dict[str, str | None]:
     """Every path under the share: a folder as None, a file filing wrote as
     its bytes' hash, and a media file as its size. Modification times are
     left out: filing sets them as it goes. So are the cases of a film
-    replaced (`REPLACES`): they are its history, which is the order's."""
+    replaced (`REPLACES`, `OVER_MKVS`): they are its history, the order's, and
+    the later records when the files it replaced were put there."""
     history = {
         (root / op.path).parent
-        for name in REPLACES
+        for name in (*REPLACES, OVER_MKVS)
         for op in cases.load(name).plan.operations
         if isinstance(op, Write) and op.sidecar is Sidecar.MOVIE_NFO
     }
@@ -309,8 +328,8 @@ def snapshot(root: Path) -> dict[str, str | None]:
 def reference(tmp_path_factory) -> dict[str, str | None]:
     root = tmp_path_factory.mktemp("reference") / "video"
     runs = settle(root, CASES)
-    # Everything that files does so in the first run, and the re-rip
-    # deletes itself in the run it is first planned in.
+    # Everything that files does so in the first run, and each re-rip is done
+    # with in the run it is first planned in.
     assert set(runs[0]) >= FILED
     assert set().union(*runs) == FILED | set(LATER) | set(BETTERED) | set(REPLACES)
     return snapshot(root)
@@ -395,14 +414,14 @@ def test_a_better_rip_ends_filed_whichever_is_first(order, reference, tmp_path):
 
 @pytest.mark.parametrize("name", [*LATER, *BETTERED])
 def test_a_rerip_leaves_nothing_of_its_own(name, reference):
-    """The re-rip's copies deleted, the library's staying, whichever order:
-    nothing of its folders is left on the share."""
+    """The re-rip's copies deleted, or filed over the library's, whichever
+    order: nothing of its folders is left on the share."""
     rerip = cases.load(name)
     for folder in _folders(rerip):
         assert not [p for p in reference if p == folder or p.startswith(f"{folder}/")]
 
 
-@pytest.mark.parametrize("name", [*LATER.values(), *BETTERED.values()])
+@pytest.mark.parametrize("name", [LATER[IDENTICAL], *BETTERED.values()])
 def test_the_filing_a_rerip_lost_to_is_whole(name, reference):
     """Every file its plan moved in is still there."""
     moved = [
@@ -410,3 +429,27 @@ def test_the_filing_a_rerip_lost_to_is_whole(name, reference):
     ]
     assert moved
     assert set(moved) <= set(reference)
+
+
+def test_an_image_ends_filed_in_place_of_the_mkvs_it_holds(reference):
+    """The library has the image and the re-rip's every transcode, by its size,
+    and nothing of the first filing's."""
+    rerip, first = cases.load(OVER_MKVS), cases.load(LATER[OVER_MKVS])
+    sizes = {f.path: f.size for f in rerip.analysis.completed.files}
+    sizes |= {f.path: f.size for raw in rerip.analysis.raw for f in raw.files}
+    moved = {
+        op.target: f"{sizes[op.source]} bytes"
+        for op in rerip.plan.operations
+        if isinstance(op, Rename)
+    }
+    film = "movies/The Great Race (1965) {tmdb-11575}/"
+    media = {
+        path: content
+        for path, content in reference.items()
+        if path.startswith(film) and path.endswith((".mkv", ".iso"))
+    }
+    assert media == moved
+    assert len(moved) == 5
+    filed_first = {op.target for op in first.plan.operations if isinstance(op, Rename)}
+    # The feature's name alone is both's.
+    assert filed_first & set(reference) == {f"{film}The Great Race (1965).mkv"}

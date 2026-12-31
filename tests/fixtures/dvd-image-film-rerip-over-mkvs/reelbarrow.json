@@ -1,0 +1,3372 @@
+{
+  "schema": 5,
+  "source": "arm",
+  "id": "126-179747530176",
+  "version": "0.14.0+g2ee8ba2",
+  "planned": "2026-12-31T20:10:53.199626Z",
+  "manifest": {
+    "schema": 1,
+    "source": "arm",
+    "id": "126-179747530176",
+    "state": "succeeded",
+    "start_time": "2026-12-17T02:41:41.913292Z",
+    "finish_time": "2026-12-17T04:46:04.202842Z",
+    "errors": null,
+    "disc": {
+      "type": "dvd",
+      "label": "THE_GREAT_RACE",
+      "crc64": "a494aa5091babe0b",
+      "thediscdb_content_hash": "7489592648B1C953CEDB3ABA672378BC"
+    },
+    "identity": {
+      "title": {
+        "value": "The-Great-Race",
+        "reason": "lookup"
+      },
+      "year": {
+        "value": "1965",
+        "reason": "lookup"
+      },
+      "imdb_id": {
+        "value": "tt0059243",
+        "reason": "lookup"
+      },
+      "kind": {
+        "value": "movie",
+        "reason": "lookup"
+      }
+    },
+    "completed": {
+      "folder": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)"
+      }
+    },
+    "raw": {
+      "form": "dvd-image",
+      "folder": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race"
+      },
+      "image": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/The-Great-Race.iso"
+      },
+      "check": {
+        "sizes": "passed",
+        "hashes": "passed"
+      },
+      "problems": [],
+      "titles_compared": true
+    },
+    "titles": [
+      {
+        "disc_title": 1,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 4,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 5,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B3_t02.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv"
+        },
+        "reason": null
+      },
+      {
+        "disc_title": 8,
+        "extracted": {
+          "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-D1_t03.mkv"
+        },
+        "transcode": {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv"
+        },
+        "reason": null
+      }
+    ]
+  },
+  "analysis": {
+    "schema": 2,
+    "source": "arm",
+    "id": "126-179747530176",
+    "completed": {
+      "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)",
+      "mtime": "2026-12-17T04:46:02.159022Z",
+      "folders": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras",
+          "mtime": "2026-12-17T04:46:02.409022Z"
+        }
+      ],
+      "files": [
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+          "mtime": "2026-12-17T04:34:19.914763Z",
+          "size": 1898584462
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+          "mtime": "2026-12-17T04:43:48.938700Z",
+          "size": 235668515
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+          "mtime": "2026-12-17T04:45:40.206736Z",
+          "size": 61378977
+        },
+        {
+          "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+          "mtime": "2026-12-17T04:46:02.288673Z",
+          "size": 5893970
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "mtime": "2026-12-17T03:21:56.489054Z",
+        "folders": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles",
+            "mtime": "2026-12-17T03:23:47.000075Z"
+          }
+        ],
+        "files": [
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/The-Great-Race.iso",
+            "mtime": "2026-12-17T03:21:57.258935Z",
+            "size": 8267147264
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv",
+            "mtime": "2026-12-17T03:23:39.531115Z",
+            "size": 7159541134
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv",
+            "mtime": "2026-12-17T03:23:46.186991Z",
+            "size": 661235695
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B3_t02.mkv",
+            "mtime": "2026-12-17T03:23:47.920058Z",
+            "size": 123092195
+          },
+          {
+            "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-D1_t03.mkv",
+            "mtime": "2026-12-17T03:23:49.259542Z",
+            "size": 49886354
+          }
+        ],
+        "found": "recorded"
+      }
+    ],
+    "missing": []
+  },
+  "answers": [
+    {
+      "need": {
+        "content_hash": "7489592648B1C953CEDB3ABA672378BC",
+        "kind": "disc_labels"
+      },
+      "given": {
+        "data": {
+          "mediaItems": {
+            "nodes": []
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "contents": "b5fd9b73548408f58ce6f692310d099367511ea56b1bc7ffe904ad1814cb10fc",
+        "kind": "disc_structure"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "kind": "dvd",
+          "content_hash": "7489592648B1C953CEDB3ABA672378BC",
+          "titles": [
+            {
+              "disc_title": 1,
+              "fps": 29.97,
+              "duration": 9598.422834,
+              "chapters": [
+                0.0,
+                224.257033,
+                399.7994,
+                616.649033,
+                801.333533,
+                949.982033,
+                1101.299199,
+                1261.125866,
+                1417.649233,
+                1557.288733,
+                1796.9952,
+                1970.835867,
+                2265.296033,
+                2537.267733,
+                2731.094366,
+                3077.2742,
+                3185.048867,
+                3444.8414,
+                3624.5209,
+                3932.6287,
+                4277.640367,
+                4609.0044,
+                4913.6087,
+                5126.987866,
+                5302.530233,
+                5421.982566,
+                5526.219699,
+                5814.007199,
+                6045.404365,
+                6273.832565,
+                6487.679198,
+                6724.415698,
+                6901.792898,
+                7157.214064,
+                7434.458031,
+                7671.227564,
+                8003.892897,
+                8265.120864,
+                8477.032564,
+                8773.461697,
+                8990.178197,
+                9210.064864,
+                9364.552197,
+                9487.20773
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 39821,
+                  "end": 115612,
+                  "seconds": 224.257033
+                },
+                {
+                  "vts": 1,
+                  "start": 115612,
+                  "end": 179817,
+                  "seconds": 175.542367
+                },
+                {
+                  "vts": 1,
+                  "start": 179817,
+                  "end": 262667,
+                  "seconds": 216.849633
+                },
+                {
+                  "vts": 1,
+                  "start": 262667,
+                  "end": 330742,
+                  "seconds": 184.6845
+                },
+                {
+                  "vts": 1,
+                  "start": 330742,
+                  "end": 393286,
+                  "seconds": 148.6485
+                },
+                {
+                  "vts": 1,
+                  "start": 393286,
+                  "end": 448658,
+                  "seconds": 151.317166
+                },
+                {
+                  "vts": 1,
+                  "start": 448658,
+                  "end": 504614,
+                  "seconds": 159.826667
+                },
+                {
+                  "vts": 1,
+                  "start": 504614,
+                  "end": 568018,
+                  "seconds": 156.523367
+                },
+                {
+                  "vts": 1,
+                  "start": 568018,
+                  "end": 615998,
+                  "seconds": 139.6395
+                },
+                {
+                  "vts": 1,
+                  "start": 615998,
+                  "end": 701440,
+                  "seconds": 239.706467
+                },
+                {
+                  "vts": 1,
+                  "start": 701440,
+                  "end": 761555,
+                  "seconds": 173.840667
+                },
+                {
+                  "vts": 1,
+                  "start": 761555,
+                  "end": 863697,
+                  "seconds": 294.460166
+                },
+                {
+                  "vts": 1,
+                  "start": 863697,
+                  "end": 956816,
+                  "seconds": 271.9717
+                },
+                {
+                  "vts": 1,
+                  "start": 956816,
+                  "end": 1043493,
+                  "seconds": 193.826633
+                },
+                {
+                  "vts": 1,
+                  "start": 1043493,
+                  "end": 1183009,
+                  "seconds": 346.179834
+                },
+                {
+                  "vts": 1,
+                  "start": 1183009,
+                  "end": 1222518,
+                  "seconds": 107.774667
+                },
+                {
+                  "vts": 1,
+                  "start": 1222518,
+                  "end": 1326521,
+                  "seconds": 259.792533
+                },
+                {
+                  "vts": 1,
+                  "start": 1326521,
+                  "end": 1396349,
+                  "seconds": 179.6795
+                },
+                {
+                  "vts": 1,
+                  "start": 1396349,
+                  "end": 1513549,
+                  "seconds": 308.1078
+                },
+                {
+                  "vts": 1,
+                  "start": 1513549,
+                  "end": 1644812,
+                  "seconds": 345.011667
+                },
+                {
+                  "vts": 1,
+                  "start": 1644812,
+                  "end": 1768812,
+                  "seconds": 331.364033
+                },
+                {
+                  "vts": 1,
+                  "start": 1768812,
+                  "end": 1887178,
+                  "seconds": 304.6043
+                },
+                {
+                  "vts": 1,
+                  "start": 1887178,
+                  "end": 1960652,
+                  "seconds": 213.379166
+                },
+                {
+                  "vts": 1,
+                  "start": 1960652,
+                  "end": 2021723,
+                  "seconds": 175.542367
+                },
+                {
+                  "vts": 1,
+                  "start": 2021723,
+                  "end": 2063511,
+                  "seconds": 119.452333
+                },
+                {
+                  "vts": 1,
+                  "start": 2063511,
+                  "end": 2098901,
+                  "seconds": 104.237133
+                },
+                {
+                  "vts": 1,
+                  "start": 2098901,
+                  "end": 2198792,
+                  "seconds": 287.7875
+                },
+                {
+                  "vts": 1,
+                  "start": 2198792,
+                  "end": 2284378,
+                  "seconds": 231.397166
+                },
+                {
+                  "vts": 1,
+                  "start": 2284378,
+                  "end": 2364270,
+                  "seconds": 228.4282
+                },
+                {
+                  "vts": 1,
+                  "start": 2364270,
+                  "end": 2452844,
+                  "seconds": 213.846633
+                },
+                {
+                  "vts": 1,
+                  "start": 2452844,
+                  "end": 2550783,
+                  "seconds": 236.7365
+                },
+                {
+                  "vts": 1,
+                  "start": 2550783,
+                  "end": 2617119,
+                  "seconds": 177.3772
+                },
+                {
+                  "vts": 1,
+                  "start": 2617119,
+                  "end": 2706440,
+                  "seconds": 255.421166
+                },
+                {
+                  "vts": 1,
+                  "start": 2706440,
+                  "end": 2801626,
+                  "seconds": 277.243967
+                },
+                {
+                  "vts": 1,
+                  "start": 2801626,
+                  "end": 2885676,
+                  "seconds": 236.769533
+                },
+                {
+                  "vts": 1,
+                  "start": 2885676,
+                  "end": 2999872,
+                  "seconds": 332.665333
+                },
+                {
+                  "vts": 1,
+                  "start": 2999872,
+                  "end": 3089520,
+                  "seconds": 261.227967
+                },
+                {
+                  "vts": 1,
+                  "start": 3089520,
+                  "end": 3168184,
+                  "seconds": 211.9117
+                },
+                {
+                  "vts": 1,
+                  "start": 3168184,
+                  "end": 3293757,
+                  "seconds": 296.429133
+                },
+                {
+                  "vts": 1,
+                  "start": 3293757,
+                  "end": 3368096,
+                  "seconds": 216.7165
+                },
+                {
+                  "vts": 1,
+                  "start": 3368096,
+                  "end": 3460995,
+                  "seconds": 219.886667
+                },
+                {
+                  "vts": 1,
+                  "start": 3460995,
+                  "end": 3533545,
+                  "seconds": 154.487333
+                },
+                {
+                  "vts": 1,
+                  "start": 3533545,
+                  "end": 3584869,
+                  "seconds": 122.655533
+                },
+                {
+                  "vts": 1,
+                  "start": 3584869,
+                  "end": 3622092,
+                  "seconds": 111.2111
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 2,
+              "fps": 29.97,
+              "duration": 12.045033,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 4310,
+                  "seconds": 12.045033
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 3,
+              "fps": 29.97,
+              "duration": 32.065033,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3683385,
+                  "end": 3696678,
+                  "seconds": 32.065033
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 4,
+              "fps": 29.97,
+              "duration": 927.3264,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 2,
+                  "start": 0,
+                  "end": 329736,
+                  "seconds": 927.3264
+                }
+              ],
+              "start": 3706945
+            },
+            {
+              "disc_title": 5,
+              "fps": 29.97,
+              "duration": 173.6735,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3622092,
+                  "end": 3683385,
+                  "seconds": 173.6735
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 6,
+              "fps": 29.97,
+              "duration": 12.045033,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 4310,
+                  "seconds": 12.045033
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 7,
+              "fps": 29.97,
+              "duration": 7.007,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 3696678,
+                  "end": 3699665,
+                  "seconds": 7.007
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 8,
+              "fps": 29.97,
+              "duration": 65.5655,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 4310,
+                  "end": 29133,
+                  "seconds": 65.5655
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 9,
+              "fps": 29.97,
+              "duration": 29.996967,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 29133,
+                  "end": 39821,
+                  "seconds": 29.996967
+                }
+              ],
+              "start": 7209
+            },
+            {
+              "disc_title": 10,
+              "fps": 29.97,
+              "duration": 12.045033,
+              "chapters": [
+                0.0
+              ],
+              "cells": [
+                {
+                  "vts": 1,
+                  "start": 0,
+                  "end": 4310,
+                  "seconds": 12.045033
+                }
+              ],
+              "start": 7209
+            }
+          ],
+          "crc64": "a494aa5091babe0b",
+          "bytes_missing": 0
+        }
+      }
+    },
+    {
+      "need": {
+        "imdb_id": "tt0059243",
+        "kind": "tmdb_find"
+      },
+      "given": {
+        "movie_results": [
+          {
+            "id": 11575
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "name": "The Great Race (1965)",
+        "tmdb_id": 11575,
+        "kind": "library_entries"
+      },
+      "given": {
+        "folders": [
+          {
+            "path": "movies/The Great Race (1965) {tmdb-11575}",
+            "mtime": "2026-12-16T22:55:17.333964Z",
+            "folders": [
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/Other",
+                "mtime": "2026-12-16T22:55:17.088964Z"
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw",
+                "mtime": "2026-12-16T22:55:17.074964Z"
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}",
+                "mtime": "2026-12-16T22:55:17.267964Z"
+              }
+            ],
+            "files": [
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+                "mtime": "2026-12-16T22:55:17.079833Z",
+                "size": 1700230003
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/clearlogo.png",
+                "mtime": "2026-12-16T22:55:17.207785Z",
+                "size": 87276
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/disc.png",
+                "mtime": "2026-12-16T22:55:17.266594Z",
+                "size": 1012002
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/fanart.jpg",
+                "mtime": "2026-12-16T22:55:17.175388Z",
+                "size": 235603
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/landscape.jpg",
+                "mtime": "2026-12-16T22:55:17.234750Z",
+                "size": 506246
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/movie.nfo",
+                "mtime": "2026-12-16T22:55:17.122713Z",
+                "size": 2113
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/poster.jpg",
+                "mtime": "2026-12-16T22:55:17.148276Z",
+                "size": 363559
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/reelbarrow-bh4wzlrduxsb.json",
+                "mtime": "2026-12-16T22:55:17.372395Z",
+                "size": 42189
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
+                "mtime": "2026-12-16T22:55:17.087487Z",
+                "size": 175945291
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.ignore",
+                "mtime": "2026-12-16T22:55:17.010964Z",
+                "size": 0
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/.nomedia",
+                "mtime": "2026-12-16T22:55:17.055964Z",
+                "size": 0
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
+                "mtime": "2026-09-19T03:09:39.576216Z",
+                "size": 7159541132
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
+                "mtime": "2026-09-19T03:17:58.615730Z",
+                "size": 661235695
+              },
+              {
+                "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json",
+                "mtime": "2026-12-16T22:55:17.300797Z",
+                "size": 754
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "tmdb_id": 11575,
+        "kind": "tmdb_movie"
+      },
+      "given": {
+        "id": 11575,
+        "title": "The Great Race",
+        "release_date": "1965-07-01",
+        "runtime": 160,
+        "imdb_id": "tt0059243",
+        "original_title": "The Great Race",
+        "overview": "Professional daredevil and white-suited hero, The Great Leslie, convinces turn-of-the-century auto makers that a race from New York to Paris (westward across America, the Bering Straight and Russia) will help to promote automobile sales. Leslie's arch-rival, the mustached and black-attired Professor Fate vows to beat Leslie to the finish line in a car of Fate's own invention.",
+        "tagline": "The movie with 20,000-miles or one-million-laughs guarantee!",
+        "genres": [
+          {
+            "name": "Comedy"
+          },
+          {
+            "name": "Adventure"
+          },
+          {
+            "name": "Romance"
+          }
+        ],
+        "production_companies": [
+          {
+            "name": "Jalem Productions"
+          },
+          {
+            "name": "Patricia Productions"
+          },
+          {
+            "name": "Reynard Productions"
+          }
+        ],
+        "production_countries": [
+          {
+            "name": "United States"
+          }
+        ]
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
+        "size": 7159541132,
+        "mtime": "2026-09-19T03:09:39.576216Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7689364b2d23afd6e68777b30d8b684ce9b6371ea70286965193942491b051e5",
+              "count": 230132
+            },
+            {
+              "kind": "audio",
+              "sha256": "91a04af010865141658da096d6b62de458b76643f53e191f97e6c00e4329337b",
+              "count": 299951
+            },
+            {
+              "kind": "audio",
+              "sha256": "956ad938542ebea5cf248d73438af698e8513e43d1b5b382eb544757e705c6b3",
+              "count": 299951
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a35cdf24f6044428e5e2abcf5514220b48b1e86ee04513a88f7c613604c63ff6",
+              "count": 1190
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "3c03490cdc69cc7604b4f88cac7133b71bb4d93e2ae3eef754faf644b2637240",
+              "count": 1100
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2a082809de1ec5056a3a5203d96124e2f275fda508c5d3f46c974f67fe25c8ba",
+              "count": 1087
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5f121ff913b85e478cb260d73ca3d2ed290b6a7b695e51a0cd2af1ee916cbf7d",
+              "count": 1188
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2ce5c66336beb7376221d16d593ca4eed817d0a48cf3a6bd01187597afdf0f83",
+              "count": 1196
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a08d82ec34ac979400e38e528ce7d48684ca09f1ea63b37666c46261816cb5d4",
+              "count": 1454
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "856d845f0849ca762f1a05caf48b73986da3a96cd6286b48eb713e1c924da5f3",
+              "count": 1378
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "efab2b7726aa1d934eabbc7ee6138387abce88596e74e1e2f1caa09c448614c4",
+              "count": 1411
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "1782b610ea536f9b7fead33781fa8d5dfd7f78d7f846b33668f98aedaf9f41fb",
+              "count": 2344
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
+        "size": 661235695,
+        "mtime": "2026-09-19T03:17:58.615730Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "0c7f802d82478df9d2d85d1ed595395ea707bb96fa9940b8cabdd1b3b48981d3",
+              "count": 22235
+            },
+            {
+              "kind": "audio",
+              "sha256": "8078617f6733b61bdac5b95a27ef0dc2777c0020b5015e552dced154526b72c4",
+              "count": 28978
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c37f43f24196218937d702321d1d1dd49bb4c6bafdff20556b697ca12796ab0b",
+              "count": 193
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "287cc0c2a3ef99f86e79f5bfaa03e990297b79d730414db0eed3a27164ad8e3b",
+              "count": 180
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b5ce6d61136307ecc3e68d180fd90c80657fae4ff0c40b3f93b2b3df22cb27cc",
+              "count": 152
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "254284309371e93110bc7a5fdee0acf2bf27321288903f35b159a560bbbb3a0e",
+              "count": 203
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "88e2f4b8a646847cb2511f3f1aa9c6d25931ade53ec827226485fef57a29ca70",
+              "count": 252
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "69290854261b5a743c8f2c54d71a166544554fb5a7978507c53de2c2ce12f5a8",
+              "count": 146
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+        "size": 1700230003,
+        "mtime": "2026-12-16T22:55:17.079833Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "682c6eaa3e42e5e58ba53bb96a9fbbc89daa3cd6b3031f28f3f280035af230f7",
+              "count": 230132
+            },
+            {
+              "kind": "audio",
+              "sha256": "4666f15fa5aa5b3f427349c454f11aea3f1a8da4b5cbd4151f55f351f8964952",
+              "count": 479922
+            },
+            {
+              "kind": "audio",
+              "sha256": "eda0de9383e24ce1a8573e11421ccefbb46c8f7828e79f31e19815bdb682485b",
+              "count": 479922
+            },
+            {
+              "kind": "audio",
+              "sha256": "45c699ea88841b7f8bc19bda50f7f88669ee217da40ef9b67db62b0a2ccec2e7",
+              "count": 479922
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a35cdf24f6044428e5e2abcf5514220b48b1e86ee04513a88f7c613604c63ff6",
+              "count": 1190
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "31bf8e6d7bcb9e78991883d545f77a424a1689d51edfc402a5bfa24f3fea156b",
+              "count": 2344
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "3c03490cdc69cc7604b4f88cac7133b71bb4d93e2ae3eef754faf644b2637240",
+              "count": 1100
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2a082809de1ec5056a3a5203d96124e2f275fda508c5d3f46c974f67fe25c8ba",
+              "count": 1087
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5f121ff913b85e478cb260d73ca3d2ed290b6a7b695e51a0cd2af1ee916cbf7d",
+              "count": 1188
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2ce5c66336beb7376221d16d593ca4eed817d0a48cf3a6bd01187597afdf0f83",
+              "count": 1196
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a08d82ec34ac979400e38e528ce7d48684ca09f1ea63b37666c46261816cb5d4",
+              "count": 1454
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "856d845f0849ca762f1a05caf48b73986da3a96cd6286b48eb713e1c924da5f3",
+              "count": 1378
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "efab2b7726aa1d934eabbc7ee6138387abce88596e74e1e2f1caa09c448614c4",
+              "count": 1411
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        "size": 175945291,
+        "mtime": "2026-12-16T22:55:17.087487Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "f64349c8346761e384d6156adee845af8cd9d1a1c193b77c10fde578d8e9f4dd",
+              "count": 22235
+            },
+            {
+              "kind": "audio",
+              "sha256": "b5a0b9756e82422bd67cefb2d6fed67c4e89916005be05ad34a6e32866cc2fc4",
+              "count": 46365
+            },
+            {
+              "kind": "audio",
+              "sha256": "24210dd281892adbcfff5ab22e16f81b9fd2c496f03270725330dcc8e9857ca3",
+              "count": 46365
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c37f43f24196218937d702321d1d1dd49bb4c6bafdff20556b697ca12796ab0b",
+              "count": 193
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "287cc0c2a3ef99f86e79f5bfaa03e990297b79d730414db0eed3a27164ad8e3b",
+              "count": 180
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b5ce6d61136307ecc3e68d180fd90c80657fae4ff0c40b3f93b2b3df22cb27cc",
+              "count": 152
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "254284309371e93110bc7a5fdee0acf2bf27321288903f35b159a560bbbb3a0e",
+              "count": 203
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "88e2f4b8a646847cb2511f3f1aa9c6d25931ade53ec827226485fef57a29ca70",
+              "count": 252
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "69290854261b5a743c8f2c54d71a166544554fb5a7978507c53de2c2ce12f5a8",
+              "count": 146
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv",
+        "size": 7159541134,
+        "mtime": "2026-12-17T03:23:39.531115Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "7689364b2d23afd6e68777b30d8b684ce9b6371ea70286965193942491b051e5",
+              "count": 230132
+            },
+            {
+              "kind": "audio",
+              "sha256": "91a04af010865141658da096d6b62de458b76643f53e191f97e6c00e4329337b",
+              "count": 299951
+            },
+            {
+              "kind": "audio",
+              "sha256": "956ad938542ebea5cf248d73438af698e8513e43d1b5b382eb544757e705c6b3",
+              "count": 299951
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a35cdf24f6044428e5e2abcf5514220b48b1e86ee04513a88f7c613604c63ff6",
+              "count": 1190
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "3c03490cdc69cc7604b4f88cac7133b71bb4d93e2ae3eef754faf644b2637240",
+              "count": 1100
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2a082809de1ec5056a3a5203d96124e2f275fda508c5d3f46c974f67fe25c8ba",
+              "count": 1087
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5f121ff913b85e478cb260d73ca3d2ed290b6a7b695e51a0cd2af1ee916cbf7d",
+              "count": 1188
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2ce5c66336beb7376221d16d593ca4eed817d0a48cf3a6bd01187597afdf0f83",
+              "count": 1196
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a08d82ec34ac979400e38e528ce7d48684ca09f1ea63b37666c46261816cb5d4",
+              "count": 1454
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "856d845f0849ca762f1a05caf48b73986da3a96cd6286b48eb713e1c924da5f3",
+              "count": 1378
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "efab2b7726aa1d934eabbc7ee6138387abce88596e74e1e2f1caa09c448614c4",
+              "count": 1411
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "1782b610ea536f9b7fead33781fa8d5dfd7f78d7f846b33668f98aedaf9f41fb",
+              "count": 2344
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv",
+        "size": 661235695,
+        "mtime": "2026-12-17T03:23:46.186991Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "0c7f802d82478df9d2d85d1ed595395ea707bb96fa9940b8cabdd1b3b48981d3",
+              "count": 22235
+            },
+            {
+              "kind": "audio",
+              "sha256": "8078617f6733b61bdac5b95a27ef0dc2777c0020b5015e552dced154526b72c4",
+              "count": 28978
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c37f43f24196218937d702321d1d1dd49bb4c6bafdff20556b697ca12796ab0b",
+              "count": 193
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "287cc0c2a3ef99f86e79f5bfaa03e990297b79d730414db0eed3a27164ad8e3b",
+              "count": 180
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b5ce6d61136307ecc3e68d180fd90c80657fae4ff0c40b3f93b2b3df22cb27cc",
+              "count": 152
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "254284309371e93110bc7a5fdee0acf2bf27321288903f35b159a560bbbb3a0e",
+              "count": 203
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "88e2f4b8a646847cb2511f3f1aa9c6d25931ade53ec827226485fef57a29ca70",
+              "count": 252
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "69290854261b5a743c8f2c54d71a166544554fb5a7978507c53de2c2ce12f5a8",
+              "count": 146
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "size": 1898584462,
+        "mtime": "2026-12-17T04:34:19.914763Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "216179f5dd4fe57b23124f7e4b12eb7e32dafb396d1bbe97c794fa2401a3b388",
+              "count": 230132
+            },
+            {
+              "kind": "audio",
+              "sha256": "eda0de9383e24ce1a8573e11421ccefbb46c8f7828e79f31e19815bdb682485b",
+              "count": 479922
+            },
+            {
+              "kind": "audio",
+              "sha256": "28ef94bd15c9df986b4defb766acc645a988ad7a9cafb2f03b2a2986b0424428",
+              "count": 479922
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a35cdf24f6044428e5e2abcf5514220b48b1e86ee04513a88f7c613604c63ff6",
+              "count": 1190
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "31bf8e6d7bcb9e78991883d545f77a424a1689d51edfc402a5bfa24f3fea156b",
+              "count": 2344
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "3c03490cdc69cc7604b4f88cac7133b71bb4d93e2ae3eef754faf644b2637240",
+              "count": 1100
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2a082809de1ec5056a3a5203d96124e2f275fda508c5d3f46c974f67fe25c8ba",
+              "count": 1087
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "5f121ff913b85e478cb260d73ca3d2ed290b6a7b695e51a0cd2af1ee916cbf7d",
+              "count": 1188
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "2ce5c66336beb7376221d16d593ca4eed817d0a48cf3a6bd01187597afdf0f83",
+              "count": 1196
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "a08d82ec34ac979400e38e528ce7d48684ca09f1ea63b37666c46261816cb5d4",
+              "count": 1454
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "856d845f0849ca762f1a05caf48b73986da3a96cd6286b48eb713e1c924da5f3",
+              "count": 1378
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "efab2b7726aa1d934eabbc7ee6138387abce88596e74e1e2f1caa09c448614c4",
+              "count": 1411
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "size": 235668515,
+        "mtime": "2026-12-17T04:43:48.938700Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "aefae1825732a20d6358163e18ca843143113ed0a1e8faad2f7351770fca58ac",
+              "count": 22235
+            },
+            {
+              "kind": "audio",
+              "sha256": "634202bd53ecf7ba839421bc4ac7354e83a914a4de8eea9c6b277e668bb84e35",
+              "count": 46365
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "c37f43f24196218937d702321d1d1dd49bb4c6bafdff20556b697ca12796ab0b",
+              "count": 193
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "287cc0c2a3ef99f86e79f5bfaa03e990297b79d730414db0eed3a27164ad8e3b",
+              "count": 180
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "b5ce6d61136307ecc3e68d180fd90c80657fae4ff0c40b3f93b2b3df22cb27cc",
+              "count": 152
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "254284309371e93110bc7a5fdee0acf2bf27321288903f35b159a560bbbb3a0e",
+              "count": 203
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "88e2f4b8a646847cb2511f3f1aa9c6d25931ade53ec827226485fef57a29ca70",
+              "count": 252
+            },
+            {
+              "kind": "subtitle",
+              "sha256": "69290854261b5a743c8f2c54d71a166544554fb5a7978507c53de2c2ce12f5a8",
+              "count": 146
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "size": 61378977,
+        "mtime": "2026-12-17T04:45:40.206736Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "91e4ec38678635dc5d2fb77c32388cc35790750ae286f3ebcf898932dfaf4d55",
+              "count": 4170
+            },
+            {
+              "kind": "audio",
+              "sha256": "8faaab146eb20325447a0aaefb190d260d941b918a07cee38ee9e0bca9c7d262",
+              "count": 8684
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "size": 5893970,
+        "mtime": "2026-12-17T04:46:02.288673Z",
+        "kind": "video_packets"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "streams": [
+            {
+              "kind": "video",
+              "sha256": "71e1664225f98697fc36775b3f3a38335b9327069139b2e890ebac291f321c6e",
+              "count": 1965
+            },
+            {
+              "kind": "audio",
+              "sha256": "080b6952eee3b2dfe38436e1182cf4ad2d2207cb6a80fb8df6d44e489feac679",
+              "count": 3279
+            },
+            {
+              "kind": "audio",
+              "sha256": "5442a161788c6716a52c74088b81c29f4bdb40438d68e8adc987b4565da39a6c",
+              "count": 3279
+            }
+          ]
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
+        "size": 7159541132,
+        "mtime": "2026-09-19T03:09:39.576216Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 9598.422,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.083417,
+            224.207317,
+            399.7994,
+            616.649367,
+            801.333867,
+            949.982367,
+            1101.3002,
+            1261.126533,
+            1417.649567,
+            1557.289067,
+            1796.94515,
+            1970.835533,
+            2265.296367,
+            2537.268067,
+            2731.095033,
+            3077.2742,
+            3185.048533,
+            3444.8414,
+            3624.5209,
+            3932.6287,
+            4277.640033,
+            4609.0044,
+            4913.6087,
+            5126.988533,
+            5302.530567,
+            5422.06665,
+            5526.2207,
+            5814.0082,
+            6045.406033,
+            6273.834233,
+            6487.6812,
+            6724.4177,
+            6901.7949,
+            7157.216733,
+            7434.410317,
+            7671.230233,
+            8003.8959,
+            8265.073483,
+            8477.035233,
+            8773.4647,
+            8990.1812,
+            9210.067533,
+            9364.5552,
+            9487.211067
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "ac3",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-09-19T01:24:58Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
+        "size": 661235695,
+        "mtime": "2026-09-19T03:17:58.615730Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 927.326,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-09-19T03:09:41Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+        "size": 1700230003,
+        "mtime": "2026-12-16T22:55:17.079833Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 9598.441,
+          "video_duration": 9598.43,
+          "chapters": [
+            0.209,
+            224.266,
+            399.941,
+            616.783,
+            801.342,
+            950.116,
+            1101.434,
+            1261.135,
+            1417.666,
+            1557.431,
+            1797.004,
+            1970.844,
+            2265.43,
+            2537.41,
+            2731.229,
+            3077.408,
+            3185.057,
+            3444.983,
+            3624.538,
+            3932.637,
+            4277.774,
+            4609.146,
+            4913.617,
+            5126.997,
+            5302.547,
+            5422.083,
+            5526.229,
+            5814.142,
+            6045.54,
+            6273.976,
+            6487.815,
+            6724.426,
+            6901.812,
+            7157.233,
+            7434.469,
+            7671.372,
+            8003.913,
+            8265.132,
+            8477.177,
+            8773.473,
+            8990.315,
+            9210.076,
+            9364.689,
+            9487.353
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": false
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 2,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": false
+              },
+              {
+                "codec": "opus",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-19T04:51:21Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        "size": 175945291,
+        "mtime": "2026-12-16T22:55:17.087487Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 927.335,
+          "video_duration": 927.335,
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-09-19T06:25:21Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv",
+        "size": 7159541134,
+        "mtime": "2026-12-17T03:23:39.531115Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 9598.422,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [
+            0.083417,
+            224.207317,
+            399.7994,
+            616.649367,
+            801.333867,
+            949.982367,
+            1101.3002,
+            1261.126533,
+            1417.649567,
+            1557.289067,
+            1796.94515,
+            1970.835533,
+            2265.296367,
+            2537.268067,
+            2731.095033,
+            3077.2742,
+            3185.048533,
+            3444.8414,
+            3624.5209,
+            3932.6287,
+            4277.640033,
+            4609.0044,
+            4913.6087,
+            5126.988533,
+            5302.530567,
+            5422.06665,
+            5526.2207,
+            5814.0082,
+            6045.406033,
+            6273.834233,
+            6487.6812,
+            6724.4177,
+            6901.7949,
+            7157.216733,
+            7434.410317,
+            7671.230233,
+            8003.8959,
+            8265.073483,
+            8477.035233,
+            8773.4647,
+            8990.1812,
+            9210.067533,
+            9364.5552,
+            9487.211067
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": true,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "ac3",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-12-17T03:22:22Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv",
+        "size": 661235695,
+        "mtime": "2026-12-17T03:23:46.186991Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 927.326,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-12-17T03:23:38Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B3_t02.mkv",
+        "size": 123092195,
+        "mtime": "2026-12-17T03:23:47.920058Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 173.673,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-12-17T03:23:45Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-D1_t03.mkv",
+        "size": 49886354,
+        "mtime": "2026-12-17T03:23:49.259542Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 65.565,
+          "video_duration": null,
+          "video_unread": "ffprobe gives the video stream no duration",
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "30000/1001",
+            "bits": 8,
+            "audio": [
+              {
+                "codec": "ac3",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "ac3",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "MakeMKV v1.18.4 linux(x64-release)",
+            "encoded": "2026-12-17T03:23:46Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "size": 1898584462,
+        "mtime": "2026-12-17T04:34:19.914763Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 9598.441,
+          "video_duration": 9598.43,
+          "chapters": [
+            0.209,
+            224.266,
+            399.941,
+            616.783,
+            801.342,
+            950.116,
+            1101.434,
+            1261.135,
+            1417.666,
+            1557.431,
+            1797.004,
+            1970.844,
+            2265.43,
+            2537.41,
+            2731.229,
+            3077.408,
+            3185.057,
+            3444.983,
+            3624.538,
+            3932.637,
+            4277.774,
+            4609.146,
+            4913.617,
+            5126.997,
+            5302.547,
+            5422.083,
+            5526.229,
+            5814.142,
+            6045.54,
+            6273.976,
+            6487.815,
+            6724.426,
+            6901.812,
+            7157.233,
+            7434.469,
+            7671.372,
+            8003.913,
+            8265.132,
+            8477.177,
+            8773.473,
+            8990.315,
+            9210.076,
+            9364.689,
+            9487.353
+          ],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "subrip",
+              "language": "eng",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "fre",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 362,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T03:24:19Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "size": 235668515,
+        "mtime": "2026-12-17T04:43:48.938700Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 927.335,
+          "video_duration": 927.335,
+          "chapters": [],
+          "subtitles": [
+            {
+              "codec": "dvd_subtitle",
+              "language": "spa",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "por",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "jpn",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "chi",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "tha",
+              "default": false,
+              "forced": false
+            },
+            {
+              "codec": "dvd_subtitle",
+              "language": "kor",
+              "default": false,
+              "forced": false
+            }
+          ],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 480,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T04:34:20Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "size": 61378977,
+        "mtime": "2026-12-17T04:45:40.206736Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 173.682,
+          "video_duration": 173.68200000000002,
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 720,
+            "height": 366,
+            "frame_rate": "24000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 1,
+                "default": true
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T04:43:49Z"
+          }
+        }
+      }
+    },
+    {
+      "need": {
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "size": 5893970,
+        "mtime": "2026-12-17T04:46:02.288673Z",
+        "kind": "video_properties"
+      },
+      "given": {
+        "measure_version": 4,
+        "measured": {
+          "duration": 65.581,
+          "video_duration": 65.565,
+          "chapters": [],
+          "subtitles": [],
+          "encoding": {
+            "matroska": true,
+            "width": 578,
+            "height": 394,
+            "frame_rate": "30000/1001",
+            "bits": 10,
+            "audio": [
+              {
+                "codec": "opus",
+                "language": "eng",
+                "channels": 6,
+                "default": true
+              },
+              {
+                "codec": "opus",
+                "language": "fre",
+                "channels": 1,
+                "default": false
+              }
+            ],
+            "application": "HandBrake 1.11.2 2026070600",
+            "encoded": "2026-12-17T04:45:40Z"
+          }
+        }
+      }
+    }
+  ],
+  "plan": {
+    "schema": 2,
+    "source": "arm",
+    "id": "126-179747530176",
+    "gate": "automatic",
+    "checks": [
+      {
+        "rule": "state",
+        "path": null,
+        "passed": true,
+        "detail": "the job succeeded"
+      },
+      {
+        "rule": "recorded paths",
+        "path": null,
+        "passed": true,
+        "detail": "every path the manifest records is on the share"
+      },
+      {
+        "rule": "completed folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)",
+        "passed": true,
+        "detail": "4 videos"
+      },
+      {
+        "rule": "kind",
+        "path": null,
+        "passed": true,
+        "detail": "ARM says movie"
+      },
+      {
+        "rule": "identified",
+        "path": null,
+        "passed": true,
+        "detail": "IMDb tt0059243, by lookup"
+      },
+      {
+        "rule": "tmdb",
+        "path": null,
+        "passed": true,
+        "detail": "tt0059243 is TMDB 11575"
+      },
+      {
+        "rule": "tmdb record",
+        "path": null,
+        "passed": true,
+        "detail": "'The Great Race', 1965, 160 min"
+      },
+      {
+        "rule": "runtime",
+        "path": null,
+        "passed": true,
+        "detail": "1 of title_1.mkv 160.0 min (-0.0%), title_2.mkv 15.5 min (-90.3%), title_3.mkv 2.9 min (-98.2%), title_4.mkv 1.1 min (-99.3%) within 3% of TMDB's 160 min"
+      },
+      {
+        "rule": "wholes and parts",
+        "path": null,
+        "passed": true,
+        "detail": "the manifest's titles were compared for wholes and parts"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "15.5 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "2.9 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "extra",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "1.1 min: its video unlike any other title's, and shorter than a film's 40 min"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "matroska",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Matroska, so it can carry its identity"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "passed": true,
+        "detail": "9 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "6 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "subtitles",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "0 subtitle tracks, none forced"
+      },
+      {
+        "rule": "disc identity",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB content hash 7489592648B1C953CEDB3ABA672378BC, as ripped and from the raw copy"
+      },
+      {
+        "rule": "thediscdb",
+        "path": null,
+        "passed": true,
+        "detail": "TheDiscDB doesn't know 7489592648B1C953CEDB3ABA672378BC"
+      },
+      {
+        "rule": "raw copy",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "passed": true,
+        "detail": "a DVD image, recorded: sizes passed, hashes passed"
+      },
+      {
+        "rule": "raw folder",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "passed": true,
+        "detail": "The-Great-Race.iso, titles: 10 titles"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "passed": true,
+        "detail": "disc title 1, through THE GREAT RACE-A1_t00.mkv: lengths 0.019 s apart, 44 chapters within 0.142 s; the image holds it, as its 44 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "disc title 4, through THE GREAT RACE-B2_t01.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "disc title 5, through THE GREAT RACE-B3_t02.mkv: lengths 0.009 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "disc title 8, through THE GREAT RACE-D1_t03.mkv: lengths 0.016 s apart, 1 chapters within 0.000 s; the image holds it, as its 1 cells"
+      },
+      {
+        "rule": "pairing",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles",
+        "passed": true,
+        "detail": "4 MKVs, each held by the image"
+      },
+      {
+        "rule": "name",
+        "path": null,
+        "passed": true,
+        "detail": "'The Great Race (1965)', from TMDB's 'The Great Race'"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "passed": true,
+        "detail": "The Great Race (1965).mkv"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "Other/THE_GREAT_RACE_disc_title_4.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "Other/THE_GREAT_RACE_disc_title_5.mkv, by its disc title's number"
+      },
+      {
+        "rule": "name",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "Other/THE_GREAT_RACE_disc_title_8.mkv, by its disc title's number"
+      },
+      {
+        "rule": "ignore markers",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw",
+        "passed": true,
+        "detail": ".ignore there before anything moves in"
+      },
+      {
+        "rule": "choose",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "passed": true,
+        "detail": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv, the lesser, is replaced: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)"
+      },
+      {
+        "rule": "choose",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "passed": true,
+        "detail": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv, the lesser, is replaced: alike in tracks, picture, and HandBrake; encoded 2026-09-19 in the library's, 2026-12-17 in the job's (rule 8)"
+      },
+      {
+        "rule": "choose",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "passed": true,
+        "detail": "the library has no copy of its disc title: added"
+      },
+      {
+        "rule": "choose",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "passed": true,
+        "detail": "the library has no copy of its disc title: added"
+      },
+      {
+        "rule": "choose",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "passed": true,
+        "detail": "the job's image holds each of the 2 MKVs in movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}, every stream's packets the same as MakeMKV extracted from it, and replaces them"
+      },
+      {
+        "rule": "library",
+        "path": null,
+        "passed": true,
+        "detail": "movies/The Great Race (1965) {tmdb-11575} holds this disc already, and the job a copy as good or better of everything in it: 2 replaced, 2 added"
+      }
+    ],
+    "operations": [
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "reason": "the feature's identity, inside the file",
+        "title": "The Great Race",
+        "tags": [
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "The Great Race",
+              "DATE_RELEASED": "1965-07-01",
+              "IMDB": "tt0059243",
+              "TMDB": "movie/11575"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "THE_GREAT_RACE_disc_title_4",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Great Race",
+              "IMDB": "tt0059243",
+              "TMDB": "movie/11575"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "THE_GREAT_RACE_disc_title_4"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "THE_GREAT_RACE_disc_title_5",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Great Race",
+              "IMDB": "tt0059243",
+              "TMDB": "movie/11575"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "THE_GREAT_RACE_disc_title_5"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "edit",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "reason": "the extra's identity, inside the file",
+        "title": "THE_GREAT_RACE_disc_title_8",
+        "tags": [
+          {
+            "level": 70,
+            "type": "COLLECTION",
+            "simple": {
+              "TITLE": "The Great Race",
+              "IMDB": "tt0059243",
+              "TMDB": "movie/11575"
+            }
+          },
+          {
+            "level": 50,
+            "type": "MOVIE",
+            "simple": {
+              "TITLE": "THE_GREAT_RACE_disc_title_8"
+            }
+          }
+        ],
+        "subtitles": []
+      },
+      {
+        "op": "make_folder",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}",
+        "reason": "disc THE_GREAT_RACE, TheDiscDB content hash 7489592648B1C953CEDB3ABA672378BC, as ripped and from the raw copy"
+      },
+      {
+        "op": "delete_file",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+        "reason": "replaced by the job's: the library's default audio is eng stereo, the job's the disc title's own eng 5.1 (rule 5)"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/title_1.mkv",
+        "target": "movies/The Great Race (1965) {tmdb-11575}/The Great Race (1965).mkv",
+        "reason": "the feature: 160.0 min against TMDB's 160 min"
+      },
+      {
+        "op": "delete_file",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_B2_t01.mkv",
+        "reason": "replaced by the job's: alike in tracks, picture, and HandBrake; encoded 2026-09-19 in the library's, 2026-12-17 in the job's (rule 8)"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_2.mkv",
+        "target": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_4.mkv",
+        "reason": "an extra, 15.5 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_3.mkv",
+        "target": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_5.mkv",
+        "reason": "an extra, 2.9 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras/title_4.mkv",
+        "target": "movies/The Great Race (1965) {tmdb-11575}/Other/THE_GREAT_RACE_disc_title_8.mkv",
+        "reason": "an extra, 1.1 min, named by its disc title's number, TheDiscDB labelling none"
+      },
+      {
+        "op": "rename",
+        "source": "import/automatic-ripping-machine/raw/The-Great-Race/The-Great-Race.iso",
+        "target": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}/The-Great-Race.iso",
+        "reason": "the disc's image"
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/movie.nfo",
+        "sidecar": "movie_nfo",
+        "reason": "the identification, for players other than Plex",
+        "content": {
+          "tmdb_id": 11575,
+          "imdb_id": "tt0059243"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/poster.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "poster"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/fanart.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "fanart"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/clearlogo.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "clearlogo"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/clearart.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "clearart"
+        }
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/landscape.jpg",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "landscape"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/disc.png",
+        "sidecar": "artwork",
+        "reason": "artwork, where TMDB or fanart.tv has it",
+        "content": {
+          "tmdb_id": 11575,
+          "kind": "disc"
+        },
+        "replaces": true
+      },
+      {
+        "op": "write",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {thediscdb-7489592648B1C953CEDB3ABA672378BC}/disc.json",
+        "sidecar": "disc_json",
+        "reason": "the disc, the film, the job, and which raw title became which file",
+        "content": {
+          "schema": 1,
+          "from": {
+            "source": "arm",
+            "id": "126-179747530176",
+            "manifest_sha256": "eaf23bb09b6a07abb61261ba3372a1b6a38859919aa2c4cb6820c02ff658211f"
+          },
+          "films": [
+            {
+              "tmdb_id": 11575,
+              "imdb_id": "tt0059243"
+            }
+          ],
+          "disc": {
+            "type": "dvd",
+            "label": "THE_GREAT_RACE",
+            "crc64": "a494aa5091babe0b",
+            "thediscdb_content_hash": "7489592648B1C953CEDB3ABA672378BC"
+          },
+          "raw": {
+            "form": "dvd-image",
+            "image": {
+              "path": "The-Great-Race.iso"
+            },
+            "check": {
+              "sizes": "passed",
+              "hashes": "passed"
+            },
+            "problems": [],
+            "titles_compared": true
+          },
+          "titles": [
+            {
+              "disc_title": 1,
+              "transcode": {
+                "path": "../../The Great Race (1965).mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 4,
+              "transcode": {
+                "path": "../../Other/THE_GREAT_RACE_disc_title_4.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 5,
+              "transcode": {
+                "path": "../../Other/THE_GREAT_RACE_disc_title_5.mkv"
+              },
+              "reason": null
+            },
+            {
+              "disc_title": 8,
+              "transcode": {
+                "path": "../../Other/THE_GREAT_RACE_disc_title_8.mkv"
+              },
+              "reason": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "delete_file",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-A1_t00.mkv",
+        "reason": "an MKV of the disc, which its image holds"
+      },
+      {
+        "op": "delete_file",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/THE GREAT RACE-B2_t01.mkv",
+        "reason": "an MKV of the disc, which its image holds"
+      },
+      {
+        "op": "delete_file",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}/disc.json",
+        "reason": "the record of the disc as MKVs, which the image's supersedes"
+      },
+      {
+        "op": "delete_folder",
+        "path": "movies/The Great Race (1965) {tmdb-11575}/raw/THE_GREAT_RACE {dvd-a494aa5091babe0b}",
+        "reason": "the disc's folder of MKVs, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)/extras",
+        "reason": "inside the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/completed/movies/The-Great-Race (1965)",
+        "reason": "the job's completed folder, emptied"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-A1_t00.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B2_t01.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-B3_t02.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_file",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles/THE GREAT RACE-D1_t03.mkv",
+        "reason": "a title MakeMKV extracted from the image, which holds it"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race/titles",
+        "reason": "the titles MakeMKV extracted, emptied"
+      },
+      {
+        "op": "delete_folder",
+        "path": "import/automatic-ripping-machine/raw/The-Great-Race",
+        "reason": "the job's raw folder, emptied"
+      }
+    ]
+  },
+  "sidecar_replies": {
+    "tmdb": {
+      "movie/11575/credits": {
+        "cast": [
+          {
+            "name": "Jack Lemmon",
+            "character": "Professor Fate",
+            "order": 0
+          },
+          {
+            "name": "Tony Curtis",
+            "character": "The Great Leslie",
+            "order": 1
+          },
+          {
+            "name": "Natalie Wood",
+            "character": "Maggie Dubois",
+            "order": 2
+          },
+          {
+            "name": "Peter Falk",
+            "character": "Max",
+            "order": 3
+          },
+          {
+            "name": "Keenan Wynn",
+            "character": "Hezekiah",
+            "order": 4
+          },
+          {
+            "name": "Arthur O'Connell",
+            "character": "Henry Goodbody",
+            "order": 5
+          },
+          {
+            "name": "Vivian Vance",
+            "character": "Hester Goodbody",
+            "order": 6
+          },
+          {
+            "name": "Dorothy Provine",
+            "character": "Lily Olay",
+            "order": 7
+          },
+          {
+            "name": "Larry Storch",
+            "character": "Texas Jack",
+            "order": 8
+          },
+          {
+            "name": "Ross Martin",
+            "character": "Rolfe Von Stuppe",
+            "order": 9
+          }
+        ],
+        "crew": [
+          {
+            "name": "Blake Edwards",
+            "job": "Director"
+          },
+          {
+            "name": "Arthur A. Ross",
+            "job": "Screenplay"
+          }
+        ]
+      },
+      "movie/11575/images": {
+        "posters": [
+          {
+            "file_path": "/9rL8GWuFdO3fLXcNV9rZRHskoOn.jpg",
+            "iso_639_1": "en",
+            "vote_average": 5.25,
+            "vote_count": 16
+          },
+          {
+            "file_path": "/gBHTFAERKZKMPDpjRxO8120HLg5.jpg",
+            "iso_639_1": "en",
+            "vote_average": 6.722,
+            "vote_count": 9
+          },
+          {
+            "file_path": "/sEoqdHT3WO6dWxUqtB8pjXd1kWW.jpg",
+            "iso_639_1": "en",
+            "vote_average": 4.818,
+            "vote_count": 11
+          },
+          {
+            "file_path": "/iNjvK8dmtoUdar2ndeFvgdQZpcX.jpg",
+            "iso_639_1": null,
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/njzWiGYSbUeUswIYlntGQR7n3jg.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/1VqSexTqPloJA1a3jCtxglg4e4z.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/zUHuJiwF3SuOmkEecUpt5fsu6tR.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/ryJPbJ6kOaKbm9nCjnQ33NSnFCw.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/1qYYH5sqDxgr2i8UU9uzxfT1ChP.jpg",
+            "iso_639_1": "en",
+            "vote_average": 3.334,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/eRmehnmYpZdHBGHsbZtF1VyoURG.jpg",
+            "iso_639_1": "en",
+            "vote_average": 2.278,
+            "vote_count": 3
+          },
+          {
+            "file_path": "/4y3TXpAo1BEpZa9Tp5Qwnjxsysz.jpg",
+            "iso_639_1": "en",
+            "vote_average": 1.066,
+            "vote_count": 5
+          },
+          {
+            "file_path": "/dSp7qRHE1f3lzuY6spnW4JYMxVs.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.166,
+            "vote_count": 1
+          },
+          {
+            "file_path": "/qQsFllFeO6JfJ2KQd5MHfJEVgix.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/bsZJvbvz3tNAodFiPtbrgesS8x9.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/AsgjCKhjRn2iuTUwZg5Vjn4QtIv.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/fdLLQHiCdCXKBvDT0uCICk2Nzf8.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "backdrops": [
+          {
+            "file_path": "/vga7453tBLXDqxeTV2IGUpVgIgk.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/6QesrwWboVZa2syXs8IVTUyoyyA.jpg",
+            "iso_639_1": null,
+            "vote_average": 1.75,
+            "vote_count": 2
+          },
+          {
+            "file_path": "/2yIsBvvAQsOm9f1uAR77QAxAHUt.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/7JC9H4kpQHeMGBnlwIFB5iTDKrg.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/t6rCmHAPc61rMFQNpV3SkaunXeP.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/t7MND2tVIm76vwfYYUCfCL5qdkY.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/m6ieF87Q9ICnQayxsCjoeANJuy2.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/b3JU9SFPcotLjdh8XgOWf2kpxo.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/xrKS5HqsSx4u3Bruk0pkwPSaw0o.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/sXWOwvh3T1oc50AnazuNOC1HAXo.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/zvNuBKHXBYifPSEs2lnh1GzL1eD.jpg",
+            "iso_639_1": null,
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/tah4O0sbimy5FGNH2TfTkV0F39N.jpg",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ],
+        "logos": [
+          {
+            "file_path": "/isjF86zGa2dfElqp9EXBZilLmD8.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          },
+          {
+            "file_path": "/lSXntqopV0yZel38oplStgr0x1W.png",
+            "iso_639_1": "en",
+            "vote_average": 0.0,
+            "vote_count": 0
+          }
+        ]
+      }
+    },
+    "fanart": {
+      "movies/11575": {
+        "movieposter": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cedd415c.jpg",
+            "lang": "es",
+            "likes": "1"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-531e9eee9bd0b.jpg",
+            "lang": "en",
+            "likes": "0"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-5552a64c33821.jpg",
+            "lang": "en",
+            "likes": "0"
+          }
+        ],
+        "moviebackground": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d1964045.jpg",
+            "lang": "en",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-56699b48d8ad0.jpg",
+            "lang": "",
+            "likes": "0"
+          }
+        ],
+        "hdmovielogo": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-5423265167b2a.png",
+            "lang": "en",
+            "likes": "4"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cdfcf2e5.png",
+            "lang": "es",
+            "likes": "2"
+          }
+        ],
+        "hdmovieclearart": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0cfbc0d14.png",
+            "lang": "es",
+            "likes": "1"
+          }
+        ],
+        "moviethumb": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d3233bfd.jpg",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-5664949d18f77.jpg",
+            "lang": "en",
+            "likes": "0"
+          }
+        ],
+        "moviedisc": [
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-60654ae82dc1b.png",
+            "lang": "en",
+            "likes": "3"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-6a6b0d0ba78c6.png",
+            "lang": "es",
+            "likes": "2"
+          },
+          {
+            "url": "https://assets.fanart.tv/fanart/the-great-race-566a362eb27a0.png",
+            "lang": "en",
+            "likes": "1"
+          }
+        ]
+      }
+    }
+  }
+}

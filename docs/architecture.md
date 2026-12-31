@@ -103,12 +103,15 @@ say why:
     each by its properties. Where one of these fails, a `choose` check says which,
     and the plan goes to review;
 - **a set weighed against the library's**: a disc ripped again whole, to a
-  Blu-ray backup or a DVD image, where the library holds it in the same form
-  (`stages.choose.sets`, library-reconciliation's third tier). The set that is as
+  Blu-ray backup or a DVD image, where the library holds it in the same form,
+  or a DVD as MKVs that the job's image holds (`stages.choose.sets`,
+  library-reconciliation's third and fourth tiers). The set that is as
   good or better copy for copy is kept, and the other deleted (*A set replaced
   for a better one*, in the design). Where the job's is, its operations are lay
   out's, less the folders already there. Each library file it replaces is
-  deleted just before the job's moves into its place, and each sidecar there is
+  deleted just before the job's moves into its place, but MKVs an image
+  replaces only once the image and its `disc.json` are there, since they have a
+  folder of their own. Each sidecar there is
   written again (`Write.replaces`). The executor renders every sidecar before the
   first operation, so one whose source has nothing leaves the old one. It deletes
   a file only at the size and time it was listed with, looked at again as it goes
@@ -184,7 +187,8 @@ compares a pair it never compared is `unanswerable`.
 Another is `FileHash(path, size, mtime)`, a file's bytes hashed whole
 (`analysis.whole.file_hash`), which choose asks of a job's raw file and the
 library's file at its place. Choose asks `VideoPackets` of the library's
-videos too, which are in no job's listing. A video's stream alone isn't
+videos too, which are in no job's listing, and of each MKV extracted from the
+job's image that is as long as one filed. A video's stream alone isn't
 enough to call two copies the same: a preset changing only the audio
 leaves the video's packets as they were. Filing's edit writes tags and
 flags, never packets, so a filed copy hashes as it did before. Each reads
@@ -274,7 +278,7 @@ Where the code still falls short of the design's target:
 | the design | as built |
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
-| choose, and related copies | its first three tiers: a job whose every copy the library holds, the same or better, deletes its own; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, and for a disc kept whole against the same disc kept in the same form. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
+| choose, and related copies | its first four tiers: a job whose every copy the library holds, the same or better, deletes its own; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, for a disc kept whole against the same disc kept in the same form, and for a DVD's image against the MKVs filed of it. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
 | classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
@@ -311,8 +315,10 @@ Where the code still falls short of the design's target:
   holding the first filing alone. Another, *The Shack*'s, was ripped before
   the job that files it, and deletes itself once that one has. *The Polar
   Express*'s two rips both file, and whichever is first, the library ends with
-  the better's transcodes. It catches, too, a plan that depends on
-  an unrelated one's outcome.
+  the better's transcodes. *The Great Race*'s re-rip reaches the share once the
+  first filing has freed its folders' names, and its image replaces the MKVs
+  filed. The test catches, too, a plan that depends on an unrelated one's
+  outcome.
 - `test_plan.py`, `test_plan_extras.py`, `test_leftovers.py`: the fixtures
   table's rows through the whole planner; `test_stages.py`, each stage
   given only what it reads.

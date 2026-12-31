@@ -130,7 +130,9 @@ setting it needs is missing, and 0 otherwise.
 Where a disc was ripped again, `plan` reads what the library holds of it too:
 each transcode, and last, where the job's transcodes and the library's leave one
 set the better, both raw copies in full. For a Blu-ray that is tens of
-gigabytes: 27 GB, about three minutes, for *The Polar Express*.
+gigabytes: 27 GB, about three minutes, for *The Polar Express*. For a DVD's
+image over filed MKVs, it is each of those MKVs and the job's own extracted one:
+16 GB, about three minutes, for *The Great Race*.
 
 A plan that only deletes, a failed job's empty folders or a re-rip the
 library already holds, files nothing into the library, so it writes no case
@@ -231,7 +233,7 @@ are `model.Rule`:
 | `pairing` | each copy is its raw title's transcode |
 | `name` | the film's folder name, and each copy's name in it |
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
-| `choose` | the library's copy is the same as the job's, the better, or the lesser, and by which rule; the two raw copies are the same byte for byte, or the job's replaces the filed one; or the library's image is this disc, whole, and holds the job's MKVs. It fails where neither set can be taken over the other, saying why |
+| `choose` | the library's copy is the same as the job's, the better, or the lesser, and by which rule; the two raw copies are the same byte for byte, or the job's replaces the filed one; or the job's image holds the MKVs filed, and replaces them; or the library's image is this disc, whole, and holds the job's MKVs. It fails where neither set can be taken over the other, saying why |
 | `library` | the film isn't in the library already; or it is, with a copy as good or better of everything the job has; or the job has one as good or better of everything the library does, and replaces it |
 | `leftovers` | a failed job's folders are empty |
 | `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |

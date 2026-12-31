@@ -31,6 +31,7 @@ from reelbarrow.needs import (
     AnyNeed,
     Counted,
     Measurement,
+    VideoPackets,
     measurements,
 )
 from reelbarrow.stages.measure import measure
@@ -67,6 +68,8 @@ def test_every_measurement_read_is_asked_up_front(name):
 
 @pytest.mark.parametrize("name", cases.names())
 def test_every_case_holds_every_measurement_of_its_listing(name):
+    """And no other, but the packets of the MKVs a DVD's image was extracted to,
+    which choose alone asks, to compare the library's with."""
     case = cases.load(name)
     analysis = case.analysis
     listed = [f.path for f in [analysis.completed, *analysis.raw] if f is not None]
@@ -80,7 +83,10 @@ def test_every_case_holds_every_measurement_of_its_listing(name):
             for folder in listed
         )
     }
-    assert recorded == measurements(analysis)
+    asked = measurements(analysis)
+    assert recorded >= asked
+    raw = {f.path for folder in analysis.raw for f in folder.files}
+    assert all(isinstance(n, VideoPackets) and n.path in raw for n in recorded - asked)
 
 
 def test_every_kind_of_measurement_is_asked():
