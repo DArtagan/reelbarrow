@@ -13,6 +13,10 @@ The fixture `dvd-film-rerip-bettered` is an older rip of a disc filed since,
 the disc's image and a better transcode of each. Planned, it deletes the
 job's files. Each test there breaks one thing the deletion rests on, and the
 plan goes back to review, a `choose` check saying why.
+
+The fixture `dvd-film-rerip-unidentified` is another, of *Von Ryan's Express*'s
+disc, which has no CRC64 to give: the filed image is found by the streams it
+holds.
 """
 
 from typing import Any
@@ -29,6 +33,7 @@ from reelbarrow.analyse import (
     Packets,
     Properties,
     Read,
+    StreamPackets,
     Unmeasured,
     UnreadDisc,
 )
@@ -37,10 +42,12 @@ from reelbarrow.gather import Gatherer
 from reelbarrow.manifest import Disc
 from reelbarrow.model import Answer, DeleteFile, DeleteFolder, Gate, Plan, Rule
 from reelbarrow.needs import (
+    CellStreams,
     DiscStructure,
     Evidence,
     LibraryEntries,
     Measurement,
+    TitleStreams,
     VideoPackets,
     VideoProperties,
 )
@@ -193,10 +200,26 @@ def test_an_image_of_another_disc_holds_nothing_of_the_jobs():
     assert "no whole image of this disc" in refused(bettered(disc(crc64="0" * 16)))
 
 
-def test_a_job_with_no_crc64_is_told_from_no_disc():
-    plan = bettered(crc64=None)
-    assert plan.gate is Gate.REVIEW
-    assert not [op for op in plan.operations if isinstance(op, DeleteFile)]
+def test_a_subtitle_track_of_a_deleted_copy_raises_no_question():
+    """Whether one is rightly forced can't always be told, which holds back a copy
+    to be filed. *The Ten Commandments* (1923), job 72, is such a re-rip."""
+    ours = answer_to(VideoPackets, f"{COMPLETED}/The-Shack (2017).mkv")
+    properties = answer_to(VideoProperties, f"{COMPLETED}/The-Shack (2017).mkv")
+    (first, *rest) = properties.value.subtitles
+    forced = [first.model_copy(update={"forced": True}), *rest]
+    place = next(i for i, s in enumerate(ours.value.streams) if s.kind == "subtitle")
+    streams = list(ours.value.streams)
+    # Two or three a minute: neither a full track nor a forced-only one.
+    events = int(properties.value.duration / 60 * 2.5)
+    streams[place] = streams[place].model_copy(update={"count": events})
+    plan = bettered(remade(properties, subtitles=forced), remade(ours, streams=streams))
+    assert plan.gate is Gate.AUTOMATIC
+    (said,) = [
+        c.detail
+        for c in plan.checks
+        if c.rule is Rule.SUBTITLES and "nothing is filed" in c.detail
+    ]
+    assert "neither 5 a minute or more" in said
 
 
 def test_an_image_cut_short_holds_nothing_for_sure():
@@ -323,6 +346,132 @@ def test_a_film_held_in_a_folder_of_another_name_is_a_later_tiers():
     assert "isn't the one a filing would make" in refused(
         bettered(entries.need.answered([renamed]))
     )
+
+
+UNIDENTIFIED = "dvd-film-rerip-unidentified"
+
+
+def only[T: Measurement](kind: type[T]) -> Answer:
+    """The one answer to this kind of measurement the unidentified rip's case
+    holds."""
+    (answer,) = [
+        a for a in cases.load(UNIDENTIFIED).evidence.answers if type(a.need) is kind
+    ]
+    return answer
+
+
+def unidentified(*answers: Answer, **disc_changed) -> Plan:
+    """The rip's plan, `answers` in place of its own, and its disc as its
+    manifest records it changed."""
+    case = cases.load(UNIDENTIFIED)
+    recorded = case.manifest.disc.model_dump(exclude_unset=True)
+    disc = Disc.model_validate(recorded | disc_changed)
+    manifest = case.manifest.model_copy(update={"disc": disc})
+    varied = cases.with_(case, manifest=manifest, answers=answers)
+    made, _ = Gatherer(Recording(varied).answerer()).settle(
+        Evidence(varied.manifest, varied.analysis)
+    )
+    return made
+
+
+def filed_image(**changed) -> Answer:
+    """The library's image's disc, fields of it changed."""
+    (answer,) = [
+        a
+        for a in cases.load(UNIDENTIFIED).evidence.answers
+        if isinstance(a.need, DiscStructure) and a.need.at.startswith("movies/")
+    ]
+    found = answer.value.disc
+    assert isinstance(found, DvdDisc)
+    assert isinstance(answer.need, Measurement)
+    return answer.need.made(Read(disc=found.model_copy(update=changed)))
+
+
+def test_a_disc_with_no_id_is_found_by_the_streams_the_image_holds():
+    plan = unidentified()
+    assert plan.gate is Gate.AUTOMATIC
+    listed = cases.load(UNIDENTIFIED).analysis.listing
+    assert {op.path for op in plan.operations} == set(listed)
+    assert {op.op for op in plan.operations} == {"delete_file", "delete_folder"}
+    (identity,) = [c for c in plan.checks if c.rule is Rule.DISC_IDENTITY]
+    assert identity.detail.startswith("no content hash, and no CRC64")
+
+
+@pytest.mark.parametrize("kind", ["video", "audio", "subtitle"])
+def test_a_stream_the_image_lacks_keeps_the_mkv(kind):
+    """Another pressing of the film is as long, with the same chapters: only
+    what it holds differs."""
+    cells = only(CellStreams)
+    ours = only(TitleStreams).value
+    wanted = next(s.sha256 for s in ours.streams if s.kind == kind)
+    other = [
+        StreamPackets(kind=s.kind, sha256="0" * 64) if s.sha256 == wanted else s
+        for s in cells.value.streams
+    ]
+    why = refused(unidentified(remade(cells, streams=other)))
+    assert f"C1_t00.mkv isn't the same, 1 {kind} stream of it not in the image" in why
+
+
+def test_a_text_track_is_the_pictures_captions_and_isnt_looked_for():
+    """The MKV has one, and the image's picture has it instead."""
+    ours = only(TitleStreams).value
+    assert [s.kind for s in only(CellStreams).value.lacks(ours)] == ["subtitle"]
+    # A disc's own track, of pictures, is looked for: were it one, it is lacked.
+    (raw,) = [
+        a
+        for a in cases.load(UNIDENTIFIED).evidence.answers
+        if isinstance(a.need, VideoProperties) and a.need.path.endswith("C1_t00.mkv")
+    ]
+    pictures = [
+        t.model_copy(update={"codec": "dvd_subtitle"}) for t in raw.value.subtitles
+    ]
+    assert "1 subtitle stream" in refused(unidentified(remade(raw, subtitles=pictures)))
+    # And where the tracks can't be matched with the streams, nothing is told.
+    for tracks in (None, pictures[1:]):
+        why = refused(unidentified(remade(raw, subtitles=tracks)))
+        assert "its subtitle tracks aren't told apart" in why
+
+
+@pytest.mark.parametrize("kind", [TitleStreams, CellStreams])
+def test_streams_not_read_hold_nothing(kind):
+    need = only(kind).need
+    assert isinstance(need, Measurement)
+    unread = need.made(Unmeasured(error="ffmpeg failed"))
+    assert "not compared: ffmpeg failed" in refused(unidentified(unread))
+
+
+@pytest.mark.parametrize(
+    ("changed", "why"),
+    [
+        ({"bytes_missing": 1}, "isn't told to be whole"),
+        ({"bytes_missing": None}, "isn't told to be whole"),
+        ({"titles": None, "titles_unread": "lsdvd failed"}, "isn't read as a DVD's"),
+        ({"titles": []}, "fits none of the image's titles"),
+    ],
+)
+def test_an_image_that_cant_hold_the_mkv_isnt_read_for_it(changed, why):
+    """Its gigabytes aren't asked for: no answer to them is given here."""
+    case = cases.load(UNIDENTIFIED)
+    asked = [only(TitleStreams).need, only(CellStreams).need]
+    varied = cases.with_(case, answers=[filed_image(**changed)], without=asked)
+    made, _ = Gatherer(Recording(varied).answerer()).settle(
+        Evidence(varied.manifest, varied.analysis)
+    )
+    assert why in refused(made)
+
+
+def test_an_image_whose_titles_lie_nowhere_known_isnt_read():
+    titles = [
+        t.model_copy(update={"start": None}) for t in filed_image().value.disc.titles
+    ]
+    why = refused(unidentified(filed_image(titles=titles)))
+    assert "where its titles lie isn't read" in why
+
+
+def test_a_disc_with_a_crc64_is_found_by_it_alone():
+    """An id that says the image is another disc isn't overruled by looking
+    inside."""
+    assert "no whole image of this disc" in refused(unidentified(crc64="0" * 16))
 
 
 def test_nothing_of_the_library_is_measured_where_it_doesnt_hold_the_film():

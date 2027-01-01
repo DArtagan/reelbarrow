@@ -202,9 +202,10 @@ STARTING = {
     "asyncio": frozenset({"create_subprocess_exec", "create_subprocess_shell"}),
     "pty": frozenset({"spawn"}),
 }
-# The analysis's own: `run` takes a command, `pipe` two.
+# The analysis's own, each with how many commands it takes, before anything
+# else it is given.
 TOOLS = "reelbarrow.analysis.tools"
-WRAPPERS = frozenset({f"{TOOLS}.run", f"{TOOLS}.pipe"})
+WRAPPERS = {f"{TOOLS}.run": 1, f"{TOOLS}.pipe": 2, f"{TOOLS}.feed": 1}
 # Modules that start a process themselves: the executor runs what it needs,
 # and tools.py what the analysis gives it.
 STARTERS = frozenset({"executor.py", "analysis/tools.py"})
@@ -231,8 +232,8 @@ def _program(node: ast.expr) -> str:
 
 def processes(source: str) -> list[tuple[str, str]]:
     """Each call in a module's source that starts a process, or gives the
-    analysis's `run` or `pipe` a command: the function, and the tool each
-    command names."""
+    analysis's `run`, `pipe`, or `feed` a command: the function, and the tool
+    each command names."""
     tree = ast.parse(source)
     imported: dict[str, str] = {}
     for node in ast.walk(tree):
@@ -253,7 +254,8 @@ def processes(source: str) -> list[tuple[str, str]]:
         full = imported.get(head, head) + (f".{rest}" if rest else "")
         module, _, function = full.rpartition(".")
         if full in WRAPPERS:
-            commands = node.args or [k.value for k in node.keywords]
+            given = [*node.args, *(k.value for k in node.keywords)]
+            commands = given[: WRAPPERS[full]]
             found += [(full, _program(command)) for command in commands]
         elif function in STARTING.get(module, ()):
             command = next(
@@ -331,6 +333,11 @@ def test_the_analysis_runs_tools_through_tools_py_and_the_executor_tags():
         (
             f"from {TOOLS} import pipe\npipe(['ffmpeg', '-i', p, '-'], ['fpcalc', '-'])",
             [(f"{TOOLS}.pipe", "ffmpeg"), (f"{TOOLS}.pipe", "fpcalc")],
+        ),
+        # What it feeds the tool is no command.
+        (
+            f"from {TOOLS} import feed\nfeed(['ffmpeg', '-i', '-', 'x.mkv'], chunks)",
+            [(f"{TOOLS}.feed", "ffmpeg, to an output other than its stdout")],
         ),
         (
             f"from {TOOLS} import run\nrun(['ffmpeg', '-i', p, 'out.mkv'])",

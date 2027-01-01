@@ -17,10 +17,13 @@ better, and replaces the library's. In order:
   alone, where the library holds the disc's image and a transcode as good or
   better of each title the job transcoded.
   - The image is of the job's disc by its CRC64, the one id such a job has
-    (`DvdDisc.crc64`). Required, since nothing about the titles tells two
-    pressings of one edit apart.
+    (`DvdDisc.crc64`). Nothing about the titles' lengths tells two pressings of
+    one edit apart.
   - The image is whole, and holds each of the job's MKVs, as pairing finds
     of an image's own (`DvdTitle.runs_of`).
+  - A disc can have no CRC64 to give. Then the image is found by what it holds
+    alone: each MKV's every stream is among those of the cells it would be
+    (`TitleStreams`, `CellStreams`), which no other pressing's are.
   - Each transcode has one of the library's, of the same disc title by its
     length and chapters, and no two have the same one. Which of the two is
     better is `transcodes.better`'s, a module beside this one.
@@ -40,12 +43,16 @@ and one of its copies failed it, a `choose` check says which and why
 (`Refused`).
 """
 
+from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from reelbarrow.analyse import (
     DvdDisc,
     DvdTitle,
     File,
+    MeasuredFile,
+    Packets,
     Properties,
     Unmeasured,
     UnreadDisc,
@@ -55,8 +62,10 @@ from reelbarrow.manifest import Manifest, RawForm
 from reelbarrow.model import DeleteFile, Operation, Rename, Rule
 from reelbarrow.needs import (
     Answers,
+    CellStreams,
     DiscStructure,
     LibraryEntry,
+    TitleStreams,
     VideoPackets,
     VideoProperties,
 )
@@ -80,7 +89,11 @@ from reelbarrow.stages.join import (
     DiscIdentity,
     Joined,
     RawCopy,
+    Unidentified,
 )
+
+# A DVD's own subtitle tracks, as ffprobe names their codec.
+PICTURES = "dvd_subtitle"
 
 
 def choose(
@@ -184,13 +197,19 @@ def _bettered(
     if raw is None or raw.form is not RawForm.MKV_TITLES or not joined.paired:
         # Another form of raw copy, or a job whose own checks have failed.
         return NotApplicable()
-    if not entry.images or not isinstance(joined.identity, DiscIdentity):
+    identity = joined.identity
+    if not entry.images or (isinstance(identity, Unidentified) and identity.disagree):
         return NotApplicable()
     check = Checks()
     if not entry.as_filed:
         # The fold of an entry from before reelbarrow, a rename among it.
         return Refused.because("the film's folder isn't the one a filing would make")
-    held = _held(raw, joined.identity, entry, answers)
+    crc64 = identity.crc64 if isinstance(identity, DiscIdentity) else None
+    held = (
+        _held_by_streams(raw, entry, answers)
+        if crc64 is None
+        else _held(raw, crc64, entry, answers)
+    )
     if not isinstance(held, Found):
         return held
     check.extend(held.checks)
@@ -218,24 +237,67 @@ def _bettered(
     if completed is not None and {f.path for f in completed.files} == deleting:
         operations += emptied(completed, "the job's completed folder")
     operations += emptied(raw.folder, "the job's raw folder")
-    return Found(NothingToAdd(operations), check.checks)
+    return Found(NothingToAdd(operations, by_contents=crc64 is None), check.checks)
 
 
 def _held(
-    raw: RawCopy, identity: DiscIdentity, entry: LibraryEntry, answers: Answers
+    raw: RawCopy, crc64: str, entry: LibraryEntry, answers: Answers
 ) -> Outcome[list[str]]:
     """Why each of the job's MKVs can go, in their order: the library's image
-    of the same disc holds it. Refused where one isn't held, or no whole image
-    is of this disc."""
+    with the disc's CRC64 holds it. Refused where one isn't held, or no whole
+    image is of this disc."""
     check = Checks()
     path = raw.folder.path
-    if identity.crc64 is None:
-        return Refused.because("no CRC64 to find the disc's image by", path)
-    found = _image_of(identity.crc64, entry, path, answers)
+    found = _image_of(crc64, entry, path, answers)
     if not isinstance(found, Found):
         return found
     image, titles = found.value
-    reasons = []
+    stretches, lacking = _stretches(raw, titles)
+    if lacking:
+        return Refused.because(f"{image.name}: {'; '.join(lacking)}", path)
+    check(
+        Rule.CHOOSE,
+        True,
+        f"{image.path} is this disc, CRC64 {crc64}, whole, and holds each "
+        f"of the {len(stretches)} MKVs",
+        path=path,
+    )
+    return Found([s.reason(image) for s in stretches], check.checks)
+
+
+@dataclass(frozen=True)
+class _Stretch:
+    """One of the job's MKVs, and the cells of an image's title that are as long
+    and have its chapters."""
+
+    mkv: MeasuredFile
+    title: DvdTitle
+    first: int
+    last: int
+
+    def reason(self, image: File) -> str:
+        """Why the MKV can go, the image holding it."""
+        return (
+            f"held by {image.path}, as disc title {self.title.disc_title}'s cells "
+            f"{self.first + 1} to {self.last}"
+        )
+
+    @property
+    def sectors(self) -> tuple[tuple[int, int], ...] | None:
+        """The image's sectors it plays. None: where its title set lies wasn't
+        read."""
+        if self.title.start is None:
+            return None
+        place = self.title.place(self.first, self.last)
+        return tuple((start, end) for _, start, end in place)
+
+
+def _stretches(
+    raw: RawCopy, titles: Sequence[DvdTitle]
+) -> tuple[list[_Stretch], list[str]]:
+    """Where an image of these titles would hold each of the job's MKVs, in
+    their order, and what to say of each it has no one place for."""
+    found = []
     lacking = []
     for mkv in raw.files:
         assert isinstance(mkv.video, Video)
@@ -256,21 +318,121 @@ def _held(
                 )
             )
             continue
-        title, first, last = runs[0]
-        reasons.append(
-            f"held by {image.path}, as disc title {title.disc_title}'s cells "
-            f"{first + 1} to {last}"
+        found.append(_Stretch(mkv, *runs[0]))
+    return found, lacking
+
+
+def _held_by_streams(
+    raw: RawCopy, entry: LibraryEntry, answers: Answers
+) -> Outcome[list[str]]:
+    """Why each of the job's MKVs can go, in their order, for a disc with no
+    CRC64: a whole image in the library holds the same streams in the cells that
+    are as long. An id would say only which disc it is, and this says what was
+    asked of it, that the image has all the MKVs do.
+
+    Reads the MKVs and those cells whole, so it is asked only of an image whose
+    titles fit every MKV."""
+    path = raw.folder.path
+    structures = {
+        image.path: DiscStructure(folder.path, folder.contents)
+        for image in entry.images
+        for folder in [entry.around(image)]
+    }
+    missing = answers.missing(frozenset(structures.values()))
+    if missing:
+        return Unanswered(missing)
+    others = []
+    fits: list[tuple[File, list[_Stretch], list[CellStreams]]] = []
+    for image in entry.images:
+        disc = answers[structures[image.path]].disc
+        if not isinstance(disc, DvdDisc) or disc.titles is None:
+            others.append(f"{image.name} isn't read as a DVD's")
+            continue
+        if disc.bytes_missing != 0:
+            others.append(f"{image.name} isn't told to be whole")
+            continue
+        stretches, lacking = _stretches(raw, disc.titles)
+        cells = [
+            CellStreams.at_sectors(image, s.sectors)
+            for s in stretches
+            if s.sectors is not None
+        ]
+        if lacking or len(cells) != len(raw.files):
+            others.append(
+                f"{image.name}: "
+                + ("; ".join(lacking) or "where its titles lie isn't read")
+            )
+            continue
+        fits.append((image, stretches, cells))
+
+    titles = {mkv.path: TitleStreams.of(mkv.listed) for mkv in raw.files}
+    if fits:
+        missing = answers.missing(
+            frozenset([*titles.values(), *(c for _, _, cells in fits for c in cells)])
         )
-    if lacking:
-        return Refused.because(f"{image.name}: {'; '.join(lacking)}", path)
-    check(
-        Rule.CHOOSE,
-        True,
-        f"{image.path} is this disc, CRC64 {identity.crc64}, whole, and holds each "
-        f"of the {len(reasons)} MKVs",
-        path=path,
+        if missing:
+            return Unanswered(missing)
+    for image, stretches, cells in fits:
+        unlike = [
+            why
+            for stretch, asked in zip(stretches, cells, strict=True)
+            if (
+                why := _unlike(
+                    stretch.mkv, answers[titles[stretch.mkv.path]], answers[asked]
+                )
+            )
+        ]
+        if unlike:
+            others.append(f"{image.name}: {'; '.join(unlike)}")
+            continue
+        check = Checks()
+        count = len(stretches)
+        check(
+            Rule.CHOOSE,
+            True,
+            f"{image.path} is whole, and holds "
+            f"{'the MKV' if count == 1 else f'each of the {count} MKVs'}, every video, "
+            "audio, and subtitle stream the same: no id of the disc is needed",
+            path=path,
+        )
+        return Found([s.reason(image) for s in stretches], check.checks)
+    return Refused.because(
+        "no CRC64 to find the disc's image by, and no image in the library is found "
+        f"to hold the MKVs: {'; '.join(others)}",
+        path,
     )
-    return Found(reasons, check.checks)
+
+
+def _unlike(
+    mkv: MeasuredFile, ours: Packets | Unmeasured, theirs: Packets | Unmeasured
+) -> str | None:
+    """Why an image's cells aren't found to hold an MKV; None where they do. A
+    text track isn't looked for: a DVD's subtitles are pictures, so it is the
+    closed captions, which MakeMKV reads out of the picture."""
+    for measured in (ours, theirs):
+        if isinstance(measured, Unmeasured):
+            return f"{mkv.name} not compared: {measured.error}"
+    assert isinstance(ours, Packets)
+    assert isinstance(theirs, Packets)
+    assert isinstance(mkv.video, Video)
+    tracks = mkv.video.subtitles
+    subtitles = [s for s in ours.streams if s.kind == "subtitle"]
+    if tracks is None or len(tracks) != len(subtitles):
+        return f"{mkv.name} not compared: its subtitle tracks aren't told apart"
+    captions = [
+        stream
+        for track, stream in zip(tracks, subtitles, strict=True)
+        if track.codec != PICTURES
+    ]
+    lacking = [s for s in theirs.lacks(ours) if s not in captions]
+    if not lacking:
+        return None
+    counted = Counter(s.kind for s in lacking)
+    said = " and ".join(f"{n} {kind}" for kind, n in counted.items())
+    return (
+        f"{mkv.name} isn't the same, {said} stream{'' if len(lacking) == 1 else 's'} "
+        "of it not in the image"
+    )
 
 
 def _image_of(

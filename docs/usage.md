@@ -228,7 +228,7 @@ are `model.Rule`:
 | `labels` | each copy agrees with its TheDiscDB label |
 | `matroska` | a copy can carry its identity inside the file |
 | `subtitles` | each subtitle track's flags, a full track not forced |
-| `disc identity` | the disc's content hash, or a DVD's CRC64 |
+| `disc identity` | the disc's content hash, or a DVD's CRC64; neither is needed to delete a rip whose every stream a filed image holds |
 | `thediscdb` | TheDiscDB answered for the content hash, known or not |
 | `raw copy`, `raw folder` | the job's raw copy, found and whole, holding nothing else |
 | `pairing` | each copy is its raw title's transcode |

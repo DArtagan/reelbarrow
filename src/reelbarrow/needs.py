@@ -728,6 +728,37 @@ class PlaylistTracks(FolderMeasurement[Tracks | Unmeasured]):
         return isinstance(value, Unmeasured)
 
 
+@dataclass(frozen=True)
+class TitleStreams(FileMeasurement[Packets]):
+    """What a DVD title's MKV holds, each stream hashed as the disc has it
+    (`analysis.video.title_streams`): the closed captions are left out of the
+    picture, which MakeMKV moves into a text track. Choose asks it of a job's MKVs
+    whose disc has no id, to look for each in a filed image (`CellStreams`).
+    Reads the whole file."""
+
+    counted_as: ClassVar[Counted] = "video"
+    given_form: ClassVar[Any] = PacketsGiven
+    kind: Literal["title_streams"] = _tag("title_streams")
+
+
+@dataclass(frozen=True)
+class CellStreams(FileMeasurement[Packets]):
+    """What a stretch of a DVD image holds, each stream hashed as `TitleStreams`
+    hashes an MKV's (`analysis.video.cell_streams`): the same hashes, and the
+    image holds that MKV. Keyed by the image, and by `sectors`, the image's that
+    the title's cells play, as `DvdTitle.place` gives them. Reads all of them, a
+    film's several gigabytes."""
+
+    counted_as: ClassVar[Counted] = "disc"
+    given_form: ClassVar[Any] = PacketsGiven
+    sectors: tuple[tuple[int, int], ...]
+    kind: Literal["cell_streams"] = _tag("cell_streams")
+
+    @classmethod
+    def at_sectors(cls, image: File, sectors: tuple[tuple[int, int], ...]) -> Self:
+        return cls(image.path, image.size, image.mtime, sectors)
+
+
 # Every kind of measurement asked before planning, each of the entries it
 # says (`asked_of`).
 MEASUREMENTS: tuple[type[Measurement], ...] = (
@@ -743,6 +774,8 @@ ASKED_BY_STAGES: tuple[type[Measurement], ...] = (
     FileHash,
     FolderHash,
     PlaylistTracks,
+    TitleStreams,
+    CellStreams,
 )
 
 
@@ -765,7 +798,9 @@ AnyNeed = Annotated[
     | AudioOverlap
     | FileHash
     | FolderHash
-    | PlaylistTracks,
+    | PlaylistTracks
+    | TitleStreams
+    | CellStreams,
     Field(discriminator="kind"),
 ]
 

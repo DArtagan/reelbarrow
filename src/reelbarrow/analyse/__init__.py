@@ -49,7 +49,7 @@ SCHEMA = 2
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
 MEASURE_VERSION = 5
-MEASURING_SHA256 = "193ef5ac9821a6b5172842f97ec9780220ff0a63ad38cf8f7fcb15f5bd1e8493"
+MEASURING_SHA256 = "c24c350dddc1c3830dcd27b2c711d26f26836e25de1c964b4f746a8060537717"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -241,6 +241,10 @@ class Properties(Strict):
 Sha256Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
+# A stream with no packets: the hash of nothing.
+_NOTHING = hashlib.sha256().hexdigest()
+
+
 class StreamPackets(Strict):
     """One stream's packets: the pieces a file stores it in."""
 
@@ -252,8 +256,8 @@ class StreamPackets(Strict):
         default=None,
         exclude_if=lambda count: count is None,
         description="How many. A subtitle stream has one for each line of text "
-        "or picture put on screen. Left out: not counted, which only a case "
-        "upgraded from an older schema records.",
+        "or picture put on screen. Left out: not counted, as in a DVD title's "
+        "streams, or a case upgraded from an older schema.",
     )
 
 
@@ -295,6 +299,16 @@ class Packets(Strict):
         counted or not."""
         return [(s.kind, s.sha256) for s in self.streams] == [
             (s.kind, s.sha256) for s in other.streams
+        ]
+
+    def lacks(self, other: "Packets") -> list[StreamPackets]:
+        """Each of the other's streams that none here is the same as, whatever
+        the order. One that holds nothing is lacked by none."""
+        ours = {(s.kind, s.sha256) for s in self.streams}
+        return [
+            s
+            for s in other.streams
+            if (s.kind, s.sha256) not in ours and s.sha256 != _NOTHING
         ]
 
 

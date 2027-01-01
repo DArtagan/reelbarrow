@@ -7,7 +7,8 @@ The gatherer's: it runs the analysis tools, so the planner never imports it
   analysis a case records: every folder and file, its size and time.
 - **`measure`** makes one measurement need's measurement: a video's
   properties, its packets, a file's bytes hashed or a folder's, a raw folder's
-  disc, a playlist's tracks, or how much audio two videos share. A measurement that
+  disc, a playlist's tracks, a DVD title's streams in its MKV or an image, or how
+  much audio two videos share. A measurement that
   fails is its answer, saying why, rather than raised, so one unreadable
   file or disc sends its unit to review and the rest are measured.
 
@@ -69,6 +70,7 @@ from reelbarrow.intake import RawIndex
 from reelbarrow.manifest import Manifest, ShareRef
 from reelbarrow.needs import (
     AudioOverlap,
+    CellStreams,
     DiscStructure,
     FileHash,
     FileMeasurement,
@@ -76,6 +78,7 @@ from reelbarrow.needs import (
     FolderMeasurement,
     Measurement,
     PlaylistTracks,
+    TitleStreams,
     VideoPackets,
     VideoProperties,
 )
@@ -147,12 +150,26 @@ def measure(video_root: Path, need: Measurement) -> BaseModel:
             )
         case PlaylistTracks():
             return _failed_as_unmeasured(lambda: _tracks(target, need.playlist))
+        case TitleStreams():
+            return _failed_as_unmeasured(lambda: _streams(video.title_streams(target)))
+        case CellStreams():
+            return _failed_as_unmeasured(
+                lambda: _streams(video.cell_streams(target, need.sectors))
+            )
         case AudioOverlap():
             one, other = (
                 ShareRef(path=video.path).resolve(video_root) for video in need.videos
             )
             return _failed_as_unmeasured(lambda: _overlap(one, other))
     raise TypeError(f"no measurement of {need!r}")
+
+
+def _streams(hashed: list[tuple[video.Kind, str]]) -> Packets:
+    """A DVD title's streams, uncounted: only whether two are the same is
+    asked."""
+    return Packets(
+        streams=[StreamPackets(kind=kind, sha256=sha256) for kind, sha256 in hashed]
+    )
 
 
 def _tracks(root: Path, playlist: str) -> Tracks:

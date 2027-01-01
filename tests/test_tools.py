@@ -1,6 +1,6 @@
 import pytest
 
-from reelbarrow.analysis.tools import AnalysisError, pipe, run
+from reelbarrow.analysis.tools import AnalysisError, feed, pipe, run
 
 
 def sh(script: str) -> list[str]:
@@ -33,6 +33,26 @@ def test_pipe_reports_a_failing_source():
 def test_pipe_reports_a_failing_sink():
     with pytest.raises(AnalysisError, match="sh exited 2: bad input"):
         pipe(["true"], sh("cat >/dev/null; echo 'bad input' >&2; exit 2"))
+
+
+def test_feed_gives_the_sink_every_chunk():
+    assert feed(["wc", "-l"], [b"a\n", b"b\n"]).strip() == b"2"
+
+
+def test_feed_reports_a_sink_that_stops_reading():
+    """It has far more to give than a pipe holds, and the sink's own reason is
+    what is raised, not the broken pipe."""
+    with pytest.raises(AnalysisError, match="sh exited 2: bad input"):
+        feed(sh("echo 'bad input' >&2; exit 2"), [bytes(1 << 20)] * 4)
+
+
+def test_feed_gives_no_result_of_part_of_its_chunks():
+    def chunks():
+        yield b"a\n"
+        raise AnalysisError("the image ends here")
+
+    with pytest.raises(AnalysisError, match="the image ends here"):
+        feed(["wc", "-l"], chunks())
 
 
 def test_a_source_with_a_lot_to_say_does_not_stall_the_pipe():

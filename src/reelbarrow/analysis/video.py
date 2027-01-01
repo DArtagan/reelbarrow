@@ -1,9 +1,11 @@
 import json
 import re
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Literal
 
-from reelbarrow.analysis.tools import AnalysisError, run
+from reelbarrow.analysis.tools import AnalysisError, feed, run
+from reelbarrow.analysis.udf import SECTOR
 
 type Kind = Literal["video", "audio", "subtitle"]
 
@@ -40,12 +42,115 @@ def stream_packets(path: Path) -> list[tuple[Kind, str, int]]:
     return [(kind, sha256, next(counted[kind])) for kind, sha256 in hashes]
 
 
+# Leaves out MPEG-2's user data, where a DVD's picture carries its closed
+# captions. MakeMKV moves them into a text track of their own, so a title's MKV
+# lacks them.
+_NO_CAPTIONS = "filter_units=remove_types=178"
+# How much of a stretch of an image ffmpeg reads to find its streams: a subtitle
+# track's first line can come minutes into a film. It holds what it reads, so
+# this bounds its memory too. A track it doesn't find is missing from its
+# answer, so what holds that track is never found held.
+_PROBED = 200_000_000
+# An image is read a piece at a time.
+_SECTORS = 2048
+
+
+def title_streams(path: Path) -> list[tuple[Kind, str]]:
+    """Each stream of a DVD title's MKV, its kind and hash, the closed captions
+    left out of its picture: as `cell_streams` gives the title's in an image.
+    Reads the whole file."""
+    output = run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            str(path),
+            "-map",
+            "0:V",
+            "-map",
+            "0:a?",
+            "-map",
+            "0:s?",
+            "-c",
+            "copy",
+            "-bsf:v",
+            _NO_CAPTIONS,
+            "-f",
+            "streamhash",
+            "-hash",
+            "sha256",
+            "-",
+        ]
+    )
+    return _parsed(output, path)
+
+
+def cell_streams(
+    path: Path, sectors: Sequence[tuple[int, int]]
+) -> list[tuple[Kind, str]]:
+    """Each stream of a stretch of a DVD image, its kind and hash: `sectors` are
+    the image's that its cells play, each run's first and the one after its
+    last, in play order.
+
+    What a stream holds hashes the same however it is packed, so a title's MKV
+    hashes as its cells do, but for the order of its streams and for any the
+    disc's menus don't list, which MakeMKV leaves out (E78, in the design)."""
+
+    def read() -> Iterator[bytes]:
+        with path.open("rb") as image:
+            for start, end in sectors:
+                image.seek(start * SECTOR)
+                for at in range(start, end, _SECTORS):
+                    wanted = min(_SECTORS, end - at) * SECTOR
+                    piece = image.read(wanted)
+                    if len(piece) < wanted:
+                        raise AnalysisError(f"{path.name} ends inside the title")
+                    yield piece
+
+    try:
+        output = feed(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-f",
+                "mpeg",
+                "-analyzeduration",
+                "1000M",
+                "-probesize",
+                str(_PROBED),
+                "-i",
+                "-",
+                "-map",
+                "0:V",
+                "-map",
+                "0:a?",
+                "-map",
+                "0:s?",
+                "-c",
+                "copy",
+                "-bsf:v",
+                _NO_CAPTIONS,
+                "-f",
+                "streamhash",
+                "-hash",
+                "sha256",
+                "-",
+            ],
+            read(),
+        )
+    except OSError as error:
+        raise AnalysisError(f"{path.name} couldn't be read: {error}") from error
+    return _parsed(output, path)
+
+
 def _hashed(path: Path) -> list[tuple[Kind, str]]:
     """Each stream's kind and hash.
 
     `0:V` rather than `0:v` leaves out cover art, which ffmpeg presents as
-    a video stream; `?` takes a kind the file may have none of. A file with
-    no video stream fails, as it isn't a video."""
+    a video stream; `?` takes a kind the file may have none of."""
     output = run(
         [
             "ffmpeg",
@@ -68,9 +173,15 @@ def _hashed(path: Path) -> list[tuple[Kind, str]]:
             "sha256",
             "-",
         ]
-    ).decode()
+    )
+    return _parsed(output, path)
+
+
+def _parsed(output: bytes, path: Path) -> list[tuple[Kind, str]]:
+    """`streamhash`'s lines. A file with no video stream fails, as it isn't a
+    video."""
     hashes = []
-    for number, line in enumerate(output.split()):
+    for number, line in enumerate(output.decode().split()):
         found = _LINE.match(line)
         if found is None or int(found[1]) != number:
             raise AnalysisError(f"ffmpeg streamhash output not understood: {line!r}")

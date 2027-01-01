@@ -1,0 +1,32 @@
+arm 58-179215569005: automatic
+  ok   state               the job succeeded
+  ok   recorded paths      every path the manifest records is on the share
+  ok   kind                ARM says movie
+  ok   identified          IMDb tt0059885, by set_by_person
+  ok   tmdb                tt0059885 is TMDB 21876
+  ok   tmdb record         "Von Ryan's Express", 1965, 117 min
+  ok   runtime             1 of Von Ryans Express (1965).mkv 116.9 min (-0.1%) within 3% of TMDB's 117 min
+  ok   wholes and parts    1 title, too few for a whole and its parts
+  ok   disc identity       no content hash, and no CRC64: nothing is filed under it, and none is needed
+  ok   name                "Von Ryan's Express (1965)", from TMDB's "Von Ryan's Express"
+  ok   library             movies/Von Ryan's Express (1965) {tmdb-21876} holds this disc already, and a copy as good or better of every title: nothing is filed, and the library is unchanged
+  import/automatic-ripping-machine/completed/movies/Von Ryans Express (1965)
+    ok   completed folder  1 videos
+  import/automatic-ripping-machine/completed/movies/Von Ryans Express (1965)/Von Ryans Express (1965).mkv
+    ok   matroska          Matroska, so it can carry its identity
+    ok   subtitles         s4 fre dvd_subtitle, 74 events, 0.6 a minute: forced-only, left as it is
+    ok   pairing           C1_t00.mkv is its source: lengths 0.013 s apart, 30 chapters within 0.142 s
+    ok   name              Von Ryan's Express (1965).mkv
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv is the better: alike in tracks, picture, and HandBrake; encoded 2026-12-20 in the library's, 2026-10-16 in the job's (rule 8)
+  import/automatic-ripping-machine/raw/Von Ryans Express
+    ok   raw copy          written while the job ran
+    ok   raw folder        1 MKVs
+    ok   choose            movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso is whole, and holds the MKV, every video, audio, and subtitle stream the same: no id of the disc is needed
+  delete       import/automatic-ripping-machine/completed/movies/Von Ryans Express (1965)/Von Ryans Express (1965).mkv
+               movies/Von Ryan's Express (1965) {tmdb-21876}/Von Ryan's Express (1965).mkv, the better, stays: alike in tracks, picture, and HandBrake; encoded 2026-12-20 in the library's, 2026-10-16 in the job's (rule 8)
+  delete       import/automatic-ripping-machine/raw/Von Ryans Express/C1_t00.mkv
+               held by movies/Von Ryan's Express (1965) {tmdb-21876}/raw/VONRYANSEXPRESS_1 {thediscdb-A5C0272B986BA9D513FFDF4D22AC75A5}/VONRYANSEXPRESS_1.iso, as disc title 1's cells 1 to 43
+  delete       import/automatic-ripping-machine/completed/movies/Von Ryans Express (1965)
+               the job's completed folder, emptied
+  delete       import/automatic-ripping-machine/raw/Von Ryans Express
+               the job's raw folder, emptied

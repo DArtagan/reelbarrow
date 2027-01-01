@@ -38,6 +38,10 @@ A fifth failed part way, and its disc was then ripped whole
 both on the share from the start. It waits in review until the whole rip has
 filed, and then deletes itself.
 
+A sixth is an older rip of the first's disc, to one MKV, and that disc has no id
+(`dvd-film-rerip-unidentified`): it waits as the second does, and deletes itself
+once the filed image is found to hold its MKV.
+
 Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
@@ -91,6 +95,7 @@ LATER = {
 # that one has filed.
 BETTERED = {
     "dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed",
+    "dvd-film-rerip-unidentified": "dvd-image-film-filed-first",
     "bluray-failed-rip-incomplete": "bluray-film-long-extra-labelled",
 }
 # A rip on the share from the start, with an older of its disc that files too:
