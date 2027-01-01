@@ -33,6 +33,13 @@ be measured from its files.
   `disc.json` where the disc's identity can be measured, sidecars and ignore
   markers written, and names folded to ASCII. No media is replaced or
   deleted here.
+- **Entries a new rip was filed into are among them.** A disc ripped again is
+  filed into the folder its film already has, whatever that is named, and moves
+  nothing else there ([library-reconciliation](library-reconciliation.md), T7).
+  Its rename, its trailers (`… -trailer.mp4`, to `Trailers/`), and the old
+  sidecars no filing writes (`… h264-480p AC3-6ch-poster.jpg`, `.picasa.ini`,
+  `movieset-fanart.jpg`) are this spec's (Will, 2027-01-01). A folder renamed is
+  scanned by Plex at both paths, which keeps its watched state (E48).
 - **The library's raw copies and their content hashes** (E54, in
   `captures/extras/rb-hash2.jsonl`). Its 4 Blu-ray backups, 96 DVD images,
   and 1 `VIDEO_TS` folder can be hashed. Its 11 Blu-ray images can't yet:

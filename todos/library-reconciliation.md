@@ -68,6 +68,22 @@ is retired once every tier is done or moved to a spec of its own.
 - **Job 34's filing is read from its case**, by teaching the case reader
   schema 1 (*"okay, let's teach the reader to read schema #1."*).
 
+And on reviewing what was left (Will, 2027-01-01):
+
+- **T6 and T7 are built now**, without waiting for 0.15.0 to be released.
+- **The new rip's image is kept**: *"Sounds like we need to build a rule around
+  keeping the new rip, at least in these circumstances. Or maybe we always keep
+  the new rip."* This replaces the design's *the ISO is kept*, written before
+  job 105.
+- **Nothing in the library is moved about for its own sake.** On whether the old
+  sidecars are replaced and the trailers moved: *"Are we moving around existing
+  files in the library? If so, that's probably something for the
+  library-conformance project."* So a job files into the folder that is there,
+  and its rename to `{tmdb-N}` is [library-conformance](library-conformance.md)'s,
+  with the trailers and the old sidecars.
+- **A second disc of a film is a spec of its own**,
+  [second-disc](second-disc.md).
+
 ## What was measured (2026-12-21 and 22)
 
 In a one-off pod from the CronJob's template, the share read-only, against
@@ -124,8 +140,8 @@ entry.
 | T3 | a whole set that wins: the library's transcodes and raw copy replaced | 134 (filed by 25) |
 | T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56); 133 (34) and 162, found as it was built |
 | T5 | a failed job's raw copy, of a disc the library holds whole | 122 (filed by 125); 7, 8, 23; 30, 31 |
-| T6 | a job with no disc identity | 58 (filed by 145) |
-| T7 | a library entry from before reelbarrow | 141, then 105 (with 28 and 44) |
+| T6 | a job with no disc identity; a copy deleted isn't held back by a question about filing it | 58 (filed by 145); 72 (filed by 151) |
+| T7 | a library entry from before reelbarrow; one title transcoded twice | 141, 164, then 105 (with 28 and 44) |
 
 Fifteen pairs of one disc ripped twice, neither filed, wait on other
 checks (most on `runtime`); each joins T2 or T4 once one of its pair
@@ -321,22 +337,51 @@ there.
 Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to
 job 145's filed image by TMDB id alone. The disc can have no CRC64: its files
 are dated in the year 21, which pydvdid refuses, so none can be recomputed
-from the image either. Structure can't tell two pressings apart, so it reviews until a heuristic is found (Will: *"We'll do a deep
-dive on trying to identify some heuristics when we get there."*).
+from the image either. Structure can't tell two pressings apart.
 
-One to try there: T4 compares packets and so needs no disc identity. Here the
-image is the library's, with no extracted MKVs beside it, so its titles' streams
-would have to be read out of the image. Untried.
+**What each holds can.** Measured 2027-01-01, in a one-off pod, the share
+read-only (`captures/library-reconciliation/zoom-out/`): the filed image's
+feature, its last cell (the 0.5 s stub MakeMKV drops) left out, holds the same
+video as job 58's MKV, hash for hash, and the same three audio tracks. The
+closed captions are left out of both: MakeMKV takes them out of the picture
+into a text track of their own. So T2's rule holds with this in the CRC64's
+place: the image has each of the job's MKVs by its streams, not its length.
+
+**Job 72**, *The Ten Commandments* (1923), is T2's and was missed by it. The
+library betters its every copy, and it reviews on `subtitles`, whether a track
+of a transcode to be deleted is forced. A plan that files nothing raises no
+such question.
 
 ### T7: an entry from before reelbarrow
 
-*Avatar* (141), then *Shrek the Third* (105, with 28 and 44): a 2013
-`.m4v` (HandBrake 0.9.9, H.264) and an unchecked image in a folder with no
-`{tmdb-N}`. New: fingerprint coverage for the `.m4v`, which has no raw
-copy to pair by; the image identified by structure (*Situation 9*); the
-folder renamed with Plex scanning both paths (E48); the trailer to
-`Trailers/`; the 2024 sidecars. Shrek also waits on its title 28 holding
-25, which is [hard-movie-cases](hard-movie-cases.md)'s.
+*Avatar* (141) and *The Princess Bride* (164), then *Shrek the Third* (105,
+with 28 and 44): a 2013 `.m4v` (HandBrake 0.9.9, H.264) and an unchecked image
+in a folder with no `{tmdb-N}`. 64 of the library's 124 film folders are of this
+shape, each waiting for its disc to be ripped again.
+
+Measured 2027-01-01, as T6's was:
+
+- **The old image is the new rip's disc**, though neither its content hash nor
+  its CRC64 says so. Their titles are the same, sector for sector, once the
+  navigation packs are left out: they hold disc addresses, which the 2009 and
+  2010 rips rewrote. Of the three discs' 75 titles four differ, all Shrek's, and
+  the old image has 4 or 8 sectors of each: a ripper blanked them. Those rips
+  also left out menus (Shrek's has none of its `VIDEO_TS.VOB`).
+- **The `.m4v` pairs by its length and chapters**, with no fingerprint: within
+  0.12 s and 0.18 s, each file's chapters counted from its own first. HandBrake
+  0.9.9 wrote that one at a negative time. The new transcode is the better by
+  rule 3, its container.
+
+So a job's image replaces an older one whose every title it holds, and its
+transcodes the older, in the folder that is there. What the library holds that
+isn't the disc's stays as it is: trailers fetched from elsewhere, and the old
+sidecars but for those a filing writes.
+
+Shrek waits on three pairs of titles that are one, every stream the same (disc
+titles 15 and 20, 16 and 21, 17 and 22), and no longer on title 28 holding 25,
+since ARM's title comparison has since left 25 untranscoded, as a part of 28. One of each is kept. *Space Jam: A New Legacy*
+(165) has a pair alike in picture and unlike in audio, which this doesn't
+decide.
 
 ## The library as evidence
 
@@ -353,7 +398,7 @@ earlier cases where its file is unchanged. A library file is placed by measureme
 - a raw image or backup, by its content hash (`DiscStructure`);
 - a filed raw MKV, by every stream's packets against the MKVs extracted from the
   job's image (T4);
-- a 2024 file with no raw copy beside it, by fingerprint coverage (T7).
+- an image from before reelbarrow, by what each of its titles holds (T7).
 
 The case records the listing and the measurements, as it records the
 job's. The executor lists the folder again before filing, so a library
@@ -383,12 +428,11 @@ features and *The Polar Express*.
 5. **Two raws of different discs** are both kept, each in its own
    `raw/<disc>/` (*Confidence*, which raw survives).
 
-## Still to decide, each with its tier's example
+## Still to decide
 
-- T7: the 2024 sidecars: replaced by a fresh set (*Situation 9*), or kept
-  where reelbarrow writes none of that kind. And which image stays for
-  Shrek: job 105's (both checks run) over the library's (never checked),
-  against the design's *the ISO is kept*, written before job 105.
+- Whether the new rip is always kept, as Will wondered: of two images filed the
+  same way whose bytes differ, one was misread, and they go to review (T3). No
+  live job has one.
 
 ## Examples, to agree before building each tier
 
@@ -414,10 +458,12 @@ what they filed or deleted is listed there and in Plex:
   gone, its extras renamed and added; each plays in Plex.
 - T5: job 122's files are gone from `import/`, and *Everything Everywhere All at
   Once*'s folder is as it was, listed before and after.
-- T6: job 58 files or reviews on one named check, and this spec says what
-  would decide it.
-- T7: *Avatar* and *Shrek the Third* are folds as *Situation 9* has them;
-  each keeps its watched state and rating in Plex.
+- T6: jobs 58's and 72's files are gone from `import/`, and their library
+  entries are unchanged, listed before and after.
+- T7: *Avatar*, *The Princess Bride*, and *Shrek the Third* each hold the new
+  rip's image and transcodes in the folder they had, the old image and `.m4v`
+  gone and everything else there as it was; each keeps its watched state and
+  rating in Plex. Jobs 28 and 44 then delete themselves (T2).
 
 And throughout: `tests/test_any_order.py` holds fixtures whose disc is
 filed by another, every order ending in the same library; and no plan
