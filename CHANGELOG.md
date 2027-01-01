@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.15.0](https://github.com/DArtagan/reelbarrow/compare/v0.14.0...v0.15.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **analyse:** a video is measured as its properties and its packets, and a DVD image's CRC64 and wholeness with its disc (case schema 5), so the first run measures every file again
+
+### Features
+
+* **analyse:** a Blu-ray backup's absent and short clips are measured, so the first run measures every file again ([d601c32](https://github.com/DArtagan/reelbarrow/commit/d601c32b37fc337f552a7d4fc5114838f325ed4b))
+* **analyse:** a video is measured as its properties and its packets, and a DVD image's CRC64 and wholeness with its disc (case schema 5), so the first run measures every file again ([7361d72](https://github.com/DArtagan/reelbarrow/commit/7361d72d05a220daa0f8bcf918e01d103aaaa36e))
+* **case:** a case of schema 4 is read through its upgrade, keeping its name ([7361d72](https://github.com/DArtagan/reelbarrow/commit/7361d72d05a220daa0f8bcf918e01d103aaaa36e))
+* **choose:** a Blu-ray or DVD image ripped again, whose every copy the library has as good or better, deletes its own copies and files nothing ([ce78914](https://github.com/DArtagan/reelbarrow/commit/ce78914c5b0ada305cd177aab713d88447734a34))
+* **choose:** a disc ripped again better replaces the library's transcodes and adds what it lacked, a raw copy the same byte for byte staying ([ce78914](https://github.com/DArtagan/reelbarrow/commit/ce78914c5b0ada305cd177aab713d88447734a34))
+* **choose:** a DVD ripped again to an image replaces the MKVs filed of it, where the image holds each, every stream's packets the same ([eddd18d](https://github.com/DArtagan/reelbarrow/commit/eddd18d93642f3dab50e8a0666cc3703243a309a))
+* **choose:** a DVD ripped to MKVs alone, whose every copy the library betters, deletes its own copies and files nothing ([7361d72](https://github.com/DArtagan/reelbarrow/commit/7361d72d05a220daa0f8bcf918e01d103aaaa36e))
+* **choose:** a failed job whose every copy the library has as good or better deletes its own copies ([d601c32](https://github.com/DArtagan/reelbarrow/commit/d601c32b37fc337f552a7d4fc5114838f325ed4b))
+* **choose:** a failed job's raw copy is deleted where the library holds its disc whole ([d601c32](https://github.com/DArtagan/reelbarrow/commit/d601c32b37fc337f552a7d4fc5114838f325ed4b))
+* **choose:** two transcodes of one disc title are compared by their tracks, default audio, bit depth, HandBrake version, and date ([7361d72](https://github.com/DArtagan/reelbarrow/commit/7361d72d05a220daa0f8bcf918e01d103aaaa36e))
+* **executor:** a file is deleted only at the size and time it was listed with, and a sidecar already there is written again ([ce78914](https://github.com/DArtagan/reelbarrow/commit/ce78914c5b0ada305cd177aab713d88447734a34))
+
+
+### Bug Fixes
+
+* **nothing-left:** an empty folder changed since a failed job finished is left, as a later job's ([d601c32](https://github.com/DArtagan/reelbarrow/commit/d601c32b37fc337f552a7d4fc5114838f325ed4b))
+
+
+### Documentation
+
+* **todos:** library-reconciliation drops entries from before reelbarrow, which library-conformance takes ([87f30c0](https://github.com/DArtagan/reelbarrow/commit/87f30c0905c4a403331fb45820b7cebfc0a20758))
+* **todos:** second-disc spec, and library-reconciliation's last two tiers as measured ([49eb72f](https://github.com/DArtagan/reelbarrow/commit/49eb72f838c17353455db79f952cf10f1e5ba80d))
+
 ## [0.14.0](https://github.com/DArtagan/reelbarrow/compare/v0.13.0...v0.14.0) (2026-12-30)
 
 
