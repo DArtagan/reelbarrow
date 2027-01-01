@@ -25,7 +25,6 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
-    FilmKey,
     MakeFolder,
     Operation,
     Rename,
@@ -77,7 +76,7 @@ def lay_out(
 
     Needs what the library holds of the film; None until it is
     answered."""
-    key = FilmKey(placed.film, movie.id)
+    key = placed.film
     operations, targets = _operations(job, movie, placed, joined, key.folder(movies))
     asked = LibraryEntries.of(key)
     if asked not in answers:

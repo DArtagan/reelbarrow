@@ -35,7 +35,6 @@ from reelbarrow.model import (
     DeleteFile,
     DeleteFolder,
     Edit,
-    FilmKey,
     MakeFolder,
     Need,
     Operation,
@@ -61,7 +60,7 @@ from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 from reelbarrow.stages.measure import measure
-from reelbarrow.stages.name import film_name, name
+from reelbarrow.stages.name import film_key, name
 from reelbarrow.stages.nothing_left import nothing_left
 
 # The order a plan lists its rules in, whichever stage made each.
@@ -141,9 +140,9 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     # only whether the library has its disc is left to ask.
     abandoned = left_by_failure(job, measured)
     if abandoned is not None:
-        titled = film_name(work.movie)
-        if titled.value is not None:
-            asked = LibraryEntries.of(FilmKey(titled.value, work.movie.id))
+        film = film_key(work.movie)
+        if film.value is not None:
+            asked = LibraryEntries.of(film.value)
             if asked not in answers:
                 return Needed(frozenset({asked}))
             match weigh_failed(
@@ -154,7 +153,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
                 case Found(value, why):
                     # Join's checks are of a job with copies to file.
                     kept = [c for c in checks if c.rule not in _COPY_RULES]
-                    return assemble(job, kept + titled.checks + why, value.operations)
+                    return assemble(job, kept + film.checks + why, value.operations)
                 case Refused(why):
                     checks += why
                 case NotApplicable():
@@ -189,7 +188,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     # against the job's: every one already there, the same or better, the
     # job's are deleted and nothing is filed; or the job's, the better, replace
     # them.
-    entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
+    entry = answers[LibraryEntries.of(named.value.film)]
     if entry.held:
         match choose(job, operations, found, entry, answers):
             case Unanswered(needs):
