@@ -88,7 +88,7 @@ say why:
   its manifest records;
 - **a copy the library already holds**: a film whose every copy the library
   has, the same or better (`stages.choose`, library-reconciliation's first two
-  tiers). The job's copies are deleted and nothing is filed. Choose reads what
+  tiers, and its sixth). The job's copies are deleted and nothing is filed. Choose reads what
   lay out found the library holding of the film (`LibraryEntry`), and weighs it
   by its listing and its files' measurements alone, never by what a file in it
   says, such as `disc.json`. Its case is the case folder's, as a failed job's
@@ -98,7 +98,8 @@ say why:
     (`FileHash`);
   - **every copy bettered**, for a DVD ripped to MKVs alone. A whole image in
     the library has the job's CRC64 (`DvdDisc.crc64`) and holds each of its
-    MKVs. One of the library's transcodes is of each title the job
+    MKVs. Where the disc has no CRC64, the image is found by holding every stream
+    of each MKV (`TitleStreams`, `CellStreams`). One of the library's transcodes is of each title the job
     transcoded, and is the better by `choose.transcodes`,
     each by its properties. Where one of these fails, a `choose` check says which,
     and the plan goes to review;
@@ -200,7 +201,7 @@ flags, never packets, so a filed copy hashes as it did before. Each reads
 its whole file, an image several gigabytes, and is answered from earlier
 cases while its file is unchanged.
 
-The last two are of a Blu-ray backup, each keyed by its folder's contents
+Two are of a Blu-ray backup, each keyed by its folder's contents
 (`FolderMeasurement`, as `DiscStructure` is). `FolderHash(path, contents)` is one
 hash over a folder's every file, which choose asks of each top folder of the
 job's backup and of the library's, once the two listings agree in every path and
@@ -209,10 +210,18 @@ subtitle tracks, by `mkvmerge -J`, the tracks a transcode of it could have kept.
 Choose asks it only of the playlists whose transcodes it compares, at two seconds
 each, where a disc can have hundreds.
 
+Two more are of a DVD's title, for a disc with no CRC64. `TitleStreams(path,
+size, mtime)` is each stream of a job's MKV, hashed with the closed captions left
+out of its picture. `CellStreams(path, size, mtime, sectors)` is the same of the
+sectors of a filed image that the title's cells play. Python reads those sectors
+and gives them to ffmpeg (`tools.feed`), which can't be told to read part of a
+file. ffmpeg holds what it reads while it looks for the streams, so that is
+bounded at 200 MB.
+
 Of the library's files, choose also asks `VideoProperties` of its transcodes
 and `DiscStructure` of the folder holding its image. It asks for a video's
 packets last, once both have been found, since only `VideoPackets`, `FileHash`,
-and `FolderHash` read whole files.
+`FolderHash`, `TitleStreams`, and `CellStreams` read so much.
 
 Before join, `nothing_left(job, measured, answers)` decides
 whether anything of the job's is on the share. Five stages more need answers:
@@ -283,7 +292,7 @@ Where the code still falls short of the design's target:
 | the design | as built |
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
-| choose, and related copies | its first five tiers: a job whose every copy the library holds, the same or better, deletes its own, as does a failed job that left a raw copy alone of a disc the library holds whole; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, for a disc kept whole against the same disc kept in the same form, and for a DVD's image against the MKVs filed of it. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
+| choose, and related copies | its six tiers: a job whose every copy the library holds, the same or better, deletes its own, as does a failed job that left a raw copy alone of a disc the library holds whole; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, known by its CRC64 or, where the disc has none, its streams; for a disc kept whole against the same disc kept in the same form; and for a DVD's image against the MKVs filed of it. Every other weighing of a job against the library goes to review on `library`: another disc of the film ([second-disc](../todos/second-disc.md)), and an entry from before reelbarrow ([library-conformance](../todos/library-conformance.md)) |
 | classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |

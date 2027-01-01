@@ -80,6 +80,9 @@ class NothingToAdd:
     operations that delete the job's own."""
 
     operations: list[Operation]
+    # The library's copy was found by what each holds, every file of the job's
+    # raw copy among it, so the plan rests on no id of the disc.
+    by_contents: bool = False
 
 
 @dataclass(frozen=True)

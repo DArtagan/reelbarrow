@@ -121,6 +121,55 @@
       "title": "CarriedOut",
       "type": "object"
     },
+    "CellStreams": {
+      "description": "What a stretch of a DVD image holds, each stream hashed as `TitleStreams`\nhashes an MKV's (`analysis.video.cell_streams`): the same hashes, and the\nimage holds that MKV. Keyed by the image, and by `sectors`, the image's that\nthe title's cells play, as `DvdTitle.place` gives them. Reads all of them, a\nfilm's several gigabytes.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "sectors": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Sectors",
+          "type": "array"
+        },
+        "kind": {
+          "const": "cell_streams",
+          "default": "cell_streams",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime",
+        "sectors"
+      ],
+      "title": "CellStreams",
+      "type": "object"
+    },
     "CheckState": {
       "enum": [
         "passed",
@@ -1009,6 +1058,12 @@
         },
         {
           "$ref": "#/$defs/PlaylistTracksAnswer"
+        },
+        {
+          "$ref": "#/$defs/TitleStreamsAnswer"
+        },
+        {
+          "$ref": "#/$defs/CellStreamsAnswer"
         }
       ]
     },
@@ -1332,6 +1387,37 @@
       ],
       "title": "TitleReason",
       "type": "string"
+    },
+    "TitleStreams": {
+      "description": "What a DVD title's MKV holds, each stream hashed as the disc has it\n(`analysis.video.title_streams`): the closed captions are left out of the\npicture, which MakeMKV moves into a text track. Choose asks it of a job's MKVs\nwhose disc has no id, to look for each in a filed image (`CellStreams`).\nReads the whole file.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "mtime": {
+          "format": "date-time",
+          "title": "Mtime",
+          "type": "string"
+        },
+        "kind": {
+          "const": "title_streams",
+          "default": "title_streams",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "mtime"
+      ],
+      "title": "TitleStreams",
+      "type": "object"
     },
     "TmdbFind": {
       "description": "TMDB's films for an IMDb id: its `find` reply, trimmed.",
@@ -2072,7 +2158,7 @@
             }
           ],
           "default": null,
-          "description": "How many. A subtitle stream has one for each line of text or picture put on screen. Left out: not counted, which only a case upgraded from an older schema records.",
+          "description": "How many. A subtitle stream has one for each line of text or picture put on screen. Left out: not counted, as in a DVD title's streams, or a case upgraded from an older schema.",
           "title": "Count"
         }
       },
@@ -2716,6 +2802,40 @@
         "given"
       ],
       "title": "PlaylistTracksAnswer",
+      "type": "object"
+    },
+    "TitleStreamsAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/TitleStreams"
+        },
+        "given": {
+          "$ref": "#/$defs/PacketsGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "TitleStreamsAnswer",
+      "type": "object"
+    },
+    "CellStreamsAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "need": {
+          "$ref": "#/$defs/CellStreams"
+        },
+        "given": {
+          "$ref": "#/$defs/PacketsGiven"
+        }
+      },
+      "required": [
+        "need",
+        "given"
+      ],
+      "title": "CellStreamsAnswer",
       "type": "object"
     }
   },

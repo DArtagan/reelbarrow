@@ -198,7 +198,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
                 # which this plan doesn't: they give way to choose's account.
                 kept = [c for c in checks if c.rule not in _FILING_RULES]
                 if isinstance(value, NothingToAdd):
-                    kept = [_nothing_filed(job, c) for c in kept]
+                    kept = [_nothing_filed(job, value, c) for c in kept]
                 return assemble(job, kept + why, value.operations)
             case Refused(why):
                 checks += why
@@ -228,32 +228,34 @@ _COPY_RULES = frozenset(
 )
 
 
-def _nothing_filed(job: Manifest, check: Check) -> Check:
-    """A check as it stands for a plan that files nothing: that the job failed
-    is no reason to keep what the library has as good or better, nor is which
-    of a whole and its parts to file a question where none is.
+def _nothing_filed(job: Manifest, deletion: NothingToAdd, check: Check) -> Check:
+    """A check as it stands for a plan that files nothing. The stages before
+    choose make theirs without knowing whether anything is filed. One that
+    failed over how to file a copy would hold its job in review for a question
+    the copy's deletion doesn't raise:
 
-    Classify makes the check before choose knows whether anything is filed,
-    and a job from before titles were compared always fails it. Left failed,
-    it would hold every such job in review over a question its deletion
-    doesn't raise. No other failed check is changed."""
+    - that the job failed is no reason to keep what the library has as good or
+      better;
+    - which of a whole and its parts to file, which a job from before titles were
+      compared always fails;
+    - whether a subtitle track is rightly forced, of a transcode to be deleted;
+    - which disc it is, where the library's copy was found by what it holds.
+
+    No other failed check is changed."""
     if check.passed:
         return check
-    if check.rule is Rule.STATE and job.state is State.FAILED:
-        return Check(
-            rule=check.rule,
-            path=check.path,
-            passed=True,
-            detail="the job failed, and nothing of it is filed",
-        )
-    if check.rule is not Rule.WHOLES_AND_PARTS:
-        return check
-    return Check(
-        rule=check.rule,
-        path=check.path,
-        passed=True,
-        detail="nothing is filed, so there is no whole or part to keep",
-    )
+    match check.rule:
+        case Rule.STATE if job.state is State.FAILED:
+            detail = "the job failed, and nothing of it is filed"
+        case Rule.WHOLES_AND_PARTS:
+            detail = "nothing is filed, so there is no whole or part to keep"
+        case Rule.SUBTITLES:
+            detail = f"nothing is filed, so no flag is set: {check.detail}"
+        case Rule.DISC_IDENTITY if deletion.by_contents:
+            detail = f"{check.detail}: nothing is filed under it, and none is needed"
+        case _:
+            return check
+    return Check(rule=check.rule, path=check.path, passed=True, detail=detail)
 
 
 def assemble(job: Manifest, checks: list[Check], operations: list[Operation]) -> Plan:

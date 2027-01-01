@@ -55,10 +55,15 @@ FFMPEG_OPTIONS = {
     "-f": True,
     # The hash `streamhash` takes: a name, never a file.
     "-hash": True,
+    # A filter of the packets copied, and how much is read to find the streams.
+    "-bsf:v": True,
+    "-analyzeduration": True,
+    "-probesize": True,
 }
 # Formats that write the stream they are given to the output and nowhere
-# else. Some don't: hls and segment write files named after it.
-FFMPEG_FORMATS = frozenset({"streamhash", "s16le"})
+# else. Some don't: hls and segment write files named after it. `mpeg` is what
+# ffmpeg is told its input is.
+FFMPEG_FORMATS = frozenset({"streamhash", "s16le", "mpeg"})
 
 
 def writing(program: str, args: Sequence[str | None]) -> str | None:

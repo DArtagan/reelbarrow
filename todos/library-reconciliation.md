@@ -326,23 +326,25 @@ there.
 
 ### T6: no disc identity
 
-Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to
+Built. Job 58, *Von Ryan's Express*: no CRC64 and no content hash, related to
 job 145's filed image by TMDB id alone. The disc can have no CRC64: its files
 are dated in the year 21, which pydvdid refuses, so none can be recomputed
 from the image either. Structure can't tell two pressings apart.
 
-**What each holds can.** Measured 2027-01-01, in a one-off pod, the share
-read-only (`captures/library-reconciliation/zoom-out/`): the filed image's
-feature, its last cell (the 0.5 s stub MakeMKV drops) left out, holds the same
-video as job 58's MKV, hash for hash, and the same three audio tracks. The
-closed captions are left out of both: MakeMKV takes them out of the picture
-into a text track of their own. So T2's rule holds with this in the CRC64's
-place: the image has each of the job's MKVs by its streams, not its length.
+**What each holds can.** The filed image's feature, its last cell (the 0.5 s stub
+MakeMKV drops) left out, holds every video, audio, and subtitle stream of job
+58's MKV, hash for hash. So T2's rule holds with this in the CRC64's place. The
+rule is in the design's *Confidence* (*A rip deleted for a better one*), and the
+measurements are E78. Where a disc has a CRC64, T2 still requires it.
 
 **Job 72**, *The Ten Commandments* (1923), is T2's and was missed by it. The
 library betters its every copy, and it reviews on `subtitles`, whether a track
 of a transcode to be deleted is forced. A plan that files nothing raises no
-such question.
+such question, and passes it.
+
+Its fixture is `dvd-film-rerip-unidentified`, job 58's, beside job 145's as
+`dvd-image-film-filed-first`, and `test_any_order.py` files the two in every
+order to the same library.
 
 ### Dropped: an entry from before reelbarrow
 
@@ -405,7 +407,7 @@ features and *The Polar Express*.
 ## Examples, to agree before building each tier
 
 Each tier's example is the plan of one of its jobs in `plan.txt`'s form
-and the film folder after it, listed. T1's to T5's are their fixtures'
+and the film folder after it, listed. T1's to T6's are their fixtures'
 `plan.txt`.
 
 ## Done when

@@ -180,6 +180,9 @@ class Unidentified:
     person's to look into."""
 
     detail: str
+    # It has ids, and they disagree: something is wrong with the job, where a
+    # disc with no id is only unknown.
+    disagree: bool = False
 
 
 @dataclass(frozen=True)
@@ -1037,12 +1040,14 @@ def disc_identity(job: Manifest, analysis: Measured) -> DiscIdentity | Unidentif
     if len(measured) > 1:
         return Unidentified(
             f"raw folders of {len(measured)} different discs: "
-            + ", ".join(sorted(measured))
+            + ", ".join(sorted(measured)),
+            disagree=True,
         )
     computed = next(iter(measured), None)
     if recorded and computed and recorded != computed:
         return Unidentified(
-            f"content hash {recorded} as ripped, {computed} from the raw copy"
+            f"content hash {recorded} as ripped, {computed} from the raw copy",
+            disagree=True,
         )
     content_hash = recorded or computed
     if content_hash:
