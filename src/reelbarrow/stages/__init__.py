@@ -16,9 +16,15 @@ another's checks to add to.
 """
 
 from collections.abc import Iterable
+from datetime import timedelta
 
-from reelbarrow.analyse import Folder
+from reelbarrow.analyse import Folder, Node
+from reelbarrow.manifest import Manifest
 from reelbarrow.model import Check, DeleteFolder, Rule, Step
+
+# How long after a job's recorded finish its own last write can be. Of the
+# share's failed rips, the last file is up to 0.6 s after it.
+FINISH_MARGIN = timedelta(minutes=1)
 
 
 class Checks:
@@ -62,6 +68,23 @@ def emptied(folder: Folder, what: str) -> list[DeleteFolder]:
         )
         for path in folder.deepest_first
     ]
+
+
+def since_finished(job: Manifest, nodes: Iterable[Node]) -> bool:
+    """Whether any of what the job's folders hold was changed once the job had
+    finished, and so may be a later job's: ARM can give a rip the folder name of
+    one before it, once that folder is deleted. A folder's own name doesn't say
+    whose it is; when it changed does. False where the manifest records no
+    finish."""
+    finished = job.finish_time
+    return finished is not None and any(
+        node.mtime > finished + FINISH_MARGIN for node in nodes
+    )
+
+
+def folders_of(folder: Folder) -> list[Node]:
+    """A folder and every folder under it."""
+    return [folder, *folder.folders]
 
 
 def minutes(seconds: float) -> str:

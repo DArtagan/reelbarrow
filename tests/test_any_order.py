@@ -33,6 +33,11 @@ A fourth was filed as MKVs, and then ripped again to an image, better
 It too took the folder names the first filing had freed, so it always comes
 after: the image and its transcodes end in the library, and no MKV.
 
+A fifth failed part way, and its disc was then ripped whole
+(`bluray-failed-rip-incomplete`, of `bluray-film-long-extra-labelled`'s disc),
+both on the share from the start. It waits in review until the whole rip has
+filed, and then deletes itself.
+
 Apart from those pairs the cases share no folder, so it catches a plan that
 depends on what an unrelated one did, such as a folder listed or a name
 taken.
@@ -42,6 +47,7 @@ import hashlib
 import random
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import cached_property
 from pathlib import Path
 
 import cases
@@ -81,8 +87,12 @@ LATER = {
     OVER_MKVS: "dvd-film-extra-raw-unrecorded",
 }
 # A rip on the share from the start, each with the case whose filing betters
-# its every copy. Each deletes itself once that one has filed.
-BETTERED = {"dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed"}
+# its every copy, or has the disc it failed to rip. Each deletes itself once
+# that one has filed.
+BETTERED = {
+    "dvd-film-rerip-bettered": "dvd-image-film-cells-trimmed",
+    "bluray-failed-rip-incomplete": "bluray-film-long-extra-labelled",
+}
 # A rip on the share from the start, with an older of its disc that files too:
 # whichever is first, the library ends with this one's transcodes.
 REPLACES = {"bluray-film-rerip-better": "bluray-film-backup-recorded-afterwards"}
@@ -96,16 +106,19 @@ class Images:
         return MAGIC[Path(url).suffix] + url.encode()
 
 
-@pytest.fixture(autouse=True)
-def edited(monkeypatch):
+@pytest.fixture(scope="module", autouse=True)
+def edited():
     """The writer's edit, as `test_executor` stands it in: the case's files
-    are sparse, with nothing for mkvpropedit to edit."""
+    are sparse, with nothing for mkvpropedit to edit. For the module, as
+    `reference` files before any one test's own fixtures are made."""
 
     def edit(self, path, title, tags, subtitles=()):
         self._refuse_in_dry_run()
         return "read back"
 
-    monkeypatch.setattr(Writer, "edit", edit)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Writer, "edit", edit)
+        yield
 
 
 def build(root: Path) -> dict[str, Case]:
@@ -202,11 +215,37 @@ class AsOnTheShare:
       measured only once it was in the library.
 
     A playlist's tracks are the disc's, whichever backup of it they are read
-    from."""
+    from.
+
+    What the cases recorded is read once for each of these, since a case
+    validates its every answer each time its evidence is asked for. So `loaded`
+    doesn't change once one is made; `moved` does, as the test files."""
 
     loaded: dict[str, Case]
     # Each path filed at here, and its origin.
     moved: dict[str, Origin]
+
+    @cached_property
+    def recorded(self) -> dict[str, list[tuple[Measurement, Answer, str]]]:
+        """Each measurement recorded, by its kind: its need, its answer, and
+        the case that recorded it."""
+        found: dict[str, list[tuple[Measurement, Answer, str]]] = {}
+        for name, case in self.loaded.items():
+            for answer in case.evidence.answers:
+                if isinstance(answer.need, Measurement):
+                    of_kind = found.setdefault(answer.need.kind, [])
+                    of_kind.append((answer.need, answer, name))
+        return found
+
+    @cached_property
+    def planned(self) -> dict[str, str]:
+        """Each path some case's plan moves, and where to."""
+        return {
+            op.source: op.target
+            for case in self.loaded.values()
+            for op in case.plan.operations
+            if isinstance(op, Rename)
+        }
 
     def answer(self, needs: frozenset[Need]) -> list[Answer]:
         answers = []
@@ -219,13 +258,7 @@ class AsOnTheShare:
 
     def _found(self, need: Measurement) -> Answer | None:
         origin = self.moved.get(need.at)
-        # Each answer to the kind of need, and the case that recorded it.
-        recorded = [
-            (answer.need, answer, name)
-            for name, case in self.loaded.items()
-            for answer in case.evidence.answers
-            if isinstance(answer.need, Measurement) and answer.need.kind == need.kind
-        ]
+        recorded = self.recorded.get(need.kind, [])
         if isinstance(need, PlaylistTracks):
             # One disc's playlists alone are compared here.
             return next(
@@ -233,12 +266,6 @@ class AsOnTheShare:
                 for n, a, _ in recorded
                 if isinstance(n, PlaylistTracks) and n.playlist == need.playlist
             )
-        planned = {
-            op.source: op.target
-            for case in self.loaded.values()
-            for op in case.plan.operations
-            if isinstance(op, Rename)
-        }
         exact = [a for n, a, _ in recorded if n == need]
         there = [
             a
@@ -246,7 +273,7 @@ class AsOnTheShare:
             if n.at == need.at and (origin is None or name != origin.case)
         ]
         before = [a for n, a, name in recorded if Origin(name, n.at) == origin]
-        after = [a for n, a, _ in recorded if n.at == planned.get(need.at)]
+        after = [a for n, a, _ in recorded if n.at == self.planned.get(need.at)]
         return next(iter([*exact, *there, *before, *after]), None)
 
 
@@ -255,7 +282,7 @@ def run(
     loaded: dict[str, Case],
     order: list[str],
     laid: set[str],
-    moved: dict[str, Origin],
+    measured: AsOnTheShare,
 ) -> list[str]:
     """One run of `reelbarrow file` over the manifests in this order: the
     names of those whose plan changed the share. A failed job that named no
@@ -270,7 +297,7 @@ def run(
             continue
         case = loaded[name]
         now = cases.with_(case, analysis=seen(root, case.analysis))
-        answerer = cases.checked(case, root, AsOnTheShare(loaded, moved))
+        answerer = cases.checked(case, root, measured)
         given = cases.made_by(now, answerer)
         if given.plan.gate is not Gate.AUTOMATIC or not given.plan.operations:
             continue
@@ -284,7 +311,7 @@ def run(
         report = executor.carry_out(given, cases.sidecars(case, Images()))
         # Plex isn't configured here, so its scan alone fails.
         assert report.result is Result.FILED, (name, report.result, report.steps[-1])
-        moved |= moved_by(name, given.plan)
+        measured.moved.update(moved_by(name, given.plan))
         filed.append(name)
     return filed
 
@@ -293,9 +320,9 @@ def settle(root: Path, order: list[str]) -> list[list[str]]:
     """Runs until one files nothing: what each run filed."""
     loaded = build(root)
     laid: set[str] = set()
-    moved: dict[str, Origin] = {}
+    measured = AsOnTheShare(loaded, {})
     runs = []
-    while filed := run(root, loaded, order, laid, moved):
+    while filed := run(root, loaded, order, laid, measured):
         runs.append(filed)
         assert len(runs) <= len(order), "a run never ended filing something"
     return runs
@@ -334,8 +361,10 @@ def snapshot(root: Path) -> dict[str, str | None]:
     }
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def reference(tmp_path_factory) -> dict[str, str | None]:
+    """The library the cases end in, filed in their own order: made once, and
+    only read."""
     root = tmp_path_factory.mktemp("reference") / "video"
     runs = settle(root, CASES)
     # Everything that files does so in the first run, and each re-rip is done

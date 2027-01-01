@@ -257,6 +257,69 @@ def test_a_jobs_own_files_never_ask_the_case_folder(folder):
     assert not any(isinstance(a.need, CarriedOut) for a in made.evidence.answers)
 
 
+def test_files_since_the_filing_of_a_job_with_no_finish_leave_it_filed(folder):
+    """*The Rescuers*' first rips record no finish, so their filing alone says
+    what was written since."""
+    case = cases.load(FILM)
+    endless = cases.with_(
+        case, manifest=case.manifest.model_copy(update={"finish_time": None})
+    )
+    kept(folder, carried_out(endless))
+    assert cases.made(refilled(endless, REFILLED), case_folder=folder).left == "filed"
+    # Before it is filed, its own files are planned as any job's.
+    assert not cases.made(endless).plan.nothing_left
+
+
+FAILED = "dvd-failed-rip-empty"
+
+
+def made_again(when: datetime, **changed) -> Case:
+    """A failed job's case, its one empty folder last changed at `when`."""
+    case = cases.load(FAILED)
+    completed = case.analysis.completed
+    assert completed is not None
+    analysis = case.analysis.model_copy(
+        update={"completed": completed.model_copy(update={"mtime": when})}
+    )
+    manifest = case.manifest.model_copy(update=changed)
+    return cases.with_(case, manifest=manifest, analysis=analysis)
+
+
+def test_an_empty_folder_a_later_job_made_isnt_the_failed_jobs_to_delete(folder):
+    """The failed job's own was deleted, and a rip of the same title, perhaps
+    still running, has made one of its name and put nothing in it yet."""
+    filed = kept(folder, carried_out(cases.load(FAILED)))
+    made = cases.made(made_again(REFILLED), case_folder=folder)
+    assert made.plan.gate is Gate.AUTOMATIC
+    assert made.plan.operations == []
+    assert made.left == "filed"
+    assert f"reelbarrow-{filed.hash}" in check(made).detail
+    assert "empty, and changed since, so a later job's" in check(made).detail
+
+
+def test_nor_is_one_changed_since_a_failed_job_no_case_records_deleting():
+    made = cases.made(made_again(REFILLED))
+    assert made.plan.operations == []
+    assert made.left == "gone"
+
+
+def test_a_failed_jobs_folder_a_filing_stopped_in_is_still_its_own(folder):
+    """Deleting its files changed the folder, after the job had finished."""
+    kept(folder, carried_out(cases.load(FAILED), Result.INCOMPLETE))
+    made = cases.made(made_again(FINISHED), case_folder=folder)
+    assert not made.plan.nothing_left
+    assert len(made.plan.operations) == 1
+
+
+def test_a_failed_job_with_no_finish_has_its_filing_say_whose_the_folder_is(folder):
+    before = made_again(FINISHED.replace(hour=9), finish_time=None)
+    assert len(cases.made(before, case_folder=folder).plan.operations) == 1
+    kept(folder, carried_out(before))
+    assert len(cases.made(before, case_folder=folder).plan.operations) == 1
+    after = made_again(REFILLED, finish_time=None)
+    assert cases.made(after, case_folder=folder).left == "filed"
+
+
 def test_a_path_the_share_wont_tell_of_is_never_nothing_left():
     """It may hold files: planned as any job, for review on it."""
     case = emptied(cases.load(FILM))

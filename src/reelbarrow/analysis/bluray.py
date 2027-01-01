@@ -10,6 +10,7 @@ menu loop plays a long clip five seconds at a time.
 
 import json
 import struct
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
@@ -201,6 +202,23 @@ def clips(root: Path) -> dict[str, Clip]:
         if path.suffix.lower() == ".clpi"
     )
     return {clip.name: clip for clip in clips}
+
+
+def short(root: Path, clips: Iterable[Clip]) -> list[str]:
+    """Each clip whose `.m2ts` is absent, or shorter than its `.clpi` records,
+    given the directory holding BDMV/: what a backup stopped part way lacks.
+    Every such backup on the share has all its `.clpi`s."""
+    folder = root / "BDMV" / "STREAM"
+    sizes = (
+        {path.name.lower(): path.stat().st_size for path in folder.iterdir()}
+        if folder.is_dir()
+        else {}
+    )
+    return sorted(
+        clip.name
+        for clip in clips
+        if sizes.get(f"{clip.name}.m2ts".lower(), 0) < PACKET * clip.packets
+    )
 
 
 def packets(data: bytes, name: str) -> int:

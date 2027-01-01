@@ -6,6 +6,7 @@ cases:
 - a film whose copies are its feature and its extras, its raw copy their
   MKVs or the disc's Blu-ray backup;
 - a failed job that left no file, whose empty folders are leftovers;
+- a failed job that left a raw copy alone, of a disc the library holds whole;
 - a job none of whose files is on the share, which has nothing left to do.
 
 Everything else plans for review, with the checks that say why, so no case
@@ -28,13 +29,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import assert_never
 
-from reelbarrow.manifest import Manifest
+from reelbarrow.manifest import Manifest, State
 from reelbarrow.model import (
     Check,
     DeleteFile,
     DeleteFolder,
     Edit,
-    FilmKey,
     MakeFolder,
     Need,
     Operation,
@@ -45,6 +45,7 @@ from reelbarrow.model import (
 )
 from reelbarrow.needs import Evidence, LibraryEntries
 from reelbarrow.stages.choose import choose
+from reelbarrow.stages.choose.failed import left_by_failure, weigh_failed
 from reelbarrow.stages.choose.outcome import (
     Found,
     NotApplicable,
@@ -59,7 +60,7 @@ from reelbarrow.stages.identify import identify
 from reelbarrow.stages.join import join, nothing_to_file
 from reelbarrow.stages.lay_out import lay_out, lay_out_leftovers
 from reelbarrow.stages.measure import measure
-from reelbarrow.stages.name import name
+from reelbarrow.stages.name import film_key, name
 from reelbarrow.stages.nothing_left import nothing_left
 
 # The order a plan lists its rules in, whichever stage made each.
@@ -101,17 +102,19 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     measured = measuring.value
     assert measured is not None
 
-    # Nothing to file, so nothing to identify: TMDB isn't asked.
-    empty = nothing_to_file(job, measured)
-    if empty is not None:
-        return assemble(job, empty.checks, lay_out_leftovers(empty.value))
-
     # Nothing of the job's on the share: nothing to do, whatever its state.
+    # Asked before its folders are taken for leftovers: an empty one can be a
+    # later job's.
     left = nothing_left(job, measured, answers)
     if left is not None:
         if left.needs:
             return Needed(left.needs)
         return assemble(job, left.checks, [])
+
+    # Nothing to file, so nothing to identify: TMDB isn't asked.
+    empty = nothing_to_file(job, measured)
+    if empty is not None:
+        return assemble(job, empty.checks, lay_out_leftovers(empty.value))
 
     joined = join(job, measured, answers)
     if joined.needs:
@@ -132,6 +135,31 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     work = identified.value
     if work is None:
         return stopped()
+
+    # A failed job that left a raw copy alone has nothing to classify or file:
+    # only whether the library has its disc is left to ask.
+    abandoned = left_by_failure(job, measured)
+    if abandoned is not None:
+        film = film_key(work.movie)
+        if film.value is not None:
+            asked = LibraryEntries.of(film.value)
+            if asked not in answers:
+                return Needed(frozenset({asked}))
+            match weigh_failed(
+                job, measured, abandoned, found.identity, answers[asked], answers
+            ):
+                case Unanswered(needs):
+                    return Needed(needs)
+                case Found(value, why):
+                    # Join's checks are of a job with copies to file.
+                    kept = [c for c in checks if c.rule not in _COPY_RULES]
+                    return assemble(job, kept + film.checks + why, value.operations)
+                case Refused(why):
+                    checks += why
+                case NotApplicable():
+                    pass
+                case outcome:
+                    assert_never(outcome)
 
     classified = classify(found.copies, work.movie, found.titles_compared, answers)
     if classified.needs:
@@ -160,7 +188,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
     # against the job's: every one already there, the same or better, the
     # job's are deleted and nothing is filed; or the job's, the better, replace
     # them.
-    entry = answers[LibraryEntries.of(FilmKey(named.value.film, work.movie.id))]
+    entry = answers[LibraryEntries.of(named.value.film)]
     if entry.held:
         match choose(job, operations, found, entry, answers):
             case Unanswered(needs):
@@ -170,7 +198,7 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
                 # which this plan doesn't: they give way to choose's account.
                 kept = [c for c in checks if c.rule not in _FILING_RULES]
                 if isinstance(value, NothingToAdd):
-                    kept = [_nothing_filed(c) for c in kept]
+                    kept = [_nothing_filed(job, c) for c in kept]
                 return assemble(job, kept + why, value.operations)
             case Refused(why):
                 checks += why
@@ -187,15 +215,38 @@ def plan(evidence: Evidence, movies: str = "movies") -> Plan | Needed:
 _FILING_RULES = frozenset({Rule.IGNORE_MARKERS, Rule.LIBRARY})
 
 
-def _nothing_filed(check: Check) -> Check:
-    """A check as it stands for a plan that files nothing: which of a whole
-    and its parts to file is no question where none is.
+# The checks join makes of a job's copies, and of the state a job with any to
+# file is in: a failed job that left a raw copy alone has none.
+_COPY_RULES = frozenset(
+    {
+        Rule.STATE,
+        Rule.COMPLETED_FOLDER,
+        Rule.RAW_COPY,
+        Rule.RAW_FOLDER,
+        Rule.PAIRING,
+    }
+)
+
+
+def _nothing_filed(job: Manifest, check: Check) -> Check:
+    """A check as it stands for a plan that files nothing: that the job failed
+    is no reason to keep what the library has as good or better, nor is which
+    of a whole and its parts to file a question where none is.
 
     Classify makes the check before choose knows whether anything is filed,
     and a job from before titles were compared always fails it. Left failed,
     it would hold every such job in review over a question its deletion
     doesn't raise. No other failed check is changed."""
-    if check.rule is not Rule.WHOLES_AND_PARTS or check.passed:
+    if check.passed:
+        return check
+    if check.rule is Rule.STATE and job.state is State.FAILED:
+        return Check(
+            rule=check.rule,
+            path=check.path,
+            passed=True,
+            detail="the job failed, and nothing of it is filed",
+        )
+    if check.rule is not Rule.WHOLES_AND_PARTS:
         return check
     return Check(
         rule=check.rule,

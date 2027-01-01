@@ -23,6 +23,7 @@ import pytest
 
 from reelbarrow.analyse import Video
 from reelbarrow.case import Case
+from reelbarrow.manifest import State
 from reelbarrow.model import Answer, Need
 from reelbarrow.needs import (
     ASKED_BY_STAGES,
@@ -30,6 +31,7 @@ from reelbarrow.needs import (
     MEASUREMENTS,
     AnyNeed,
     Counted,
+    LibraryEntries,
     Measurement,
     VideoPackets,
     measurements,
@@ -128,6 +130,15 @@ def test_split_and_measure_are_inverses(name):
     assert analysis == case.analysis
 
 
+def _library_asked(old: Case) -> Case:
+    """A failed job's old case, given that the library held nothing of its film,
+    which wasn't asked then."""
+    if old.manifest.state is not State.FAILED:
+        return old
+    asked = LibraryEntries("Field of Dreams (1989)", 2323)
+    return cases.with_(old, answers=[asked.answered([])])
+
+
 def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
     """Its measurements become answers at `measure_version` 0, which no
     run reuses, but its video MD5s, which a SHA-256 can't be made from; it
@@ -155,7 +166,7 @@ def test_a_case_of_schema_2_reads_through_its_upgrades(fixtures):
                 replay.replan(old)
         else:
             # A failed job's: no transcode, nothing to hash.
-            assert replay.replan(old) == old.plan
+            assert replay.replan(_library_asked(old)) == old.plan
 
 
 def test_a_case_of_schema_4_reads_through_its_upgrade(fixtures):
@@ -171,7 +182,7 @@ def test_a_case_of_schema_4_reads_through_its_upgrade(fixtures):
         assert old.schema_ == 5
         # Schemas 2 to 4 name a case alike.
         assert old.hash == _schema_2_name(path)
-        assert replay.replan(old) == old.plan
+        assert replay.replan(_library_asked(old)) == old.plan
         versions = {
             a.need.version(a.given)
             for a in old.evidence.answers

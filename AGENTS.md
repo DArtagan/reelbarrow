@@ -111,6 +111,22 @@ Review comments on a pull request are answered by a reply on each thread,
 saying what was changed or why not. The agent never resolves a thread: Will
 resolves each when he has reviewed the response.
 
+**CI is read afterwards, never waited for.** `devenv test` passes before a
+push, and runs the hooks CI runs, so the work goes on without the result:
+
+- **Push, and move on.** No `gh pr checks --watch`, and no sleeping until a
+  build ends. A report says the checks are still running where they are. The
+  exceptions are a next step that needs the result, as a change to CI itself
+  does, and Will asking for it.
+- **Read the past runs** when starting a task, before pushing again, and before
+  calling a pull request ready to merge: `gh run list --limit 20`, on every
+  branch. A run that passed on a later attempt failed first.
+- **Look into a failure before building on it**, from
+  `gh run view <id> --log-failed`, and tell Will which it was: the change, the
+  runner or a service it downloads from, or a flaky test.
+- **A flaky test is a bug.** One that fails and then passes on the same commit
+  is fixed, or written up for Will with its log. It is never only rerun.
+
 release-please builds versions and the changelog from them. A pull request's
 description is not wrapped by hand: each paragraph and list item is one line,
 and GitHub wraps it. Releasing and

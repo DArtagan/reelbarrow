@@ -562,6 +562,9 @@ def failed(share: Path) -> None:
         "completed": {"folder": {"path": EMPTIED}},
     }
     (share / EMPTIED).mkdir(parents=True)
+    # As the job left it: changed since, it would be a later job's.
+    left = (START + timedelta(days=1)).timestamp()
+    os.utime(share / EMPTIED, (left, left))
     path = share / ARM / "manifests" / "manifest-arm-36-1.json"
     path.write_text(json.dumps(manifest))
 

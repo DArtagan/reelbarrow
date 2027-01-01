@@ -47,7 +47,7 @@ CronJob.
 | `interfaces` | a `Protocol` for each outside service: `Tmdb` and `TheDiscDb`, each a source of `TrimmedReplies` by request, and `Library`. The answerers and the executor use them, never the planner |
 | `plan` | the planner: runs the stages in order, gathers their checks, gates; `render` prints a plan |
 | `stages.*` | `join`, `identify`, `classify`, `corroborate`, `name`, `lay_out`, `gate`, each its own module |
-| `stages.choose` | a package: whether the library holds a job's every copy, the same or better; in `sets`, which of two sets of one disc's copies is kept, and the operations that replace the library's; in `filed_raw`, the library's raw copy of the disc, a kind for each form it is filed in, which says how the job's compares with it and what of it is deleted where the job's replaces it; in `outcome`, the four ways a rule of choose's can end, and what they decide; in `same`, whether two files or folders are the same by what they hold; and in `transcodes`, which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
+| `stages.choose` | a package: whether the library holds a job's every copy, the same or better; in `sets`, which of two sets of one disc's copies is kept, and the operations that replace the library's; in `filed_raw`, the library's raw copy of the disc, a kind for each form it is filed in, which says how the job's compares with it and what of it is deleted where the job's replaces it; in `failed`, whether the library holds the disc a failed job left a raw copy of; in `outcome`, the four ways a rule of choose's can end, and what they decide; in `same`, whether two files or folders are the same by what they hold; and in `transcodes`, which of two transcodes of one disc title is the better, by rules in order (*Confidence*, in the design) |
 | `extras` | the extra names and their folders: from TheDiscDB's labels, or the fallback |
 | `names` | folding a provider's name to one the share can hold |
 | `library` | the library on the share, read only: every folder holding a film (`FilmKey.matches`, in `model`), each listed as a job's folders are |
@@ -79,7 +79,7 @@ schema, and every corpus in `captures/` where a checkout has one.
 
 `plan.plan(evidence, movies)` plans one manifest from its evidence alone,
 and returns its `Plan`, or the needs its evidence doesn't answer
-(`Needed`). `gather.Gatherer` answers them and plans again. It plans five
+(`Needed`). `gather.Gatherer` answers them and plans again. It plans six
 kinds of unit, and sends everything else to review with the checks that
 say why:
 
@@ -116,6 +116,10 @@ say why:
   first operation, so one whose source has nothing leaves the old one. It deletes
   a file only at the size and time it was listed with, looked at again as it goes
   (`Writer.delete_file`), and refuses a plan that deletes a path it never listed;
+- **a failed job's raw copy**, all the job left, of a disc the library holds
+  whole (`stages.choose.failed`, library-reconciliation's fifth tier). It is
+  weighed once the film is identified, before classify, since it has no copy to
+  classify. Its files and folders are deleted, and the library doesn't change;
 - **nothing to file**: a failed job that left no file, whose named folders
   are deleted (`stages.join.nothing_to_file`);
 - **nothing left**: no file of the job's on the share, filed or gone, with
@@ -155,7 +159,7 @@ and `test_measurements.py` holds that a stage reads none it doesn't ask:
 |---|---|
 | `VideoProperties(path, size, mtime)`: what the video says of itself, by one ffprobe and one `mkvmerge -J`: its lengths, chapter starts, subtitle tracks, and how it is encoded (`Encoding`: its picture, its audio tracks, what wrote it, and when) | every video |
 | `VideoPackets(path, size, mtime)`: what its streams hold, the whole file read: each video, audio, and subtitle stream's packets, hashed with SHA-256 and counted, the video first | the completed folder's videos |
-| `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists or a DVD's titles with their cells; of an image, also its CRC64, how far it is short of whole, and where each title lies | every raw folder, keyed by the hash of every path under it with its size and time |
+| `DiscStructure(path, contents)`: its content hash, and a Blu-ray's playlists and which of its clips are short, or a DVD's titles with their cells; of an image, also its CRC64, how far it is short of whole, and where each title lies | every raw folder, keyed by the hash of every path under it with its size and time |
 
 A file or a disc is one measurement for each way of reading it, not for each
 rule that asks. `VideoProperties` is what a video says of itself and its
@@ -279,7 +283,7 @@ Where the code still falls short of the design's target:
 | the design | as built |
 |---|---|
 | `Measure`, hold | the measurements are needs, answered before planning, but for the audio comparison classify asks. No plan is held: a service that doesn't answer leaves the unit unplanned (`ServiceError`), and the next run asks again |
-| choose, and related copies | its first four tiers: a job whose every copy the library holds, the same or better, deletes its own; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, for a disc kept whole against the same disc kept in the same form, and for a DVD's image against the MKVs filed of it. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
+| choose, and related copies | its first five tiers: a job whose every copy the library holds, the same or better, deletes its own, as does a failed job that left a raw copy alone of a disc the library holds whole; and one whose set is the better replaces the library's. Better is weighed for a DVD ripped to MKVs alone against the disc's image, for a disc kept whole against the same disc kept in the same form, and for a DVD's image against the MKVs filed of it. Every other weighing of a job against the library ([library-reconciliation](../todos/library-reconciliation.md)'s later tiers) goes to review on `library` |
 | classify's rules by fingerprint | two stand-ins: every copy's video stream hash differs; no DVD image title's transcode holds 95% of another's cells, and then wholes and parts are recorded by the manifest, or there are fewer than three titles, or no two Blu-ray titles play the same clip, nor two DVD image titles the same cell. A title of 40 minutes or more beside the feature is compared by its audio, but another cut and another work aren't told apart: each goes to review, and an edition isn't named |
 | a raw copy of any form | MKVs written while the job ran, and a Blu-ray backup or DVD image the manifest records. A DVD image's title is paired through its MKV, which must be one unbroken run of the title's cells; which cells MakeMKV kept is inferred so, and not recorded ([kept-cells](../todos/kept-cells.md)) |
 | situations 2–9 | none planned: each goes to review on a failed check |
@@ -314,7 +318,8 @@ Where the code still falls short of the design's target:
   Express*'s re-rip, whose folders reach the share once the first filing
   has freed their names: whichever is planned first, the library ends
   holding the first filing alone. Another, *The Shack*'s, was ripped before
-  the job that files it, and deletes itself once that one has. *The Polar
+  the job that files it, and deletes itself once that one has, as does
+  *Everything Everywhere All at Once*'s failed rip. *The Polar
   Express*'s two rips both file, and whichever is first, the library ends with
   the better's transcodes. *The Great Race*'s re-rip reaches the share once the
   first filing has freed its folders' names, and its image replaces the MKVs

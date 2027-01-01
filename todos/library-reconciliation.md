@@ -123,7 +123,7 @@ entry.
 | T2 | a re-rip that loses outright: deletions in `import/` only | 52 (filed by 127), 59 (143), 69 (135) |
 | T3 | a whole set that wins: the library's transcodes and raw copy replaced | 134 (filed by 25) |
 | T4 | an image over filed MKVs | 126 (29), 128 (55), 130 (62), 136 (68), 140 (47), 144 (56); 133 (34) and 162, found as it was built |
-| T5 | incomplete copies, in `import/` or the library | 122 once 125 files; 7, 8, 23; 31, 119 |
+| T5 | a failed job's raw copy, of a disc the library holds whole | 122 (filed by 125); 7, 8, 23; 30, 31 |
 | T6 | a job with no disc identity | 58 (filed by 145) |
 | T7 | a library entry from before reelbarrow | 141, then 105 (with 28 and 44) |
 
@@ -262,21 +262,57 @@ filing freed, so it always comes second, and `test_any_order.py` lays it out so.
 
 ### T5: incomplete copies
 
-A raw copy that is incomplete (a failed job's, `sizes` not passed, or a
-Blu-ray's `hashes` failed) loses to a complete copy of the same disc, in
-`import/` or in the library (*Confidence*, best copy rule 2). The first
-live case is *Everything Everywhere* 122 (224 files of a backup, neither
-check run) once job 125 files; then The Rescuers 7, 8, and 23 against 27,
-and Field of Dreams 31 and 119 against 60 and 120. Series' (Cowboy Bebop
-112, 115; Downton Abbey 101, 102) follow series-by-thediscdb.
+Built. Job 122, *Everything Everywhere All at Once*: a backup stopped before the
+feature's clip, 224 of the 226 files job 125 filed. A failed job's raw copy is
+deleted where the library holds its disc whole. The rules are in the design's
+*Confidence* (*A failed job deleted*), and the measurements are E77.
+
+Agreed with Will, 2026-12-31, on job 122's example (*"That example looks
+right."*), with:
+
+- **A failed job's whole raw copy goes too.** *The Rescuers* 7, 8, and 23 aren't
+  incomplete, as the draft had them: they are job 27's, byte for byte. *"Yes, if
+  the library has a raw copy and the incoming rip's job is failed - then the
+  incoming job should be deleted."* Where the library lacks the disc,
+  it stays: *"that gives opportunity to re-run the transcode process and correct
+  the situation."*
+- **A whole backup whose `hashes` passed is compared by its bytes**, and goes to
+  review where the library's differs, since it may be the only good one. Will, on
+  whether to add it: *"I think we should."* No film is a case; *Downton Abbey*
+  82, 99, and 100 are, once series are planned.
+- **An incomplete copy in the library goes to review**: *"Agreed, we'll send this
+  to review until a real case has been produced and we can build for it then."*
+  None is there.
+- **A failed job's folder a later job has taken isn't deleted.** *"I like the
+  idea of conducting this clean-up - generally speaking, failed jobs folders
+  should be deleted. Are there any risks?"* The risk is a rip still running, in
+  a folder whose name the clean-up freed.
+
+Its fixture is `bluray-failed-rip-incomplete`, beside job 125's as
+`bluray-film-long-extra-labelled`, and `test_any_order.py` files the two in every
+order to the same library. Waiting on others:
+
+- *The Rescuers* 7 and 8 on job 27's filing
+  ([hard-movie-cases](hard-movie-cases.md)). Job 23 also has no IMDb id, so its
+  film isn't known to look for.
+- *Field of Dreams* 30 and 31 on job 60's or 120's. Job 119 left nothing.
+- Series' (Cowboy Bebop 112, 115; Downton Abbey 101, 102) on
+  series-by-thediscdb.
+
+**`MAKEMKV/discattd.dat` differs between rips of one disc** (E77), and T3's
+comparison of two backups reads it. Two successful rips alike but for it are
+taken for different: the job's replaces the filed one where its `hashes` passed,
+and goes to review where they didn't run. Neither loses anything, so it is left
+until a disc is ripped so.
 
 **The library's raw copy has a type of its own** (`choose.filed_raw.FiledRaw`),
 built in a pull request before the rule, every plan the same before and after.
 One kind for each form filed: a Blu-ray backup, a DVD's image, and a DVD's MKVs.
 Each says which files in its folder are its own, how the job's raw copy compares
-with it, and what is deleted where the job's replaces it, and when. T5 adds
-whether it is complete, by its listing and measurements alone, since `disc.json`
-isn't read. The job's side, in join and lay out, is
+with it, and what is deleted where the job's replaces it, and when. Whether it is
+whole is asked by `choose.failed` instead, of whatever the library holds of the
+film: a job that failed has no place its copy would be filed at to find it by.
+The job's side, in join and lay out, is
 [kinds-declare-behaviour](kinds-declare-behaviour.md)'s fifth step, and stays
 there.
 
@@ -335,8 +371,8 @@ features and *The Polar Express*.
 
 ## Raw copies compared
 
-1. **Incomplete loses** (T5): a failed job's, `sizes` not passed, or a
-   Blu-ray's `hashes` failed.
+1. **A failed job's loses** to a whole one in the library (built with T5). One
+   incomplete of a job that succeeded, or in the library, goes to review.
 2. **The same bytes, the filed one stays** (built with T3), a Blu-ray backup or a
    DVD image.
 3. **Not the same**: a Blu-ray's job whose `hashes` passed replaces the filed one
@@ -349,8 +385,6 @@ features and *The Polar Express*.
 
 ## Still to decide, each with its tier's example
 
-- T5: a failed job's empty folder another `running` manifest names (jobs
-  2 and 3 were both given `completed/movies/Le Mans (1971)`).
 - T7: the 2024 sidecars: replaced by a fresh set (*Situation 9*), or kept
   where reelbarrow writes none of that kind. And which image stays for
   Shrek: job 105's (both checks run) over the library's (never checked),
@@ -359,7 +393,7 @@ features and *The Polar Express*.
 ## Examples, to agree before building each tier
 
 Each tier's example is the plan of one of its jobs in `plan.txt`'s form
-and the film folder after it, listed. T1's to T4's are their fixtures'
+and the film folder after it, listed. T1's to T5's are their fixtures'
 `plan.txt`.
 
 ## Done when
@@ -378,7 +412,8 @@ what they filed or deleted is listed there and in Plex:
   Plex it keeps its watched state and plays the new transcode.
 - T4: each of the eight holds its image and the new transcodes, its old MKVs
   gone, its extras renamed and added; each plays in Plex.
-- T5: each incomplete copy whose complete twin is kept is gone.
+- T5: job 122's files are gone from `import/`, and *Everything Everywhere All at
+  Once*'s folder is as it was, listed before and after.
 - T6: job 58 files or reviews on one named check, and this spec says what
   would decide it.
 - T7: *Avatar* and *Shrek the Third* are folds as *Situation 9* has them;

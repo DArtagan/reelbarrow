@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from reelbarrow import extras, names
-from reelbarrow.model import Check, Role, Rule, Step, SubtitleFlags, TargetTags
+from reelbarrow.model import Check, FilmKey, Role, Rule, Step, SubtitleFlags, TargetTags
 from reelbarrow.stages import Checks
 from reelbarrow.stages.classify import Classified
 from reelbarrow.stages.join import Copy
@@ -44,15 +44,14 @@ class Placement:
 
 @dataclass(frozen=True)
 class Placed:
-    # The film's folded name, `Title (Year)`, which its folder and its
-    # feature are named by.
-    film: str
+    # Whose folder they are placed in; its feature takes its name.
+    film: FilmKey
     placements: list[Placement]
 
 
-def name(
-    classified: list[Classified], movie: Movie, volume_label: str | None
-) -> Step[Placed | None]:
+def film_key(movie: Movie) -> Step[FilmKey | None]:
+    """The film as the library knows it, its name folded from TMDB's; None
+    where it can't have one."""
     check = Checks()
     if movie.year is None:
         return Step(None)
@@ -62,11 +61,21 @@ def name(
             raise names.UnwritableName(
                 f"nothing of {movie.title!r} can be written to the share"
             )
-        film = names.component(f"{title} ({movie.year})")
+        film = FilmKey(names.component(f"{title} ({movie.year})"), movie.id)
     except names.UnwritableName as error:
         check(Rule.NAME, False, str(error))
         return Step(None, check.checks)
-    check(Rule.NAME, True, f"{film!r}, from TMDB's {movie.title!r}")
+    check(Rule.NAME, True, f"{film.name!r}, from TMDB's {movie.title!r}")
+    return Step(film, check.checks)
+
+
+def name(
+    classified: list[Classified], movie: Movie, volume_label: str | None
+) -> Step[Placed | None]:
+    check = Checks()
+    film = check.take(film_key(movie))
+    if film is None:
+        return Step(None, check.checks)
 
     # Each copy filed is edited: it must be Matroska to carry its identity,
     # and its forced subtitle tracks are judged (*Subtitle flags*).
@@ -78,7 +87,7 @@ def name(
     for one in classified:
         if one.role is not Role.FEATURE:
             continue
-        path = f"{film}{_suffix(one.copy)}"
+        path = f"{film.name}{_suffix(one.copy)}"
         check(Rule.NAME, True, path, path=one.copy.transcode.path)
         placements.append(
             Placement(

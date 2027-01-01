@@ -2122,6 +2122,35 @@
           },
           "title": "Playlists",
           "type": "array"
+        },
+        "clips": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many clips it has a `.clpi` for: the disc's every clip, which a backup stopped part way has too. Null: measured before they were counted.",
+          "title": "Clips"
+        },
+        "clips_short": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Each of them whose `.m2ts` is absent, or shorter than its `.clpi` records: none, and the backup is whole. Null: measured before it was looked for.",
+          "title": "Clips Short"
         }
       },
       "required": [

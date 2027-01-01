@@ -48,8 +48,8 @@ SCHEMA = 2
 # file is measured afresh. `tests/test_measure_version.py` holds it: any
 # change to the measuring code fails it until this is raised, or the change
 # is declared not to affect measurements by recording its hash below alone.
-MEASURE_VERSION = 4
-MEASURING_SHA256 = "0a3b2d116345911c3b3c38736064645b5cd4144cf309b19410ec6b7eaccfc970"
+MEASURE_VERSION = 5
+MEASURING_SHA256 = "193ef5ac9821a6b5172842f97ec9780220ff0a63ad38cf8f7fcb15f5bd1e8493"
 # A DVD title's MKV and its transcode, in length and at each chapter's start
 # (*Confidence*, a transcode is raw title X). MakeMKV's MKV is HandBrake's
 # source, and a transcode's length equals its MKV's to the millisecond (E33).
@@ -352,6 +352,18 @@ class BlurayDisc(Model):
     kind: Literal["bluray"] = "bluray"
     content_hash: ContentHash
     playlists: list[Playlist] = Field(description="Its playlists, in name order.")
+    clips: int | None = Field(
+        default=None,
+        description="How many clips it has a `.clpi` for: the disc's every clip, "
+        "which a backup stopped part way has too. Null: measured before they "
+        "were counted.",
+    )
+    clips_short: list[str] | None = Field(
+        default=None,
+        description="Each of them whose `.m2ts` is absent, or shorter than its "
+        "`.clpi` records: none, and the backup is whole. Null: measured before "
+        "it was looked for.",
+    )
 
 
 # A DVD's IFO keeps time in its own seconds: 30 frames to a second on an

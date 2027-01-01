@@ -132,9 +132,10 @@ each transcode, and last, where the job's transcodes and the library's leave one
 set the better, both raw copies in full. For a Blu-ray that is tens of
 gigabytes: 27 GB, about three minutes, for *The Polar Express*. For a DVD's
 image over filed MKVs, it is each of those MKVs and the job's own extracted one:
-16 GB, about three minutes, for *The Great Race*.
+16 GB, about three minutes, for *The Great Race*. A failed job's whole Blu-ray
+backup that passed its hash check is read in full too, beside the library's.
 
-A plan that only deletes, a failed job's empty folders or a re-rip the
+A plan that only deletes, a failed job's folders or a re-rip the
 library already holds, files nothing into the library, so it writes no case
 there. Its report ends `no case kept`
 unless `REELBARROW_CASE_DIR` is set.
@@ -215,7 +216,7 @@ are `model.Rule`:
 
 | rule | judges |
 |---|---|
-| `state` | the job succeeded; or, for nothing to file, failed and left no file |
+| `state` | the job succeeded; or it failed, and left no file, or nothing the library lacks |
 | `recorded paths` | every path the manifest records is on the share, and the share says so |
 | `completed folder` | the completed folder holds videos and nothing else |
 | `kind` | ARM says movie; a series isn't planned yet |
@@ -233,10 +234,10 @@ are `model.Rule`:
 | `pairing` | each copy is its raw title's transcode |
 | `name` | the film's folder name, and each copy's name in it |
 | `ignore markers` | `raw/`'s `.ignore` written before anything moves in |
-| `choose` | the library's copy is the same as the job's, the better, or the lesser, and by which rule; the two raw copies are the same byte for byte, or the job's replaces the filed one; or the job's image holds the MKVs filed, and replaces them; or the library's image is this disc, whole, and holds the job's MKVs. It fails where neither set can be taken over the other, saying why |
+| `choose` | the library's copy is the same as the job's, the better, or the lesser, and by which rule; the two raw copies are the same byte for byte, or the job's replaces the filed one; or the job's image holds the MKVs filed, and replaces them; or the library's image is this disc, whole, and holds the job's MKVs; or the library holds the disc whole that a failed job left a raw copy of. It fails where neither set can be taken over the other, saying why |
 | `library` | the film isn't in the library already; or it is, with a copy as good or better of everything the job has; or the job has one as good or better of everything the library does, and replaces it |
 | `leftovers` | a failed job's folders are empty |
-| `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |
+| `nothing left` | none of the job's files is on the share: **filed**, by a case in the case folder; or **gone**, with no record of where. A failed job's folders, empty and changed since it finished, are a later job's. A manifest changed since the filing is still filed, and the check says it changed. It fails where the filing was carried out incomplete |
 
 Then the operations, in the order the executor carries them out:
 
