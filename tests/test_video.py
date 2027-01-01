@@ -59,12 +59,25 @@ def test_streams_out_of_order_keep_their_own_counts(ffmpeg):
 
 
 def dvd_title(ffmpeg):
-    """A DVD title's video and two audio tracks, as its cells hold them."""
+    """A DVD title's video and two audio tracks, as its cells hold them. By one
+    thread: the encoder divides a picture among as many as there are CPUs, so the
+    file would differ from one machine to another."""
     return ffmpeg(
         "title.vob",
         *("-f", "lavfi", "-i", "testsrc=d=3:s=720x480:r=30000/1001"),
         *("-f", "lavfi", "-i", "sine=d=3", "-f", "lavfi", "-i", "sine=f=880:d=3"),
-        *("-map", "0", "-map", "1", "-map", "2", "-target", "ntsc-dvd"),
+        *(
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-map",
+            "2",
+            "-target",
+            "ntsc-dvd",
+            "-threads",
+            "1",
+        ),
     )
 
 
@@ -85,7 +98,8 @@ def in_an_image(tmp_path, title):
 def test_an_mkv_holds_the_streams_of_the_cells_it_was_made_from(ffmpeg, tmp_path):
     title = dvd_title(ffmpeg)
     streams = ("-map", "0:v", "-map", "0:a", "-c", "copy")
-    mkv = ffmpeg("title.mkv", "-i", str(title), *streams)
+    # A packet can come with no timestamp, which Matroska requires.
+    mkv = ffmpeg("title.mkv", "-fflags", "+genpts", "-i", str(title), *streams)
     image, sectors = in_an_image(tmp_path, title)
     cells = video.cell_streams(image, sectors)
     assert [kind for kind, _ in cells] == ["video", "audio", "audio"]
