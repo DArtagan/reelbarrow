@@ -33,13 +33,7 @@ be measured from its files.
   `disc.json` where the disc's identity can be measured, sidecars and ignore
   markers written, and names folded to ASCII. No media is replaced or
   deleted here.
-- **Entries a new rip was filed into are among them.** A disc ripped again is
-  filed into the folder its film already has, whatever that is named, and moves
-  nothing else there ([library-reconciliation](library-reconciliation.md), T7).
-  Its rename, its trailers (`… -trailer.mp4`, to `Trailers/`), and the old
-  sidecars no filing writes (`… h264-480p AC3-6ch-poster.jpg`, `.picasa.ini`,
-  `movieset-fanart.jpg`) are this spec's (Will, 2027-01-01). A folder renamed is
-  scanned by Plex at both paths, which keeps its watched state (E48).
+- **A film here ripped again**, which has a section of its own below.
 - **The library's raw copies and their content hashes** (E54, in
   `captures/extras/rb-hash2.jsonl`). Its 4 Blu-ray backups, 96 DVD images,
   and 1 `VIDEO_TS` folder can be hashed. Its 11 Blu-ray images can't yet:
@@ -82,6 +76,55 @@ be measured from its files.
   The same plan made again on today's code also says whether the filed
   film meets today's rules, which is what the rest of this spec asks of
   every entry.
+
+## A film here ripped again
+
+Was library-reconciliation's seventh tier, dropped for this spec to consider
+anew (Will, 2027-01-01: *"Let's drop T7. I'll consider it anew with the
+library-conformance project."*). 64 of the library's 124 film folders have no
+`{tmdb-N}` and hold one image, most with a 2013 `.m4v` beside it. When one's
+disc is ripped again, the job stays in review on `library`:
+
+| film | jobs | fails beside `library` |
+|---|---|---|
+| *Avatar* | 141 | nothing |
+| *The Princess Bride* | 164 | nothing |
+| *Shrek the Third* | 105; 28 and 44, MKVs | 105 on three pairs of titles that are one ([hard-movie-cases](hard-movie-cases.md)) |
+
+**Measured 2027-01-01**, in one-off pods, the share read-only
+(`captures/library-reconciliation/zoom-out/` and `t6-t7/`):
+
+- **The old image is the new rip's disc**, though neither its content hash nor
+  its CRC64 says so. Their titles are the same, sector for sector, once the
+  navigation packs are left out: they hold disc addresses, which the 2009 and
+  2010 rips rewrote. Of the three discs' 75 titles four differ, all Shrek's,
+  and the old image has 4 or 8 sectors of each: a ripper blanked them. Those
+  rips also left out menus (Shrek's has no `VIDEO_TS.VOB`).
+- **The `.m4v` pairs by its length and chapters** with the new transcode, no
+  fingerprint needed: within 0.12 s and 0.18 s, each file's chapters counted
+  from its own first. HandBrake 0.9.9 wrote that one at a negative time. The
+  new transcode is the better by its container (*Which transcode is better*,
+  rule 3).
+
+**Why the planner leaves them:** lay out files only a film the library lacks,
+and choose looks for the disc in `raw/<LABEL> {thediscdb-<hash>}/`, where the
+old image isn't. Choose also refuses a folder not named as a filing names it.
+
+**What Will has said of it**, none of it final: the new rip's image is kept (*"we
+need to build a rule around keeping the new rip, at least in these
+circumstances. Or maybe we always keep the new rip."*), and moving files already
+in the library is this spec's work.
+
+**The ways weighed**, to decide here:
+
+- **File the new rip as if the film weren't there, then delete the old entry**,
+  once its image is found to be the same disc and its transcode the lesser. Plex
+  has to scan both folders, which keeps the watched state (E48), and the
+  executor scans only folders it writes into. A trailer fetched from elsewhere
+  (`Avatar (2009)-trailer.mp4`) is in neither rip.
+- **Conform the entry first**, and then weigh the new rip as any other. The
+  image still has another content hash than the rip's, so comparing the two by
+  what they hold is needed either way before one is deleted.
 
 ## Identity: the disc's name and the runtime (proposed, not yet decided)
 
